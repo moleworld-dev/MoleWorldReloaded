@@ -23,10 +23,13 @@ done
 sha256sum "${files[@]}" > SHA256SUMS.txt
 files+=(SHA256SUMS.txt)
 
-tagged_commit=$(gh api "repos/$GH_REPO/commits/$RELEASE_TAG" --jq '.sha' 2>/dev/null || true)
-if [[ -n "$tagged_commit" && "$tagged_commit" != "$GITHUB_SHA" ]]; then
-  echo "Tag $RELEASE_TAG points to a different commit." >&2
-  exit 1
+tag_refs=$(gh api "repos/$GH_REPO/git/matching-refs/tags/$RELEASE_TAG" --jq '.[].ref')
+if grep -Fxq "refs/tags/$RELEASE_TAG" <<< "$tag_refs"; then
+  tagged_commit=$(gh api "repos/$GH_REPO/commits/$RELEASE_TAG" --jq '.sha')
+  if [[ "$tagged_commit" != "$GITHUB_SHA" ]]; then
+    echo "Tag $RELEASE_TAG points to a different commit." >&2
+    exit 1
+  fi
 fi
 if draft=$(gh release view "$RELEASE_TAG" --json isDraft --jq '.isDraft'); then
   if [[ "$draft" == false ]]; then
