@@ -1,0 +1,12 @@
+[USE_VIPGOLD_BUY]
+Would you like to spend %d Supershell to buy %@?
+[VIP_TO_COMMON_HOUSE_TIP]
+Are you sure?
+[NO_GOLD_CONTENT]
+Work hard to earn more Gold.
+[NO_VIPGOLD_CONTENT]
+Would you like to get more Supershell?
+[NO_UPGRADE_ROOM]
+We need to build an engineering room to upgrade the house! Now, we're going to build a construction building?
+[USE_VIPGOLD_UPGRADE]
+Would you like to use %d Supershell to upgrade this building?

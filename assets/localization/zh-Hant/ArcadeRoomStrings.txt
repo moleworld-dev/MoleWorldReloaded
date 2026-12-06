@@ -1,0 +1,6 @@
+[USE_VIPGOLD_GAME]
+確定要使用%d個超級貝殼再玩一次遊戲的獎勵模式嗎？
+[NO_VIPGOLD_MESSAGE]
+哎呀，想要买%@呀，你的超级贝壳还不够用哦！
+[TIME_LEFT]
+剩餘%d小時%d分%d秒

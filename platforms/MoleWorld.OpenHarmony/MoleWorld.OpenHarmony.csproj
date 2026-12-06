@@ -1,0 +1,57 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>libgame</AssemblyName>
+    <NativeLib>Shared</NativeLib>
+    <WindEngineAppIconBackground>$(MoleWorldAppIconBackground)</WindEngineAppIconBackground>
+    <WindEngineAppIconForeground>$(MoleWorldAppIconForeground)</WindEngineAppIconForeground>
+    <WindEngineAppIconPlatform>openharmony</WindEngineAppIconPlatform>
+    <WindEngineAppIconName>icon</WindEngineAppIconName>
+    <IlcExportUnmanagedEntrypoints>true</IlcExportUnmanagedEntrypoints>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Release' Or '$(WindOpenHarmonyPublish)' == 'true'">
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">linux-musl-arm64</RuntimeIdentifier>
+    <PublishAot>true</PublishAot>
+    <SelfContained>true</SelfContained>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(MoleWorldOpenHarmonyCi)' == 'true'">
+    <TargetFramework>net11.0</TargetFramework>
+    <RuntimeIdentifier>openharmony-arm64</RuntimeIdentifier>
+    <UseAppHost>false</UseAppHost>
+    <UseNativeLibPrefix>false</UseNativeLibPrefix>
+    <StripSymbols>false</StripSymbols>
+    <NativeDebugSymbols>false</NativeDebugSymbols>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(MoleWorldOpenHarmonyCi)' == 'true'">
+    <KnownFrameworkReference Update="@(KnownFrameworkReference->WithMetadataValue('TargetFramework', 'net11.0')->WithMetadataValue('RuntimeFrameworkName', 'Microsoft.NETCore.App'))"
+                             LatestRuntimeFrameworkVersion="11.0.1" RuntimePackRuntimeIdentifiers="%(RuntimePackRuntimeIdentifiers);openharmony-arm64" />
+    <KnownRuntimePack Update="@(KnownRuntimePack->WithMetadataValue('TargetFramework', 'net11.0')->WithMetadataValue('RuntimePackLabels', 'NativeAOT'))"
+                      LatestRuntimeFrameworkVersion="11.0.1" RuntimePackRuntimeIdentifiers="%(RuntimePackRuntimeIdentifiers);openharmony-arm64" />
+    <KnownAppHostPack Update="@(KnownAppHostPack->WithMetadataValue('TargetFramework', 'net11.0'))"
+                      AppHostRuntimeIdentifiers="%(AppHostRuntimeIdentifiers);openharmony-arm64" AppHostPackVersion="11.0.1" />
+    <KnownILCompilerPack Update="@(KnownILCompilerPack->WithMetadataValue('TargetFramework', 'net11.0'))"
+                         ILCompilerPackVersion="11.0.1" ILCompilerPortableRuntimeIdentifiers="%(ILCompilerPortableRuntimeIdentifiers);openharmony-arm64"
+                         ILCompilerRuntimeIdentifiers="%(ILCompilerRuntimeIdentifiers);openharmony-arm64" />
+    <KnownILLinkPack Update="@(KnownILLinkPack->WithMetadataValue('TargetFramework', 'net11.0'))"
+                     ILLinkPackVersion="11.0.0-rtm.26472.124" />
+  </ItemGroup>
+  <Target Name="StageHarmonyHost" AfterTargets="Publish" Condition="'$(MoleWorldOpenHarmonyCi)' == 'true'">
+    <Error Condition="!Exists('$(WindOpenHarmonyAssets)native/stage-hap.mjs')" Text="The WindEngine package is missing its DevEco staging tools." />
+    <ItemGroup>
+      <HarmonyNative Include="$(WindOpenHarmonyAssets)native/**/*" />
+      <HarmonyArkts Include="$(WindOpenHarmonyAssets)arkts/**/*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(HarmonyNative)" DestinationFiles="@(HarmonyNative-&gt;'$(PublishDir)wind/native/%(RecursiveDir)%(Filename)%(Extension)')" />
+    <Copy SourceFiles="@(HarmonyArkts)" DestinationFiles="@(HarmonyArkts-&gt;'$(PublishDir)wind/arkts/%(RecursiveDir)%(Filename)%(Extension)')" />
+  </Target>
+  <Target Name="RequireHarmonyToolchain" BeforeTargets="PrepareForPublish" Condition="'$(WindOpenHarmonyPublish)' != 'true' and '$(MoleWorldOpenHarmonyCi)' != 'true'">
+    <Error Text="Publishing for OpenHarmony requires its native toolchain. Use scripts/publish.ps1 OpenHarmony or set WindOpenHarmonyPublish and the toolchain paths." />
+  </Target>
+  <ItemGroup>
+    <ProjectReference Include="../../src/MoleWorld.Client/MoleWorld.Client.csproj" />
+    <PackageReference Include="WindEngine.Platforms.OpenHarmony" Version="$(WindEngineVersion)" />
+    <PackageReference Include="WindEngine.Build" Version="$(WindEngineBuildVersion)" PrivateAssets="all" />
+  </ItemGroup>
+  <Target Name="RequireHarmonyNativeAot" BeforeTargets="PrepareForPublish;Publish" Condition="'$(Configuration)' == 'Release'">
+    <Error Condition="'$(PublishAot)' != 'true'" Text="The OpenHarmony Release player requires NativeAOT." />
+  </Target>
+</Project>

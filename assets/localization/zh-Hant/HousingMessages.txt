@@ -1,0 +1,12 @@
+[USE_VIPGOLD_BUY]
+你想使用%d個超級貝殼購買%@嗎？
+[VIP_TO_COMMON_HOUSE_TIP]
+確定要進行這樣的改建嗎？
+[NO_GOLD_CONTENT]
+摩尔豆可以通过辛勤的工作、超级贝壳的兑换来得到哦！
+[NO_VIPGOLD_CONTENT]
+超級貝殼可是很有用的，要來點嗎？
+[NO_UPGRADE_ROOM]
+需要建好建筑工程房才能升级房屋哦！现在就去建造建筑工程房吗？
+[USE_VIPGOLD_UPGRADE]
+你想使用%d個超級貝殼來升級這個摩爾的建築嗎？ ？

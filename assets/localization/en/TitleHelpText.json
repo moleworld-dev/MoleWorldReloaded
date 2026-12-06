@@ -1,0 +1,93 @@
+{
+  "width": 1024,
+  "height": 2067,
+  "paragraphs": 29,
+  "links": [
+    {
+      "title": "Basic Controls",
+      "x": 38,
+      "y": 129,
+      "w": 104,
+      "h": 18,
+      "target": 313
+    },
+    {
+      "title": "Options Menu",
+      "x": 38,
+      "y": 147,
+      "w": 101,
+      "h": 18,
+      "target": 672
+    },
+    {
+      "title": "Build Menu",
+      "x": 38,
+      "y": 165,
+      "w": 81,
+      "h": 18,
+      "target": 918
+    },
+    {
+      "title": "Crops Menu",
+      "x": 38,
+      "y": 183,
+      "w": 88,
+      "h": 18,
+      "target": 1215
+    },
+    {
+      "title": "Frequently Asked Questions",
+      "x": 38,
+      "y": 201,
+      "w": 201,
+      "h": 18,
+      "target": 1362
+    },
+    {
+      "title": "Technical Support:",
+      "x": 8,
+      "y": 219,
+      "w": 132,
+      "h": 18,
+      "target": 1873
+    },
+    {
+      "title": "Official Page",
+      "x": 8,
+      "y": 237,
+      "w": 91,
+      "h": 18,
+      "target": 1948
+    },
+    {
+      "title": "",
+      "x": 98,
+      "y": 237,
+      "w": 1,
+      "h": 18,
+      "target": 1948
+    },
+    {
+      "title": "",
+      "x": 8,
+      "y": 273,
+      "w": 1008,
+      "h": 22,
+      "target": 1948
+    },
+    {
+      "title": "",
+      "x": 8,
+      "y": 312,
+      "w": 0,
+      "h": 21,
+      "target": 1948
+    }
+  ],
+  "tileHeight": 768,
+  "tiles": [
+    "TitleHelpPage0",
+    "TitleHelpPage1",
+    "TitleHelpPage2"
+  ]
+}

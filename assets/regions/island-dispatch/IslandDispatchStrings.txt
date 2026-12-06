@@ -1,0 +1,12 @@
+[MISSION_COMPLETE]
+任务完成！
+[TIME_LEFT]
+剩余%d小时%d分%d秒
+[USE_VIPGOLD_CONTENT]
+你想用%d个超级贝壳来让摩尔立刻完成工作吗？
+[NOT_ENOUGH_MOLE_MESSAGE]
+暂时没有空闲摩尔哦！需要用超级贝壳招募额外的摩尔吗？
+[MOLE_SHORTAGE_HINT]
+摩尔们现在都忙着呢，赶紧去摩尔公寓多召集一些摩尔吧！
+[NO_VIPGOLD_CONTENT]
+超级贝壳可是很有用的，要来点吗？

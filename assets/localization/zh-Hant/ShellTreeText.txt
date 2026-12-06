@@ -1,0 +1,12 @@
+[SUPER_SHELL_TREE_HINT]
+快去邀請好友幫你澆水吧！成長值升滿後樹木就可以產出貝殼喲！
+[GROWTH_VALUE]
+成長值(%d/%d)
+[GROWTH_VALUE_NOT_ENOUGH]
+貝殼樹還沒有獲得足夠的成長值，快邀請好友給你的貝殼樹澆水吧！
+[MATURE_COUNT_DOWN]
+成熟倒計時：%d小時%d分%d秒
+[TIME_LEFT]
+剩餘%d小時%d分%d秒
+[SUPER_SHELL_TREE_EXPIRE]
+小摩爾們，很遺憾你購買的貝殼樹已過期咯，如果需要，你可以去商店重新購買一棵！

@@ -1,0 +1,12 @@
+[ALLWORKER]
+Total Moles: %d
+[DORKER_BY_ROOM]
+Housing Moles: %d
+[JUNK_SHOP_TOTALPRICE]
+Total:
+[OSCAR_NORMAL_TIPS]
+2 times 1, 2 is the clue, 2 times 2, the answer is double……Huh? Which number I count to?
+[NO_STORAGE_FOR_JUNK]
+You have not built a warehouse or there is nothing I need in your warehouse.
+[NO_JUNK_IN_STORAGE]
+There are no items in the warehouse for the time being! Please put them in the warehouse.

@@ -1,0 +1,16 @@
+[TIME_LEFT]
+%d h %d min %d sec left
+[WATER_TOWER_COUNT_DOWN_HINT]
+Output countdown: %d hours %d minutes %d seconds
+[WATER_YIELD]
+Volume (%d/%d)
+[WATER_YIELD_NOT_ENOUGH]
+%@ needs more water. Invite friends to water your %@!
+[WATER_TOWER_EXPIRE]
+The water tower is out of date
+[DISCARD_FIRST_CHARGE_GIFTS]
+Little Mole, are you sure you're throwing away the rest of the presents?
+[name]
+Lele's Water Tower
+[description]
+Buy me, and I'll be able to get involved in the event. "Show it out." Note: It needs to be full of locks!

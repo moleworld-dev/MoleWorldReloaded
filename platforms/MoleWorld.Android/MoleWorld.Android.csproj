@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0-android</TargetFramework>
+    <SupportedOSPlatformVersion>24.0</SupportedOSPlatformVersion>
+    <OutputType>Exe</OutputType>
+    <ApplicationId>org.moleworld.manor</ApplicationId>
+    <ApplicationTitle>摩尔庄园</ApplicationTitle>
+    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>0.1.0</ApplicationDisplayVersion>
+    <AndroidPackageFormats>apk</AndroidPackageFormats>
+    <WindEngineAppIconBackground>$(MoleWorldAppIconBackground)</WindEngineAppIconBackground>
+    <WindEngineAppIconForeground>$(MoleWorldAppIconForeground)</WindEngineAppIconForeground>
+    <WindEngineAppIconPlatform>android</WindEngineAppIconPlatform>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <PublishAot>true</PublishAot>
+  </PropertyGroup>
+  <Target Name="RequireNativeAotPublication" BeforeTargets="PrepareForPublish;Publish">
+    <Error Condition="'$(PublishAot)' != 'true'" Text="MoleWorld player publication requires NativeAOT. Publish with -c Release." />
+  </Target>
+  <ItemGroup>
+    <ProjectReference Include="../../src/MoleWorld.Client/MoleWorld.Client.csproj" />
+    <PackageReference Include="WindEngine.Platforms.Android" Version="$(WindEngineVersion)" />
+    <PackageReference Include="WindEngine.Build" Version="$(WindEngineBuildVersion)" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

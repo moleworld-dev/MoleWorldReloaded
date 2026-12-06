@@ -1,0 +1,10 @@
+[TIME_LEFT]
+%d h %d min %d sec left
+[EXCEED_MAX_MOLES]
+Mole Flat can hire five Moles at most in the same time!
+[EXCEED_RESTAURANT_LIMIT]
+Upgrade Barbara's House if you want more Moles!
+[USE_VIPGOLD_CONTENT]
+Would you like to use %d Supershell to speed up the working Mole?
+[NO_VIPGOLD_CONTENT]
+Would you like to get more Supershell?

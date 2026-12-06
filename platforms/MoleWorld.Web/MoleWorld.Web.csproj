@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RuntimeIdentifier>browser-wasm</RuntimeIdentifier>
+    <PublishTrimmed Condition="'$(Configuration)' == 'Release'">true</PublishTrimmed>
+    <BootsharpName>moleworld</BootsharpName>
+    <WindEngineAppIconBackground>$(MoleWorldAppIconBackground)</WindEngineAppIconBackground>
+    <WindEngineAppIconForeground>$(MoleWorldAppIconForeground)</WindEngineAppIconForeground>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/MoleWorld.Client/MoleWorld.Client.csproj" />
+    <PackageReference Include="WindEngine.Platforms.Web" Version="$(WindEngineVersion)" />
+    <PackageReference Include="WindEngine.Build" Version="$(WindEngineBuildVersion)" PrivateAssets="all" />
+    <WindEngineWebFile Include="app.mjs" />
+  </ItemGroup>
+  <Target Name="RequireWebNativeAot" BeforeTargets="PrepareForPublish;Publish">
+    <Error Condition="'$(Configuration)' != 'Release' or '$(WindEngineWebHost)' != 'true'" Text="MoleWorld Web publication requires the WindEngine Web host in Release." />
+  </Target>
+</Project>

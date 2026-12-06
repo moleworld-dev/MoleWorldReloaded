@@ -1,0 +1,10 @@
+[TIME_LEFT]
+剩余%d小时%d分%d秒
+[EXCEED_MAX_MOLES]
+摩尔公寓一次最多只能雇用5个摩尔，太多大家可忙不过来！
+[EXCEED_RESTAURANT_LIMIT]
+现在的摩尔太多了，升级布兰的家才能雇用更多摩尔！
+[USE_VIPGOLD_CONTENT]
+你想用%d个超级贝壳来让摩尔立刻完成工作吗？
+[NO_VIPGOLD_CONTENT]
+超级贝壳可是很有用的，要来点吗？

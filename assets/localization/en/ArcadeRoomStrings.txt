@@ -1,0 +1,6 @@
+[USE_VIPGOLD_GAME]
+Would you like to use %d Supershell to play the Reward Mode again?
+[NO_VIPGOLD_MESSAGE]
+Your Supershell can not afford %@ now! Looks like you need some more Supershells!
+[TIME_LEFT]
+%d h %d min %d sec left

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <WindSwitchTitle>MoleWorld verification</WindSwitchTitle>
+    <WindSwitchAuthor>MoleWorld</WindSwitchAuthor>
+    <WindSwitchPackageVersion>0.1.0</WindSwitchPackageVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/MoleWorld.Client/MoleWorld.Client.csproj" />
+    <PackageReference Include="WindEngine.Platforms.Switch" Version="$(WindEngineVersion)" />
+    <PackageReference Include="WindEngine.Build" Version="$(WindEngineBuildVersion)" PrivateAssets="all" />
+    <PackageReference Include="StbImageWriteSharp" Version="1.16.7" />
+  </ItemGroup>
+</Project>

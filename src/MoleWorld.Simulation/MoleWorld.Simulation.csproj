@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Data/Coupons.json" LogicalName="MoleWorld.Coupons.json" />
+    <EmbeddedResource Include="Data/MusicHall.json" LogicalName="MoleWorld.MusicHall.json" />
+    <EmbeddedResource Include="Data/CandyRecipes.json" LogicalName="MoleWorld.CandyRecipes.json" />
+    <EmbeddedResource Include="Data/ManorCatalog.json" LogicalName="MoleWorld.ManorCatalog.json" />
+    <EmbeddedResource Include="Data/OfflineManorDecorations.json" LogicalName="MoleWorld.OfflineManorDecorations.json" />
+    <EmbeddedResource Include="Data/DailyManorQuests.json" LogicalName="MoleWorld.DailyManorQuests.json" />
+    <EmbeddedResource Include="Data/Bouquets.json" LogicalName="MoleWorld.Bouquets.json" />
+    <EmbeddedResource Include="Data/ManorEvents.json" LogicalName="MoleWorld.ManorEvents.json" />
+    <EmbeddedResource Include="Data/ManorAchievements.json" LogicalName="MoleWorld.ManorAchievements.json" />
+    <EmbeddedResource Include="Data/Caribbean.json" LogicalName="MoleWorld.Caribbean.json" />
+  </ItemGroup>
+</Project>

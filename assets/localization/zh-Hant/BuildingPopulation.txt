@@ -1,0 +1,12 @@
+[ALLWORKER]
+總摩爾數：%d
+[DORKER_BY_ROOM]
+居民房人口：%d
+[JUNK_SHOP_TOTALPRICE]
+總價:
+[OSCAR_NORMAL_TIPS]
+一一得一，一二得二，一三……咦？我數到哪了？
+[NO_STORAGE_FOR_JUNK]
+你还没有建造仓库或者你的仓库里没有我要的东西哦！
+[NO_JUNK_IN_STORAGE]
+仓库里暂时没有商人想要的物品哦！请先将想要卖掉的物品放入仓库！

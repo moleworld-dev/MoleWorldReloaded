@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>MoleWorld</AssemblyName>
+    <WindEngineAppIconBackground>$(MoleWorldAppIconBackground)</WindEngineAppIconBackground>
+    <WindEngineAppIconForeground>$(MoleWorldAppIconForeground)</WindEngineAppIconForeground>
+    <WindEngineAppIconPlatform>linux</WindEngineAppIconPlatform>
+    <WindEngineAppIconName>moleworld</WindEngineAppIconName>
+  </PropertyGroup>
+  <PropertyGroup Condition="$([System.String]::Copy('$(RuntimeIdentifier)').StartsWith('linux-'))">
+    <!-- WindEngine's Windows dispatcher restores the native compiler in its own nested build. -->
+    <_MoleWindowsLinuxDispatch Condition="'$(OS)' == 'Windows_NT' and '$(WindPublishRoot)' == ''">true</_MoleWindowsLinuxDispatch>
+    <PublishAot Condition="'$(Configuration)' == 'Release' and '$(_MoleWindowsLinuxDispatch)' != 'true'">true</PublishAot>
+  </PropertyGroup>
+  <Target Name="RequireNativeAotPublication" BeforeTargets="PrepareForPublish;Publish;WindEnginePublishFiles"
+          Condition="$([System.String]::Copy('$(RuntimeIdentifier)').StartsWith('linux-'))">
+    <Error Condition="'$(PublishAot)' != 'true' and ('$(_WindPlatformPublishTarget)' == '' or '$(PublishAot)' != '')"
+           Text="MoleWorld Linux publication requires NativeAOT or the WindEngine Linux NativeAOT dispatcher." />
+  </Target>
+  <Target Name="IncludeWindowIcon" BeforeTargets="AssignTargetPaths" DependsOnTargets="WindEngineGenerateAppIcon">
+    <ItemGroup>
+      <Content Include="$(WindEngineAppIconOutput)/share/icons/hicolor/256x256/apps/$(WindEngineAppIconName).png"
+               Link="AppIcon.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+  <ItemGroup>
+    <Compile Include="../DesktopLaunch.cs" />
+    <ProjectReference Include="../../src/MoleWorld.Client/MoleWorld.Client.csproj" />
+    <PackageReference Include="WindEngine.Platforms.SDL" Version="$(WindEngineVersion)" />
+    <PackageReference Include="WindEngine.Build" Version="$(WindEngineBuildVersion)" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

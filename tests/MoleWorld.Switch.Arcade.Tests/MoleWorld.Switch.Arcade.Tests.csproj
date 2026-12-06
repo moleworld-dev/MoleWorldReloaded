@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>MoleWorld.Client.Tests</AssemblyName>
+    <WindSwitchTitle>MoleWorld arcade controls</WindSwitchTitle>
+    <WindSwitchAuthor>MoleWorld</WindSwitchAuthor>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../MoleWorld.Client.Tests/ArcadeGamepadSource.cs" Link="ArcadeGamepadSource.cs" />
+    <ProjectReference Include="../../src/MoleWorld.Client/MoleWorld.Client.csproj" />
+    <PackageReference Include="WindEngine.Platforms.Switch" Version="$(WindEngineVersion)" />
+    <PackageReference Include="WindEngine.Build" Version="$(WindEngineBuildVersion)" PrivateAssets="all" />
+    <PackageReference Include="StbImageWriteSharp" Version="1.16.7" />
+  </ItemGroup>
+</Project>

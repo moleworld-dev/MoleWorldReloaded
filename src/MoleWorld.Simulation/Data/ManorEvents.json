@@ -1,0 +1,186 @@
+{
+  "whale": [
+    {
+      "id": 1,
+      "level": 1,
+      "action": "work",
+      "entity": 2,
+      "amount": 600,
+      "xp": 600,
+      "shells": 0
+    },
+    {
+      "id": 2,
+      "level": 1,
+      "action": "harvest",
+      "entity": 3003,
+      "amount": 20,
+      "xp": 600,
+      "shells": 0
+    },
+    {
+      "id": 3,
+      "level": 1,
+      "action": "harvest",
+      "entity": 3011,
+      "amount": 30,
+      "xp": 900,
+      "shells": 0
+    },
+    {
+      "id": 4,
+      "level": 1,
+      "action": "work",
+      "entity": 2,
+      "amount": 21600,
+      "xp": 900,
+      "shells": 0
+    },
+    {
+      "id": 5,
+      "level": 1,
+      "action": "game",
+      "entity": 7,
+      "amount": 1,
+      "xp": 300,
+      "shells": 0
+    },
+    {
+      "id": 6,
+      "level": 1,
+      "action": "own",
+      "entity": 31179,
+      "amount": 1,
+      "xp": 1000,
+      "shells": 0
+    },
+    {
+      "id": 7,
+      "level": 1,
+      "action": "own",
+      "entity": 31180,
+      "amount": 2,
+      "xp": 1000,
+      "shells": 0
+    },
+    {
+      "id": 8,
+      "level": 1,
+      "action": "work",
+      "entity": 2,
+      "amount": 1800,
+      "xp": 700,
+      "shells": 0
+    },
+    {
+      "id": 9,
+      "level": 1,
+      "action": "harvest",
+      "entity": 3008,
+      "amount": 30,
+      "xp": 900,
+      "shells": 0
+    },
+    {
+      "id": 10,
+      "level": 1,
+      "action": "own",
+      "entity": 31178,
+      "amount": 1,
+      "xp": 2000,
+      "shells": 0
+    }
+  ],
+  "club": [
+    {
+      "id": 1,
+      "level": 1,
+      "action": "own",
+      "entity": 3211,
+      "amount": 1,
+      "xp": 500,
+      "shells": 0
+    },
+    {
+      "id": 2,
+      "level": 1,
+      "action": "work",
+      "entity": 2,
+      "amount": 36000,
+      "xp": 1000,
+      "shells": 0
+    },
+    {
+      "id": 3,
+      "level": 1,
+      "action": "game",
+      "entity": 1,
+      "amount": 2,
+      "xp": 500,
+      "shells": 0
+    },
+    {
+      "id": 4,
+      "level": 1,
+      "action": "harvest",
+      "entity": 3109,
+      "amount": 50,
+      "xp": 1500,
+      "shells": 0
+    },
+    {
+      "id": 5,
+      "level": 1,
+      "action": "harvest",
+      "entity": 3013,
+      "amount": 80,
+      "xp": 2000,
+      "shells": 0
+    },
+    {
+      "id": 6,
+      "level": 1,
+      "action": "work",
+      "entity": 2,
+      "amount": 43200,
+      "xp": 1200,
+      "shells": 0
+    },
+    {
+      "id": 7,
+      "level": 1,
+      "action": "own",
+      "entity": 22031,
+      "amount": 2,
+      "xp": 600,
+      "shells": 0
+    },
+    {
+      "id": 8,
+      "level": 1,
+      "action": "own",
+      "entity": 1201,
+      "amount": 1,
+      "xp": 800,
+      "shells": 0
+    },
+    {
+      "id": 9,
+      "level": 1,
+      "action": "own",
+      "entity": 14288,
+      "amount": 1,
+      "xp": 3000,
+      "shells": 0
+    },
+    {
+      "id": 10,
+      "level": 1,
+      "action": "harvest",
+      "entity": 1103,
+      "amount": 50,
+      "xp": 2400,
+      "shells": 0
+    }
+  ]
+}

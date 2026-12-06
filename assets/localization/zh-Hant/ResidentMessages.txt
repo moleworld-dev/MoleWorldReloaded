@@ -1,0 +1,16 @@
+[USE_VIPGOLD_TITLE]
+使用超級貝殼？
+[USE_VIPGOLD_BUY]
+你想使用%d個超級貝殼購買%@嗎？
+[NO_VIPGOLD_TITLE]
+超級貝殼不足
+[NO_VIPGOLD_MESSAGE]
+哎呀，想要买%@呀，你的超级贝壳还不够用哦！
+[EXCEED_MAX_WORKERS]
+已達上限
+[EXCEED_MAX_WORKERS_MESSAGE]
+摩爾太多莊園會裝不下的哦，已經到達上限了，不能再買啦。
+[NOT_ENOUGH_MOLE_TITLE]
+摩爾不足
+[NOT_ENOUGH_MOLE_MESSAGE]
+摩尔们都正忙着呢，新建居民房能让更多摩尔入住，如果你很着急，不如用超级贝壳招募额外的摩尔吧！

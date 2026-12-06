@@ -1,0 +1,14 @@
+[ONE_KEY_MOVE_GOODS_WARNING]
+Put all %@ in storage?
+[MOVE_GOODS_WARNING]
+Are you sure you want to put %@ in your storage?
+[NO_STORAGE]
+You haven't built your storage! You can't put it in it!
+[REMOVE_BUILDING_CONTENT]
+Are you sure you want to DELETE %@ ?
+[REMOVE_BUILDING_TITLE]
+REMOVE OBJECT?
+[JUNK_SHOP_TOTALPRICE]
+Total:
+[warehouse_note]
+Warehouse can not only save things but also sell things you do not need.

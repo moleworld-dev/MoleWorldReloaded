@@ -1,0 +1,14 @@
+[MOVE_GOODS_WARNING]
+你確定要把 %@ 放到倉庫裡麼？
+[MOVE_HOUSE_WARNING]
+你確定要把 %@ 放到房屋倉庫裡麼？
+[ONE_KEY_MOVE_GOODS_WARNING]
+你確定要把所有的 %@ 放到倉庫裡麼？
+[ONE_KEY_MOVE_HOUSE_WARNING]
+你確定要把所有的 %@ 放到房屋倉庫裡麼？
+[NO_STORAGE]
+需要先去商店購買倉庫后才能存放物品哦！
+[NO_HOUSE_STORAGE]
+需要先去商店購買房屋倉庫后才能存放房屋哦！
+[REMOVE_BUILDING_CONTENT]
+你確定要刪除%@嗎？用掉的摩爾豆和摩爾們花費的心血精力都不會回來的哦！

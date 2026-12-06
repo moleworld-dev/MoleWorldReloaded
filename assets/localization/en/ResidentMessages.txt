@@ -1,0 +1,16 @@
+[USE_VIPGOLD_TITLE]
+Use Supershell?
+[USE_VIPGOLD_BUY]
+Would you like to spend %d Supershell to buy %@?
+[NO_VIPGOLD_TITLE]
+Not enough Supershell
+[NO_VIPGOLD_MESSAGE]
+Your Supershell can not afford %@ now! Looks like you need some more Supershells!
+[EXCEED_MAX_WORKERS]
+Too many Moles
+[EXCEED_MAX_WORKERS_MESSAGE]
+You have too many Moles in your village.
+[NOT_ENOUGH_MOLE_TITLE]
+Not enough Mole
+[NOT_ENOUGH_MOLE_MESSAGE]
+You don't have enough Mole to finish the quest. Use Supershell to get more Moles to help you.

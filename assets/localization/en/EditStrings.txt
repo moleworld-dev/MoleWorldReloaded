@@ -1,0 +1,14 @@
+[MOVE_GOODS_WARNING]
+Are you sure you want to put %@ in your storage?
+[MOVE_HOUSE_WARNING]
+Put %@ in house storage?
+[ONE_KEY_MOVE_GOODS_WARNING]
+Put all %@ in storage?
+[ONE_KEY_MOVE_HOUSE_WARNING]
+Put all %@ in house storage?
+[NO_STORAGE]
+You haven't built your storage! You can't put it in it!
+[NO_HOUSE_STORAGE]
+We need to go to the store and buy a house warehouse before we can keep it!
+[REMOVE_BUILDING_CONTENT]
+Are you sure you want to DELETE %@ ?

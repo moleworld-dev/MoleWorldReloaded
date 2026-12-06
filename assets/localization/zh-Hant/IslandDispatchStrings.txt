@@ -1,0 +1,12 @@
+[MISSION_COMPLETE]
+任務完成！
+[TIME_LEFT]
+剩餘%d小時%d分%d秒
+[USE_VIPGOLD_CONTENT]
+你想用%d個超級貝殼來讓摩爾立刻完成工作嗎？
+[NOT_ENOUGH_MOLE_MESSAGE]
+摩尔们都正忙着呢，新建居民房能让更多摩尔入住，如果你很着急，不如用超级贝壳招募额外的摩尔吧！
+[MOLE_SHORTAGE_HINT]
+摩爾們現在都忙著呢，趕緊去摩爾公寓多召集一些摩爾吧！
+[NO_VIPGOLD_CONTENT]
+超級貝殼可是很有用的，要來點嗎？

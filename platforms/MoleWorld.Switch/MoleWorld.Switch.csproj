@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <WindSwitchTitle>MoleWorld</WindSwitchTitle>
+    <WindSwitchAuthor>MoleWorld</WindSwitchAuthor>
+    <WindSwitchPackageVersion>0.1.0</WindSwitchPackageVersion>
+    <WindEngineAppIconBackground>$(MoleWorldAppIconBackground)</WindEngineAppIconBackground>
+    <WindEngineAppIconForeground>$(MoleWorldAppIconForeground)</WindEngineAppIconForeground>
+    <WindEngineAppIconPlatform>switch</WindEngineAppIconPlatform>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/MoleWorld.Client/MoleWorld.Client.csproj" />
+    <PackageReference Include="WindEngine.Platforms.Switch" Version="$(WindEngineVersion)" />
+    <PackageReference Include="WindEngine.Build" Version="$(WindEngineBuildVersion)" PrivateAssets="all" />
+  </ItemGroup>
+  <!-- The libnx publish SDK sets PublishAot in its RID-specific inner build. -->
+  <Target Name="ValidateSwitchRelease" BeforeTargets="WindEnginePublishFiles" Condition="'$(Configuration)' == 'Release'">
+    <Error Condition="'$(PublishAot)' != 'true'" Text="The Switch Release player requires the libnx NativeAOT compiler." />
+  </Target>
+</Project>

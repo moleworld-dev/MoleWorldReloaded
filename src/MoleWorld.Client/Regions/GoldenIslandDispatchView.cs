@@ -1,0 +1,228 @@
+using System.Globalization;
+using System.Text.Json;
+using MoleWorld.Client.Residents;
+using MoleWorld.Client.Story;
+using MoleWorld.Client.Tasks;
+using WindEngine;
+using Vector2 = System.Numerics.Vector2;
+
+namespace MoleWorld.Client.Regions;
+
+internal sealed partial class GoldenIslandView
+{
+    private readonly StoryJournal branJournal;
+    private Rect? constructionStar;
+    private int displayedReturn, automaticOffer, branQuest;
+    private ResidentMessageBox? workPrompt;
+    private enum WorkPrompt { Speed, NeedWorkers, NeedShells }
+    private WorkPrompt promptAction;
+    private long confirmedWorkDeadline;
+    internal bool InBranQuest => branQuest != 0;
+    private static readonly Rect WorkQuick = QuestDialog.At(IpadUi.QuestUseVipButton, 132, 104);
+
+    internal Rect? IslandNpcPrompt(int npc)
+    {
+        if (!HasNpcPrompt(npc)) return null;
+        var resident = motion.Residents.Single(r => r.Id == npc);
+        return IslandNpcPrompt(resident, motion.ResidentPose(resident, animation), content.Picture("HudQuest"));
+    }
+
+    private Rect IslandNpcPrompt(ResortResident resident, NpcPose pose, Image image)
+    {
+        Vector2 anchor = pose.PromptAnchor(resident.Position - camera);
+        double elapsed = animation - (resident.PromptStarted ?? animation);
+        return NpcPrompt.Bounds(NpcPrompt.Center(anchor, image, elapsed), image);
+    }
+
+    internal Vector2 IslandResidentTouchPoint(int npc)
+    {
+        var resident = motion.Residents.Single(r => r.Id == npc);
+        return motion.ResidentPose(resident, animation).TouchCenter(resident.Position - camera);
+    }
+
+    private bool HasNpcPrompt(int id) => id switch
+    {
+        101 => branJournal.FindQuest("holiday", game.BranQuestId) != null,
+        96 => game.CurrentDaily != null,
+        104 => game.HasIslandWarehouse && game.WarehouseStock.Any(row => row.Value > 0 && game.IslandReclaimPrice(row.Key) > 0),
+        _ => false
+    };
+
+    private void DrawIslandNpcPrompt(Graphics g, ResortResident resident, NpcPose pose)
+    {
+        if (!HasNpcPrompt(resident.Id)) return;
+        var image = content.Picture("HudQuest");
+        var area = IslandNpcPrompt(resident, pose, image);
+        g.DrawImage(image, area.X, area.Y, area.Width, area.Height);
+    }
+
+    private bool TryOpenNpcInteraction(int npc)
+    {
+        if (npc == 96) { OpenIslandDaily(); return true; }
+        if (!HasNpcPrompt(npc)) return false;
+        if (npc == 104) ShowIslandWarehouse(IslandWarehousePage.Sale);
+        else OpenBranQuest();
+        return true;
+    }
+
+    private void OpenBranQuest()
+    {
+        if (branJournal.FindQuest("holiday", game.BranQuestId) == null) return;
+        game.Cancel();
+        ledgerOpen = false;
+        branQuest = game.BranQuestId;
+        automaticOffer = branQuest;
+        workPrompt = null;
+    }
+
+    private void UpdateBranQuest()
+    {
+        int pending = game.State.ReturnedDispatchQuest;
+        if (pending != 0 && pending != displayedReturn)
+        {
+            displayedReturn = pending;
+            InApartment = false; apartmentDialog = null;
+            InRestaurant = false; houseDialog = null;
+            openShop = null;
+            OpenBranQuest();
+        }
+        else if (!InBranQuest && !ledgerOpen && !dailyOpen && !InMedalBook && !InIslandStore && !InApartment && !InRestaurant &&
+            openShop == null && game.CurrentQuest is { Kind: "work" } job && automaticOffer != job.Id &&
+            game.State.DispatchReady == 0 && pending == 0 &&
+            branJournal.FindQuest("holiday", job.Id)?.Rules.GetValueOrDefault("is_active") == "1")
+            OpenBranQuest();
+    }
+
+    private string WorkString(string key) => content.Strings("IslandDispatchStrings")[key];
+
+    private void DrawBranQuest(Graphics g, ManorHud hud)
+    {
+        if (branJournal.FindQuest("holiday", branQuest) is not {} text) return;
+        bool returned = game.State.ReturnedDispatchQuest == branQuest;
+        bool working = game.State.DispatchQuest == branQuest && game.State.DispatchReady > 0;
+        long remain = Math.Max(0, game.State.DispatchReady - Now());
+        string timer = !working ? "" : WorkString("TIME_LEFT").Replace("%d小时", content.Format($"{remain / 3600}小时"))
+            .Replace("%d分", content.Format($"{remain / 60 % 60}分")).Replace("%d秒", content.Format($"{remain % 60}秒"));
+        QuestDialog.Draw(g, hud, content, text.Speaker, returned ? WorkString("MISSION_COMPLETE") : text.Title,
+            returned ? text.Completion : text.Offer, returned ? "" : text.Hint, timer);
+        if (working)
+        {
+            QuestDialog.Image(g, content, "FieldQuick", IpadUi.QuestUseVipButton);
+            int price = game.BranWorkShells(Now());
+            var digits = content.Picture("IslandDispatchDigits");
+            int x = IpadUi.QuestUseCount.X - (price >= 10 ? 12 : 0);
+            foreach (char ch in price.ToString(CultureInfo.InvariantCulture))
+            {
+                int i = ch - '0', cols = digits.Width / 24;
+                g.DrawImage(digits, new Rect(x, 768-IpadUi.QuestUseCount.Y-24, 24,24),
+                    new Rect(i % cols*24, i / cols*24,24,24));
+                x += 24;
+            }
+        }
+        else DrawBranRewards(g, text);
+        if (!working && !returned && game.CurrentQuest?.Kind == "work")
+        {
+            QuestDialog.Image(g, content, "QuestDispatch", IpadUi.QuestSendButton);
+            QuestDialog.Image(g, content, "QuestLater", IpadUi.QuestLaterButton);
+        }
+        else QuestDialog.Image(g, content, "QuestConfirm", IpadUi.QuestOkButton);
+        workPrompt?.Draw(g, hud, content);
+    }
+
+    private void DrawBranRewards(Graphics g, StoryQuest text)
+    {
+        int Read(string key) => int.TryParse(text.Rules.GetValueOrDefault(key), out int n) ? n : 0;
+        int xp = Read("rew_exp"), shells = Read("rew_potato"), value = Read("rew_buildvalue");
+        bool hasShells = shells is > 0 and <= 1000;
+        int count = (xp > 0 ? 1 : 0) + (hasShells ? 1 : 0) + (value > 0 ? 1 : 0);
+        int x = count == 3 ? 355 : count == 2 ? 415 : 475;
+        void Reward(string id, int amount)
+        {
+            QuestDialog.Image(g, content, id, new(x, 110));
+            QuestDialog.Number(g, content, new(x + 20, 100), amount);
+            x += 120;
+        }
+        if (xp > 0) Reward("QuestXp", xp);
+        if (hasShells) Reward("QuestShell", shells);
+        if (value <= 0) return;
+        if (constructionStar == null)
+        {
+            using var table = JsonDocument.Parse(content.Data("IslandMedalFrames"));
+            var f = table.RootElement.GetProperty("star");
+            constructionStar = new(f[0].GetInt32(),f[1].GetInt32(),f[2].GetInt32(),f[3].GetInt32());
+        }
+        var star = constructionStar.Value;
+        g.DrawImage(content.Picture("IslandMedalAtlas"), new Rect(x-star.Width/2,658-star.Height/2,star.Width,star.Height), star);
+        QuestDialog.Number(g, content, new(x+20,100), value);
+    }
+
+    private void WorkConfirm()
+    {
+        int id = branQuest;
+        if (game.State.ReturnedDispatchQuest == id) game.ClaimBranWork(id);
+        else if (game.CurrentQuest is { Kind: "work" } job && job.Id == id && game.State.DispatchReady == 0 &&
+            !game.StartBranWork(id, Now()))
+        {
+            promptAction = WorkPrompt.NeedWorkers;
+            workPrompt = game.State.Potatoes < 5 ? ResidentMessageBox.Confirm(WorkString("NOT_ENOUGH_MOLE_MESSAGE")) :
+                ResidentMessageBox.Notice(WorkString("MOLE_SHORTAGE_HINT"));
+            return;
+        }
+        playUi(37);
+        branQuest = 0;
+    }
+
+    private void OfferWorkSpeed()
+    {
+        int price = game.BranWorkShells(Now());
+        if (price <= 0) return;
+        confirmedWorkDeadline = game.State.DispatchReady;
+        bool enough = game.State.Potatoes >= price;
+        promptAction = enough ? WorkPrompt.Speed : WorkPrompt.NeedShells;
+        workPrompt = ResidentMessageBox.Confirm(WorkString(enough ? "USE_VIPGOLD_CONTENT" : "NO_VIPGOLD_CONTENT")
+            .Replace("%d", price.ToString(CultureInfo.InvariantCulture)));
+        playUi(37);
+    }
+
+    private void AnswerWorkPrompt(bool? answer)
+    {
+        if (answer == null) return;
+        workPrompt = null;
+        if (answer == false) return;
+        if (promptAction == WorkPrompt.Speed)
+        {
+            game.HurryBranWork(branQuest, confirmedWorkDeadline, Now());
+            UpdateBranQuest();
+        }
+        else
+        {
+            branQuest = 0;
+            OpenApartment();
+            if (promptAction == WorkPrompt.NeedShells) OfferApartmentExchange();
+        }
+    }
+
+    private bool OfferingDispatch => game.CurrentQuest?.Kind == "work" && game.State.DispatchQuest != branQuest &&
+        game.State.ReturnedDispatchQuest != branQuest;
+
+    private void AddDispatchControls(Action<Rect, string, Action> add)
+    {
+        if (AddPromptControls(workPrompt, AnswerWorkPrompt, add)) return;
+        if (game.State.DispatchQuest == branQuest) add(WorkQuick, "召回", OfferWorkSpeed);
+        if (OfferingDispatch)
+        {
+            add(QuestDialog.Send, "派遣", WorkConfirm);
+            add(QuestDialog.Later, "稍后", () => branQuest = 0);
+        }
+        else add(QuestDialog.Ok, "确定", WorkConfirm);
+    }
+
+    internal bool BranKey(KeyCode key)
+    {
+        if (!InBranQuest) return false;
+        if (workPrompt != null) AnswerWorkPrompt(workPrompt.Key(key));
+        else if (key is KeyCode.Back or KeyCode.Escape) branQuest = 0;
+        else if (key is KeyCode.Return or KeyCode.Space) WorkConfirm();
+        return true;
+    }
+}

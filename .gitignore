@@ -1,0 +1,15 @@
+.vs/
+.venv/
+**/__pycache__/
+*.pyc
+**/bin/
+**/obj/
+artifacts/
+outputs/
+releases/
+platforms/MoleWorld.Web/wwwroot/
+platforms/MoleWorld.OpenHarmony/Harmony/.hvigor/
+platforms/MoleWorld.OpenHarmony/Harmony/oh_modules/
+platforms/MoleWorld.OpenHarmony/Harmony/**/build/
+platforms/MoleWorld.Web/package/
+*.user

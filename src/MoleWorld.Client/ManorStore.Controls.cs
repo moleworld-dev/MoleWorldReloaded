@@ -1,0 +1,246 @@
+using MoleWorld.Client.Residents;
+using MoleWorld.Simulation;
+using WindEngine;
+using WindEngine.UI;
+
+namespace MoleWorld.Client;
+
+internal sealed partial class ManorStore
+{
+    // Artwork comes from the retail atlases. The input router owns button capture and activation.
+    private sealed class StoreButton : UiButtonNode
+    {
+        internal Action<Graphics, Rect>? Paint;
+        protected override void DrawSelf(Graphics g) => Paint?.Invoke(g, GetAbsoluteBounds().ToRect());
+        protected override bool OnPointerEvent(UiInputRouter router, UiPointerEvent e) =>
+            e.Button != UiPointerButton.Secondary && base.OnPointerEvent(router, e);
+    }
+
+    private readonly UiPanelNode controls = new() { Layout = UiLayoutSpec.Fill() };
+    private sealed class StoreShelf : UiScrollViewNode
+    {
+        protected override void OnDescendantFocused(UiInputRouter router, UiNode node)
+        {
+            if (router.FocusVisible) base.OnDescendantFocused(router, node);
+        }
+    }
+
+    private readonly StoreShelf shelf = new()
+    {
+        Layout = UiLayoutSpec.Absolute(Table.X, Table.Y, Table.Width, Table.Height),
+        InertiaEnabled = false, BounceEnabled = false, WheelScrollAmount = 120
+    };
+    private readonly UiModalLayerNode modal = new() { DrawScrim = false, DismissOnBack = false, DismissOnCancel = false };
+    private UiRootHandle storeRoot = null!;
+    private ManorHud storeHud = null!;
+    private DateTimeOffset frameTime;
+    private Rect viewport = new(0, 0, ManorApp.Width, ManorApp.Height);
+    private Rect safeViewport;
+    private Func<Rect, Rect> constrainViewport = null!;
+    private int ToolbarRight => safeViewport.X + safeViewport.Width - ManorApp.Width;
+    private int ToolbarTop => safeViewport.Y - viewport.Y;
+    private Func<Rect> currentViewport = null!;
+    private int Columns => 2 + Math.Max(0, safeViewport.Width - ManorApp.Width) / 215;
+    private int ShelfGrowth => (Columns - 2) * 215;
+    private int SpareWidth => safeViewport.Width - ManorApp.Width - ShelfGrowth;
+    private int DetailsX => safeViewport.X + SpareWidth / 4;
+    private int ShelfX => DetailsX + SpareWidth / 2;
+    private Rect ShelfArea => new(Table.X + ShelfX, Table.Y, Table.Width + ShelfGrowth, Table.Height);
+    private ResidentMessageBox? activePrompt;
+    private Func<bool>? pendingActivation;
+    private int? activeTouch;
+    private readonly List<StoreButton> choices = [];
+    internal bool HasActivation => pendingActivation != null;
+
+    internal void AttachControls(UiManager ui, ManorHud hud, Func<bool> visible, Func<Rect> getViewport, Func<Rect, Rect> constrainViewport)
+    {
+        storeHud = hud;
+        shelf.AccessibleName = assets.Text("商品货架");
+        currentViewport = getViewport;
+        this.constrainViewport = constrainViewport;
+        var panel = new UiPanelNode();
+        panel.AddChild(controls);
+        panel.AddChild(modal);
+        var root = new UiRoot(panel) { AutoUpdateViewportFromScreen = false, BlocksPointerInput = true };
+        // WindEngine continues routing a captured touch even when the root stops accepting new pointers.
+        root.BindHost(null, visible, null, () => activeTouch == null);
+        storeRoot = ui.AddRoot(root);
+        root.UpdateViewport(ManorApp.Width, ManorApp.Height);
+    }
+
+    internal void DisposeControls() => storeRoot?.Dispose();
+    internal void ResetPointer() { activeTouch = null; pendingActivation = null; }
+
+    internal void LayoutStore(FarmGame game)
+    {
+        var next = currentViewport();
+        if (next == viewport && constrainViewport(next) == safeViewport) return;
+        int firstIndex = Scroll / RowHeight * Columns;
+        int rowOffset = Scroll % RowHeight;
+        BuildControls(game);
+        shelf.SetScrollOffset(0, firstIndex / Columns * RowHeight + rowOffset);
+    }
+
+    private StoreButton AddButton(UiNode parent, string name, Rect area, Func<bool> action)
+    {
+        // The original grid uses directional keys to select and Enter to buy.
+        if (parent == controls)
+            area = area with { X = area.X - viewport.X, Y = area.Y - viewport.Y };
+        var button = new StoreButton
+        {
+            Layout = UiLayoutSpec.Absolute(area.X, area.Y, area.Width, area.Height),
+            AccessibleName = assets.Text(name), Focusable = false, Activated = _ => pendingActivation = action
+        };
+        parent.AddChild(button);
+        return button;
+    }
+
+    private void BuildControls(FarmGame game)
+    {
+        viewport = currentViewport();
+        safeViewport = constrainViewport(viewport);
+        controls.ClearChildren();
+        shelf.ClearChildren();
+        choices.Clear();
+        pendingActivation = null;
+        int right = ToolbarRight;
+        int top = ToolbarTop;
+        AddButton(controls, "返回", new(913 + right, 25 + top, 111, 166), () => Back(game));
+        AddButton(controls, "主菜单", new(234 + safeViewport.X, top, 116, 90), () => { Destination = Exit.Menu; return true; });
+        AddButton(controls, "布置", new(665 + right, 80 + top, 72, 110), () => { Destination = Exit.Edit; return true; });
+        AddButton(controls, "贝壳兑换", new(747 + right, 80 + top, 73, 110), () => { SetGroup(game, 4); return false; });
+        AddButton(controls, "拍照", new(828 + right, 80 + top, 75, 110), () => { PhotoRequested = true; return false; });
+        if (Menu)
+        {
+            for (int i = 0; i < Groups.Length; i++)
+            {
+                int category = Groups[i];
+                var center = Center(i, group == 0);
+                int half = group == 0 ? 94 : BoardSize / 2;
+                var button = AddButton(controls, art!.Names[category], new((int)center.X - half, (int)center.Y - 117, half * 2, 266),
+                    () => OpenCategory(game, category));
+                choices.Add(button);
+            }
+            if (group == 0 && recommendations.Length > 0)
+                AddButton(controls, "购买推荐商品", new(425, 672, 175, 63), () =>
+                {
+                    SetGroup(game, 3);
+                    Focus(featured);
+                    return Choose(game, now());
+                });
+        }
+        else
+        {
+            if (group is 6 or Seeds)
+                AddButton(controls, "农场园艺", new(465 + DetailsX, 122, 140, 51), () => { SetGroup(game, group == Seeds ? 6 : Seeds); return false; });
+            if (group != Inventory)
+                AddButton(controls, "查看仓库", new(338 + DetailsX, 122, 120, 51), () => { SetGroup(game, Inventory); return false; });
+            AddButton(controls, group == Inventory ? "取出并摆放" : "购买", Buy with { X = Buy.X + DetailsX }, () => Choose(game, now()));
+            controls.AddChild(shelf);
+            var areaOnScreen = ShelfArea;
+            shelf.Layout = UiLayoutSpec.Absolute(areaOnScreen.X - viewport.X, areaOnScreen.Y - viewport.Y, areaOnScreen.Width, areaOnScreen.Height);
+            int rows = (items.Length + Columns - 1) / Columns;
+            var grid = shelf.Add(new UiPanelNode { Layout = UiLayoutSpec.Absolute(0, 0, areaOnScreen.Width, rows * RowHeight) });
+            for (int i = 0; i < items.Length; i++)
+            {
+                int index = i;
+                var area = new Rect(8 + index % Columns * 215, 8 + index / Columns * RowHeight, 207, 207);
+                var button = AddButton(grid, items[index].Name, area, () => { focused = index; feedback = ""; return false; });
+                button.Activated = context =>
+                {
+                    bool buy = context.InputRouter.FocusVisible;
+                    pendingActivation = () =>
+                    {
+                        storeRoot.InputRouter.SetFocus(button, false);
+                        focused = index;
+                        feedback = "";
+                        return buy && Choose(game, now());
+                    };
+                };
+                button.Paint = (g, bounds) => DrawCard(g, storeHud, game, frameTime, index, bounds);
+                choices.Add(button);
+            }
+        }
+        BindChoices();
+        SyncPrompt(game);
+        storeRoot.Root.UpdateViewport(viewport.X, viewport.Y, viewport.Width, viewport.Height);
+        shelf.SetScrollOffset(0, 0);
+        storeRoot.SetFocused();
+        if (!modal.HasModal && choices.Count > 0) storeRoot.InputRouter.SetFocus(choices[Menu ? menuFocus : focused], false);
+    }
+
+    private void BindChoices()
+    {
+        int stride = Menu ? 3 : Columns;
+        StoreButton At(int i) => choices[Math.Clamp(i, 0, choices.Count - 1)];
+        for (int i = 0; i < choices.Count; i++)
+        {
+            int index = i;
+            var button = choices[i];
+            button.Focusable = true;
+            button.Navigation.TabIndex = i;
+            button.Navigation.Up = At(i - stride);
+            button.Navigation.Down = At(i + stride);
+            button.Navigation.Left = At(i - 1);
+            button.Navigation.Right = At(i + 1);
+            button.FocusChanged += (_, selected) =>
+            {
+                if (!selected || !storeRoot.InputRouter.FocusVisible) return;
+                if (Menu) { menuFocus = index; keyboardMenu = storeRoot.InputRouter.FocusVisible; }
+                else { focused = index; feedback = ""; }
+            };
+            if (!Menu)
+                button.CommandRequested = (_, command) =>
+                {
+                    if (command is not (UiCommand.PageUp or UiCommand.PageDown)) return false;
+                    Focus(Math.Clamp(index + (command == UiCommand.PageUp ? -2 : 2) * Columns, 0, choices.Count - 1));
+                    return true;
+                };
+        }
+    }
+
+    internal void SyncPrompt(FarmGame game)
+    {
+        if (activePrompt == purchaseDialog) return;
+        if (modal.HasModal) modal.PopTopModal(storeRoot.InputRouter);
+        activePrompt = purchaseDialog;
+        if (activePrompt != null)
+        {
+            var dialog = new UiDialogNode { Layout = UiLayoutSpec.Center(ManorApp.Width, ManorApp.Height), DragEnabled = false };
+            var yes = AddButton(dialog, "确定", activePrompt.ConfirmBounds, () => ResolvePurchase(!activePrompt!.IsNotice, game, now()));
+            yes.Focusable = true;
+            dialog.DefaultFocus = yes;
+            if (!activePrompt.IsNotice)
+            {
+                var no = AddButton(dialog, "取消", activePrompt.CancelBounds, () => ResolvePurchase(false, game, now()));
+                no.Focusable = true;
+                yes.Navigation.Right = no;
+                no.Navigation.Left = yes;
+            }
+            dialog.CancelRequested = dialog.BackRequested = _ => pendingActivation = () => ResolvePurchase(false, game, now());
+            modal.PushModal(storeRoot.InputRouter, dialog);
+        }
+        storeRoot.Root.UpdateViewport(viewport.X, viewport.Y, viewport.Width, viewport.Height);
+    }
+
+    internal void ObservePointer(InputEvent input)
+    {
+        if (input.Kind == InputEventKind.Touch)
+        {
+            var touch = input.TouchState;
+            if (touch.State == InputTouchState.Pressed) activeTouch ??= touch.Id;
+            if (touch.State == InputTouchState.Invalid || touch.Id == activeTouch && touch.State == InputTouchState.Released)
+                activeTouch = null;
+        }
+    }
+
+    internal bool RunActivation(FarmGame game)
+    {
+        var action = pendingActivation;
+        pendingActivation = null;
+        if (action == null) return false;
+        bool close = action();
+        SyncPrompt(game);
+        return close;
+    }
+}

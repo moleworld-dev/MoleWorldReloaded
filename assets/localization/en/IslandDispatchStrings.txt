@@ -1,0 +1,12 @@
+[MISSION_COMPLETE]
+Mission Complete!
+[TIME_LEFT]
+%d h %d min %d sec left
+[USE_VIPGOLD_CONTENT]
+Would you like to use %d Supershell to speed up the working Mole?
+[NOT_ENOUGH_MOLE_MESSAGE]
+You don't have enough Mole to finish the quest. Use Supershell to get more Moles to help you.
+[MOLE_SHORTAGE_HINT]
+All Moles are working now, go to Mole Flat to hire more Moles!
+[NO_VIPGOLD_CONTENT]
+Would you like to get more Supershell?

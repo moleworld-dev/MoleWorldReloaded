@@ -1,0 +1,12 @@
+[SUPER_SHELL_TREE_HINT]
+Ask your friends to pour water on you. Growing up is good enough for the trees to produce shells!
+[GROWTH_VALUE]
+Popularity(%d/%d)
+[GROWTH_VALUE_NOT_ENOUGH]
+Shell trees haven't been given enough growth. Invite your friends to water your shell trees!
+[MATURE_COUNT_DOWN]
+Countdown maturity: %d hours %d minutes %d seconds
+[TIME_LEFT]
+%d h %d min %d sec left
+[SUPER_SHELL_TREE_EXPIRE]
+Little Moores, I'm sorry that the shell tree you bought has expired. If you need it, you can go to the store and buy another one!

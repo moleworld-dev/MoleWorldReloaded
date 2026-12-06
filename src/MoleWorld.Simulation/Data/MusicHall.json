@@ -1,0 +1,34 @@
+[
+  {
+    "id": 1,
+    "name": "祥和的庄园",
+    "level": 17,
+    "coins": 0,
+    "shells": 10,
+    "asset": "ManorTheme"
+  },
+  {
+    "id": 2,
+    "name": "玩伴的悄悄话",
+    "level": 17,
+    "coins": 10000,
+    "shells": 0,
+    "asset": "MusicHall_BGM_002"
+  },
+  {
+    "id": 3,
+    "name": "东方来客",
+    "level": 17,
+    "coins": 10000,
+    "shells": 0,
+    "asset": "MusicHall_BGM_004"
+  },
+  {
+    "id": 4,
+    "name": "繁花盛开",
+    "level": 17,
+    "coins": 10000,
+    "shells": 0,
+    "asset": "MusicHall_BGM_005"
+  }
+]

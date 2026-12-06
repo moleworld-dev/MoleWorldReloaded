@@ -1,0 +1,16 @@
+[TIME_LEFT]
+剩余%d小时%d分%d秒
+[WATER_TOWER_COUNT_DOWN_HINT]
+产出倒计时：%d小时%d分%d秒
+[WATER_YIELD]
+水量(%d/%d)
+[WATER_YIELD_NOT_ENOUGH]
+%@还没有获得足够的水量，快邀请好友给你的%@浇水吧！
+[WATER_TOWER_EXPIRE]
+水塔活动已过时效了哦~
+[DISCARD_FIRST_CHARGE_GIFTS]
+小摩尔，确定丢弃礼包中剩余的礼物吗？
+[name]
+乐乐水塔
+[description]
+购买我就能参与活动——“水落石出”啦！注：需充值解锁！

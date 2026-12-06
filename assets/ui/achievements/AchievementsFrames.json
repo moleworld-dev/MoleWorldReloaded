@@ -1,0 +1,449 @@
+{
+  "reward": "奖励:",
+  "frames": {
+    "achievementBackCenter": [
+      1,
+      1,
+      942,
+      477
+    ],
+    "achievement_item": [
+      945,
+      1,
+      822,
+      150
+    ],
+    "ublockAchievementBack": [
+      1,
+      480,
+      822,
+      150
+    ],
+    "achievement_badge_8": [
+      825,
+      480,
+      128,
+      128
+    ],
+    "achievement_badge_7": [
+      955,
+      480,
+      127,
+      127
+    ],
+    "achievement_badge_9": [
+      1084,
+      480,
+      127,
+      127
+    ],
+    "achievement_badge_42": [
+      1213,
+      480,
+      120,
+      120
+    ],
+    "achievement_badge_43": [
+      1335,
+      480,
+      120,
+      120
+    ],
+    "achievement_badge_44": [
+      1457,
+      480,
+      120,
+      120
+    ],
+    "achievement_badge_45": [
+      1579,
+      480,
+      120,
+      120
+    ],
+    "achievement_badge_46": [
+      1701,
+      480,
+      120,
+      120
+    ],
+    "achievement_badge_47": [
+      1823,
+      480,
+      120,
+      120
+    ],
+    "achievement_badge_48": [
+      1,
+      632,
+      120,
+      120
+    ],
+    "achievement_badge_49": [
+      123,
+      632,
+      120,
+      120
+    ],
+    "achievement_badge_50": [
+      245,
+      632,
+      120,
+      120
+    ],
+    "achievement_badge_51": [
+      367,
+      632,
+      120,
+      120
+    ],
+    "achievement_badge_52": [
+      489,
+      632,
+      120,
+      120
+    ],
+    "achievement_badge_53": [
+      611,
+      632,
+      120,
+      120
+    ],
+    "achievement_badge_54": [
+      733,
+      632,
+      120,
+      120
+    ],
+    "achievement_badge_55": [
+      855,
+      632,
+      120,
+      120
+    ],
+    "achievement_badge_56": [
+      977,
+      632,
+      120,
+      120
+    ],
+    "achievement_badge_61": [
+      1099,
+      632,
+      120,
+      120
+    ],
+    "achievement_badge_62": [
+      1221,
+      632,
+      120,
+      120
+    ],
+    "achievement_badge_13": [
+      1343,
+      632,
+      108,
+      118
+    ],
+    "achievement_badge_14": [
+      1453,
+      632,
+      108,
+      118
+    ],
+    "achievementBackTop": [
+      1,
+      754,
+      942,
+      115
+    ],
+    "achievement_badge_unlocked": [
+      945,
+      754,
+      115,
+      115
+    ],
+    "achievement_badge_1": [
+      1062,
+      754,
+      114,
+      114
+    ],
+    "achievement_badge_2": [
+      1178,
+      754,
+      114,
+      114
+    ],
+    "achievement_badge_3": [
+      1294,
+      754,
+      114,
+      114
+    ],
+    "achievement_badge_41": [
+      1410,
+      754,
+      123,
+      113
+    ],
+    "achievement_badge_10": [
+      1535,
+      754,
+      114,
+      112
+    ],
+    "achievement_badge_12": [
+      1651,
+      754,
+      114,
+      112
+    ],
+    "achievement_badge_15": [
+      1767,
+      754,
+      114,
+      112
+    ],
+    "achievement_badge_16": [
+      1883,
+      754,
+      114,
+      112
+    ],
+    "achievement_badge_17": [
+      1,
+      871,
+      114,
+      112
+    ],
+    "achievement_badge_18": [
+      117,
+      871,
+      114,
+      112
+    ],
+    "achievement_badge_19": [
+      233,
+      871,
+      114,
+      112
+    ],
+    "achievement_badge_23": [
+      349,
+      871,
+      114,
+      112
+    ],
+    "achievement_badge_24": [
+      465,
+      871,
+      114,
+      112
+    ],
+    "achievement_badge_25": [
+      581,
+      871,
+      114,
+      112
+    ],
+    "achievement_badge_26": [
+      697,
+      871,
+      114,
+      112
+    ],
+    "achievement_badge_27": [
+      813,
+      871,
+      114,
+      112
+    ],
+    "achievement_badge_28": [
+      929,
+      871,
+      114,
+      112
+    ],
+    "achievement_badge_29": [
+      1045,
+      871,
+      114,
+      112
+    ],
+    "achievement_badge_30": [
+      1161,
+      871,
+      114,
+      112
+    ],
+    "achievement_badge_31": [
+      1277,
+      871,
+      118,
+      112
+    ],
+    "achievement_badge_32": [
+      1397,
+      871,
+      118,
+      112
+    ],
+    "achievement_badge_33": [
+      1517,
+      871,
+      118,
+      112
+    ],
+    "achievement_badge_34": [
+      1637,
+      871,
+      118,
+      112
+    ],
+    "achievement_badge_35": [
+      1757,
+      871,
+      118,
+      112
+    ],
+    "achievement_badge_36": [
+      1877,
+      871,
+      118,
+      112
+    ],
+    "achievement_badge_37": [
+      1,
+      985,
+      118,
+      112
+    ],
+    "achievement_badge_38": [
+      121,
+      985,
+      118,
+      112
+    ],
+    "achievement_badge_39": [
+      241,
+      985,
+      118,
+      112
+    ],
+    "achievement_badge_40": [
+      361,
+      985,
+      118,
+      112
+    ],
+    "achievement_badge_11": [
+      481,
+      985,
+      114,
+      111
+    ],
+    "achievement_badge_20": [
+      597,
+      985,
+      114,
+      111
+    ],
+    "achievement_badge_21": [
+      713,
+      985,
+      114,
+      111
+    ],
+    "achievement_badge_22": [
+      829,
+      985,
+      114,
+      111
+    ],
+    "achievement_badge_4": [
+      945,
+      985,
+      123,
+      109
+    ],
+    "achievement_badge_5": [
+      1070,
+      985,
+      109,
+      109
+    ],
+    "achievement_badge_6": [
+      1181,
+      985,
+      109,
+      109
+    ],
+    "achievement_badge_57": [
+      1292,
+      985,
+      121,
+      108
+    ],
+    "achievement_badge_58": [
+      1415,
+      985,
+      121,
+      108
+    ],
+    "achievement_badge_59": [
+      1538,
+      985,
+      121,
+      108
+    ],
+    "achievement_badge_60": [
+      1661,
+      985,
+      121,
+      108
+    ],
+    "achievementShowBoard": [
+      1784,
+      985,
+      205,
+      100
+    ],
+    "achievementBackButtom": [
+      1,
+      1099,
+      942,
+      87
+    ],
+    "title_budge": [
+      945,
+      1099,
+      228,
+      51
+    ],
+    "vipgold": [
+      1175,
+      1099,
+      40,
+      24
+    ],
+    "gold": [
+      1217,
+      1099,
+      32,
+      23
+    ],
+    "xp": [
+      1251,
+      1099,
+      42,
+      23
+    ],
+    "newMedalTitle": [
+      1295,
+      1099,
+      100,
+      22
+    ]
+  }
+}

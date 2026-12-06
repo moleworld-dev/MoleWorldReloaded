@@ -1,0 +1,1018 @@
+[
+  {
+    "id": 1,
+    "type": 1,
+    "name": "新手毕业",
+    "description": "玩家等级达到10级。",
+    "experience": 500,
+    "gold": 1000,
+    "shells": 1,
+    "threshold": 10,
+    "items": []
+  },
+  {
+    "id": 2,
+    "type": 1,
+    "name": "再接再厉",
+    "description": "玩家等级达到20级。",
+    "experience": 1000,
+    "gold": 2000,
+    "shells": 1,
+    "threshold": 20,
+    "items": []
+  },
+  {
+    "id": 3,
+    "type": 1,
+    "name": "管理达人",
+    "description": "玩家等级达到30级。",
+    "experience": 2000,
+    "gold": 4000,
+    "shells": 2,
+    "threshold": 30,
+    "items": []
+  },
+  {
+    "id": 4,
+    "type": 128,
+    "name": "园艺家",
+    "description": "加速10片土地的作物成长。",
+    "experience": 1000,
+    "gold": 2000,
+    "shells": 1,
+    "threshold": 0,
+    "items": [
+      [
+        1,
+        10
+      ]
+    ]
+  },
+  {
+    "id": 5,
+    "type": 128,
+    "name": "花艺师",
+    "description": "加速10片花圃的作物成长。",
+    "experience": 1000,
+    "gold": 2000,
+    "shells": 1,
+    "threshold": 0,
+    "items": [
+      [
+        2,
+        10
+      ]
+    ]
+  },
+  {
+    "id": 6,
+    "type": 128,
+    "name": "建筑师",
+    "description": "加速10栋建筑的建造速度。",
+    "experience": 1000,
+    "gold": 2000,
+    "shells": 1,
+    "threshold": 0,
+    "items": [
+      [
+        3,
+        10
+      ]
+    ]
+  },
+  {
+    "id": 7,
+    "type": 8,
+    "name": "助人为乐",
+    "description": "完成50个主线任务。",
+    "experience": 500,
+    "gold": 1000,
+    "shells": 1,
+    "threshold": 50,
+    "items": []
+  },
+  {
+    "id": 8,
+    "type": 8,
+    "name": "不辞辛劳",
+    "description": "完成100个主线任务。",
+    "experience": 1000,
+    "gold": 1500,
+    "shells": 1,
+    "threshold": 100,
+    "items": []
+  },
+  {
+    "id": 9,
+    "type": 8,
+    "name": "劳动核心",
+    "description": "完成200个主线任务。",
+    "experience": 1500,
+    "gold": 2500,
+    "shells": 2,
+    "threshold": 200,
+    "items": []
+  },
+  {
+    "id": 10,
+    "type": 32,
+    "name": "衷心感谢",
+    "description": "连续30天每天都登陆游戏并上传数据。",
+    "experience": 500,
+    "gold": 1000,
+    "shells": 1,
+    "threshold": 30,
+    "items": []
+  },
+  {
+    "id": 11,
+    "type": 512,
+    "name": "超级水果",
+    "description": "收获100片蓝莓。",
+    "experience": 1000,
+    "gold": 2000,
+    "shells": 1,
+    "threshold": 0,
+    "items": [
+      [
+        3013,
+        100
+      ]
+    ]
+  },
+  {
+    "id": 12,
+    "type": 512,
+    "name": "金光绚烂",
+    "description": "收获300片油菜花。",
+    "experience": 1000,
+    "gold": 2000,
+    "shells": 1,
+    "threshold": 0,
+    "items": [
+      [
+        3027,
+        300
+      ]
+    ]
+  },
+  {
+    "id": 13,
+    "type": 2,
+    "name": "大富豪",
+    "description": "玩家目前持有的摩尔豆达到100000。",
+    "experience": 500,
+    "gold": 1000,
+    "shells": 1,
+    "threshold": 100000,
+    "items": []
+  },
+  {
+    "id": 14,
+    "type": 2,
+    "name": "家财万贯",
+    "description": "玩家目前持有的摩尔豆达到500000。",
+    "experience": 2000,
+    "gold": 4000,
+    "shells": 2,
+    "threshold": 500000,
+    "items": []
+  },
+  {
+    "id": 15,
+    "type": 4,
+    "name": "地主",
+    "description": "庄园面积扩大4次。",
+    "experience": 1000,
+    "gold": 2000,
+    "shells": 1,
+    "threshold": 4,
+    "items": []
+  },
+  {
+    "id": 16,
+    "type": 4,
+    "name": "领主",
+    "description": "庄园面积扩大到最大。",
+    "experience": 3000,
+    "gold": 5000,
+    "shells": 3,
+    "threshold": 6,
+    "items": []
+  },
+  {
+    "id": 17,
+    "type": 64,
+    "name": "旅行家",
+    "description": "购买一辆旅行车，一辆小巴士，一辆房车。",
+    "experience": 2000,
+    "gold": 4000,
+    "shells": 2,
+    "threshold": 0,
+    "items": [
+      [
+        14120,
+        1
+      ],
+      [
+        14117,
+        1
+      ],
+      [
+        14212,
+        1
+      ]
+    ]
+  },
+  {
+    "id": 18,
+    "type": 64,
+    "name": "劳逸结合",
+    "description": "购买围棋棋盘，翘翘板，秋千，玩牌摩尔和捉迷藏摩尔。",
+    "experience": 3000,
+    "gold": 5000,
+    "shells": 3,
+    "threshold": 0,
+    "items": [
+      [
+        14051,
+        1
+      ],
+      [
+        14129,
+        1
+      ],
+      [
+        14141,
+        1
+      ],
+      [
+        14216,
+        1
+      ],
+      [
+        14217,
+        1
+      ]
+    ]
+  },
+  {
+    "id": 19,
+    "type": 64,
+    "name": "动物爱好者",
+    "description": "收集所有类型的动物。",
+    "experience": 3000,
+    "gold": 5000,
+    "shells": 3,
+    "threshold": 0,
+    "items": [
+      [
+        10001,
+        1
+      ],
+      [
+        10002,
+        1
+      ],
+      [
+        10003,
+        1
+      ],
+      [
+        10004,
+        1
+      ],
+      [
+        10005,
+        1
+      ],
+      [
+        10006,
+        1
+      ]
+    ]
+  },
+  {
+    "id": 20,
+    "type": 16,
+    "name": "超感动",
+    "description": "累计游戏在线时间超过100小时。",
+    "experience": 500,
+    "gold": 1000,
+    "shells": 1,
+    "threshold": 100,
+    "items": []
+  },
+  {
+    "id": 21,
+    "type": 512,
+    "name": "消暑解渴",
+    "description": "收获600片西瓜。",
+    "experience": 1000,
+    "gold": 2000,
+    "shells": 1,
+    "threshold": 0,
+    "items": [
+      [
+        3019,
+        600
+      ]
+    ]
+  },
+  {
+    "id": 22,
+    "type": 512,
+    "name": "紫色宝玉",
+    "description": "收获400片葡萄。",
+    "experience": 1000,
+    "gold": 2000,
+    "shells": 1,
+    "threshold": 0,
+    "items": [
+      [
+        3017,
+        400
+      ]
+    ]
+  },
+  {
+    "id": 23,
+    "type": 512,
+    "name": "百年好合",
+    "description": "收获50片白百合。",
+    "experience": 5000,
+    "gold": 7000,
+    "shells": 10,
+    "threshold": 0,
+    "items": [
+      [
+        3101,
+        50
+      ]
+    ]
+  },
+  {
+    "id": 24,
+    "type": 512,
+    "name": "蓝色妖姬",
+    "description": "收获50片蓝玫瑰。",
+    "experience": 5000,
+    "gold": 7000,
+    "shells": 10,
+    "threshold": 0,
+    "items": [
+      [
+        3110,
+        50
+      ]
+    ]
+  },
+  {
+    "id": 25,
+    "type": 512,
+    "name": "友谊之花",
+    "description": "收获50片黄郁金香。",
+    "experience": 5000,
+    "gold": 7000,
+    "shells": 10,
+    "threshold": 0,
+    "items": [
+      [
+        3104,
+        50
+      ]
+    ]
+  },
+  {
+    "id": 26,
+    "type": 512,
+    "name": "亮丽之花",
+    "description": "收获50片粉康乃馨。",
+    "experience": 1500,
+    "gold": 2500,
+    "shells": 2,
+    "threshold": 0,
+    "items": [
+      [
+        3108,
+        50
+      ]
+    ]
+  },
+  {
+    "id": 27,
+    "type": 256,
+    "name": "花艺达人",
+    "description": "摆放任意18种花艺作品。",
+    "experience": 3000,
+    "gold": 5000,
+    "shells": 3,
+    "threshold": 18,
+    "items": []
+  },
+  {
+    "id": 28,
+    "type": 64,
+    "name": "沙滩必备",
+    "description": "购买一个吊床，一块冲浪板，两种沙滩椅，两种沙滩遮阳伞。",
+    "experience": 500,
+    "gold": 1000,
+    "shells": 1,
+    "threshold": 0,
+    "items": [
+      [
+        14221,
+        1
+      ],
+      [
+        14220,
+        1
+      ],
+      [
+        14225,
+        1
+      ],
+      [
+        14226,
+        1
+      ],
+      [
+        14227,
+        1
+      ],
+      [
+        14228,
+        1
+      ]
+    ]
+  },
+  {
+    "id": 29,
+    "type": 64,
+    "name": "热情沙滩",
+    "description": "购买一个自由女神沙雕，一个斯芬克斯沙雕，一个草裙舞摩尔，一个美人鱼摩尔。",
+    "experience": 5000,
+    "gold": 7000,
+    "shells": 10,
+    "threshold": 0,
+    "items": [
+      [
+        14224,
+        1
+      ],
+      [
+        14507,
+        1
+      ],
+      [
+        14504,
+        1
+      ],
+      [
+        14506,
+        1
+      ]
+    ]
+  },
+  {
+    "id": 30,
+    "type": 64,
+    "name": "最爱BBQ",
+    "description": "购买两个烤肉，两个烤鱼，两个烤鸡。",
+    "experience": 1500,
+    "gold": 2500,
+    "shells": 2,
+    "threshold": 0,
+    "items": [
+      [
+        14203,
+        2
+      ],
+      [
+        14204,
+        2
+      ],
+      [
+        14223,
+        2
+      ]
+    ]
+  },
+  {
+    "id": 31,
+    "type": 512,
+    "name": "舞蹈中心",
+    "description": "制作出30个跳舞糖",
+    "experience": 1500,
+    "gold": 2500,
+    "shells": 2,
+    "threshold": 0,
+    "items": [
+      [
+        1202,
+        30
+      ]
+    ]
+  },
+  {
+    "id": 32,
+    "type": 512,
+    "name": "雕塑家",
+    "description": "制作出30个雕像糖",
+    "experience": 3000,
+    "gold": 5000,
+    "shells": 3,
+    "threshold": 0,
+    "items": [
+      [
+        1203,
+        30
+      ]
+    ]
+  },
+  {
+    "id": 33,
+    "type": 512,
+    "name": "谁最害羞？",
+    "description": "制作出30个害羞糖",
+    "experience": 1500,
+    "gold": 2500,
+    "shells": 2,
+    "threshold": 0,
+    "items": [
+      [
+        1206,
+        30
+      ]
+    ]
+  },
+  {
+    "id": 34,
+    "type": 512,
+    "name": "欢呼之声",
+    "description": "制作出30个欢呼糖",
+    "experience": 1500,
+    "gold": 2500,
+    "shells": 2,
+    "threshold": 0,
+    "items": [
+      [
+        1205,
+        30
+      ]
+    ]
+  },
+  {
+    "id": 35,
+    "type": 512,
+    "name": "天生快乐",
+    "description": "制作出30个傻乐糖",
+    "experience": 1500,
+    "gold": 2500,
+    "shells": 2,
+    "threshold": 0,
+    "items": [
+      [
+        1204,
+        30
+      ]
+    ]
+  },
+  {
+    "id": 36,
+    "type": 512,
+    "name": "红鼻子企鹅",
+    "description": "制作出30个企鹅糖",
+    "experience": 3000,
+    "gold": 5000,
+    "shells": 3,
+    "threshold": 0,
+    "items": [
+      [
+        1201,
+        30
+      ]
+    ]
+  },
+  {
+    "id": 37,
+    "type": 64,
+    "name": "这里是南极吗？",
+    "description": "地图上同时有20个摩尔变成企鹅",
+    "experience": 500,
+    "gold": 1000,
+    "shells": 1,
+    "threshold": 0,
+    "items": [
+      [
+        1301,
+        20
+      ]
+    ]
+  },
+  {
+    "id": 38,
+    "type": 64,
+    "name": "博物馆",
+    "description": "地图上同时有20个摩尔变成雕像",
+    "experience": 3000,
+    "gold": 5000,
+    "shells": 3,
+    "threshold": 0,
+    "items": [
+      [
+        1302,
+        20
+      ]
+    ]
+  },
+  {
+    "id": 39,
+    "type": 512,
+    "name": "秋天的水分",
+    "description": "收获100片雪梨",
+    "experience": 3000,
+    "gold": 5000,
+    "shells": 3,
+    "threshold": 0,
+    "items": [
+      [
+        1105,
+        100
+      ]
+    ]
+  },
+  {
+    "id": 40,
+    "type": 512,
+    "name": "药用价值",
+    "description": "收获100片山楂",
+    "experience": 3000,
+    "gold": 5000,
+    "shells": 3,
+    "threshold": 0,
+    "items": [
+      [
+        1106,
+        100
+      ]
+    ]
+  },
+  {
+    "id": 41,
+    "type": 64,
+    "name": "糕富帅",
+    "description": "购买一辆卖切糕的小车",
+    "experience": 1000,
+    "gold": 2000,
+    "shells": 1,
+    "threshold": 0,
+    "items": [
+      [
+        14272,
+        1
+      ]
+    ]
+  },
+  {
+    "id": 42,
+    "type": 64,
+    "name": "元宵快乐",
+    "description": "购买一个卖元宵的摩尔",
+    "experience": 1000,
+    "gold": 2000,
+    "shells": 1,
+    "threshold": 0,
+    "items": [
+      [
+        14275,
+        1
+      ]
+    ]
+  },
+  {
+    "id": 43,
+    "type": 1024,
+    "name": "刀法如神",
+    "description": "奖励模式下玩切水果小游戏20次",
+    "experience": 2000,
+    "gold": 4000,
+    "shells": 1,
+    "threshold": 0,
+    "items": [
+      [
+        1,
+        20
+      ]
+    ]
+  },
+  {
+    "id": 44,
+    "type": 1024,
+    "name": "智勇双全",
+    "description": "奖励模式下玩打木桩小游戏20次",
+    "experience": 2000,
+    "gold": 4000,
+    "shells": 1,
+    "threshold": 0,
+    "items": [
+      [
+        4,
+        20
+      ]
+    ]
+  },
+  {
+    "id": 45,
+    "type": 1024,
+    "name": "小小矿工",
+    "description": "奖励模式下玩挖矿石小游戏20次",
+    "experience": 2000,
+    "gold": 4000,
+    "shells": 1,
+    "threshold": 0,
+    "items": [
+      [
+        3,
+        20
+      ]
+    ]
+  },
+  {
+    "id": 46,
+    "type": 1024,
+    "name": "清除害虫",
+    "description": "奖励模式下玩拍虫子小游戏20次",
+    "experience": 2000,
+    "gold": 4000,
+    "shells": 1,
+    "threshold": 0,
+    "items": [
+      [
+        2,
+        20
+      ]
+    ]
+  },
+  {
+    "id": 47,
+    "type": 1,
+    "name": "冲级大师",
+    "description": "玩家等级达到40级。",
+    "experience": 4000,
+    "gold": 8000,
+    "shells": 4,
+    "threshold": 40,
+    "items": []
+  },
+  {
+    "id": 48,
+    "type": 128,
+    "name": "园艺大师",
+    "description": "加速50片土地的作物成长。",
+    "experience": 2000,
+    "gold": 5000,
+    "shells": 3,
+    "threshold": 0,
+    "items": [
+      [
+        1,
+        50
+      ]
+    ]
+  },
+  {
+    "id": 49,
+    "type": 128,
+    "name": "花艺天才",
+    "description": "加速50片花圃的作物成长。",
+    "experience": 2000,
+    "gold": 5000,
+    "shells": 3,
+    "threshold": 0,
+    "items": [
+      [
+        2,
+        50
+      ]
+    ]
+  },
+  {
+    "id": 50,
+    "type": 128,
+    "name": "建筑专家",
+    "description": "加速50栋建筑的建造速度。",
+    "experience": 2000,
+    "gold": 5000,
+    "shells": 3,
+    "threshold": 0,
+    "items": [
+      [
+        3,
+        50
+      ]
+    ]
+  },
+  {
+    "id": 51,
+    "type": 8,
+    "name": "勇往直前",
+    "description": "完成300个主线任务。",
+    "experience": 2000,
+    "gold": 3000,
+    "shells": 2,
+    "threshold": 300,
+    "items": []
+  },
+  {
+    "id": 52,
+    "type": 512,
+    "name": "丰衣足食",
+    "description": "收获300片棉花。",
+    "experience": 1000,
+    "gold": 2000,
+    "shells": 1,
+    "threshold": 0,
+    "items": [
+      [
+        3022,
+        300
+      ]
+    ]
+  },
+  {
+    "id": 53,
+    "type": 512,
+    "name": "小心植物",
+    "description": "收获300片食人草。",
+    "experience": 1000,
+    "gold": 2000,
+    "shells": 1,
+    "threshold": 0,
+    "items": [
+      [
+        3023,
+        300
+      ]
+    ]
+  },
+  {
+    "id": 54,
+    "type": 2,
+    "name": "富可敌国",
+    "description": "玩家目前持有的摩尔豆达到1000000。",
+    "experience": 5000,
+    "gold": 8000,
+    "shells": 4,
+    "threshold": 1000000,
+    "items": []
+  },
+  {
+    "id": 55,
+    "type": 512,
+    "name": "雪国风光",
+    "description": "收获50片雪绒花。",
+    "experience": 5000,
+    "gold": 5000,
+    "shells": 5,
+    "threshold": 0,
+    "items": [
+      [
+        3114,
+        50
+      ]
+    ]
+  },
+  {
+    "id": 56,
+    "type": 512,
+    "name": "甜过初恋",
+    "description": "收获100片蜜桃",
+    "experience": 3000,
+    "gold": 5000,
+    "shells": 3,
+    "threshold": 0,
+    "items": [
+      [
+        1104,
+        100
+      ]
+    ]
+  },
+  {
+    "id": 57,
+    "type": 2048,
+    "name": "VIP 1",
+    "description": "充值VIP 1",
+    "experience": 10000,
+    "gold": 10000,
+    "shells": 1,
+    "threshold": 1,
+    "items": []
+  },
+  {
+    "id": 58,
+    "type": 2048,
+    "name": "VIP 2",
+    "description": "充值VIP 2",
+    "experience": 20000,
+    "gold": 20000,
+    "shells": 2,
+    "threshold": 2,
+    "items": []
+  },
+  {
+    "id": 59,
+    "type": 2048,
+    "name": "VIP 3",
+    "description": "充值VIP 3",
+    "experience": 30000,
+    "gold": 30000,
+    "shells": 3,
+    "threshold": 3,
+    "items": []
+  },
+  {
+    "id": 60,
+    "type": 2048,
+    "name": "VIP 4",
+    "description": "充值VIP 4",
+    "experience": 40000,
+    "gold": 40000,
+    "shells": 4,
+    "threshold": 4,
+    "items": []
+  },
+  {
+    "id": 61,
+    "type": 64,
+    "name": "花系精灵",
+    "description": "拥有拉姆家园中使用花朵晶玉兑换的7只拉姆。",
+    "experience": 2000,
+    "gold": 2000,
+    "shells": 1,
+    "threshold": 0,
+    "items": [
+      [
+        14295,
+        1
+      ],
+      [
+        14296,
+        1
+      ],
+      [
+        14297,
+        1
+      ],
+      [
+        14298,
+        1
+      ],
+      [
+        14299,
+        1
+      ],
+      [
+        14300,
+        1
+      ],
+      [
+        14301,
+        1
+      ]
+    ]
+  },
+  {
+    "id": 62,
+    "type": 64,
+    "name": "天天向上",
+    "description": "拥有拉姆家园中使用花朵晶玉兑换的5朵向日葵。",
+    "experience": 2000,
+    "gold": 2000,
+    "shells": 1,
+    "threshold": 0,
+    "items": [
+      [
+        14294,
+        1
+      ],
+      [
+        14302,
+        1
+      ],
+      [
+        14303,
+        1
+      ],
+      [
+        14304,
+        1
+      ],
+      [
+        14305,
+        1
+      ]
+    ]
+  }
+]

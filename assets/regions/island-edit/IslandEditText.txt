@@ -1,0 +1,14 @@
+[ONE_KEY_MOVE_GOODS_WARNING]
+你确定要把所有的 %@ 放到仓库里么？
+[MOVE_GOODS_WARNING]
+你确定要把 %@ 放到仓库里么？
+[NO_STORAGE]
+需要先去商店购买仓库后才能存放物品哦！
+[REMOVE_BUILDING_CONTENT]
+你确定要删除%@吗？用掉的摩尔豆和摩尔们花费的心血精力都不会回来的哦！
+[REMOVE_BUILDING_TITLE]
+你确定要拆掉这个摩尔们辛苦建成的建筑吗？
+[JUNK_SHOP_TOTALPRICE]
+总价:
+[warehouse_note]
+仓库不仅可以存东西，还可以卖出你不要的东西哦！

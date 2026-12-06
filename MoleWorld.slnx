@@ -1,0 +1,21 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MoleWorld.Simulation/MoleWorld.Simulation.csproj" />
+    <Project Path="src/MoleWorld.Client/MoleWorld.Client.csproj" />
+  </Folder>
+  <Folder Name="/platforms/">
+    <Project Path="platforms/MoleWorld.Windows/MoleWorld.Windows.csproj" />
+    <Project Path="platforms/MoleWorld.SDL/MoleWorld.SDL.csproj" />
+    <Project Path="platforms/MoleWorld.Android/MoleWorld.Android.csproj" />
+    <Project Path="platforms/MoleWorld.iOS/MoleWorld.iOS.csproj" />
+    <Project Path="platforms/MoleWorld.macOS/MoleWorld.macOS.csproj" />
+    <Project Path="platforms/MoleWorld.OpenHarmony/MoleWorld.OpenHarmony.csproj" />
+    <Project Path="platforms/MoleWorld.Web/MoleWorld.Web.csproj" />
+    <Project Path="platforms/MoleWorld.Switch/MoleWorld.Switch.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MoleWorld.Client.Tests/MoleWorld.Client.Tests.csproj" />
+    <Project Path="tests/MoleWorld.Switch.Tests/MoleWorld.Switch.Tests.csproj" />
+    <Project Path="tests/MoleWorld.Simulation.Tests/MoleWorld.Simulation.Tests.csproj" />
+  </Folder>
+</Solution>

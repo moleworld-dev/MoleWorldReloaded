@@ -1,0 +1,4 @@
+pillow>=11
+imageio-ffmpeg>=0.6
+unicorn==2.1.4
+opencc-python-reimplemented==0.1.7

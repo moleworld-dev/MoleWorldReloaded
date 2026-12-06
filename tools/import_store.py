@@ -1,0 +1,78 @@
+"""Extract the iPad manor store's Cocos frames and Simplified Chinese catalogue headings."""
+
+import argparse
+import json
+from pathlib import Path
+import plistlib
+from zipfile import ZipFile
+
+from PIL import Image
+from import_asprite.import_asprite import decode
+from legacy_textures import atlas_frame, decode_texture
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("ipa", type=Path)
+    parser.add_argument("--out", type=Path, default=Path(__file__).resolve().parents[1] / "assets/ui/store")
+    args = parser.parse_args()
+    args.out.mkdir(parents=True, exist_ok=True)
+    prefix = "Payload/MoleWorld.app/"
+    sheets = {
+        "commonui": ["gold", "vipgold", "storeitemback_new", "gamehandle", "arrowdown"],
+        "buttonsiPad": ["storeBackBoard", "storeInfoBoard", "storeMenuBoard", "storeRecommendedObjectBoard",
+                        "storeObjectInfoBoard", "storeButtonBack", "buttonStoreReturn", "buttonStoreEdit",
+                        "buttonStoreVIP", "buttonStoreCamera", "storeMenuType_bg4",
+                        *[f"storeTableMask{i}" for i in range(1, 5)], *[f"storeMenuType_{i}" for i in range(1, 17)]],
+        "zh-Hans.lproj/buttons_localiPad": ["buttonmainmenu1", "buttonStoreBuyNow", *[f"storeTitle_{i}" for i in range(17)]],
+    }
+    pictures = {}
+    with ZipFile(args.ipa) as ipa:
+        for sheet, names in sheets.items():
+            table = plistlib.loads(ipa.read(prefix + sheet + ".plist"))
+            texture = table["metadata"]["textureFileName"]
+            data = decode_texture(ipa.read(prefix + str(Path(sheet).with_name(texture)).replace("\\", "/")))
+            for name in names:
+                pictures[name] = atlas_frame(data, table["frames"][name + ".png"])
+        strings = plistlib.loads(ipa.read(prefix + "zh-Hans.lproj/Localizable.strings"))
+        names = [""] + [strings[f"STORE_MENU_NAME_{i}"] for i in range(1, 17)] + [strings["FREE_SUPERSHELL_HINT"]]
+        # StableAnimation maps "shopitem" and "star" to share3 actions 18 and 19.
+        sheet = prefix + "share3_scene_aspriteiPad"
+        modules, frames, actions = decode(ipa.read(sheet + ".dat"))
+        bitmap = decode_texture(ipa.read(sheet + ".png"))
+        clips = actions[18:20]
+        used_frames = sorted({key[0] for clip in clips for key in clip})
+        used_modules = sorted({part[0] for f in used_frames for part in frames[f]})
+        for m in used_modules:
+            x, y, w, h = modules[m]
+            pictures[f"module{m}"] = bitmap.crop((x, y, x + w, y + h))
+    entries = {}
+    page = Image.new("RGBA", (2048, 2048))
+    x = y = row_height = 1
+    for key, image in sorted(pictures.items(), key=lambda item: (-item[1].height, item[0])):
+        w, h = image.size
+        if x + w + 1 > page.width:
+            x = 1
+            y += row_height + 2
+            row_height = 0
+        if y + h + 1 > page.height:
+            raise ValueError("iPad store frames exceed the atlas size")
+        page.paste(image, (x, y))
+        entries[key] = [x, y, w, h]
+        x += w + 2
+        row_height = max(row_height, h)
+    page.crop((0, 0, page.width, y + row_height + 1)).save(args.out / "StoreAtlas.png")
+    animation = dict(tickRate=24, modules=[entries.pop(f"module{m}") for m in used_modules], grounds=[[0,0],[0,0]],
+                     frames=[[[used_modules.index(m), x, y, flags] for m,x,y,flags in frames[f]] for f in used_frames],
+                     actions=[[[used_frames.index(f), ticks, x, y, flags] for f,ticks,x,y,flags in clip] for clip in clips])
+    lock_keys = ("REQUIRES_LEVEL", "REQUIRES_VIP_LEVEL", "REQUIRES_LEVEL_CROP", "NO_IDLE_FARMER", "NO_IDLE_FARMER_MESSAGE",
+                 "NO_GOLD_TITLE", "NO_GOLD_CONTENT", "NO_VIPGOLD_TITLE", "NO_VIPGOLD_MESSAGE",
+                 "NO_REQUIRE_ID", "NO_REQUIRE_MESSAGE", "ALREADY_PLACED", "ALREADY_PLACED_MESSAGE", "ALREADY_PLACED_MESSAGE_STEP",
+                 "NEED_NEXT_LEVEL", "REQUIRES_LEVEL_NEXT", "EXCEED_MAX_ROOMS", "EXCEED_MAX_ROOMS_MESSAGE")
+    lock_text = {key: strings[key] for key in lock_keys}
+    (args.out / "StoreFrameData.json").write_text(json.dumps(dict(frames=entries, names=names, animation=animation, locks=lock_text),
+                                                             ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

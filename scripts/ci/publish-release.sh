@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$1"
+files=(
+  MoleWorld-windows-x64-setup.exe
+  MoleWorld-linux-x64.tar.gz
+  MoleWorld-linux-arm64.tar.gz
+  MoleWorld-linux-riscv64.tar.gz
+  MoleWorld-linux-loongarch64.tar.gz
+  MoleWorld-linux-musl-x64.tar.gz
+  MoleWorld-linux-musl-arm64.tar.gz
+  MoleWorld-linux-musl-riscv64.tar.gz
+  MoleWorld-linux-musl-loongarch64.tar.gz
+  MoleWorld-android-arm64.apk
+  MoleWorld-ios-arm64-unsigned.ipa
+  MoleWorld-osx-arm64.zip
+  MoleWorld-switch-arm64.nro
+  MoleWorld-openharmony-arm64-unsigned.hap
+)
+for file in "${files[@]}"; do
+  [[ -s "$file" ]] || { echo "Missing package $file" >&2; exit 1; }
+done
+sha256sum "${files[@]}" > SHA256SUMS.txt
+files+=(SHA256SUMS.txt)
+
+tagged_commit=$(gh api "repos/$GH_REPO/commits/$RELEASE_TAG" --jq '.sha' 2>/dev/null || true)
+if [[ -n "$tagged_commit" && "$tagged_commit" != "$GITHUB_SHA" ]]; then
+  echo "Tag $RELEASE_TAG points to a different commit." >&2
+  exit 1
+fi
+if draft=$(gh release view "$RELEASE_TAG" --json isDraft --jq '.isDraft'); then
+  if [[ "$draft" == false ]]; then
+    names=$(gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name')
+    for file in "${files[@]}"; do grep -Fxq "$file" <<< "$names" || exit 1; done
+    exit 0
+  fi
+else
+  gh release create "$RELEASE_TAG" --draft --target "$GITHUB_SHA" \
+    --title "MoleWorld Reloaded $RELEASE_TAG" \
+    --notes '按设备选择下方附件。Windows 请运行安装程序，Android 直接安装 APK。iOS 与鸿蒙附件需要自行签名后安装。'
+fi
+gh release upload "$RELEASE_TAG" "${files[@]}" --clobber
+gh release edit "$RELEASE_TAG" --draft=false

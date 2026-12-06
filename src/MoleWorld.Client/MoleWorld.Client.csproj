@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <Compile Include="../../platforms/MoleWorld.Windows/WindowsManorInstance.cs" Link="Platform/WindowsManorInstance.cs" />
+    <ProjectReference Include="../MoleWorld.Simulation/MoleWorld.Simulation.csproj" />
+    <PackageReference Include="WindEngine" Version="$(WindEngineVersion)" />
+    <PackageReference Include="StbImageWriteSharp" Version="1.16.7" />
+    <PackageReference Include="WindEngine.CocosParticle" Version="$(WindEngineVersion)" GeneratePathProperty="true" />
+    <PackageReference Include="WindEngine.CocosParticle.Build" Version="$(WindEngineVersion)" GeneratePathProperty="true" PrivateAssets="all" ExcludeAssets="all" />
+    <PackageReference Include="WindEngine.Build" Version="$(WindEngineBuildVersion)" PrivateAssets="all" />
+    <WindResource Include="../../assets/main.pack.json" LogicalName="mole.catalog" />
+    <InternalsVisibleTo Include="MoleWorld.Client.Tests" />
+  </ItemGroup>
+  <!-- WindPack loads plugins in an isolated context. The particle compiler
+       ships its runtime dependency in a separate NuGet package. -->
+  <Target Name="StageParticleCompiler" BeforeTargets="WindEnginePrepareResources">
+    <ItemGroup>
+      <_ParticleCompiler Include="$(PkgWindEngine_CocosParticle_Build)/lib/net10.0/WindEngine.CocosParticle.Build.dll;$(PkgWindEngine_CocosParticle)/lib/net10.0/WindEngine.CocosParticle.dll" />
+      <WindResourcePlugin Include="$(IntermediateOutputPath)particle-compiler/WindEngine.CocosParticle.Build.dll" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_ParticleCompiler)" DestinationFolder="$(IntermediateOutputPath)particle-compiler" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

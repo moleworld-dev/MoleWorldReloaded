@@ -1,0 +1,82 @@
+--- a/entry/src/main/ets/wind/HarmonySpeech.ets
++++ b/entry/src/main/ets/wind/HarmonySpeech.ets
+@@ -1,5 +1,4 @@
+ import { textToSpeech } from '@kit.CoreSpeechKit';
+-import { deviceInfo } from '@kit.BasicServicesKit';
+ import { hilog } from '@kit.PerformanceAnalysisKit';
+ import type { WindNativeSession, WindSpeechAdapter } from './WindSession';
+ 
+@@ -76,25 +75,18 @@
+       }
+       const query: textToSpeech.VoiceQuery = { requestId: `windCatalog${lifecycle}`, online: 1 };
+       let catalog: textToSpeech.VoiceInfo[];
+-      if (deviceInfo.sdkApiVersion >= 19) {
+-        catalog = await textToSpeech.listVoices(query);
+-      } else {
+-        // API 13–18 只能通过引擎查询目录，优先尝试系统自带中文，再尝试已装英语。
+-        try {
+-          probe = await this.createEngine({ id: '', name: '', language: 'zh-CN', person: 0, style: 'interaction-broadcast' });
+-        } catch (_) {
+-          probe = await this.createEngine({ id: '', name: '', language: 'en-US', person: 8, style: 'interaction-broadcast' });
+-        }
+-        catalog = await probe.listVoices(query);
+-        probe.shutdown();
+-        probe = undefined;
+-      }
++      // API 13–18 只能通过引擎查询目录，优先尝试系统自带中文，再尝试已装英语。
++      try {
++        probe = await this.createEngine({ id: '', name: '', language: 'zh-CN', person: 0, style: 'interaction-broadcast' });
++      } catch (_) {
++        probe = await this.createEngine({ id: '', name: '', language: 'en-US', person: 8, style: 'interaction-broadcast' });
++      }
++      catalog = await probe.listVoices(query);
++      probe.shutdown();
++      probe = undefined;
+       for (const info of catalog) {
+         if (!this.attached || lifecycle !== this.lifecycle) {
+           return;
+-        }
+-        if (info.status !== undefined && info.status !== 'INSTALLED') {
+-          continue;
+         }
+         const language = info.language.replace(/_/g, '-');
+         const style = info.style || 'interaction-broadcast';
+@@ -104,15 +96,13 @@
+         }
+         const voice: InstalledVoice = { id: id, name: info.description || id,
+           language: language, person: info.person, style: style };
+-        if (info.status === undefined) {
+-          // 旧系统未报告下载状态，只收录能创建离线引擎的音色，不调用下载接口。
+-          try {
+-            probe = await this.createEngine(voice);
+-            probe.shutdown();
+-            probe = undefined;
+-          } catch (_) {
+-            continue;
+-          }
++        // 旧系统未报告下载状态，只收录能创建离线引擎的音色，不调用下载接口。
++        try {
++          probe = await this.createEngine(voice);
++          probe.shutdown();
++          probe = undefined;
++        } catch (_) {
++          continue;
+         }
+         installed.push(voice);
+       }
+--- a/entry/src/main/ets/wind/WindMouseCursor.ets
++++ b/entry/src/main/ets/wind/WindMouseCursor.ets
+@@ -55,11 +55,8 @@
+ 
+         try {
+             // ArkUI 在窗口布局、悬停区域变化时可能恢复系统光标。
+-            const expectedStyle =
+-                this.current.png.byteLength === 0
+-                    ? this.getSystemStyle(this.current.type)
+-                    : pointer.PointerStyle.DEVELOPER_DEFINED_ICON;
+-            if (pointer.getPointerStyleSync(this.windowId) !== expectedStyle) {
++            if (this.current.png.byteLength > 0 ||
++                pointer.getPointerStyleSync(this.windowId) !== this.getSystemStyle(this.current.type)) {
+                 this.schedule(this.current);
+             }
+         } catch (err) {

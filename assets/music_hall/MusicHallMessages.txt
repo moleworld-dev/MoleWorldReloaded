@@ -1,0 +1,8 @@
+[USE_GOLD_BUY_MUSIC]
+你想使用%d个摩尔豆购买%@这个音乐并作为背景音乐播放吗？
+[USE_VIPGOLD_BUY_MUSIC]
+你想使用%d个超级贝壳购买%@这个音乐并作为背景音乐播放吗？
+[NO_GOLD_CONTENT]
+摩尔豆不足哦！需要现在去用超级贝壳兑换一些摩尔豆吗？
+[NO_VIPGOLD_CONTENT]
+超级贝壳可是很有用的，要来点吗？

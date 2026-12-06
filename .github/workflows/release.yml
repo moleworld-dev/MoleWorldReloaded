@@ -1,0 +1,232 @@
+name: Native platform release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Version tag in the form vMAJOR.MINOR.PATCH
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-release-${{ inputs.tag }}
+
+env:
+  WindEngineVersion: 0.1.0-dev.65
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      version-code: ${{ steps.version.outputs.code }}
+    steps:
+      - name: Validate version
+        id: version
+        shell: bash
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          [[ "$GITHUB_REF" == refs/heads/main ]]
+          [[ "$TAG" =~ ^v(0|[1-9][0-9]{0,2})\.(0|[1-9][0-9]{0,2})\.(0|[1-9][0-9]{0,2})$ ]]
+          code=$((BASH_REMATCH[1] * 1000000 + BASH_REMATCH[2] * 1000 + BASH_REMATCH[3]))
+          (( code > 0 ))
+          printf 'version=%s\ncode=%s\n' "${TAG:1}" "$code" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: ${{ matrix.platform }} / ${{ matrix.rid }}
+    needs: prepare
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 75
+    defaults:
+      run:
+        working-directory: MoleWorld
+    env:
+      RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
+      RELEASE_VERSION_CODE: ${{ needs.prepare.outputs.version-code }}
+      TARGET_RID: ${{ matrix.rid }}
+      TARGET_PLATFORM: ${{ matrix.platform }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { platform: Windows, rid: win-x64, runner: windows-2022 }
+          - { platform: SDL, rid: linux-x64, runner: windows-2025 }
+          - { platform: SDL, rid: linux-arm64, runner: windows-2025 }
+          - { platform: SDL, rid: linux-riscv64, runner: windows-2025 }
+          - { platform: SDL, rid: linux-loongarch64, runner: windows-2025 }
+          - { platform: SDL, rid: linux-musl-x64, runner: windows-2025 }
+          - { platform: SDL, rid: linux-musl-arm64, runner: windows-2025 }
+          - { platform: SDL, rid: linux-musl-riscv64, runner: windows-2025 }
+          - { platform: SDL, rid: linux-musl-loongarch64, runner: windows-2025 }
+          - { platform: Android, rid: android-arm64, runner: ubuntu-24.04 }
+          - { platform: iOS, rid: ios-arm64, runner: xcode-27 }
+          - { platform: macOS, rid: osx-arm64, runner: xcode-27 }
+          - { platform: Switch, rid: switch-arm64, runner: ubuntu-24.04 }
+          - { platform: OpenHarmony, rid: openharmony-arm64, runner: ubuntu-24.04 }
+
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          path: MoleWorld
+          persist-credentials: false
+
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: YingFengTingYu/WindEngine
+          ref: 3e17e03795fe8cc67a2590d42697e7bb3e71cbe6
+          path: WindEngine
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.100
+
+      - name: Pin the .NET SDK
+        shell: pwsh
+        run: dotnet new globaljson --sdk-version 11.0.100 --roll-forward disable
+
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        if: matrix.platform == 'Android' || matrix.platform == 'OpenHarmony'
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Prepare Apple SDK
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          export DEVELOPER_DIR=/Applications/Xcode_27.2.app/Contents/Developer
+          xcodebuild -version
+          echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
+          dotnet workload install "$(echo "$TARGET_PLATFORM" | tr '[:upper:]' '[:lower:]')" --version 11.0.100.1 --source https://api.nuget.org/v3/index.json
+
+      - name: Prepare Android SDK
+        if: matrix.platform == 'Android'
+        shell: bash
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0" "ndk;27.3.13750724"
+          dotnet workload install android --version 11.0.100.1 --source https://api.nuget.org/v3/index.json
+
+      - name: Build WindEngine packages
+        shell: pwsh
+        run: ./scripts/ci/pack-engine.ps1 -EngineDirectory ../WindEngine -Platform $env:TARGET_PLATFORM
+
+      - name: Package Windows installer
+        if: matrix.platform == 'Windows'
+        shell: pwsh
+        run: |
+          ./scripts/publish.ps1 Windows -Property 'DebugType=None','DebugSymbols=false'
+          ./scripts/ci/package-windows.ps1 -PlayerDirectory outputs/player/Windows/win-x64 -OutputDirectory dist -Version $env:RELEASE_VERSION -VerifyInstall
+
+      - name: Package Linux
+        if: matrix.platform == 'SDL'
+        shell: pwsh
+        run: ./scripts/ci/package-linux.ps1 -RuntimeIdentifier $env:TARGET_RID -OutputDirectory dist
+
+      - name: Package Apple app
+        if: runner.os == 'macOS'
+        shell: bash
+        run: bash scripts/ci/package-apple.sh "$TARGET_RID" dist
+
+      - name: Package Android unsigned APK
+        if: matrix.platform == 'Android'
+        shell: pwsh
+        run: ./scripts/ci/package-android.ps1 -OutputDirectory dist
+
+      - name: Package Switch NRO
+        if: matrix.platform == 'Switch'
+        shell: bash
+        run: |
+          bash "$WINDENGINE_SOURCE/build/publish-switch-nro.sh" "$PWD" platforms/MoleWorld.Switch/MoleWorld.Switch.csproj dist/MoleWorld-switch-arm64.nro
+          pwsh -NoProfile -File scripts/set-switch-title.ps1 -Nro dist/MoleWorld-switch-arm64.nro -Title 摩尔庄园
+
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        if: matrix.platform == 'OpenHarmony'
+        with:
+          repository: YingFengTingYu/FlipsideReloaded
+          ref: c932fef91de421ba873cb92dbdfdf202ff373cab
+          sparse-checkout: scripts/ci/setup-harmony-sdk.sh
+          sparse-checkout-cone-mode: false
+          path: HarmonyTooling
+          persist-credentials: false
+
+      - name: Prepare HarmonyOS SDK
+        if: matrix.platform == 'OpenHarmony'
+        shell: bash
+        run: bash ../HarmonyTooling/scripts/ci/setup-harmony-sdk.sh "$RUNNER_TEMP/deveco"
+
+      - name: Package OpenHarmony HAP
+        if: matrix.platform == 'OpenHarmony'
+        shell: bash
+        run: bash scripts/ci/package-harmony.sh dist
+
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: ${{ matrix.platform == 'Android' && 'unsigned-android' || format('package-{0}', matrix.rid) }}
+          path: MoleWorld/dist/MoleWorld-*
+          if-no-files-found: error
+          compression-level: 0
+
+  sign-android:
+    needs: [prepare, build]
+    if: ${{ !cancelled() && needs.prepare.result == 'success' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install Android signing tools
+        shell: bash
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;37.0.0"'
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: unsigned-android
+          path: unsigned
+      - name: Sign and verify Android APK
+        shell: pwsh
+        env:
+          ANDROID_SIGNING_KEYSTORE_BASE64: ${{ secrets.ANDROID_SIGNING_KEYSTORE_BASE64 }}
+          ANDROID_SIGNING_PASSWORD: ${{ secrets.ANDROID_SIGNING_PASSWORD }}
+          ANDROID_SIGNING_CERT_SHA256: ${{ vars.ANDROID_SIGNING_CERT_SHA256 }}
+        run: ./scripts/ci/sign-android.ps1 -InputApk unsigned/MoleWorld-android-arm64-unsigned.apk -OutputDirectory dist
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: package-android-arm64
+          path: dist/MoleWorld-android-arm64.apk
+          if-no-files-found: error
+          compression-level: 0
+
+  release:
+    needs: [build, sign-android]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_REPO: ${{ github.repository }}
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          pattern: package-*
+          path: dist
+          merge-multiple: true
+      - name: Publish platform packages
+        shell: bash
+        run: bash scripts/ci/publish-release.sh dist

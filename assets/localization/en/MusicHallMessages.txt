@@ -1,0 +1,8 @@
+[USE_GOLD_BUY_MUSIC]
+Would you like to spend %d Gold to unlock %@ and use it as BGM？
+[USE_VIPGOLD_BUY_MUSIC]
+Would you like to spend %d Super Gold to unlock %@ and use it as BGM？
+[NO_GOLD_CONTENT]
+Work hard to earn more Gold.
+[NO_VIPGOLD_CONTENT]
+Would you like to get more Supershell?

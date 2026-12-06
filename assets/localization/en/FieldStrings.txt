@@ -1,0 +1,50 @@
+[TIME_LEFT]
+%d h %d min %d sec left
+[VIPGOLD_QUICK_WORK]
+Use Supershell to complete the work instantly.
+[REQUIRES_LEVEL]
+Requires Level %d
+[REQUIRES_LEVEL_CROP]
+You need to reach level %d. Use Supershell to raise your level quickly.
+[NO_IDLE_FARMER]
+No available Moles
+[NO_GOLD_TITLE]
+Not enough Gold
+[NO_VIPGOLD_TITLE]
+Not enough Supershell
+[REQUIRES_ANOTHER_OBJECT]
+Need %@
+[REMOVE_CROP_CONTENT]
+Are you sure you want to remove %@?
+[REMOVE_FLOWER_CONTENT]
+Are you sure you want to remove %@?
+[USE_VIPGOLD_CONTENT]
+Would you like to use %d Supershell to speed up the working Mole?
+[FLOWER_SEED_USING_VIPGOLD]
+Would you like to use %d Supershell to buy seeds of %@?
+[NO_MATURE_CROPS_MESSAGE]
+No mature crop. Maybe you can grow some crops first.
+[WILT_WARN_TITLE]
+YOUR CROPS HAVE WITHERED
+[WILT_WARN_CONTENT]
+What's a pity! You waited too long and your crops wilted! You know what I always say:"A watched crop never spoils!"
+[WILT_WARN_TIP]
+Use a Supershell to restore all withered crops instantly.
+[USE_VIPGOLD_TITLE]
+Use Supershell?
+[USE_VIPGOLD_TO_REVIVE]
+Would you like to use one Supershell to restore your crops?
+[NO_VIPGOLD_CONTENT]
+Would you like to get more Supershell?
+[FINISH_ALL_DAILYQUEST_TIPS]
+you are truly a diligent mole! You have completed all the daily quests! There will be new quests for you soon.
+[NO_QUEST_TIP]
+Wow, you are truly a diligent mole! You have completed all the tasks in this level so soon. Great job! Take your time, you can decorate your village or visit friends, there will be new tasks for you when your village reaches the next level.
+[PENGUIN_CANDY_HINT]
+Your mole has turned into a penguin after eating the penguin candy, and he can't work in the next 6 hours. The effect of candy will disappear when the time is up.
+[STATUE_CANDY_HINT]
+Your mole has turned into a statue after eating the statue candy, and he can't work in the next 6 hours. The effect of candy will disappear when the time is up.
+[HAMBERGER_CANDY_HINT]
+Your mole has turned into a hamberger after eating the hamberger candy, and he can't work in the next 6 hours. The effect of candy will disappear when the time is up.
+[SNOWMAN_CANDY_HINT]
+Snowman candy and effect are temporary seasonal items, they will disappear later.
