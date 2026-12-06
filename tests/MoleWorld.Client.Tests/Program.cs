@@ -738,8 +738,17 @@ try
         using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 原版标题",
             Path.Combine(titleRoot,"userdata"),1024,768,GraphicsBackend.Direct3D11));
         ManorVerification? tested = null;
-        host.Run(services=>tested=new ManorVerification(services,titleRoot,titleImages,false,
-            systemLanguage: args[1].StartsWith("language", StringComparison.Ordinal) ? "zh_HK" : "zh-CN") { TitleSession=args[1] });
+        host.Run(services =>
+        {
+            var interaction = services.Interaction;
+            var testInteraction = new SystemInteraction(interaction.PickFileAsync, interaction.SaveFileAsync, url =>
+            {
+                tested!.OpenedTitleLinks.Add(url);
+                return Task.FromResult(true);
+            }, interaction.ShowExceptionAsync);
+            return tested = new ManorVerification(services with { Interaction = testInteraction }, titleRoot, titleImages, false,
+                systemLanguage: args[1].StartsWith("language", StringComparison.Ordinal) ? "zh_HK" : "zh-CN") { TitleSession = args[1] };
+        });
         return tested?.Completed == true ? 0 : 1;
     }
     if (args is ["--session","story-native",var storyRoot,var storyImages])

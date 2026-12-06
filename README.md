@@ -14,7 +14,7 @@
 - **Nintendo Switch**　把 `.nro` 放进 SD 卡的 `switch/MoleWorld/`，从 Homebrew Menu 启动。
 - **鸿蒙 ARM64**　下载 `.hap`，自行签名后安装。
 
-启动后点击标题画面进入庄园。游戏不需要账号，安装或解压完成后可以断网游玩。
+官方安装包免费。启动后，点击标题画面右上角的「本游戏免费 · GitHub」可打开项目仓库，点击画面的其他空白区域可进入庄园。游戏不需要账号，安装或解压完成后可以断网游玩。
 
 ## 从第一块田开始
 
@@ -52,3 +52,7 @@
 ## 从源码构建
 
 用 .NET 和 Windows C++ 构建工具。将 [WindEngine](https://github.com/YingFengTingYu/WindEngine) 放在本仓库的同级目录，按发布工作流所用的版本生成 NuGet 包，再运行 `./scripts/publish.ps1 Windows`。各端打包配置见 [GitHub Actions 工作流](.github/workflows/release.yml)。
+
+## 许可证
+
+本项目自有的程序源代码采用 [GNU 通用公共许可证第 3 版（GPL-3.0-only）](LICENSE)。第三方组件和游戏素材各自适用其原有许可与权利。每个 GitHub Release 附有对应源码和许可证全文。

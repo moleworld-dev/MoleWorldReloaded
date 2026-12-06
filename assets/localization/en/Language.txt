@@ -7643,6 +7643,8 @@ Uses one Super Shell
 Uses one fortune ticket
 [本次日常任务时间已经到了，请小摩尔重新接下一次的日常任务！]
 Time for daily quests is running out, ask the NPC for new quests as soon as possible.
+[本游戏免费 · GitHub]
+Free to play · GitHub
 [本站这一深度的今日寻宝次数已用完。]
 No treasure hunts left at this depth today.
 [术业有专攻，你可以去请教一下建筑工程房的沙拉。]

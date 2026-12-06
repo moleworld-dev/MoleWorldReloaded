@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
+repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 cd "$1"
+cp "$repo/LICENSE" LICENSE.txt
 files=(
   MoleWorld-windows-x64-setup.exe
   MoleWorld-linux-x64.tar.gz
@@ -16,6 +18,7 @@ files=(
   MoleWorld-osx-arm64.zip
   MoleWorld-switch-arm64.nro
   MoleWorld-openharmony-arm64-unsigned.hap
+  LICENSE.txt
 )
 for file in "${files[@]}"; do
   [[ -s "$file" ]] || { echo "Missing package $file" >&2; exit 1; }
@@ -40,7 +43,7 @@ if draft=$(gh release view "$RELEASE_TAG" --json isDraft --jq '.isDraft'); then
 else
   gh release create "$RELEASE_TAG" --draft --target "$GITHUB_SHA" \
     --title "MoleWorld Reloaded $RELEASE_TAG" \
-    --notes '按设备选择下方附件。Windows 请运行安装程序，Android 直接安装 APK。iOS 与鸿蒙附件需要自行签名后安装。'
+    --notes '本游戏官方安装包免费。标题画面可点击 GitHub 入口。项目自有代码采用 GPL v3，许可证见 LICENSE.txt，对应源码见本页的 Source code 附件。Windows 请运行安装程序，Android 直接安装 APK。iOS 与鸿蒙附件需要自行签名后安装。'
 fi
 gh release upload "$RELEASE_TAG" "${files[@]}" --clobber
 gh release edit "$RELEASE_TAG" --draft=false

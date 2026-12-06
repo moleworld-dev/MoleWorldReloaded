@@ -2,12 +2,15 @@ using WindEngine;
 
 namespace MoleWorld.Client;
 
-internal enum TitleAction { None, Enter, Music, Sound, Night, OpenNotifications, CloseNotifications, Wither, Mature, Dispatch, SystemLanguage, Simplified, Traditional, English }
+internal enum TitleAction { None, Enter, OpenProject, Music, Sound, Night, OpenNotifications, CloseNotifications, Wither, Mature, Dispatch, SystemLanguage, Simplified, Traditional, English }
 
 internal sealed class ManorTitle(ManorContent content)
 {
+    private const string ProjectAddress = "github.com/moleworld-dev/MoleWorldReloaded";
+    private const string ProjectLabel = "本游戏免费 · GitHub";
+    internal static readonly Uri ProjectUrl = new("https://" + ProjectAddress);
     private enum Screen { Cover, Menu, Help, Settings, Notifications }
-    internal enum Control { Enter, Corner, Help, Settings, Close, Music, Sound, Night, Notifications, Wither, Mature, Dispatch, SystemLanguage, Simplified, Traditional, English }
+    internal enum Control { Enter, Corner, Help, Settings, OpenProject, Close, Music, Sound, Night, Notifications, Wither, Mature, Dispatch, SystemLanguage, Simplified, Traditional, English }
     private Screen screen;
     internal int PointerPage => (int)screen;
     private Control preferredControl;
@@ -25,6 +28,7 @@ internal sealed class ManorTitle(ManorContent content)
     private Rect Corner => BottomRight(0, 0, 83, 82);
     private Rect Help => BottomRight(0, 159, 75, 75);
     private Rect Settings => BottomRight(80, 138, 75, 75);
+    private Rect ProjectLink => new(SafeViewport.X + SafeViewport.Width - 374, SafeViewport.Y + 32, 354, 62);
     private static readonly Rect Close = new(945,10,69,69);
     private static readonly Rect Music = new(140,459,231,81);
     private static readonly Rect Sound = new(140,305,231,81), Night = new(651,448,234,103);
@@ -36,7 +40,7 @@ internal sealed class ManorTitle(ManorContent content)
         new(new(192,382,231,81),"TitleMature","CropReady","TitleMatureOff",ManorNotifications.Mature,Control.Mature),
         new(new(192,536,231,81),"TitleDispatch","TitleDispatchOn","TitleDispatchOff",ManorNotifications.Dispatch,Control.Dispatch)
     ];
-    private static readonly Control[] CoverOrder = [Control.Enter], MenuOrder = [Control.Help, Control.Settings, Control.Corner];
+    private static readonly Control[] CoverOrder = [Control.Enter], MenuOrder = [Control.Help, Control.Settings, Control.Corner, Control.OpenProject];
     private static readonly (Control Button, string Tag, string Label)[] Languages =
         [(Control.SystemLanguage, "", "跟随系统"), (Control.Simplified, "zh-Hans", "简体中文"),
          (Control.Traditional, "zh-Hant", "繁體中文"), (Control.English, "en", "English")];
@@ -69,6 +73,7 @@ internal sealed class ManorTitle(ManorContent content)
         {
             yield return (SafeViewport, "进入庄园", Control.Enter);
             yield return (Corner, "标题菜单", Control.Corner);
+            yield return (ProjectLink, ProjectLabel, Control.OpenProject);
             if (screen == Screen.Menu)
             {
                 yield return (Help, "帮助", Control.Help);
@@ -109,6 +114,7 @@ internal sealed class ManorTitle(ManorContent content)
             case Control.Traditional: preferredControl = control; return TitleAction.Traditional;
             case Control.English: preferredControl = control; return TitleAction.English;
             case Control.Enter: return TitleAction.Enter;
+            case Control.OpenProject: return TitleAction.OpenProject;
             case Control.Corner:
                 screen = screen == Screen.Menu ? Screen.Cover : Screen.Menu;
                 preferredControl = screen == Screen.Cover ? Control.Enter : Control.Help;
@@ -209,6 +215,10 @@ internal sealed class ManorTitle(ManorContent content)
         g.SetColorizeImages(true);
         Picture("TitlePlay",319,581);
         g.SetColorizeImages(false);
+        var project = ProjectLink;
+        ManorHud.Panel(g, project, new Color(111, 195, 224), new Color(17, 52, 80, 244));
+        hud.Text(g, ProjectLabel, project.X + 14, project.Y + 8, 21, Color.White);
+        hud.LiteralText(g, ProjectAddress, project.X + 14, project.Y + 36, 14, new Color(199, 235, 250));
         Picture(screen == Screen.Menu ? "TitleCornerOpen" : "TitleCorner",Corner.X,Corner.Y);
         if (screen == Screen.Menu)
         {
@@ -233,6 +243,7 @@ public partial class ManorApp
         if (action is TitleAction.Enter or TitleAction.OpenNotifications)
             _ = Notifications.RequestPermissionAsync();
         if (action == TitleAction.Enter) EnterManor();
+        else if (action == TitleAction.OpenProject) _ = OpenProjectPageAsync();
         else if (action is TitleAction.SystemLanguage or TitleAction.English or TitleAction.Traditional or TitleAction.Simplified)
             SelectLanguage(action switch { TitleAction.English => "en", TitleAction.Traditional => "zh-Hant",
                 TitleAction.Simplified => "zh-Hans", _ => "" });
@@ -262,5 +273,11 @@ public partial class ManorApp
             SetOptions(setFlag ? options | option : options & ~option);
             PlayFarmSound(36);
         }
+    }
+
+    private async Task OpenProjectPageAsync()
+    {
+        try { await Interaction.OpenUrlAsync(ManorTitle.ProjectUrl); }
+        catch (Exception error) { Console.Error.WriteLine($"Could not open the project page: {error.Message}"); }
     }
 }

@@ -5,6 +5,7 @@ using WindEngine;
 internal sealed partial class ManorVerification
 {
     internal string? TitleSession { get; init; }
+    internal List<Uri> OpenedTitleLinks { get; } = [];
 
     private IEnumerable<bool> VerifyTitle(string session)
     {
@@ -31,6 +32,16 @@ internal sealed partial class ManorVerification
             base.OnUpdate(TimeSpan.FromSeconds(1.5));
             yield return true;
             Require(Changed(bright, ReadFrame(), new(319, 581, 387, 66)) > 8000, "original title prompt fades");
+            const string projectUrl = "https://github.com/moleworld-dev/MoleWorldReloaded";
+            Tap(new(790, 64));
+            yield return true;
+            Require(Game == null && OpenedTitleLinks.Count == 1 && OpenedTitleLinks[0].AbsoluteUri == projectUrl,
+                "clicking the free-game notice opens the project and keeps the cover active");
+            Key(KeyCode.Tab); Key(KeyCode.Left); Key(KeyCode.Return);
+            yield return true;
+            Require(Game == null && OpenedTitleLinks.Count == 2 && OpenedTitleLinks[1].AbsoluteUri == projectUrl,
+                "keyboard navigation reaches the same project link");
+            Key(KeyCode.Escape);
         }
         Tap(new(985, 724));
         yield return true;
