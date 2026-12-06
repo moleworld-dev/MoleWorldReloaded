@@ -7,6 +7,14 @@ on:
         description: Version tag in the form vMAJOR.MINOR.PATCH
         required: true
         type: string
+      installers_only:
+        description: Update Windows and Android downloads in an existing Release
+        type: boolean
+        default: false
+      apk_revision:
+        description: Android package revision for the same tag (0 to 99)
+        type: string
+        default: '0'
 
 permissions:
   contents: read
@@ -25,18 +33,42 @@ jobs:
     outputs:
       version: ${{ steps.version.outputs.version }}
       version-code: ${{ steps.version.outputs.code }}
+      builds: ${{ steps.version.outputs.builds }}
     steps:
       - name: Validate version
         id: version
         shell: bash
         env:
           TAG: ${{ inputs.tag }}
+          INSTALLERS_ONLY: ${{ inputs.installers_only }}
+          APK_REVISION: ${{ inputs.apk_revision }}
         run: |
           [[ "$GITHUB_REF" == refs/heads/main ]]
           [[ "$TAG" =~ ^v(0|[1-9][0-9]{0,2})\.(0|[1-9][0-9]{0,2})\.(0|[1-9][0-9]{0,2})$ ]]
           code=$((BASH_REMATCH[1] * 1000000 + BASH_REMATCH[2] * 1000 + BASH_REMATCH[3]))
           (( code > 0 ))
-          printf 'version=%s\ncode=%s\n' "${TAG:1}" "$code" >> "$GITHUB_OUTPUT"
+          [[ "$APK_REVISION" =~ ^(0|[1-9][0-9]?)$ ]]
+          apk_code=$((code * 100 + APK_REVISION))
+          (( apk_code <= 2100000000 ))
+          printf 'version=%s\ncode=%s\n' "${TAG:1}" "$apk_code" >> "$GITHUB_OUTPUT"
+          builds=$(jq -cn --arg installers "$INSTALLERS_ONLY" '
+            [
+              {platform: "Windows", rid: "windows", runner: "windows-2022"},
+              {platform: "SDL", rid: "linux-x64", runner: "windows-2025"},
+              {platform: "SDL", rid: "linux-arm64", runner: "windows-2025"},
+              {platform: "SDL", rid: "linux-riscv64", runner: "windows-2025"},
+              {platform: "SDL", rid: "linux-loongarch64", runner: "windows-2025"},
+              {platform: "SDL", rid: "linux-musl-x64", runner: "windows-2025"},
+              {platform: "SDL", rid: "linux-musl-arm64", runner: "windows-2025"},
+              {platform: "SDL", rid: "linux-musl-riscv64", runner: "windows-2025"},
+              {platform: "SDL", rid: "linux-musl-loongarch64", runner: "windows-2025"},
+              {platform: "Android", rid: "android", runner: "ubuntu-24.04"},
+              {platform: "iOS", rid: "ios-arm64", runner: "xcode-27"},
+              {platform: "macOS", rid: "osx-arm64", runner: "xcode-27"},
+              {platform: "Switch", rid: "switch-arm64", runner: "ubuntu-24.04"},
+              {platform: "OpenHarmony", rid: "openharmony-arm64", runner: "ubuntu-24.04"}
+            ] | if $installers == "true" then map(select(.platform == "Windows" or .platform == "Android")) else . end')
+          printf 'builds=%s\n' "$builds" >> "$GITHUB_OUTPUT"
 
   build:
     name: ${{ matrix.platform }} / ${{ matrix.rid }}
@@ -54,21 +86,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { platform: Windows, rid: win-x64, runner: windows-2022 }
-          - { platform: SDL, rid: linux-x64, runner: windows-2025 }
-          - { platform: SDL, rid: linux-arm64, runner: windows-2025 }
-          - { platform: SDL, rid: linux-riscv64, runner: windows-2025 }
-          - { platform: SDL, rid: linux-loongarch64, runner: windows-2025 }
-          - { platform: SDL, rid: linux-musl-x64, runner: windows-2025 }
-          - { platform: SDL, rid: linux-musl-arm64, runner: windows-2025 }
-          - { platform: SDL, rid: linux-musl-riscv64, runner: windows-2025 }
-          - { platform: SDL, rid: linux-musl-loongarch64, runner: windows-2025 }
-          - { platform: Android, rid: android-arm64, runner: ubuntu-24.04 }
-          - { platform: iOS, rid: ios-arm64, runner: xcode-27 }
-          - { platform: macOS, rid: osx-arm64, runner: xcode-27 }
-          - { platform: Switch, rid: switch-arm64, runner: ubuntu-24.04 }
-          - { platform: OpenHarmony, rid: openharmony-arm64, runner: ubuntu-24.04 }
+        include: ${{ fromJSON(needs.prepare.outputs.builds) }}
 
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -123,8 +141,10 @@ jobs:
         if: matrix.platform == 'Windows'
         shell: pwsh
         run: |
-          ./scripts/publish.ps1 Windows -Property 'DebugType=None','DebugSymbols=false'
-          ./scripts/ci/package-windows.ps1 -PlayerDirectory outputs/player/Windows/win-x64 -OutputDirectory dist -Version $env:RELEASE_VERSION -VerifyInstall
+          foreach ($rid in 'win-x86','win-x64','win-arm64') {
+            ./scripts/publish.ps1 Windows -RuntimeIdentifier $rid -Property 'DebugType=None','DebugSymbols=false'
+          }
+          ./scripts/ci/package-windows.ps1 -PlayerDirectory outputs/player/Windows -OutputDirectory dist -Version $env:RELEASE_VERSION -VerifyInstall
 
       - name: Package Linux
         if: matrix.platform == 'SDL'
@@ -200,11 +220,11 @@ jobs:
           ANDROID_SIGNING_KEYSTORE_BASE64: ${{ secrets.ANDROID_SIGNING_KEYSTORE_BASE64 }}
           ANDROID_SIGNING_PASSWORD: ${{ secrets.ANDROID_SIGNING_PASSWORD }}
           ANDROID_SIGNING_CERT_SHA256: ${{ vars.ANDROID_SIGNING_CERT_SHA256 }}
-        run: ./scripts/ci/sign-android.ps1 -InputApk unsigned/MoleWorld-android-arm64-unsigned.apk -OutputDirectory dist
+        run: ./scripts/ci/sign-android.ps1 -InputApk unsigned/MoleWorld-android-unsigned.apk -OutputDirectory dist
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: package-android-arm64
-          path: dist/MoleWorld-android-arm64.apk
+          name: package-android
+          path: dist/MoleWorld-android.apk
           if-no-files-found: error
           compression-level: 0
 
@@ -218,6 +238,7 @@ jobs:
       GH_REPO: ${{ github.repository }}
       GH_TOKEN: ${{ github.token }}
       RELEASE_TAG: ${{ inputs.tag }}
+      INSTALLERS_ONLY: ${{ inputs.installers_only }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:

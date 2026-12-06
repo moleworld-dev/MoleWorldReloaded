@@ -11,7 +11,8 @@ if (launch.NotificationUri != null && !DesktopNotifications.TryDecodeActivation(
 using var instance = ManorDesktopInstance.Open(dataRoot, launch.NotificationUri);
 if (!instance.IsPrimary) return instance.Forwarded ? 0 : 1;
 if (launch.DataRoot == null) WindowsPlayerProfile.ImportPrevious(Path.GetDirectoryName(dataRoot)!);
-var options = new WindowOptions("摩尔庄园", dataRoot, ManorApp.Width, ManorApp.Height, GraphicsBackend.Direct3D11)
+var graphicsBackend = OperatingSystem.IsWindowsVersionAtLeast(6, 1) ? GraphicsBackend.Direct3D11 : GraphicsBackend.Direct3D9;
+var options = new WindowOptions("摩尔庄园", dataRoot, ManorApp.Width, ManorApp.Height, graphicsBackend)
 {
     NotificationLaunchArguments = launch.DataRoot == null ? [] : ["--data-root", dataRoot]
 };

@@ -14,6 +14,8 @@
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">
     <PublishAot>true</PublishAot>
+    <RuntimeIdentifiers>android-arm;android-arm64;android-x64</RuntimeIdentifiers>
+    <AndroidCreatePackagePerAbi>false</AndroidCreatePackagePerAbi>
   </PropertyGroup>
   <Target Name="RequireNativeAotPublication" BeforeTargets="PrepareForPublish;Publish">
     <Error Condition="'$(PublishAot)' != 'true'" Text="MoleWorld player publication requires NativeAOT. Publish with -c Release." />

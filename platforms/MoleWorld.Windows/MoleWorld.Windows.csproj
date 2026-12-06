@@ -11,6 +11,13 @@
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">
     <PublishAot>true</PublishAot>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Release' and '$(RuntimeIdentifier)' == 'win-x86'">
+    <SupportedOSPlatformVersion>5.1</SupportedOSPlatformVersion>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(Configuration)' == 'Release' and '$(RuntimeIdentifier)' == 'win-x86'">
+    <PackageReference Include="YY-Thunks" Version="1.2.3" />
+    <None Include="../../scripts/installer/YY-Thunks-LICENSE.txt" Link="YY-Thunks-LICENSE.txt" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
   <ItemGroup>
     <Compile Remove="WindowsManorInstance.cs" />
     <Compile Include="../DesktopLaunch.cs" />
@@ -20,5 +27,31 @@
   </ItemGroup>
   <Target Name="ValidateWindowsRelease" BeforeTargets="PrepareForPublish" Condition="'$(Configuration)' == 'Release'">
     <Error Condition="'$(PublishAot)' != 'true'" Text="The Windows Release player requires NativeAOT (PublishAot=true)." />
+  </Target>
+  <Target Name="UseLegacyWindowsImports" AfterTargets="SetupOSSpecificProps"
+          Condition="'$(Configuration)' == 'Release' and '$(RuntimeIdentifier)' == 'win-x86'">
+    <!-- The Vista named-pipe path is already version-guarded. Resolve its entry point only when used. -->
+    <ItemGroup>
+      <_WindowsApiList Include="@(DirectPInvokeList)" Condition="'%(Filename)%(Extension)' == 'WindowsAPIs.txt'" />
+    </ItemGroup>
+    <MakeDir Directories="$(NativeIntermediateOutputPath)" />
+    <ReadLinesFromFile File="@(_WindowsApiList)">
+      <Output TaskParameter="Lines" ItemName="_WindowsApi" />
+    </ReadLinesFromFile>
+    <ItemGroup>
+      <_WindowsApi Remove="kernel32!GetNamedPipeClientComputerNameW" />
+      <DirectPInvokeList Remove="@(_WindowsApiList)" />
+      <DirectPInvokeList Include="$(NativeIntermediateOutputPath)LegacyWindowsAPIs.txt" />
+    </ItemGroup>
+    <WriteLinesToFile File="$(NativeIntermediateOutputPath)LegacyWindowsAPIs.txt" Lines="@(_WindowsApi)"
+                      Overwrite="true" WriteOnlyWhenDifferent="true" />
+  </Target>
+  <Target Name="LinkLegacyWindowsRuntime" BeforeTargets="LinkNative"
+          Condition="'$(Configuration)' == 'Release' and '$(RuntimeIdentifier)' == 'win-x86'">
+    <!-- The default NativeAOT UCRT imports are absent on Windows XP. -->
+    <ItemGroup>
+      <LinkerArg Remove="/NODEFAULTLIB:libucrt.lib;/DEFAULTLIB:ucrt.lib" />
+      <LinkerArg Include="/NODEFAULTLIB:ucrt.lib;libucrt.lib" />
+    </ItemGroup>
   </Target>
 </Project>

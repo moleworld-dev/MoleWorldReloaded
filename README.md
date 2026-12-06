@@ -6,8 +6,8 @@
 
 到 [GitHub Releases](https://github.com/moleworld-dev/MoleWorldReloaded/releases/latest) 打开最新版本，在 **Assets** 中选择与你的设备对应的附件。
 
-- **Windows x64**　运行 `MoleWorld-windows-x64-setup.exe`，安装后从桌面或开始菜单打开游戏。
-- **Android ARM64**　下载 `MoleWorld-android-arm64.apk`，按系统提示安装。
+- **Windows**　运行 `MoleWorld-windows-setup.exe`。安装器会选择 x86、x64 或 ARM64 版本。Windows XP 使用 x86 兼容版本，实际运行情况待验证。
+- **Android 7.0 及以上**　下载 `MoleWorld-android.apk`，按系统提示安装。同一个 APK 支持 ARM32、ARM64 和 x86_64。
 - **iPhone 和 iPad**　下载 `MoleWorld-ios-arm64-unsigned.ipa`，自行签名后安装。
 - **Apple 芯片 Mac**　解压 `MoleWorld-osx-arm64.zip`，打开 `MoleWorld.app`。
 - **Linux**　解压与系统架构和 libc 对应的 `.tar.gz`，在解压目录运行 `./MoleWorld`。

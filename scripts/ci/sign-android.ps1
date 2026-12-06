@@ -12,7 +12,7 @@ if (!$env:ANDROID_SIGNING_KEYSTORE_BASE64 -or !$env:ANDROID_SIGNING_PASSWORD -or
 }
 
 $dist = (New-Item -ItemType Directory -Path $OutputDirectory -Force).FullName
-$output = Join-Path $dist 'MoleWorld-android-arm64.apk'
+$output = Join-Path $dist 'MoleWorld-android.apk'
 $tools = Join-Path $env:ANDROID_HOME 'build-tools/37.0.0'
 $suffix = if ($IsWindows) { '.exe' } else { '' }
 $zipalign = Join-Path $tools "zipalign$suffix"
