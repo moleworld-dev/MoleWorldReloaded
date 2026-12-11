@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>MoleWorld</AssemblyName>
+    <WindEngineAppIconBackground>$(MoleWorldAppIconBackground)</WindEngineAppIconBackground>
+    <WindEngineAppIconForeground>$(MoleWorldAppIconForeground)</WindEngineAppIconForeground>
+    <WindEngineAppIconPlatform>linux</WindEngineAppIconPlatform>
+    <WindEngineAppIconName>moleworld</WindEngineAppIconName>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../DesktopLaunch.cs" />
+    <ProjectReference Include="../../src/MoleWorld.Client/MoleWorld.Client.csproj"
+                      AdditionalProperties="MoleWorldNativeLinux=true" />
+    <PackageReference Include="WindEngine.Platforms.Linux" Version="$(WindEngineVersion)" />
+    <PackageReference Include="WindEngine.Build" Version="$(WindEngineBuildVersion)" PrivateAssets="all" />
+  </ItemGroup>
+  <Target Name="IncludeWindowIcon" BeforeTargets="AssignTargetPaths" DependsOnTargets="WindEngineGenerateAppIcon">
+    <ItemGroup>
+      <Content Include="$(WindEngineAppIconOutput)/share/icons/hicolor/256x256/apps/$(WindEngineAppIconName).png"
+               Link="AppIcon.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+</Project>

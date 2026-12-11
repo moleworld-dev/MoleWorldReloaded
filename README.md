@@ -10,7 +10,7 @@
 - **Android 7.0 及以上**　下载 `MoleWorld-android.apk`，按系统提示安装。同一个 APK 支持 ARM32、ARM64 和 x86_64。
 - **iPhone 和 iPad**　下载 `MoleWorld-ios-arm64-unsigned.ipa`，自行签名后安装。
 - **Apple 芯片 Mac**　解压 `MoleWorld-osx-arm64.zip`，打开 `MoleWorld.app`。
-- **Linux**　解压与系统架构和 libc 对应的 `.tar.gz`，在解压目录运行 `./MoleWorld`。
+- **Linux**　解压与系统架构和 libc 对应的 `.tar.gz`，在解压目录运行 `./MoleWorld`。 [原生 Linux 后端源码运行说明](platforms/MoleWorld.Linux/README.md)
 - **Nintendo Switch**　把 `.nro` 放进 SD 卡的 `switch/MoleWorld/`，从 Homebrew Menu 启动。
 - **鸿蒙 ARM64**　下载 `.hap`，自行签名后安装。
 

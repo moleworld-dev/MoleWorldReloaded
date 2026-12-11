@@ -1,6 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup Condition="'$(MoleWorldNativeLinux)' == 'true'">
+    <OutputPath>bin/native-linux/$(Configuration)/</OutputPath>
+    <IntermediateOutputPath>obj/native-linux/$(Configuration)/</IntermediateOutputPath>
+  </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../../platforms/MoleWorld.Windows/WindowsManorInstance.cs" Link="Platform/WindowsManorInstance.cs" />
+    <!-- The native Linux launcher has no Windows notification activation or single-instance forwarding. -->
+    <Compile Include="../../platforms/MoleWorld.Windows/WindowsManorInstance.cs" Link="Platform/WindowsManorInstance.cs"
+             Condition="'$(MoleWorldNativeLinux)' != 'true'" />
+    <Compile Remove="ManorDesktopInstance.cs" Condition="'$(MoleWorldNativeLinux)' == 'true'" />
     <ProjectReference Include="../MoleWorld.Simulation/MoleWorld.Simulation.csproj" />
     <PackageReference Include="WindEngine" Version="$(WindEngineVersion)" />
     <PackageReference Include="StbImageWriteSharp" Version="1.16.7" />

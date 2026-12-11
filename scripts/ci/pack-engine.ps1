@@ -2,7 +2,7 @@
 param(
     [Parameter(Mandatory)][string]$EngineDirectory,
     [Parameter(Mandatory)]
-    [ValidateSet('Windows','SDL','Android','iOS','macOS','Switch','OpenHarmony')]
+    [ValidateSet('Windows','SDL','Linux','Android','iOS','macOS','Switch','OpenHarmony')]
     [string]$Platform
 )
 
@@ -12,6 +12,7 @@ $feed = (New-Item -ItemType Directory -Force -Path (Join-Path $engine 'artifacts
 $graphics = @{
     Windows = 'Direct3D9','Direct3D11','Direct3D12','OpenGL','Vulkan'
     SDL = 'OpenGL','Vulkan'
+    Linux = 'OpenGL','Vulkan'
     Android = 'OpenGL','Vulkan'
     iOS = 'OpenGL','Metal'
     macOS = 'OpenGL','Metal'
