@@ -1,3 +1,4 @@
+using WindEngine.Input;
 using WindEngine.Graphics.Drawing;
 using MoleWorld.Client.Residents;
 using MoleWorld.Client.Tasks;
@@ -472,7 +473,7 @@ public partial class ManorApp
             var touch = e.TouchState;
             if (touch.State == InputTouchState.Pressed && (shownControls != ControlPage.None || shownPrompt != null))
                 dialogTouchId ??= touch.Id;
-            if (touch.State == InputTouchState.Invalid || touch.State == InputTouchState.Released && dialogTouchId == touch.Id)
+            if (touch.State == InputTouchState.Released && dialogTouchId == touch.Id)
                 dialogTouchId = null;
         }
         bool action = queuedDialogAction != null;

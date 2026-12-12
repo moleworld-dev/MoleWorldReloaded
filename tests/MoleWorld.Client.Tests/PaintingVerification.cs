@@ -1,3 +1,4 @@
+using WindEngine.Input;
 using WindEngine.App;
 using WindEngine.Graphics.Drawing;
 using WindEngine.Graphics.Imaging;
@@ -147,8 +148,15 @@ internal sealed class PaintingVerification(AppHostServices services, string imag
             Touch(InputTouchState.Pressed,270,300);
             Touch(InputTouchState.Moved,284,322);
             Require(Book().Sheets[0].Count == 6,"touch is still in progress before the window loses focus");
-            base.OnActiveChanged(false);
-            base.OnActiveChanged(true);
+            // Let the application deliver the real input reset outside the draw callback.
+            bool resumed = false;
+            Loop.Post(() =>
+            {
+                SetActive(false);
+                SetActive(true);
+                resumed = true;
+            });
+            while (!resumed) yield return true;
             var afterFocusLoss = Book().Sheets[0];
             Require(afterFocusLoss.Count == 7 && afterFocusLoss[^1].Points.Count == 2, "window focus loss saves the active touch stroke");
             Touch(InputTouchState.Released,384,400);

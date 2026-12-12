@@ -1,3 +1,4 @@
+using WindEngine.Input;
 using MoleWorld.Client;
 using MoleWorld.Client.Story;
 using MoleWorld.Simulation;

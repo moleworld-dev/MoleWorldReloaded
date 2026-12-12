@@ -1,3 +1,4 @@
+using WindEngine.Input;
 using WindEngine.Audio.Playback;
 using MoleWorld.Client.WashRoom;
 using MoleWorld.Client.Regions;
@@ -71,7 +72,7 @@ public partial class ManorApp
             if (washStarted) StartWashRoomMusic("WashRoomTheme");
             SaveProgress();
         }
-        float stick = Input.Gamepads[0].LeftStick.X;
+        float stick = Input.Controller.ActiveGamepad.LeftStick.X;
         if (Math.Abs(stick) > .4f) washRoom.Direct(stick > 0);
         washRoom.Update(dt);
         if (!washSettled && islandWashRoom is {} target && washRoom.IsClosed)

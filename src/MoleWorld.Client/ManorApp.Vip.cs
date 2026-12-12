@@ -1,3 +1,4 @@
+using WindEngine.Input;
 using WindEngine.Graphics.Drawing;
 using WindEngine.Graphics.Imaging;
 using MoleWorld.Client.Residents;

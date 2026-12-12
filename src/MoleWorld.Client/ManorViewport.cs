@@ -6,6 +6,8 @@ namespace MoleWorld.Client;
 
 internal readonly record struct ManorViewport(Rect View, Rect SafeArea, float ScaleX, int OffsetX)
 {
+    // Inverse of the scene's horizontal projection, in logical units after the engine viewport.
+    internal System.Numerics.Matrix3x2 PointerTransform => new(1 / ScaleX, 0, 0, 1, -OffsetX / ScaleX, 0);
     internal bool HasProjection => ScaleX != 1 || OffsetX != 0;
 
     internal static ManorViewport Fit(Rect window, Rect safe)

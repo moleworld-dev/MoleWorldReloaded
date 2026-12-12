@@ -1,3 +1,4 @@
+using WindEngine.Input;
 using WindEngine.Display;
 using MoleWorld.Client;
 using MoleWorld.Client.WashRoom;
@@ -28,55 +29,29 @@ internal static class ManorSafeAreaTests
             (fitted.View.X + fitted.View.Width) * fitted.ScaleX + fitted.OffsetX >= design.Width,
             "The scene remains wide enough to cover the native window.");
 
-        var transform = Viewport.Create(2048, 1536, 1024, 768).Transform;
-        var source = new PointerSource();
-        var input = new ManorPointerInput(source);
-        input.SetViewport(fitted, transform);
+        var screen = Viewport.Create(2048, 1536, 1024, 768);
         InputPoint actual = new(154, 200), previous = new(128, 192);
         var touch = new InputTouch(7, actual, previous, true, InputTouchState.Moved);
         var mouse = new InputMouseState(actual, InputButtonState.Pressed, InputButtonState.Released, 120);
-        source.Touch = touch;
-        source.Mouse = mouse;
-        var original = InputEvent.Touch(touch);
-        source.Events.Enqueue(original);
-        source.Events.Enqueue(InputEvent.Mouse(mouse));
-        source.Events.Enqueue(InputEvent.Keyboard(InputKeyboardState.Empty));
-        InputPoint board = new(32, 200), boardPrevious = new(0, 192);
-        Check(input.TryDequeueInputEvent(out var pointer) && pointer.TouchState == touch with
-            { Position = board, PreviousPosition = boardPrevious }, "Ordered touch and its previous position use the same inverse.");
-        Check(pointer == original with { TouchState = pointer.TouchState },
-            "Projection changes only touch positions and preserves the original enqueue time.");
-        Check(input.TryDequeueInputEvent(out var click) && click.MouseState == mouse with { Position = board },
-            "Ordered mouse edges are projected without changing buttons or wheel input.");
-        Check(input.TryDequeueInputEvent(out var keyboard) && keyboard.KeyboardState == InputKeyboardState.Empty,
-            "Keyboard events remain intact.");
-        Check(input.GetTouchState()[0].Position == board && input.GetMouseState().Position == board &&
-            input.TryDequeueMouseState(out var queuedMouse) && queuedMouse.Position == board,
-            "Polling and queued mouse APIs use the same projection.");
-        input.SetViewport(unchanged, transform);
-        Check(input.GetMouseState() == mouse && input.GetTouchState()[0] == touch,
-            "Clearing the projection restores the underlying input.");
-        Console.WriteLine("PASS Manor safe-area viewports, washroom anchors, and ordered and polled pointer input.");
+        var original = InputEvent.Touch(touch) with { EnqueueTimestamp = 710 };
+        var pointer = original.Project(screen, fitted.PointerTransform);
+        Check(pointer.TouchState == touch && pointer.EnqueueTimestamp == original.EnqueueTimestamp,
+            "Projection preserves raw device coordinates and original enqueue time.");
+        Check(pointer.LogicalPosition == new System.Numerics.Vector2(16, 100) &&
+            pointer.PreviousLogicalPosition == new System.Numerics.Vector2(0, 96),
+            "Both touch positions use the same inverse after drawable scaling.");
+        var click = InputEvent.Mouse(mouse).Project(screen, fitted.PointerTransform);
+        Check(click.MouseState == mouse && click.LogicalPosition == pointer.LogicalPosition,
+            "Mouse edges preserve buttons and wheel and use the same board projection.");
+        var keyboard = InputEvent.Keyboard(InputKeyboardState.Empty);
+        Check(keyboard.Project(screen, fitted.PointerTransform) == keyboard, "Keyboard events remain intact.");
+        Check(InputEvent.Mouse(mouse).Project(screen, unchanged.PointerTransform).LogicalPosition ==
+            original.Project(screen).LogicalPosition, "Clearing the projection restores the underlying input.");
+        Console.WriteLine("PASS Manor safe-area viewports, washroom anchors, and pointer projection and event metadata.");
     }
 
     private static void Check(bool value, string message)
     {
         if (!value) throw new InvalidOperationException(message);
-    }
-
-    private sealed class PointerSource : IInputSource
-    {
-        public Queue<InputEvent> Events { get; } = new();
-        public InputTouch Touch;
-        public InputMouseState Mouse;
-        public bool SupportsOrderedInput => true;
-        public int? MaximumTouchCount => 1;
-        public bool TryDequeueInputEvent(out InputEvent inputEvent) => Events.TryDequeue(out inputEvent);
-        public bool TryDequeueMouseState(out InputMouseState state) { state = Mouse; return true; }
-        public InputMouseState GetMouseState() => Mouse;
-        public IReadOnlyList<InputTouch> GetTouchState() => [Touch];
-        public InputGamePadState GetGamePadState() => default;
-        public InputKeyboardState GetKeyboardState() => InputKeyboardState.Empty;
-        public void SetTouchDisplaySize(int width, int height) { }
     }
 }

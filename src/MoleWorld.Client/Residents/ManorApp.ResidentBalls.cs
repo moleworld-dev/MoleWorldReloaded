@@ -1,3 +1,4 @@
+using WindEngine.Input;
 using MoleWorld.Client.Residents;
 using MoleWorld.Simulation;
 using WindEngine;
@@ -74,8 +75,7 @@ public partial class ManorApp
                 {
                     if (t.State == InputTouchState.Moved) ballWipe?.Move(touch);
                     if (t.State == InputTouchState.Released) ballWipe?.Release(touch);
-                    if (t.State == InputTouchState.Invalid) ballWipe?.Cancel();
-                    if (t.State is InputTouchState.Released or InputTouchState.Invalid) ballFinger = null;
+                    if (t.State == InputTouchState.Released) ballFinger = null;
                 }
                 break;
             case InputEventKind.Keyboard:
@@ -84,9 +84,6 @@ public partial class ManorApp
             case InputEventKind.CancelMouse when ballMouse:
                 ballMouse = false;
                 ballWipe?.Cancel();
-                break;
-            case InputEventKind.Reset:
-                ResetInput();
                 break;
         }
         return true;

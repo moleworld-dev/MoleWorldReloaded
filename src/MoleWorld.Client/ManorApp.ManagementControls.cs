@@ -1,3 +1,4 @@
+using WindEngine.Input;
 using MoleWorld.Client.Residents;
 using MoleWorld.Simulation;
 using WindEngine;
@@ -198,7 +199,7 @@ public partial class ManorApp
                 if (e.MouseState.LeftButton == InputButtonState.Released) managementMousePressed = false;
                 return true;
             case InputEventKind.Touch when managementTouchPressed == e.TouchState.Id:
-                if (e.TouchState.State is InputTouchState.Released or InputTouchState.Invalid) managementTouchPressed = null;
+                if (e.TouchState.State == InputTouchState.Released) managementTouchPressed = null;
                 return true;
             default: return false;
         }

@@ -1,3 +1,4 @@
+using WindEngine.Input;
 using WindEngine.Graphics.Drawing;
 using Vector2 = System.Numerics.Vector2;
 using MoleWorld.Client.Fishing;
@@ -156,7 +157,7 @@ public partial class ManorApp
         if (page == Page.Fishing && farmAudioSuspended) return;
         int dx = (keys.IsKeyUp(KeyCode.Right) ? 0 : 1) - (keys.IsKeyUp(KeyCode.Left) ? 0 : 1);
         int dy = (keys.IsKeyUp(KeyCode.Down) ? 0 : 1) - (keys.IsKeyUp(KeyCode.Up) ? 0 : 1);
-        var stick = Input.Gamepads[0].LeftStick;
+        var stick = Input.Controller.ActiveGamepad.LeftStick;
         if (dx != 0 || dy != 0 || MathF.Abs(stick.X) + MathF.Abs(stick.Y) > .15f)
         {
             float x = (dx + stick.X) * (float)dt * 390, y = (dy - stick.Y) * (float)dt * 390;

@@ -1,3 +1,4 @@
+using WindEngine.Input;
 using MoleWorld.Client.Painting;
 using WindEngine;
 
@@ -50,7 +51,7 @@ public partial class ManorApp
 
     private void UpdatePainting(double seconds)
     {
-        var pad = Input.Gamepads[0];
+        var pad = Input.Controller.ActiveGamepad;
         int dx = (!keys.IsKeyUp(KeyCode.Right) || pad.Buttons.HasFlag(InputGamePadButtons.DPadRight) ? 1 : 0)
             - (!keys.IsKeyUp(KeyCode.Left) || pad.Buttons.HasFlag(InputGamePadButtons.DPadLeft) ? 1 : 0);
         int dy = (!keys.IsKeyUp(KeyCode.Down) || pad.Buttons.HasFlag(InputGamePadButtons.DPadDown) ? 1 : 0)

@@ -1,3 +1,4 @@
+using WindEngine.Input;
 using WindEngine.Graphics.Drawing;
 using Vector2 = System.Numerics.Vector2;
 using MoleWorld.Simulation;
@@ -47,8 +48,39 @@ public partial class ManorApp
         ballFinger = null;
     }
 
+    private void CancelTouch(InputTouch touch)
+    {
+        bool Canceled(int? id) => id.HasValue && (touch.State == InputTouchState.CanceledAll || touch.Id == id);
+        store?.CancelTouch(touch);
+        if (Canceled(managementTouchPressed)) managementTouchPressed = null;
+        if (Canceled(dialogTouchId)) dialogTouchId = null;
+        if (Canceled(ballFinger))
+        {
+            ballWipe?.Cancel();
+            ballFinger = null;
+        }
+        if (!Canceled(finger)) return;
+        CancelListPointer();
+        CancelArcadeMenuPointer();
+        pressedCropFlag = null;
+        manorHudPress = pressedOutsideBoard = drag = false;
+        pendingHudCommand = ManorCommand.None;
+        finger = null;
+        if (page == Page.Painting) { painting?.Cancel(); SavePainting(); }
+    }
+
     private void OnInput(InputEvent e)
     {
+        if (e.Kind == InputEventKind.Reset)
+        {
+            ResetInput();
+            return;
+        }
+        if (e.Kind == InputEventKind.Touch && e.TouchState.State is InputTouchState.Invalid or InputTouchState.CanceledAll)
+        {
+            CancelTouch(e.TouchState);
+            return;
+        }
         if (HandleBallWipeInput(e)) return;
         if (ConsumeDialogInput(e)) return;
         if (nicknameEditor?.TakePointerChoice() is bool saveName)
@@ -82,9 +114,6 @@ public partial class ManorApp
                 keys = next;
                 foreach (KeyCode key in next.PressedKeys)
                     if (previous.IsKeyUp(key)) KeyPressed(key);
-                break;
-            case InputEventKind.Reset:
-                ResetInput();
                 break;
             case InputEventKind.CancelMouse:
                 if (finger == null)
@@ -127,16 +156,7 @@ public partial class ManorApp
                 {
                     if (t.State == InputTouchState.Moved) PointerMove(e.LogicalPosition);
                     if (t.State == InputTouchState.Released) PointerUp(e.LogicalPosition);
-                    if (t.State == InputTouchState.Invalid)
-                    {
-                        CancelListPointer();
-                        CancelArcadeMenuPointer();
-                        pressedCropFlag = null;
-                        manorHudPress = false;
-                        drag = false;
-                        if (page == Page.Painting) { painting!.Cancel(); SavePainting(); }
-                    }
-                    if (t.State is InputTouchState.Released or InputTouchState.Invalid) finger = null;
+                    if (t.State == InputTouchState.Released) finger = null;
                 }
                 break;
         }
@@ -603,7 +623,7 @@ public partial class ManorApp
         if (manorNotice != null || upgradeDialog != null || editDialog != EditDialog.None || StoringEditObjects || stockOpen ||
             finger != null || mouseDown) return;
         bool Held(KeyCode k) => !keys.IsKeyUp(k);
-        var pad = Input.Gamepads[0];
+        var pad = Input.Controller.ActiveGamepad;
         var btn = pad.Buttons;
         bool Has(InputGamePadButtons b) => (btn & b) != 0;
         int x = (Held(KeyCode.Right) || Held((KeyCode)'D') || Has(InputGamePadButtons.DPadRight) || pad.LeftStick.X > .4f ? 1 : 0)
@@ -618,7 +638,7 @@ public partial class ManorApp
         else selected = null;
     }
 
-    private void PadButtons() => DispatchPadButtons(Input.Gamepads[0].Buttons);
+    private void PadButtons() => DispatchPadButtons(Input.Controller.ActiveGamepad.Buttons);
 
     internal void DispatchPadButtons(InputGamePadButtons buttons)
     {

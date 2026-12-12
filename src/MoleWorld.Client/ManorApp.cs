@@ -1,3 +1,4 @@
+using WindEngine.Input;
 using WindEngine.App;
 using WindEngine.App.Services;
 using WindEngine.Audio.Playback;
@@ -17,16 +18,10 @@ public partial class ManorApp : Application
 {
     public const int Width = 1024, Height = 768;
     private const UiSafeAreaEdges IgnoredSafeAreaEdges = UiSafeAreaEdges.Top | UiSafeAreaEdges.Bottom;
-    private readonly ManorPointerInput pointerInput;
     private ManorViewport layout = new(DesignViewport, DesignViewport, 1, 0);
 
-    public ManorApp(AppHostServices services) : this(services, new ManorPointerInput(services.Input))
+    public ManorApp(AppHostServices services) : base(services)
     {
-    }
-
-    private ManorApp(AppHostServices services, ManorPointerInput input) : base(services with { Input = input })
-    {
-        pointerInput = input;
         if (Notifications.Delivery != NotificationDelivery.Unavailable)
             ReminderSink = new ManorSystemReminders(Notifications, () => content.Text("摩尔庄园"));
     }
@@ -283,11 +278,12 @@ public partial class ManorApp : Application
         ManorViewport next = ManorViewport.Fit(window, safeBounds);
         bool moved = layout.ScaleX != next.ScaleX || layout.OffsetX != next.OffsetX;
         layout = next;
-        pointerInput.SetViewport(layout, Viewport.Transform);
+        Input.PointerTransform = layout.PointerTransform;
         if (moved && hud != null)
         {
-            Input.Reset();
-            ResetInput();
+            // End active drags, keeping queued edges and their capture-time projection.
+            Input.Dispatch(new InputEvent { Kind = InputEventKind.CancelMouse });
+            Input.Dispatch(InputEvent.Touch(new(0, default, default, false, InputTouchState.CanceledAll)));
         }
     }
 
@@ -347,9 +343,9 @@ public partial class ManorApp : Application
         if (page == Page.Shop && store.HasActivation)
         {
             ApplyStoreActivation();
-            lastPad = Input.Gamepads[0].Buttons;
+            lastPad = Input.Controller.ActiveGamepad.Buttons;
         }
-        else if (ballWipe != null || RunDialogAction()) lastPad = Input.Gamepads[0].Buttons;
+        else if (ballWipe != null || RunDialogAction()) lastPad = Input.Controller.ActiveGamepad.Buttons;
         else PadButtons();
         SynchronizeDialogControls();
         if (nicknameEditor?.Submitted == true) FinishNicknameEdit(true);
@@ -421,7 +417,6 @@ public partial class ManorApp : Application
         else
         {
             bulkStoreSites.Clear();
-            ResetInput();
             Game?.PausePlows(CurrentTime);
             Game?.SuspendResidenceWorkers(CurrentTime);
             Game?.SuspendFieldWorkers(CurrentTime);

@@ -1,3 +1,4 @@
+using WindEngine.Input;
 using WindEngine.Graphics.Drawing;
 using MoleWorld.Client.Residents;
 using MoleWorld.Simulation;
@@ -230,13 +231,18 @@ internal sealed partial class ManorStore
         storeRoot.Root.UpdateViewport(viewport.X, viewport.Y, viewport.Width, viewport.Height);
     }
 
+    internal void CancelTouch(InputTouch touch)
+    {
+        if (touch.State == InputTouchState.CanceledAll || activeTouch == touch.Id) activeTouch = null;
+    }
+
     internal void ObservePointer(InputEvent input)
     {
         if (input.Kind == InputEventKind.Touch)
         {
             var touch = input.TouchState;
             if (touch.State == InputTouchState.Pressed) activeTouch ??= touch.Id;
-            if (touch.State == InputTouchState.Invalid || touch.Id == activeTouch && touch.State == InputTouchState.Released)
+            if (touch.Id == activeTouch && touch.State == InputTouchState.Released)
                 activeTouch = null;
         }
     }
