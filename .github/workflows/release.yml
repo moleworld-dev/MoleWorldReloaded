@@ -23,7 +23,7 @@ concurrency:
   group: native-release-${{ inputs.tag }}
 
 env:
-  WindEngineVersion: 0.1.0-dev.79
+  WindEngineVersion: 0.1.0-dev.80
   DOTNET_CLI_TELEMETRY_OPTOUT: '1'
   DOTNET_NOLOGO: '1'
 
@@ -97,7 +97,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: YingFengTingYu/WindEngine
-          ref: ff8018b3533e78713c9bb5f18630e372346a7ad5
+          ref: b6c4fbbc681c5297d679ee798914cddce860f3d4
           path: WindEngine
           persist-credentials: false
 
