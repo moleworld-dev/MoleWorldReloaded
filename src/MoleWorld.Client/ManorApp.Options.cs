@@ -70,7 +70,7 @@ public partial class ManorApp
     {
         if (Audio == null) return;
         Audio.SoundVolume = SoundMuted ? 0 : enabledSoundVolume;
-        Audio.SetMusicVolume(MusicMuted ? 0 : 1);
+        Audio.MusicVolume = MusicMuted ? 0 : 1;
     }
 
     private void SetOptions(ManorOptions value)

@@ -123,10 +123,7 @@ internal sealed partial class ManorVerification
         else MatchScreenArt(pixels, "TitleNightOff", 675, 490, 5);
         Require(NightEffectsEnabled == night, "night effect flag matches its switch image");
         Require(Audio != null && (soundOff ? Audio.SoundVolume == 0 : Audio.SoundVolume > 0), "actual sound bus volume");
-        // AudioService exposes the SFX master getter and only a setter for the music master.
-        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
-        var player = typeof(AudioService).GetProperty("Music", flags)!.GetValue(Audio)!;
-        double volume = (double)player.GetType().GetField("globalVolume", flags)!.GetValue(player)!;
+        double volume = Audio!.MusicVolume;
         Require(musicOff ? volume == 0 : volume > 0, "actual music bus volume");
     }
 
