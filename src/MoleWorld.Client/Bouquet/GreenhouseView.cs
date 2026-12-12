@@ -6,7 +6,7 @@ using MoleWorld.Client.Residents;
 using MoleWorld.Simulation;
 using WindEngine;
 using WindEngine.Resources;
-using WindEngine.CocosParticle;
+using WindEngine.Particles.Cocos;
 using Matrix3x2 = System.Numerics.Matrix3x2;
 using Vector2 = System.Numerics.Vector2;
 

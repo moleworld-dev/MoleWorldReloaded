@@ -4,7 +4,7 @@ using WindEngine.Graphics.Rendering;
 using System.Numerics;
 using MoleWorld.Simulation;
 using WindEngine;
-using WindEngine.CocosParticle;
+using WindEngine.Particles.Cocos;
 using Vector2 = System.Numerics.Vector2;
 
 namespace MoleWorld.Client.Scenery;

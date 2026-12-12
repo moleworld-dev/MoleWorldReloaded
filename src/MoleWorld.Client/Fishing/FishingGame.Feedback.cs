@@ -1,7 +1,7 @@
 using WindEngine.Graphics.Drawing;
 using WindEngine;
 using MoleWorld.Client.Scenery;
-using WindEngine.CocosParticle;
+using WindEngine.Particles.Cocos;
 
 namespace MoleWorld.Client.Fishing;
 

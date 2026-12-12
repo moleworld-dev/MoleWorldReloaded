@@ -9,7 +9,7 @@ using Matrix3x2 = System.Numerics.Matrix3x2;
 using MoleWorld.Client.Animation;
 using WindEngine;
 using WindEngine.Resources;
-using WindEngine.CocosParticle;
+using WindEngine.Particles.Cocos;
 
 namespace MoleWorld.Client.Scenery;
 

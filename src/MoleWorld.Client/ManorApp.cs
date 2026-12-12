@@ -71,7 +71,7 @@ public partial class ManorApp : Application
     protected override void OnInitialize()
     {
         RefreshViewport();
-        WindEngine.CocosParticle.CocosParticleModule.Register(this);
+        WindEngine.Particles.Cocos.CocosParticleModule.Register(this);
         Resources.MountAssetCatalog("mole", "mole.catalog");
         language = new(Localization, Resources);
         var preference = Storage?.UserData.Read("manor/language.txt");

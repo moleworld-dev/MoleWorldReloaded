@@ -4,7 +4,7 @@ using MoleWorld.Client;
 using MoleWorld.Client.Animation;
 using MoleWorld.Simulation;
 using WindEngine;
-using WindEngine.CocosParticle;
+using WindEngine.Particles.Cocos;
 using Vector2 = System.Numerics.Vector2;
 
 internal sealed partial class ManorVerification

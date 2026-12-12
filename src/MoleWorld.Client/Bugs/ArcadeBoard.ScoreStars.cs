@@ -2,7 +2,7 @@ using WindEngine.Graphics.Drawing;
 using Vector2 = System.Numerics.Vector2;
 using MoleWorld.Client.Scenery;
 using WindEngine;
-using WindEngine.CocosParticle;
+using WindEngine.Particles.Cocos;
 
 namespace MoleWorld.Client;
 

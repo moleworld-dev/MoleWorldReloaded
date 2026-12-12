@@ -61,9 +61,9 @@ internal sealed class ManorContent(ResourceManager resources, ManorLanguage? lan
         return value.Value.Bytes.ToArray();
     }
 
-    internal WindEngine.CocosParticle.ParticleDefinition Particle(string id)
+    internal WindEngine.Particles.Cocos.ParticleDefinition Particle(string id)
     {
-        using var asset = resources.Load<WindEngine.CocosParticle.ParticleAsset>("mole", id);
+        using var asset = resources.Load<WindEngine.Particles.Cocos.ParticleAsset>("mole", id);
         return asset.Value.Definition;
     }
 

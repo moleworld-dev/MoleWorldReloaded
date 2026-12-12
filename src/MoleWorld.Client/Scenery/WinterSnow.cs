@@ -3,7 +3,7 @@ using WindEngine.Graphics.Rendering;
 using System.Numerics;
 using WindEngine;
 using WindEngine.Resources;
-using WindEngine.CocosParticle;
+using WindEngine.Particles.Cocos;
 
 namespace MoleWorld.Client.Scenery;
 

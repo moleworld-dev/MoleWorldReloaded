@@ -22,8 +22,8 @@ $graphics = @{
 $projects = @(
     'src/WindEngine/WindEngine.csproj'
     'src/WindEngine.Build.Abstractions/WindEngine.Build.Abstractions.csproj'
-    'src/particles/WindEngine.CocosParticle/WindEngine.CocosParticle.csproj'
-    'tools/WindEngine.CocosParticle.Build/WindEngine.CocosParticle.Build.csproj'
+    'src/particles/WindEngine.Particles.Cocos/WindEngine.Particles.Cocos.csproj'
+    'tools/WindEngine.Particles.Cocos.Build/WindEngine.Particles.Cocos.Build.csproj'
     'tools/WindEngine.Build/WindEngine.Build.csproj'
 )
 $projects += $graphics[$Platform] | ForEach-Object { "src/graphics/WindEngine.Graphics.$_/WindEngine.Graphics.$_.csproj" }

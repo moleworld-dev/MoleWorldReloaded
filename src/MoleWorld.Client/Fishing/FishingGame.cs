@@ -2,7 +2,7 @@ using WindEngine.Input;
 using WindEngine.Graphics.Imaging;
 using System.Text.Json;
 using WindEngine;
-using WindEngine.CocosParticle;
+using WindEngine.Particles.Cocos;
 using WindEngine.UI.Geometry;
 using Vector2 = System.Numerics.Vector2;
 
