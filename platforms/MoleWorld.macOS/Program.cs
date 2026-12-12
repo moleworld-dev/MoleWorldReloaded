@@ -1,3 +1,4 @@
+using WindEngine.App;
 using AppKit;
 using Foundation;
 using WindEngine;
@@ -20,6 +21,6 @@ namespace MoleWorld.macOS
     public sealed class GameDelegate : MacOSAppDelegate
     {
         protected override MacOSHostOptions HostOptions => new("摩尔庄园", 1024, 768);
-        protected override App CreateApp(AppHostServices services) => new ManorApp(services);
+        protected override Application CreateApp(AppHostServices services) => new ManorApp(services);
     }
 }

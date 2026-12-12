@@ -1,3 +1,4 @@
+using WindEngine.App;
 using UIKit;
 using Foundation;
 using WindEngine;
@@ -18,6 +19,6 @@ namespace MoleWorld.iOS
     public sealed class GameDelegate : IOSAppDelegate
     {
         protected override IOSHostOptions HostOptions => new(1024, 768);
-        protected override App CreateApp(AppHostServices services) => new ManorApp(services);
+        protected override Application CreateApp(AppHostServices services) => new ManorApp(services);
     }
 }

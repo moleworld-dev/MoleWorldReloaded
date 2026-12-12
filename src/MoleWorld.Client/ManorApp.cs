@@ -1,3 +1,5 @@
+using WindEngine.App;
+using WindEngine.App.Services;
 using WindEngine.Audio.Playback;
 using WindEngine.Graphics.Drawing;
 using WindEngine.Graphics.Imaging;
@@ -11,7 +13,7 @@ using WindEngine.UI.Geometry;
 
 namespace MoleWorld.Client;
 
-public partial class ManorApp : App
+public partial class ManorApp : Application
 {
     public const int Width = 1024, Height = 768;
     private const UiSafeAreaEdges IgnoredSafeAreaEdges = UiSafeAreaEdges.Top | UiSafeAreaEdges.Bottom;

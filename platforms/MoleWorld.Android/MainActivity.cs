@@ -1,3 +1,4 @@
+using WindEngine.App;
 using Android.App;
 using Android.Content.PM;
 using MoleWorld.Client;
@@ -15,5 +16,5 @@ namespace MoleWorld.Android;
 public sealed class MainActivity : EngineActivity
 {
     protected override AndroidHostOptions HostOptions => new(1024, 768);
-    protected override App CreateApp(AppHostServices services) => new ManorApp(services);
+    protected override WindEngine.App.Application CreateApp(AppHostServices services) => new ManorApp(services);
 }
