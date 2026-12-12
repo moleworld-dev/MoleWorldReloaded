@@ -74,7 +74,6 @@ public partial class ManorApp
             ApplyStoreActivation();
             return;
         }
-        Vector2 Logical(InputPoint p) => new(Render.ScreenScales.InvMapTouchX(p.X), Render.ScreenScales.InvMapTouchY(p.Y));
         switch (e.Kind)
         {
             case InputEventKind.Keyboard:
@@ -106,14 +105,14 @@ public partial class ManorApp
                 var m = e.MouseState;
                 if (lastWheel is int previousListWheel && previousListWheel != m.ScrollWheelValue)
                 {
-                    Vector2 position = Logical(m.Position);
+                    Vector2 position = e.LogicalPosition;
                     ListAt(position)?.Wheel(position, unchecked(m.ScrollWheelValue - previousListWheel));
                 }
                 lastWheel = m.ScrollWheelValue;
                 bool down = m.LeftButton == InputButtonState.Pressed;
-                if (down && !mouseDown) PointerDown(Logical(m.Position));
-                else if (down) PointerMove(Logical(m.Position));
-                else if (mouseDown) PointerUp(Logical(m.Position));
+                if (down && !mouseDown) PointerDown(e.LogicalPosition);
+                else if (down) PointerMove(e.LogicalPosition);
+                else if (mouseDown) PointerUp(e.LogicalPosition);
                 mouseDown = down;
                 break;
             case InputEventKind.Touch:
@@ -122,12 +121,12 @@ public partial class ManorApp
                 {
                     CancelListPointer();
                     finger = t.Id;
-                    PointerDown(Logical(t.Position));
+                    PointerDown(e.LogicalPosition);
                 }
                 else if (finger == t.Id)
                 {
-                    if (t.State == InputTouchState.Moved) PointerMove(Logical(t.Position));
-                    if (t.State == InputTouchState.Released) PointerUp(Logical(t.Position));
+                    if (t.State == InputTouchState.Moved) PointerMove(e.LogicalPosition);
+                    if (t.State == InputTouchState.Released) PointerUp(e.LogicalPosition);
                     if (t.State == InputTouchState.Invalid)
                     {
                         CancelListPointer();

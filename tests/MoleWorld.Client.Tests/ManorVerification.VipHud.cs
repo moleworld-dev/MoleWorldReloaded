@@ -124,9 +124,7 @@ internal sealed partial class ManorVerification
 
     private void VipTouch(Vector2 start, Vector2? end = null)
     {
-        var scales = Render.ScreenScales;
-        InputPoint Pixel(Vector2 logical) => new(scales.TransX + logical.X * scales.ScaleRatioX,
-            scales.TransY + logical.Y * scales.ScaleRatioY);
+        InputPoint Pixel(Vector2 logical) => new(Viewport.Transform.LogicalToPixels(logical.X, logical.Y));
         const int id = 91;
         var began = Pixel(start);
         Input.Dispatch(InputEvent.Touch(new(id, began, began, false, InputTouchState.Pressed)));

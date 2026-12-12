@@ -49,20 +49,19 @@ internal sealed partial class ManorVerification
         IEnumerable<bool> WideLimits(string shot, int leftBoundary, int rightBoundary)
         {
             if (ResizeHudWindow is not {} resize) yield break;
-            var scales = Render.ScreenScales;
-            int oldWidth = scales.Width, oldHeight = scales.Height;
+            int oldWidth = Viewport.PixelWidth, oldHeight = Viewport.PixelHeight;
             Loop.Post(() => resize(1100, 600));
-            for (int i = 0; i < 90 && scales.TransX == 0; i++) yield return true;
+            for (int i = 0; i < 90 && Viewport.Transform.OffsetX == 0; i++) yield return true;
             yield return true;
-            int left = (int)MathF.Floor(scales.InvMapTouchX(0));
-            int right = (int)MathF.Ceiling(scales.InvMapTouchX(scales.Width) - .001f);
+            int left = Viewport.EnclosingLogicalBounds.X;
+            int right = Viewport.EnclosingLogicalBounds.X + Viewport.EnclosingLogicalBounds.Width;
             Require(left < 0 && right > Width && PresentedFrameImage.Width == right - left,
                 "the crossing uses the full widescreen viewport");
             Limits(leftBoundary - left, rightBoundary - right);
             yield return true;
             Capture(shot, presented: true);
             Loop.Post(() => resize(oldWidth, oldHeight));
-            for (int i = 0; i < 90 && scales.Width != oldWidth; i++) yield return true;
+            for (int i = 0; i < 90 && Viewport.PixelWidth != oldWidth; i++) yield return true;
             Limits(leftBoundary, rightBoundary - Width);
         }
 
@@ -153,10 +152,9 @@ internal sealed partial class ManorVerification
 
     private void PanManorTo(Tile tile, Vector2 desired)
     {
-        var scales = Render.ScreenScales;
         void Mouse(Vector2 p, InputButtonState button)
         {
-            InputPoint pixel = new(scales.TransX + p.X * scales.ScaleRatioX, scales.TransY + p.Y * scales.ScaleRatioY);
+            InputPoint pixel = new(Viewport.Transform.LogicalToPixels(p.X, p.Y));
             Input.Dispatch(InputEvent.Mouse(new(pixel, button, InputButtonState.Released, 0)));
         }
         for (int i = 0; i < 24; i++)

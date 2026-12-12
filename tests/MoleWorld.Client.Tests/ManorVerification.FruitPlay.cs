@@ -44,8 +44,7 @@ internal sealed partial class ManorVerification
         bool playing=false, combo=false, bomb=false, missed=false, halves=false;
         void Mouse(Vector2 p,bool down)
         {
-            var scale=Render.ScreenScales;
-            var point=new InputPoint(scale.TransX+p.X*scale.ScaleRatioX,scale.TransY+p.Y*scale.ScaleRatioY);
+            var point=new InputPoint(Viewport.Transform.LogicalToPixels(p.X, p.Y));
             Input.Dispatch(InputEvent.Mouse(new(point,down ? InputButtonState.Pressed : InputButtonState.Released,InputButtonState.Released,0)));
         }
         for(int step=0;step<1400 && !game.IsResult;step++)

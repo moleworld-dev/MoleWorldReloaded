@@ -166,9 +166,8 @@ internal sealed partial class ManorVerification
         Require(Game.MoveStructure(mine, wideMine, CurrentTime), "move the test mine near the east edge of the unlocked manor");
         mine = wideMine;
         foreach (bool frame in ResizeWidescreenClient(WideWindowWidth)) yield return frame;
-        var scales = Render.ScreenScales;
         void Mouse(float x, InputButtonState state) => Input.Dispatch(InputEvent.Mouse(new(
-            new(scales.TransX + x * scales.ScaleRatioX, scales.TransY + 480 * scales.ScaleRatioY),
+            new(Viewport.Transform.LogicalToPixels(x, 480)),
             state, InputButtonState.Released, 0)));
         float dragTo = 500 + 1130 - ToScreen(mine).X;
         Mouse(500, InputButtonState.Pressed);
@@ -176,10 +175,10 @@ internal sealed partial class ManorVerification
         Mouse(dragTo, InputButtonState.Released);
         yield return true;
         var activity = ArcadeFlagAt(mine);
-        Require(activity.X > Width && activity.X + activity.Width < scales.InvMapTouchX(scales.Width),
+        Require(activity.X > Width && activity.X + activity.Width < Viewport.Transform.PixelsToLogical(Viewport.PixelWidth, 0).X,
             $"the mine flag is fully inside the wide viewport wing: {activity}");
         int[] wideFrame = Capture("05-mine-activity-in-wide-wing", presented: true);
-        int wideLeft = (int)MathF.Floor(scales.InvMapTouchX(0));
+        int wideLeft = Viewport.EnclosingLogicalBounds.X;
         var miningIcon = art.Picture("MiningGameIcon");
         var iconPosition = new Vector2(activity.X + MathF.Round((activity.Width - miningIcon.Width) * .5f),
             activity.Y + MathF.Round(activity.Height * .4f - miningIcon.Height * .5f));

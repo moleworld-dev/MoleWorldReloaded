@@ -7,8 +7,7 @@ internal sealed partial class ManorVerification
     {
         void PanSouth()
         {
-            var scales = Render.ScreenScales;
-            InputPoint At(int y) => new(scales.TransX + 500 * scales.ScaleRatioX, scales.TransY + y * scales.ScaleRatioY);
+            InputPoint At(int y) => new(Viewport.Transform.LogicalToPixels(500, y));
             Input.Dispatch(InputEvent.Mouse(new(At(600), InputButtonState.Pressed, InputButtonState.Released, 0)));
             Input.Dispatch(InputEvent.Mouse(new(At(170), InputButtonState.Pressed, InputButtonState.Released, 0)));
             Input.Dispatch(InputEvent.Mouse(new(At(170), InputButtonState.Released, InputButtonState.Released, 0)));

@@ -35,8 +35,7 @@ internal sealed partial class ManorVerification
         if (!resume)
         {
             Require(InIslandStory && ReadStoryIsland().Story is { Chapter: 1, Line: 0 }, "New island opens its eight-line prologue.");
-            var scales = Render.ScreenScales;
-            var point = new InputPoint(scales.TransX+945*scales.ScaleRatioX, scales.TransY+718*scales.ScaleRatioY);
+            var point = new InputPoint(Viewport.Transform.LogicalToPixels(945, 718));
             void TouchAboveBuildButton()
             {
                 Input.Dispatch(InputEvent.Touch(new(19,point,point,false,InputTouchState.Pressed)));

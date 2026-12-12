@@ -935,9 +935,7 @@ internal sealed partial class ManorVerification(AppHostServices services, string
 
     private void Tap(Vector2 logical)
     {
-        var scales = Render.ScreenScales;
-        InputPoint pixel = new(scales.TransX + logical.X * scales.ScaleRatioX,
-            scales.TransY + logical.Y * scales.ScaleRatioY);
+        InputPoint pixel = new(Viewport.Transform.LogicalToPixels(logical.X, logical.Y));
         Input.Dispatch(InputEvent.Mouse(new(pixel, InputButtonState.Pressed, InputButtonState.Released, 0)));
         Input.Dispatch(InputEvent.Mouse(new(pixel, InputButtonState.Released, InputButtonState.Released, 0)));
     }

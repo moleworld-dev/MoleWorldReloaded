@@ -12,8 +12,7 @@ internal sealed partial class ManorVerification
         const string saveKey = "manor/home.bin";
         void Touch(int x, int y)
         {
-            var scales = Render.ScreenScales;
-            var point = new InputPoint(scales.TransX + x * scales.ScaleRatioX, scales.TransY + y * scales.ScaleRatioY);
+            var point = new InputPoint(Viewport.Transform.LogicalToPixels(x, y));
             Input.Dispatch(InputEvent.Touch(new(12, point, default, false, InputTouchState.Pressed)));
             Input.Dispatch(InputEvent.Touch(new(12, point, default, false, InputTouchState.Released)));
         }

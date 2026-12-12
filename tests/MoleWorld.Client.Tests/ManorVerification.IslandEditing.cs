@@ -49,8 +49,7 @@ internal sealed partial class ManorVerification
         }
         void Drag(Vector2 a,Vector2 b)
         {
-            var s=Render.ScreenScales;
-            InputPoint Pixel(Vector2 p)=>new(s.TransX+p.X*s.ScaleRatioX,s.TransY+p.Y*s.ScaleRatioY);
+            InputPoint Pixel(Vector2 p)=>new(Viewport.Transform.LogicalToPixels(p.X, p.Y));
             foreach(var point in new[]{a,(a+b)/2,b})
                 Input.Dispatch(InputEvent.Mouse(new(Pixel(point),InputButtonState.Pressed,InputButtonState.Released,0)));
             Input.Dispatch(InputEvent.Mouse(new(Pixel(b),InputButtonState.Released,InputButtonState.Released,0)));

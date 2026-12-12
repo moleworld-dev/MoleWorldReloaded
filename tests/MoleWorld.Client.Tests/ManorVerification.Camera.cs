@@ -319,12 +319,11 @@ internal sealed partial class ManorVerification
             "leaving a newly framed preview before shooting retains the last photo and the original store shelf");
 
         const int wideWidth = 1100, wideHeight = 600;
-        var scales = Render.ScreenScales;
         Loop.Post(() => ResizeHudWindow!(wideWidth, wideHeight));
-        for (int f = 0; f < 90 && scales.Width != wideWidth; f++) yield return true;
-        Require(scales.Width == wideWidth && scales.Height == wideHeight && scales.TransX > 0, "the camera fixture reaches a wide window");
+        for (int f = 0; f < 90 && Viewport.PixelWidth != wideWidth; f++) yield return true;
+        Require(Viewport.PixelWidth == wideWidth && Viewport.PixelHeight == wideHeight && Viewport.Transform.OffsetX > 0, "the camera fixture reaches a wide window");
         yield return true;
-        float leftWing = scales.InvMapTouchX(0), rightWing = scales.InvMapTouchX(scales.Width) - Width;
+        float leftWing = (float)Viewport.LogicalBounds.X, rightWing = Viewport.Transform.PixelsToLogical(Viewport.PixelWidth, 0).X - Width;
         Tap(storeCamera + new Vector2(rightWing, 0)); yield return true;
         Require(InStoreCamera && PresentedFrameImage.Width > Width, "the store opens a wide viewfinder");
         Tap(frameButton + new Vector2(leftWing, 0)); yield return true;
@@ -347,6 +346,6 @@ internal sealed partial class ManorVerification
         Tap(resultBack); yield return true;
         Tap(cameraBack + new Vector2(rightWing, 0)); yield return true;
         Require(!InStoreCamera && !InManor, "the right wing camera back button returns to the store");
-        Console.WriteLine($"Wide camera passed at {scales.Width} × {scales.Height}: edge controls and a centered 1024 × 768 PNG ({moved} static landmark differences).");
+        Console.WriteLine($"Wide camera passed at {Viewport.PixelWidth} × {Viewport.PixelHeight}: edge controls and a centered 1024 × 768 PNG ({moved} static landmark differences).");
     }
 }

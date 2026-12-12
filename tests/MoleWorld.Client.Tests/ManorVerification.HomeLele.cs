@@ -26,9 +26,8 @@ internal sealed partial class ManorVerification
         Require(InManor && Game.CanClaimTutorialLeleGift && LeleScreenPosition.HasValue, "Lele arrived in the home manor");
         for (int pan = 0; pan < 15 && LeleScreenPosition is {} pos && (pos.X < 210 || pos.X > 820); pan++)
         {
-            var scales = Render.ScreenScales;
             void Mouse(float x, InputButtonState state) => Input.Dispatch(InputEvent.Mouse(new(
-                new InputPoint(scales.TransX + x * scales.ScaleRatioX, scales.TransY + 440 * scales.ScaleRatioY),
+                new InputPoint(Viewport.Transform.LogicalToPixels(x, 440)),
                 state, InputButtonState.Released, 0)));
             float end = 512 - Math.Clamp(pos.X - 512, -370, 370);
             Mouse(512, InputButtonState.Pressed);

@@ -67,8 +67,7 @@ internal sealed partial class ManorVerification
             "first recipe uses 2 white lilies, 5 pink lilies and 5 yellow tulips");
         void Finger(int x, int y, InputTouchState state)
         {
-            var scales = Render.ScreenScales;
-            InputPoint p = new(scales.TransX + x * scales.ScaleRatioX, scales.TransY + y * scales.ScaleRatioY);
+            InputPoint p = new(Viewport.Transform.LogicalToPixels(x, y));
             Input.Dispatch(InputEvent.Touch(new(31,p,default,false,state)));
         }
         Finger(891, 640, InputTouchState.Pressed); Finger(891, 260, InputTouchState.Moved); Finger(891, 260, InputTouchState.Released);

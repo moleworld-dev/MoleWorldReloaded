@@ -30,16 +30,15 @@ internal sealed partial class ManorVerification
         Tap(ToScreen(bed));
         yield return true;
         Require(ChoosingSeed, "an empty field opens its own native picker");
-        var scales = Render.ScreenScales;
         int paneOffset = 0;
         if (ResizeHudWindow is {} resize)
         {
             MatchScreenArt(Capture("field-seeds-4x3"), "FieldClose", 945, 10, 5);
             Loop.Post(() => resize(1248, 600));
-            for (int frame = 0; frame < 90 && scales.Width != 1248; frame++) yield return true;
-            Require(scales.Width == 1248 && scales.Height == 600 && ChoosingSeed, "resize the open field picker to 1248 × 600");
+            for (int frame = 0; frame < 90 && Viewport.PixelWidth != 1248; frame++) yield return true;
+            Require(Viewport.PixelWidth == 1248 && Viewport.PixelHeight == 600 && ChoosingSeed, "resize the open field picker to 1248 × 600");
             yield return true;
-            paneOffset = (int)MathF.Ceiling(scales.InvMapTouchX(scales.Width) - .001f) - Width;
+            paneOffset = Viewport.EnclosingLogicalBounds.X + Viewport.EnclosingLogicalBounds.Width - Width;
             Require(paneOffset > 225, "the first seed row lies in the window's additional right space");
             Tap(new(802, 194));
             Require(InManor && Game.GetPlantId(bed) == 0, "the old row position is map space and dismisses without planting");
@@ -70,7 +69,7 @@ internal sealed partial class ManorVerification
             yield return true;
         }
         void ScrollTouch(int y, InputTouchState state) => Input.Dispatch(InputEvent.Touch(new(9,
-            new InputPoint(scales.TransX + (850 + paneOffset) * scales.ScaleRatioX, scales.TransY + y * scales.ScaleRatioY),
+            new InputPoint(Viewport.Transform.LogicalToPixels((850 + paneOffset), y)),
             default, false, state)));
         ScrollTouch(657, InputTouchState.Pressed); ScrollTouch(243, InputTouchState.Moved); ScrollTouch(243, InputTouchState.Released);
         yield return true;
@@ -150,6 +149,6 @@ internal sealed partial class ManorVerification
         Require(InManor && Game.GetPlantId(bed) == 0 && Game.Spinach == count + 2, "withered plants clear directly without reward");
         Console.WriteLine("D3D11 field inputs passed: flag, single-field chooser, automatic resident watering, info, remove/cancel, mature and withered.");
         if (paneOffset != 0)
-            Console.WriteLine($"Wide field picker passed at {scales.Width} × {scales.Height}: right-edge close, touch scrolling, seed selection, crop info, and centered confirmation.");
+            Console.WriteLine($"Wide field picker passed at {Viewport.PixelWidth} × {Viewport.PixelHeight}: right-edge close, touch scrolling, seed selection, crop info, and centered confirmation.");
     }
 }

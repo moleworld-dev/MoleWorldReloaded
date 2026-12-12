@@ -35,9 +35,8 @@ internal sealed partial class ManorVerification
         var screen=Capture($"arcade-{id}-choose");
         Art(screen,"game_name_"+id,409,18);
         Art(screen,new[]{"","gameprompt_3","gameprompt_2","gameprompt","gamespiling"}[id],298,163);
-        var scale = Render.ScreenScales;
         void Finger(int x,int y,InputTouchState state) => Input.Dispatch(InputEvent.Touch(new(19,
-            new(scale.TransX+x*scale.ScaleRatioX,scale.TransY+y*scale.ScaleRatioY),default,true,state)));
+            new(Viewport.Transform.LogicalToPixels(x, y)),default,true,state)));
         void Touch(int x,int y)
         {
             Finger(x,y,InputTouchState.Pressed);

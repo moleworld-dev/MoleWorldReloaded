@@ -8,9 +8,8 @@ internal sealed partial class ManorVerification
 {
     private IEnumerable<bool> ResizeIslandWide()
     {
-        var scales = Render.ScreenScales;
         Loop.Post(() => ResizeHudWindow!(1100, 600));
-        for (int frame = 0; frame < 90 && scales.TransX == 0; frame++) yield return true;
+        for (int frame = 0; frame < 90 && Viewport.Transform.OffsetX == 0; frame++) yield return true;
         yield return true;
     }
 
@@ -31,9 +30,8 @@ internal sealed partial class ManorVerification
         Require(island.ShowingMap && PresentedFrameImage.Width == Width, "the island opens in the original 4:3 view");
         Capture("island-map-4x3");
         foreach (bool frame in ResizeIslandWide()) yield return frame;
-        var scales = Render.ScreenScales;
-        int left = (int)MathF.Floor(scales.InvMapTouchX(0));
-        int right = (int)MathF.Ceiling(scales.InvMapTouchX(scales.Width) - .001f);
+        int left = Viewport.EnclosingLogicalBounds.X;
+        int right = Viewport.EnclosingLogicalBounds.X + Viewport.EnclosingLogicalBounds.Width;
         Require(left < -81 && right > Width + 78 && PresentedFrameImage.Width == right - left,
             "the island presents terrain to the actual wide window edges");
 

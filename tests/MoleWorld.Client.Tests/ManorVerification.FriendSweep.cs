@@ -41,8 +41,7 @@ internal sealed partial class ManorVerification
 
     private void SweepTouch(Vector2 position, InputTouchState state)
     {
-        var scales = Render.ScreenScales;
-        var p = new InputPoint(scales.TransX + position.X * scales.ScaleRatioX, scales.TransY + position.Y * scales.ScaleRatioY);
+        var p = new InputPoint(Viewport.Transform.LogicalToPixels(position.X, position.Y));
         Input.Dispatch(InputEvent.Touch(new(7, p, p, state != InputTouchState.Pressed, state)));
     }
 

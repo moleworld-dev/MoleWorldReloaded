@@ -148,9 +148,8 @@ internal sealed partial class ManorVerification
             yield return true;
         }
         Tap(new(985, 574)); yield return true;
-        var scales = Render.ScreenScales;
         void Touch(int y, InputTouchState phase) => Input.Dispatch(InputEvent.Touch(new(22,
-            new InputPoint(scales.TransX + 520 * scales.ScaleRatioX, scales.TransY + y * scales.ScaleRatioY),
+            new InputPoint(Viewport.Transform.LogicalToPixels(520, y)),
             default, false, phase)));
         void Swipe(int from, int to)
         {
@@ -168,7 +167,7 @@ internal sealed partial class ManorVerification
         for (int i = 0; i < 5; i++) Swipe(145, 710);
         yield return true;
         MatchTitleDocument(ReadFrame(), 0);
-        var wheelPoint = new InputPoint(scales.TransX + 520 * scales.ScaleRatioX, scales.TransY + 400 * scales.ScaleRatioY);
+        var wheelPoint = new InputPoint(Viewport.Transform.LogicalToPixels(520, 400));
         Input.Dispatch(InputEvent.Mouse(new(wheelPoint, InputButtonState.Released, InputButtonState.Released, -120)));
         yield return true;
         MatchTitleDocument(ReadFrame(), 60);

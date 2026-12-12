@@ -11,8 +11,7 @@ internal sealed partial class ManorVerification
         string receipt = Path.Combine(runRoot,"activity-center-wallet.txt");
         void Touch(int x, int y)
         {
-            var s = Render.ScreenScales;
-            var p = new InputPoint(s.TransX + x*s.ScaleRatioX, s.TransY + y*s.ScaleRatioY);
+            var p = new InputPoint(Viewport.Transform.LogicalToPixels(x, y));
             Input.Dispatch(InputEvent.Touch(new(14,p,default,false,InputTouchState.Pressed)));
             Input.Dispatch(InputEvent.Touch(new(14,p,default,false,InputTouchState.Released)));
         }

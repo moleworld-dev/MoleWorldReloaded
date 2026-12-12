@@ -19,8 +19,7 @@ internal sealed partial class ManorVerification
         IslandSave ReadIsland() => ReadAccountIsland();
         InputPoint Pixel(float x, float y)
         {
-            var scales = Render.ScreenScales;
-            return new(scales.TransX + x * scales.ScaleRatioX, scales.TransY + y * scales.ScaleRatioY);
+            return new(Viewport.Transform.LogicalToPixels(x, y));
         }
         void Travel()
         {
@@ -181,9 +180,7 @@ internal sealed partial class ManorVerification
         int selectedAvatar = AvatarId;
         void TouchIslandControl(Rect area)
         {
-            var scales = Render.ScreenScales;
-            var p = new InputPoint(scales.TransX + (area.X + area.Width / 2) * scales.ScaleRatioX,
-                scales.TransY + (area.Y + area.Height / 2) * scales.ScaleRatioY);
+            var p = new InputPoint(Viewport.Transform.LogicalToPixels((area.X + area.Width / 2), (area.Y + area.Height / 2)));
             Input.Dispatch(InputEvent.Touch(new(9, p, p, false, InputTouchState.Pressed)));
             Input.Dispatch(InputEvent.Touch(new(9, p, p, true, InputTouchState.Released)));
         }

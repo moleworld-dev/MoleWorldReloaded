@@ -95,8 +95,7 @@ internal sealed class SnowVerification(AppHostServices services, string images) 
 
     private void Tap(float x, float y)
     {
-        var s = Render.ScreenScales;
-        InputPoint point = new(s.TransX + x * s.ScaleRatioX, s.TransY + y * s.ScaleRatioY);
+        InputPoint point = new(Viewport.Transform.LogicalToPixels(x, y));
         Input.Dispatch(InputEvent.Mouse(new(point, InputButtonState.Pressed, InputButtonState.Released, 0)));
         Input.Dispatch(InputEvent.Mouse(new(point, InputButtonState.Released, InputButtonState.Released, 0)));
     }

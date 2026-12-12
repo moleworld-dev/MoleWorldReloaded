@@ -20,8 +20,7 @@ internal sealed partial class ManorVerification
         Key(KeyCode.Down);
         yield return true;
         Require(!SameAlbumRows(first, Capture("achievements-keyboard")), "Down moves by one original cell.");
-        var scale = Render.ScreenScales;
-        InputPoint wheelPoint = new(scale.TransX + 510 * scale.ScaleRatioX, scale.TransY + 355 * scale.ScaleRatioY);
+        InputPoint wheelPoint = new(Viewport.Transform.LogicalToPixels(510, 355));
         Input.Dispatch(InputEvent.Mouse(new(wheelPoint, InputButtonState.Released, InputButtonState.Released, 0)));
         Input.Dispatch(InputEvent.Mouse(new(wheelPoint, InputButtonState.Released, InputButtonState.Released, 120)));
         yield return true;
@@ -48,8 +47,7 @@ internal sealed partial class ManorVerification
         Require(!Game.AchievementIsNew(medal.Id), "The earned achievement stays read.");
         Tap(new(170, 199));
         Require(earned == (Game.Coins, Game.Experience, Game.BonusCurrency), "Repeated selection preserves the rewarded balance.");
-        var scales = Render.ScreenScales;
-        InputPoint At(int x, int y) => new(scales.TransX + x * scales.ScaleRatioX, scales.TransY + y * scales.ScaleRatioY);
+        InputPoint At(int x, int y) => new(Viewport.Transform.LogicalToPixels(x, y));
         Input.Dispatch(InputEvent.Touch(new(5, At(500, 660), default, true, InputTouchState.Pressed)));
         Input.Dispatch(InputEvent.Touch(new(5, At(500, 260), default, true, InputTouchState.Moved)));
         Input.Dispatch(InputEvent.Touch(new(5, At(500, 260), default, true, InputTouchState.Released)));

@@ -43,8 +43,7 @@ internal sealed partial class ManorVerification
                 if (Math.Abs(v.X)<2 && Math.Abs(v.Y)<45) break;
                 var from=new Vector2(512,405);
                 var to=from+Vector2.Clamp(v,new(-320,-215),new(320,215));
-                var s=Render.ScreenScales;
-                InputPoint Point(Vector2 p)=>new(s.TransX+p.X*s.ScaleRatioX,s.TransY+p.Y*s.ScaleRatioY);
+                InputPoint Point(Vector2 p)=>new(Viewport.Transform.LogicalToPixels(p.X, p.Y));
                 Input.Dispatch(InputEvent.Mouse(new(Point(from),InputButtonState.Pressed,InputButtonState.Released,0)));
                 Input.Dispatch(InputEvent.Mouse(new(Point(to),InputButtonState.Pressed,InputButtonState.Released,0)));
                 Input.Dispatch(InputEvent.Mouse(new(Point(to),InputButtonState.Released,InputButtonState.Released,0)));

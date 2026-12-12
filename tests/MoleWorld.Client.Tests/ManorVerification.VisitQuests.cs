@@ -46,8 +46,7 @@ internal sealed partial class ManorVerification
         void OpenFeatured() => Tap(new(585, 512));
         void Touch(int x, int y)
         {
-            var scales = Render.ScreenScales;
-            var point = new InputPoint(scales.TransX + x * scales.ScaleRatioX, scales.TransY + y * scales.ScaleRatioY);
+            var point = new InputPoint(Viewport.Transform.LogicalToPixels(x, y));
             Input.Dispatch(InputEvent.Touch(new(31, point, point, false, InputTouchState.Pressed)));
             Input.Dispatch(InputEvent.Touch(new(31, point, point, true, InputTouchState.Released)));
         }

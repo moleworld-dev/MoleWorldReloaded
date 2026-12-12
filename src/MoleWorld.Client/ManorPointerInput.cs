@@ -1,4 +1,4 @@
-using WindEngine.Graphics.Rendering;
+using WindEngine.Display;
 using WindEngine;
 
 namespace MoleWorld.Client;
@@ -10,10 +10,10 @@ internal sealed class ManorPointerInput(IInputSource source) : IInputSource
     private float scale = 1, offset;
     private bool IsIdentity => scale == 1 && offset == 0;
 
-    internal void SetViewport(ManorViewport viewport, ScreenScales screen)
+    internal void SetViewport(ManorViewport viewport, ViewportTransform screen)
     {
         scale = viewport.ScaleX;
-        offset = viewport.OffsetX * screen.ScaleRatioX + screen.TranslationX * (1 - scale);
+        offset = (float)(viewport.OffsetX * screen.ScaleX + screen.OffsetX * (1 - scale));
     }
 
     private InputPoint Map(InputPoint point) => new((point.X - offset) / scale, point.Y);
@@ -31,8 +31,8 @@ internal sealed class ManorPointerInput(IInputSource source) : IInputSource
         if (!IsIdentity)
             input = input.Kind switch
             {
-                InputEventKind.Mouse => InputEvent.Mouse(Map(input.MouseState)),
-                InputEventKind.Touch => InputEvent.Touch(Map(input.TouchState)),
+                InputEventKind.Mouse => input with { MouseState = Map(input.MouseState) },
+                InputEventKind.Touch => input with { TouchState = Map(input.TouchState) },
                 _ => input
             };
         return true;

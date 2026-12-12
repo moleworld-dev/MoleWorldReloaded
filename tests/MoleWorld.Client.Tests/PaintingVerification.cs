@@ -135,9 +135,7 @@ internal sealed class PaintingVerification(AppHostServices services, string imag
             Input.Dispatch(InputEvent.Keyboard(InputKeyboardState.Empty));
             Key(KeyCode.Return);
             Require(Book().Sheets[0].Count == 5 && Book().Sheets[0][^1].Points.Count >= 2, "keyboard can draw and resave");
-
-            var scales = Render.ScreenScales;
-            Require(scales.Width > scales.Height * 4 / 3 && scales.InvMapTouchX(0) < -44 && PresentedFrameImage.Width > Width,
+            Require(Viewport.PixelWidth > Viewport.PixelHeight * 4 / 3 && (float)Viewport.LogicalBounds.X < -44 && PresentedFrameImage.Width > Width,
                 "the reopened room has a visible widescreen surround");
             Drag((-44,324),(156,274));
             Require(Book().Sheets[0].Count == 5,"a drag starting in the surround leaves the paper unchanged");
@@ -177,8 +175,7 @@ internal sealed class PaintingVerification(AppHostServices services, string imag
         Input.Dispatch(InputEvent.Keyboard(new InputKeyboardState([key])));
         Input.Dispatch(InputEvent.Keyboard(InputKeyboardState.Empty));
     }
-    private InputPoint Screen(int x,int y) => new(Render.ScreenScales.TransX+x*Render.ScreenScales.ScaleRatioX,
-        Render.ScreenScales.TransY+y*Render.ScreenScales.ScaleRatioY);
+    private InputPoint Screen(int x,int y) => new(Viewport.Transform.LogicalToPixels(x, y));
     private void Mouse(int x,int y,bool down) => Input.Dispatch(InputEvent.Mouse(new(Screen(x,y),
         down ? InputButtonState.Pressed : InputButtonState.Released,InputButtonState.Released,0)));
     private void Touch(InputTouchState state,int x,int y) => Input.Dispatch(InputEvent.Touch(new(7,Screen(x,y),default,false,state)));

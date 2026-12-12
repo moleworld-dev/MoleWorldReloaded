@@ -85,8 +85,7 @@ internal sealed class OrchardVerification(AppHostServices services, string image
         Require(!InManor && Game.InventoryCount(1102) == 5, "reopening does not repeat the gift");
         Tap(new(101, 190));
         // Scroll the four-row stock down to the pear before selecting the second trial ingredient.
-        var scales = Render.ScreenScales;
-        InputPoint shelfPoint = new(scales.TransX + 101 * scales.ScaleRatioX, scales.TransY + 660 * scales.ScaleRatioY);
+        InputPoint shelfPoint = new(Viewport.Transform.LogicalToPixels(101, 660));
         Input.Dispatch(InputEvent.Mouse(new(shelfPoint, InputButtonState.Released, InputButtonState.Released, -240)));
         Input.Dispatch(InputEvent.Mouse(new(shelfPoint, InputButtonState.Pressed, InputButtonState.Released, -240)));
         Input.Dispatch(InputEvent.Mouse(new(shelfPoint, InputButtonState.Released, InputButtonState.Released, -240)));
@@ -233,17 +232,15 @@ internal sealed class OrchardVerification(AppHostServices services, string image
 
     private void Tap(Vector2 logical)
     {
-        var s = Render.ScreenScales;
-        InputPoint p = new(s.TransX + logical.X * s.ScaleRatioX, s.TransY + logical.Y * s.ScaleRatioY);
+        InputPoint p = new(Viewport.Transform.LogicalToPixels(logical.X, logical.Y));
         Input.Dispatch(InputEvent.Mouse(new(p, InputButtonState.Pressed, InputButtonState.Released, 0)));
         Input.Dispatch(InputEvent.Mouse(new(p, InputButtonState.Released, InputButtonState.Released, 0)));
     }
 
     private void PanToNursery()
     {
-        var scales = Render.ScreenScales;
         void Mouse(Vector2 p, InputButtonState state) => Input.Dispatch(InputEvent.Mouse(new(
-            new(scales.TransX + p.X * scales.ScaleRatioX, scales.TransY + p.Y * scales.ScaleRatioY),
+            new(Viewport.Transform.LogicalToPixels(p.X, p.Y)),
             state, InputButtonState.Released, 0)));
         for (int i = 0; i < 12; i++)
         {

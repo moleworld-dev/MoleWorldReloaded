@@ -50,12 +50,11 @@ public partial class ManorApp
     private bool HandleBallWipeInput(InputEvent e)
     {
         if (ballWipe == null && !ballMouse && ballFinger == null) return false;
-        Vector2 Logical(InputPoint point) => new(Render.ScreenScales.InvMapTouchX(point.X), Render.ScreenScales.InvMapTouchY(point.Y));
         switch (e.Kind)
         {
             case InputEventKind.Mouse when ballFinger == null:
                 var m = e.MouseState;
-                var mouse = Logical(m.Position);
+                var mouse = e.LogicalPosition;
                 bool down = m.LeftButton == InputButtonState.Pressed;
                 if (down && !ballMouse) ballWipe?.Press(mouse);
                 else if (down) ballWipe?.Move(mouse);
@@ -65,7 +64,7 @@ public partial class ManorApp
                 break;
             case InputEventKind.Touch when !ballMouse:
                 var t = e.TouchState;
-                var touch = Logical(t.Position);
+                var touch = e.LogicalPosition;
                 if (t.State == InputTouchState.Pressed && ballFinger == null)
                 {
                     ballFinger = t.Id;

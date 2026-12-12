@@ -98,9 +98,8 @@ internal sealed partial class ManorVerification
         Open(); yield return true;
         var list = Capture("housing-remodel-list");
         MatchScreenArt(list, "FieldHeader", 814, 66, 8, new(0, 66, 175, 30));
-        var scales = Render.ScreenScales;
         void Touch(int x, int y, InputTouchState state) => Input.Dispatch(InputEvent.Touch(new(41,
-            new(scales.TransX + scales.ScaleRatioX * x, scales.TransY + scales.ScaleRatioY * y), default, false, state)));
+            new(Viewport.Transform.LogicalToPixels(x, y)), default, false, state)));
         Touch(919, 674, InputTouchState.Pressed); Touch(919, 298, InputTouchState.Moved); Touch(919, 298, InputTouchState.Released);
         yield return true;
         Require(InHouseRemodel && Game.BonusCurrency == shells, "touch scrolling cannot buy a house");

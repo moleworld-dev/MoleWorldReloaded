@@ -429,8 +429,7 @@ internal sealed partial class ManorVerification
         Tap(new(512, 384));
         Require(DivineIsAnimating, "the wide crystal uses the same coordinates for drawing and touch");
         FinishReveal(); yield return true;
-        var wideScales = Render.ScreenScales;
-        int right = (int)Math.Floor((wideScales.Width - wideScales.TransX) / wideScales.ScaleRatioX);
+        int right = (int)Math.Floor(Viewport.LogicalBounds.X + Viewport.LogicalBounds.Width);
         Tap(new(right - 94, 50)); yield return true;
         Tap(new(359,680)); yield return true;
         Require(InManor && Game.DivineRound == 1, "the wide-screen return arrow pauses the draw");
@@ -458,8 +457,7 @@ internal sealed partial class ManorVerification
         using var guideMusic = Resources.Get<MusicTrack>(new("mole", "FruitSound45")).Load();
         Require(guideMusic.Value.IsPlaying && !bathMusic.Value.IsPlaying, "guide plays track 45 and waits for start");
         foreach (bool frame in ResizeWidescreenClient(WideWindowWidth)) yield return frame;
-        var view = Render.ScreenScales;
-        int viewportRight = (int)Math.Floor((view.Width - view.TransX) / view.ScaleRatioX);
+        int viewportRight = (int)Math.Floor(Viewport.LogicalBounds.X + Viewport.LogicalBounds.Width);
         Tap(new(895,303)); yield return true;
         Require(bath.ShowingRecords && !Game.WashRoomPending, "the medal tab opens the records before starting");
         CaptureWidescreenClient("washroom-records-wide");

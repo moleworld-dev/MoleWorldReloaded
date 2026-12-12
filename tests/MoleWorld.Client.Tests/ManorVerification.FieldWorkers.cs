@@ -125,9 +125,8 @@ internal sealed partial class ManorVerification
             "maturity returns the worker and leaves the ripe crop unpaid");
         Rect flag = CropFlagAt(bed);
         MatchScreenArt(Capture("08-ripe-harvest-flag"), "ProductionFlag", flag.X, flag.Y + 49, 6, new(0,49,flag.Width,flag.Height - 49));
-        var scales = Render.ScreenScales;
         void Mouse(float x, float y, InputButtonState state) => Input.Dispatch(InputEvent.Mouse(new(
-            new(scales.TransX + x*scales.ScaleRatioX, scales.TransY + y*scales.ScaleRatioY), state, InputButtonState.Released, 0)));
+            new(Viewport.Transform.LogicalToPixels(x, y)), state, InputButtonState.Released, 0)));
         int middle = flag.Y + flag.Height / 2;
         Mouse(flag.X + flag.Width / 2, middle, InputButtonState.Pressed);
         Mouse(flag.X - 45, middle, InputButtonState.Pressed);

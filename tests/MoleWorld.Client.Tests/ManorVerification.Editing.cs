@@ -158,8 +158,7 @@ internal sealed partial class ManorVerification
 
     private void DragBuilding(Tile from,Tile to)
     {
-        var scales=Render.ScreenScales;
-        InputPoint Pixel(Vector2 p) => new(scales.TransX+p.X*scales.ScaleRatioX,scales.TransY+p.Y*scales.ScaleRatioY);
+        InputPoint Pixel(Vector2 p) => new(Viewport.Transform.LogicalToPixels(p.X, p.Y));
         var a=ToScreen(from);
         var b=ToScreen(to);
         Input.Dispatch(InputEvent.Mouse(new(Pixel(a),InputButtonState.Pressed,InputButtonState.Released,0)));

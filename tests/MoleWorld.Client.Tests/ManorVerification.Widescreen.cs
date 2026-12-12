@@ -30,14 +30,13 @@ internal sealed partial class ManorVerification
 
     private IEnumerable<bool> VerifyWidescreen()
     {
-        var scales = Render.ScreenScales;
-        Require(scales.Width == ClassicWindowWidth && scales.Height == TestWindowHeight && scales.TransX == 0,
-            $"the window starts at 4:3, got {scales.Width} × {scales.Height}");
+        Require(Viewport.PixelWidth == ClassicWindowWidth && Viewport.PixelHeight == TestWindowHeight && Viewport.Transform.OffsetX == 0,
+            $"the window starts at 4:3, got {Viewport.PixelWidth} × {Viewport.PixelHeight}");
         yield return true;
         var classicTitle = CaptureWidescreenClient("01-title-4x3");
         CheckStretchedBackdrop(classicTitle, "TitleScreen");
         foreach (bool frame in ResizeWidescreenClient(WideWindowWidth)) yield return frame;
-        int designX = scales.TransX;
+        int designX = (int)Viewport.Transform.OffsetX;
         Require(designX == (WideWindowWidth - ClassicWindowWidth) / 2,
             "the original 4:3 design is centered inside the wide client");
         var cleanWideTitle = CaptureWidescreenClient("02-title-2.08x1-baseline");
@@ -60,8 +59,8 @@ internal sealed partial class ManorVerification
         Require(InManor, "the classic VIP close returns to the manor");
 
         foreach (bool frame in ResizeWidescreenClient(WideWindowWidth)) yield return frame;
-        float left = scales.InvMapTouchX(0);
-        float right = scales.InvMapTouchX(scales.Width);
+        float left = (float)Viewport.LogicalBounds.X;
+        float right = Viewport.Transform.PixelsToLogical(Viewport.PixelWidth, 0).X;
         var wideHud = CaptureWidescreenClient("04-manor-2.08x1");
 
         // The artwork stays at the edge. A few blended pixels change with the terrain under its rim.
@@ -177,11 +176,10 @@ internal sealed partial class ManorVerification
 
     private IEnumerable<bool> ResizeWidescreenClient(int width)
     {
-        var scales = Render.ScreenScales;
         Loop.Post(() => ResizeHudWindow!(width, TestWindowHeight));
-        for (int i = 0; i < 90 && scales.Width != width; i++) yield return true;
-        Require(scales.Width == width && scales.Height == TestWindowHeight,
-            $"the same window resizes to {width} × {TestWindowHeight}, got {scales.Width} × {scales.Height}");
+        for (int i = 0; i < 90 && Viewport.PixelWidth != width; i++) yield return true;
+        Require(Viewport.PixelWidth == width && Viewport.PixelHeight == TestWindowHeight,
+            $"the same window resizes to {width} × {TestWindowHeight}, got {Viewport.PixelWidth} × {Viewport.PixelHeight}");
         yield return true;
         yield return true;
     }
@@ -197,7 +195,6 @@ internal sealed partial class ManorVerification
 
     private ClientFrame ReadWidescreenClient()
     {
-        var scales = Render.ScreenScales;
         var driver = Render.GraphicsDriver;
         var type = driver.GetType();
         const BindingFlags instanceMember = BindingFlags.Instance | BindingFlags.NonPublic;
@@ -207,14 +204,14 @@ internal sealed partial class ManorVerification
         var textureType = type.GetNestedType("D3D11Texture", BindingFlags.NonPublic)!;
         var constructor = textureType.GetConstructors().Single();
         var format = Enum.Parse(constructor.GetParameters()[7].ParameterType, "FormatB8G8R8A8Unorm");
-        var texture = constructor.Invoke([driver, backBuffer, null, null, scales.Width, scales.Height, true, format, false]);
+        var texture = constructor.Invoke([driver, backBuffer, null, null, Viewport.PixelWidth, Viewport.PixelHeight, true, format, false]);
         var read = type.GetMethod("ReadTextureRgba", instanceMember)!;
         var rgba = (byte[])read.Invoke(driver, [texture])!;
         var pixels = MemoryMarshal.Cast<byte, int>(rgba).ToArray();
         for (int i = 0; i < pixels.Length; i++) pixels[i] |= unchecked((int)0xff000000);
-        Require(pixels.Length == scales.Width * scales.Height && pixels.Distinct().Take(512).Count() == 512,
+        Require(pixels.Length == Viewport.PixelWidth * Viewport.PixelHeight && pixels.Distinct().Take(512).Count() == 512,
             "the composed swap-chain frame is populated at the window client dimensions");
-        return new(scales.Width, scales.Height, pixels);
+        return new(Viewport.PixelWidth, Viewport.PixelHeight, pixels);
     }
 
     private sealed record ClientFrame(int Width, int Height, int[] Pixels)

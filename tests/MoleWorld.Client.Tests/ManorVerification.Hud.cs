@@ -24,8 +24,7 @@ internal sealed partial class ManorVerification
         var expanded = Capture("manor-hud");
         void TouchAt(int x, int y, InputTouchState state)
         {
-            var scales = Render.ScreenScales;
-            InputPoint pixel = new(scales.TransX + x * scales.ScaleRatioX, scales.TransY + y * scales.ScaleRatioY);
+            InputPoint pixel = new(Viewport.Transform.LogicalToPixels(x, y));
             Input.Dispatch(InputEvent.Touch(new(3, pixel, default, false, state)));
         }
         void Touch(int x, int y)
@@ -66,13 +65,12 @@ internal sealed partial class ManorVerification
         Touch(81, 710); Require(!InManor, "village input restores idle signs"); Key(KeyCode.Escape);
         if (ResizeHudWindow is {} resize)
         {
-            int oldWidth = Render.ScreenScales.Width, oldHeight = Render.ScreenScales.Height;
+            int oldWidth = Viewport.PixelWidth, oldHeight = Viewport.PixelHeight;
             Loop.Post(() => resize(1100, 600));
-            for (int i = 0; i < 90 && Render.ScreenScales.TransX == 0; i++) yield return true;
+            for (int i = 0; i < 90 && Viewport.Transform.OffsetX == 0; i++) yield return true;
             yield return true;
-            var scales = Render.ScreenScales;
-            int left = (int)MathF.Floor(scales.InvMapTouchX(0));
-            int right = (int)MathF.Ceiling(scales.InvMapTouchX(scales.Width) - .001f);
+            int left = Viewport.EnclosingLogicalBounds.X;
+            int right = Viewport.EnclosingLogicalBounds.X + Viewport.EnclosingLogicalBounds.Width;
             int width = PresentedFrameImage.Width;
             Require(left < -81 && right > Width + 78 && width == right - left,
                 "the manor presents both side strips beyond the classic reference canvas");
@@ -99,7 +97,7 @@ internal sealed partial class ManorVerification
             Tap(new(right - 78, 711)); Require(!InManor, "mouse reaches the building sign at the actual right edge");
             Key(KeyCode.Escape);
             Loop.Post(() => resize(oldWidth, oldHeight));
-            for (int i = 0; i < 90 && Render.ScreenScales.Width != oldWidth; i++) yield return true;
+            for (int i = 0; i < 90 && Viewport.PixelWidth != oldWidth; i++) yield return true;
         }
         Console.WriteLine("D3D11 manor HUD: original folding plaque, ribbons, signs, 21-second idle reveal, service page and widescreen touch passed.");
     }

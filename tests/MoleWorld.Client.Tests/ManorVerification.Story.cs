@@ -14,8 +14,7 @@ internal sealed partial class ManorVerification
         int Line()=>BitConverter.ToInt32(Storage!.UserData.Read("manor/home-story.bin")!,8);
         void Finger(InputTouchState state,int x,int y)
         {
-            var scale=Render.ScreenScales;
-            InputPoint p=new(scale.TransX+x*scale.ScaleRatioX,scale.TransY+y*scale.ScaleRatioY);
+            InputPoint p=new(Viewport.Transform.LogicalToPixels(x, y));
             Input.Dispatch(InputEvent.Touch(new(77,p,p,state!=InputTouchState.Pressed,state)));
         }
         // Tap the sky at the former skip position. The first release finishes the
@@ -63,8 +62,8 @@ internal sealed partial class ManorVerification
         VerifyStoryPixels(Capture("story-archive-buduoduo"), "StoryFace_buduoduo", 848, 535, true, 195);
         foreach (bool frame in ResizeWidescreenClient(WideWindowWidth)) yield return frame;
         CheckStretchedBackdrop(CaptureWidescreenClient("story-archive-buduoduo-wide"), "StoryTheme_5");
-        int left = (int)MathF.Floor(Render.ScreenScales.InvMapTouchX(0));
-        int right = (int)MathF.Ceiling(Render.ScreenScales.InvMapTouchX(WideWindowWidth));
+        int left = Viewport.EnclosingLogicalBounds.X;
+        int right = (int)MathF.Ceiling(Viewport.Transform.PixelsToLogical(WideWindowWidth, 0).X);
         Tap(new(left + 75,39)); yield return true;
         Key(KeyCode.Escape);
         Require(!InManor, "Left-edge archive button should open the contents.");

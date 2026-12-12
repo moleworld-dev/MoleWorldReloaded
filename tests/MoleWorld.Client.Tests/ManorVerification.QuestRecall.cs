@@ -91,8 +91,7 @@ internal sealed partial class ManorVerification
         Key(KeyCode.Tab); yield return true;
         MatchScreenArt(ReadFrame(), "FieldQuick", 824, 536, 8);
         Tap(new(890,588));
-        var scales = Render.ScreenScales;
-        var confirm = new InputPoint(scales.TransX + 447 * scales.ScaleRatioX, scales.TransY + 464 * scales.ScaleRatioY);
+        var confirm = new InputPoint(Viewport.Transform.LogicalToPixels(447, 464));
         Input.Dispatch(InputEvent.Touch(new(31, confirm, confirm, false, InputTouchState.Pressed)));
         Require(Game.IsWorking && Game.BonusCurrency == originalShells, "a press alone cannot spend shells");
         Input.Dispatch(InputEvent.Touch(new(31, confirm, confirm, true, InputTouchState.Released)));

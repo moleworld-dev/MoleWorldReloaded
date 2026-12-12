@@ -212,10 +212,9 @@ internal sealed partial class ManorVerification
             Tap(new(96, 376));
             Tap(new(237, 356));
             Loop.Post(() => resize(1100, 600));
-            for (int i = 0; i < 90 && Render.ScreenScales.TransX == 0; i++) yield return true;
+            for (int i = 0; i < 90 && Viewport.Transform.OffsetX == 0; i++) yield return true;
             yield return true;
-            var wideScales = Render.ScreenScales;
-            int left = (int)MathF.Floor(wideScales.InvMapTouchX(0));
+            int left = Viewport.EnclosingLogicalBounds.X;
             int width = PresentedFrameImage.Width;
             int columns = 2 + (width - Width) / 215;
             Require(columns >= 3, "wide shop lays out a third full column");
@@ -226,7 +225,7 @@ internal sealed partial class ManorVerification
             Require(products.Length >= 3 && thirdX > Width, "the third card is outside the iPad reference canvas");
             void TouchAt(int id, int x, int y, InputTouchState state)
             {
-                var pixel = new InputPoint(wideScales.TransX + x * wideScales.ScaleRatioX, wideScales.TransY + y * wideScales.ScaleRatioY);
+                var pixel = new InputPoint(Viewport.Transform.LogicalToPixels(x, y));
                 Input.Dispatch(InputEvent.Touch(new(id, pixel, pixel, state != InputTouchState.Pressed, state)));
             }
             TouchAt(1, thirdX, 369, InputTouchState.Pressed);
@@ -268,8 +267,7 @@ internal sealed partial class ManorVerification
         Capture("store-native-decorations");
         Tap(new(512, 621)); yield return true;
         var shelf = Capture("store-native-decor-shelf");
-        var scales = Render.ScreenScales;
-        InputPoint At(int x, int y) => new(scales.TransX + x * scales.ScaleRatioX, scales.TransY + y * scales.ScaleRatioY);
+        InputPoint At(int x, int y) => new(Viewport.Transform.LogicalToPixels(x, y));
         void Wheel(int x, int value) => Input.Dispatch(InputEvent.Mouse(new(At(x, 450), InputButtonState.Released, InputButtonState.Released, value)));
         // Sample the card borders, away from animated products and the tutorial arrow.
         int[] Borders(int[] frame) => Enumerable.Range(265, 440).Select(y => frame[y * Width + 565]).ToArray();

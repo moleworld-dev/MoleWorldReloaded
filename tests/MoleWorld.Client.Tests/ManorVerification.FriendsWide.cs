@@ -10,12 +10,11 @@ internal sealed partial class ManorVerification
         Tap(new(81, 710));
         yield return true;
         Require(!InManor && PresentedFrameImage.Width == Width, "The friend roster opens in the original viewport.");
-        var scales = Render.ScreenScales;
         Loop.Post(() => ResizeHudWindow!(1150, 600));
-        for (int i = 0; i < 90 && scales.TransX == 0; i++) yield return true;
+        for (int i = 0; i < 90 && Viewport.Transform.OffsetX == 0; i++) yield return true;
         yield return true;
-        int left = (int)MathF.Floor(scales.InvMapTouchX(0));
-        int right = (int)MathF.Ceiling(scales.InvMapTouchX(scales.Width) - .001f);
+        int left = Viewport.EnclosingLogicalBounds.X;
+        int right = Viewport.EnclosingLogicalBounds.X + Viewport.EnclosingLogicalBounds.Width;
         Require(left < -100 && right > Width + 100 && PresentedFrameImage.Width == right - left,
             "The friend pages extend to the actual window edges.");
 

@@ -263,12 +263,8 @@ public partial class ManorApp : Application
     {
         get
         {
-            var scales = Render.ScreenScales;
-            int left = (int)MathF.Floor(scales.InvMapTouchX(0));
-            int top = (int)MathF.Floor(scales.InvMapTouchY(0));
-            int right = (int)MathF.Ceiling(scales.InvMapTouchX(scales.Width) - .001f);
-            int bottom = (int)MathF.Ceiling(scales.InvMapTouchY(scales.Height) - .001f);
-            return new(left, top, Math.Max(Width, right - left), Math.Max(Height, bottom - top));
+            Rect window = Viewport.EnclosingLogicalBounds;
+            return new(window.X, window.Y, Math.Max(Width, window.Width), Math.Max(Height, window.Height));
         }
     }
 
@@ -287,7 +283,7 @@ public partial class ManorApp : Application
         ManorViewport next = ManorViewport.Fit(window, safeBounds);
         bool moved = layout.ScaleX != next.ScaleX || layout.OffsetX != next.OffsetX;
         layout = next;
-        pointerInput.SetViewport(layout, Render.ScreenScales);
+        pointerInput.SetViewport(layout, Viewport.Transform);
         if (moved && hud != null)
         {
             Input.Reset();

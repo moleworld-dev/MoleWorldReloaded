@@ -58,8 +58,7 @@ internal sealed partial class ManorVerification
         else File.WriteAllLines(receipt,account);
         if (!reload)
         {
-            var scale = Render.ScreenScales;
-            InputPoint At(int y) => new(scale.TransX + 500 * scale.ScaleRatioX, scale.TransY + y * scale.ScaleRatioY);
+            InputPoint At(int y) => new(Viewport.Transform.LogicalToPixels(500, y));
             Input.Dispatch(InputEvent.Touch(new(5, At(560), default, true, InputTouchState.Pressed)));
             Input.Dispatch(InputEvent.Touch(new(5, At(410), default, true, InputTouchState.Moved)));
             Input.Dispatch(InputEvent.Touch(new(5, At(410), default, true, InputTouchState.Released)));

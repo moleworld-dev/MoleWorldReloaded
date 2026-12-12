@@ -4,9 +4,7 @@ internal sealed partial class ManorVerification
 {
     private void EnterWithPrimaryTouch()
     {
-        var scales = Render.ScreenScales;
-        var button = new InputPoint(scales.TransX + 512 * scales.ScaleRatioX,
-            scales.TransY + 686 * scales.ScaleRatioY);
+        var button = new InputPoint(Viewport.Transform.LogicalToPixels(512, 686));
         var cancelMouse = new InputEvent { Kind = InputEventKind.CancelMouse };
         void Touch(int id, InputTouchState state) =>
             Input.Dispatch(InputEvent.Touch(new(id, button, button, state != InputTouchState.Pressed, state)));

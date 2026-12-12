@@ -24,8 +24,7 @@ internal sealed partial class ManorVerification
             System.Reflection.BindingFlags.NonPublic)!.Invoke(this, null);
         void Touch(float x, float y)
         {
-            var scales = Render.ScreenScales;
-            var point = new InputPoint(scales.TransX + x * scales.ScaleRatioX, scales.TransY + y * scales.ScaleRatioY);
+            var point = new InputPoint(Viewport.Transform.LogicalToPixels(x, y));
             Input.Dispatch(InputEvent.Touch(new(1, point, point, false, InputTouchState.Pressed)));
             Input.Dispatch(InputEvent.Touch(new(1, point, point, true, InputTouchState.Released)));
         }

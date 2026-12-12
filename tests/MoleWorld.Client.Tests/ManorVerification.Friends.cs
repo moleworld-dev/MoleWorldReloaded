@@ -31,9 +31,8 @@ internal sealed partial class ManorVerification
         Tap(new(68,718));
         Require(Game.HasVisitedNpcManor,"return sign commits the local NPC visit");
         Tap(new(68,718));
-        var scales = Render.ScreenScales;
         void Finger(int x, int y, InputTouchState state) => Input.Dispatch(InputEvent.Touch(new(9,
-            new InputPoint(scales.TransX+x*scales.ScaleRatioX,scales.TransY+y*scales.ScaleRatioY),default,false,state)));
+            new InputPoint(Viewport.Transform.LogicalToPixels(x, y)),default,false,state)));
         Finger(880,400,InputTouchState.Pressed); Finger(300,402,InputTouchState.Moved); Finger(300,402,InputTouchState.Released);
         yield return true; var panned=Capture("friends-panned");
         Require(Changed(home,panned,new(30,130,930,480))>30000,"drag scrolls the friend village without activating a sign");
