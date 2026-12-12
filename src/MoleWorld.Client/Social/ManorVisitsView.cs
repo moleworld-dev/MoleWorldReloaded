@@ -7,7 +7,8 @@ using MoleWorld.Simulation;
 using WindEngine;
 using WindEngine.Fonts;
 using WindEngine.Resources;
-using WindEngine.UI;
+using WindEngine.UI.Controls;
+using WindEngine.UI.Core;
 using Vector2 = System.Numerics.Vector2;
 
 namespace MoleWorld.Client.Social;

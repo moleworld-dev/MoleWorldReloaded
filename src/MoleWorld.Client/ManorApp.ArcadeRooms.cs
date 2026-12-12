@@ -1,6 +1,7 @@
 using MoleWorld.Simulation;
 using WindEngine;
-using WindEngine.UI;
+using WindEngine.UI.Controls;
+using WindEngine.UI.Layout;
 using Vector2 = System.Numerics.Vector2;
 
 namespace MoleWorld.Client;

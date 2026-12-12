@@ -3,7 +3,7 @@ using MoleWorld.Client.Residents;
 using MoleWorld.Simulation;
 using StbImageWriteSharp;
 using WindEngine;
-using WindEngine.UI;
+using WindEngine.UI.Layout;
 using Vector2 = System.Numerics.Vector2;
 
 namespace MoleWorld.Client;

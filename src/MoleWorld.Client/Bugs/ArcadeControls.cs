@@ -1,5 +1,9 @@
 using Vector2 = System.Numerics.Vector2;
-using WindEngine.UI;
+using WindEngine.UI.Containers;
+using WindEngine.UI.Controls;
+using WindEngine.UI.Geometry;
+using WindEngine.UI.Input;
+using WindEngine.UI.Layout;
 
 namespace MoleWorld.Client;
 

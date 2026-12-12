@@ -1,6 +1,7 @@
 using MoleWorld.Client.Residents;
 using WindEngine;
-using WindEngine.UI;
+using WindEngine.UI.Controls;
+using WindEngine.UI.Core;
 
 namespace MoleWorld.Client;
 

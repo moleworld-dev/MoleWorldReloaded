@@ -1,6 +1,8 @@
 using MoleWorld.Simulation;
 using WindEngine;
-using WindEngine.UI;
+using WindEngine.UI.Controls;
+using WindEngine.UI.Core;
+using WindEngine.UI.Input;
 
 namespace MoleWorld.Client.Profile;
 

@@ -3,7 +3,7 @@ using MoleWorld.Client.Profile;
 using MoleWorld.Simulation;
 using WindEngine;
 using WindEngine.Fonts;
-using WindEngine.UI;
+using WindEngine.UI.Core;
 using Vector2 = System.Numerics.Vector2;
 
 namespace MoleWorld.Client.Tasks;

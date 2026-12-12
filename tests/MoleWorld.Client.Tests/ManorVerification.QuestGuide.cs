@@ -151,10 +151,10 @@ internal sealed partial class ManorVerification
         Tap(new(893,703)); base.OnUpdate(TimeSpan.FromMilliseconds(20)); yield return true;
         Require(InManor && !Game.AwaitingTutorialAcceptance && TutorialGuideCenter == sign && Game.QuestProgress == 0,
             "the accepted quest points to the build sign");
-        SetSafeAreaInsets(new WindEngine.UI.UiThickness(48, 20, 64, 30));
+        SetSafeAreaInsets(new WindEngine.UI.Geometry.UiThickness(48, 20, 64, 30));
         Require(TutorialGuideCenter == sign,
             "the fitted layout preserves the relative position of the build arrow and its sign");
-        SetSafeAreaInsets(WindEngine.UI.UiThickness.Zero);
+        SetSafeAreaInsets(WindEngine.UI.Geometry.UiThickness.Zero);
         Require(TutorialGuideCenter == sign, "the build arrow returns with the sign when the safe area clears");
         var first = CheckGuideImage(art, Capture("03-build-sign"), sign, GuideFacing.Right, true, "Build sign");
         base.OnUpdate(TimeSpan.FromMilliseconds(430)); yield return true;

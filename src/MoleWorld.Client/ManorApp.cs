@@ -3,7 +3,8 @@ using MoleWorld.Client.Animation;
 using MoleWorld.Simulation;
 using WindEngine;
 using WindEngine.Resources;
-using WindEngine.UI;
+using WindEngine.UI.Containers;
+using WindEngine.UI.Geometry;
 
 namespace MoleWorld.Client;
 
