@@ -2,6 +2,7 @@ using MoleWorld.Client.Story;
 using MoleWorld.Client.Residents;
 using MoleWorld.Simulation;
 using WindEngine;
+using WindEngine.Fonts;
 using WindEngine.UI;
 using Vector2 = System.Numerics.Vector2;
 

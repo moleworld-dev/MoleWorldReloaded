@@ -2,6 +2,7 @@ using Vector2 = System.Numerics.Vector2;
 using WindEngine.UI;
 using MoleWorld.Simulation;
 using WindEngine;
+using WindEngine.Fonts;
 
 namespace MoleWorld.Client;
 

@@ -1,5 +1,6 @@
 using Vector2 = System.Numerics.Vector2;
 using WindEngine;
+using WindEngine.Fonts;
 using WindEngine.UI;
 
 namespace MoleWorld.Client.Profile;

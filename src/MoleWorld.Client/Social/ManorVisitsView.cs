@@ -5,6 +5,7 @@ using MoleWorld.Client.Regions;
 using MoleWorld.Client.Residents;
 using MoleWorld.Simulation;
 using WindEngine;
+using WindEngine.Fonts;
 using WindEngine.Resources;
 using WindEngine.UI;
 using Vector2 = System.Numerics.Vector2;
