@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Client.Animation;
 using WindEngine;
 using Vector2 = System.Numerics.Vector2;
@@ -152,7 +153,7 @@ internal sealed class GoldenIslandGuestView
         return false;
     }
 
-    internal void Draw(Graphics g,ManorHud hud,DateTimeOffset now)
+    internal void Draw(DrawingContext g,ManorHud hud,DateTimeOffset now)
     {
         var view = CoastViewport();
         g.SetColor(new Color(83, 175, 203));
@@ -227,7 +228,7 @@ internal sealed class GoldenIslandGuestView
         }
     }
 
-    private void DrawReward(Graphics g,string art,string label,int x,int bottom,float scale,int alpha)
+    private void DrawReward(DrawingContext g,string art,string label,int x,int bottom,float scale,int alpha)
     {
         var icon=content.Picture(art);
         int w=(int)Math.Round(icon.Width*scale),h=(int)Math.Round(icon.Height*scale);

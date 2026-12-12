@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Client.Animation;
 using MoleWorld.Client.Residents;
 using MoleWorld.Simulation;
@@ -33,7 +34,7 @@ public partial class ManorApp
 
     private static int TowerStage(WaterTowerStatus tower) => Math.Min(4, tower.Water / 2);
 
-    private void DrawWaterTowerBody(Graphics g, Rect screen, bool mirrored)
+    private void DrawWaterTowerBody(DrawingContext g, Rect screen, bool mirrored)
     {
         // The retail tower's 103x163 first frame starts at (-63,-182) from the ASprite origin.
         int originX = screen.X + (mirrored ? screen.Width - 63 : 63);
@@ -62,7 +63,7 @@ public partial class ManorApp
         return ObjectPromptBounds(site, new Vector2(body.X + (Game.IsFlipped(site) ? 40 : 63), body.Y + 4), flag, MapPromptKind.Tower);
     }
 
-    private void DrawWaterTowerFlag(Graphics g, Tile site)
+    private void DrawWaterTowerFlag(DrawingContext g, Tile site)
     {
         if (WaterTowerFlagAt(site) is not {} r) return;
         string flag = Game.GetWaterTower(CurrentTime).Ready ? "lelegift" : "npcalarm";
@@ -192,13 +193,13 @@ public partial class ManorApp
         return new(x - image.Width / 2, y - image.Height / 2, image.Width, image.Height);
     }
 
-    private void DrawTowerImage(Graphics g, string name, int x, int y)
+    private void DrawTowerImage(DrawingContext g, string name, int x, int y)
     {
         var bounds = TowerImageBounds(name, x, y);
         g.DrawImage(content.Picture("WaterTower_" + name), bounds.X, bounds.Y);
     }
 
-    private void DrawWaterTowerPage(Graphics g)
+    private void DrawWaterTowerPage(DrawingContext g)
     {
         DrawScene(g);
         g.SetColorizeImages(false);
@@ -212,7 +213,7 @@ public partial class ManorApp
         towerDialog?.Draw(g, hud, content);
     }
 
-    private void DrawWaterTowerStatus(Graphics g, WaterTowerStatus status)
+    private void DrawWaterTowerStatus(DrawingContext g, WaterTowerStatus status)
     {
         BeginManorSidePane(g, 697);
         g.DrawImage(content.Picture("WaterTower_cropstoreback"), FieldLeft, 0);
@@ -241,7 +242,7 @@ public partial class ManorApp
         g.PopState();
     }
 
-    private void DrawTowerClock(Graphics g,string prefix,int seconds,int y)
+    private void DrawTowerClock(DrawingContext g,string prefix,int seconds,int y)
     {
         var back = content.Picture("WaterTower_croptimeback");
         int width = (int)MathF.Round(back.Width * 1.2f);
@@ -250,10 +251,10 @@ public partial class ManorApp
         DrawTowerLabel(g,time,854,y,20,TowerCream);
     }
 
-    private void DrawTowerLabel(Graphics g,string text,int x,int y,int size,Color color) =>
+    private void DrawTowerLabel(DrawingContext g,string text,int x,int y,int size,Color color) =>
         hud.Text(g,text,x-hud.TextWidth(text,size)*.5f,y-hud.LineHeight(size)*.5f,size,color);
 
-    private void DrawTowerPrizes(Graphics g,IReadOnlyList<CouponCost> prizes)
+    private void DrawTowerPrizes(DrawingContext g,IReadOnlyList<CouponCost> prizes)
     {
         ManorHud.ShadeViewport(g, new(20, 20, 20, 200));
         DrawTowerImage(g,"playgameback",512,384);

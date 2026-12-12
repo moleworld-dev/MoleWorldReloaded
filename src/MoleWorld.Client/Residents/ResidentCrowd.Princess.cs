@@ -1,3 +1,5 @@
+using WindEngine.Graphics.Drawing;
+using WindEngine.Graphics.Imaging;
 using MoleWorld.Client.Animation;
 using MoleWorld.Simulation;
 using WindEngine;
@@ -72,7 +74,7 @@ internal sealed partial class ResidentCrowd
         }
     }
 
-    internal void DrawPrincessRewards(Graphics g, ManorHud hud, Vector2 camera)
+    internal void DrawPrincessRewards(DrawingContext g, ManorHud hud, Vector2 camera)
     {
         if (clock >= greetingUntil || beneficiaries.Count == 0) return;
         int rise = (int)((princessSheet!.DurationSeconds(greeting) - (greetingUntil - clock)) * 20);

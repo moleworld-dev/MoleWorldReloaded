@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Client.Tasks;
 using WindEngine;
 using Vector2 = System.Numerics.Vector2;
@@ -59,7 +60,7 @@ public partial class ManorApp
         page = Page.WiltWarning;
     }
 
-    private void DrawWiltWarning(Graphics g)
+    private void DrawWiltWarning(DrawingContext g)
     {
         DrawScene(g);
         if (InWiltConfirmation) DrawManorHud(g);

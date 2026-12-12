@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using System.Text.Json;
 using MoleWorld.Client.Animation;
 using MoleWorld.Client.Residents;
@@ -50,7 +51,7 @@ internal sealed partial class GoldenIslandView
     }
 
     private static Rect Around(int x, int y, int w, int h) => new(x - w / 2, y - h / 2, w, h);
-    private void ShipSprite(Graphics g, string key, int x, int y, float scale = 1, int opacity = 255)
+    private void ShipSprite(DrawingContext g, string key, int x, int y, float scale = 1, int opacity = 255)
     {
         var crop = shipFrames[key];
         var dest = Around(x, y, (int)Math.Round(crop.Width * scale), (int)Math.Round(crop.Height * scale));
@@ -86,7 +87,7 @@ internal sealed partial class GoldenIslandView
         return new(x - 39, bottom - 82, 79, 82);
     }
 
-    private void DrawShipFlag(Graphics g, Rect view)
+    private void DrawShipFlag(DrawingContext g, Rect view)
     {
         if (!HasShipFlag) return;
         var r = ShipFlagBounds();

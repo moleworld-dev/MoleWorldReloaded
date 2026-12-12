@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using System.Globalization;
 using System.Text.Json;
 using MoleWorld.Simulation;
@@ -7,8 +8,8 @@ namespace MoleWorld.Client;
 
 internal readonly record struct ArtRegion(string Id, Rect Source)
 {
-    internal void Draw(Graphics g, ManorContent art, Rect dest) => g.DrawImage(art.Picture(Id), dest, Source);
-    internal void Fit(Graphics g, ManorContent art, Rect box)
+    internal void Draw(DrawingContext g, ManorContent art, Rect dest) => g.DrawImage(art.Picture(Id), dest, Source);
+    internal void Fit(DrawingContext g, ManorContent art, Rect box)
     {
         float factor = Math.Min((float)box.Width / Source.Width, (float)box.Height / Source.Height);
         int w = (int)MathF.Round(Source.Width * factor), h = (int)MathF.Round(Source.Height * factor);

@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Client.Residents;
 using MoleWorld.Simulation;
 using WindEngine;
@@ -30,7 +31,7 @@ internal sealed partial class DailyQuestView
         return new(cx - 71, cy - 52, 143, 104);
     }
 
-    private void DrawStampShelf(Graphics g, ManorHud hud, ManorContent content, FarmGame game)
+    private void DrawStampShelf(DrawingContext g, ManorHud hud, ManorContent content, FarmGame game)
     {
         QuestBulletin.CenterLayer(g, content, false, false);
         Center(g, content, "StampExchangeBoard", 512, 384);
@@ -66,7 +67,7 @@ internal sealed partial class DailyQuestView
         stampMessage?.Draw(g,hud,content);
     }
 
-    private static void CenterLabel(Graphics g, ManorHud hud, string text, int cx, int cy, int size, Color color) =>
+    private static void CenterLabel(DrawingContext g, ManorHud hud, string text, int cx, int cy, int size, Color color) =>
         hud.Text(g,text,cx-hud.TextWidth(text,size)*.5f,cy-hud.LineHeight(size)*.5f,size,color);
 
     private void SelectStamp(FarmGame game, int row)

@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using System.Globalization;
 using System.Text.Json;
 using MoleWorld.Client.Animation;
@@ -40,7 +41,7 @@ internal sealed partial class GoldenIslandView
         return sheet;
     }
 
-    private bool DrawDecorMotion(Graphics graphics, IslandEditImage image, Rect bounds, bool flip, float scale = 1f,
+    private bool DrawDecorMotion(DrawingContext graphics, IslandEditImage image, Rect bounds, bool flip, float scale = 1f,
         bool preview = false)
     {
         if (!(decorClips ??= LoadIslandDecorClips()).TryGetValue(image.Target.Id, out var clip)) return false;

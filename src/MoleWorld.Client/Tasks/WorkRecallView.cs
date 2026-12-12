@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using System.Globalization;
 using MoleWorld.Client.Residents;
 using MoleWorld.Simulation;
@@ -33,7 +34,7 @@ internal sealed class WorkRecallView(ManorContent content, Action<int> onSettled
 
     internal static string Remaining(FarmGame game, int seconds) => game.FormatMessage($"剩余{seconds/3600}小时{seconds%3600/60}分{seconds%60}秒");
 
-    internal void Draw(Graphics g, ManorHud hud, FarmGame game, DateTimeOffset now)
+    internal void Draw(DrawingContext g, ManorHud hud, FarmGame game, DateTimeOffset now)
     {
         if (prompt != null) { prompt.Draw(g,hud,content); return; }
         if (game.QuoteWorkRecall(now) is {} current)

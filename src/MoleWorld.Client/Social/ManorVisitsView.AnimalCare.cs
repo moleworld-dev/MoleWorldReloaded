@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using System.Text.Json;
 using MoleWorld.Simulation;
 using WindEngine;
@@ -111,7 +112,7 @@ internal sealed partial class ManorVisitsView
         return true;
     }
 
-    private void DrawGuestAnimalCare(Graphics g, ManorContent content)
+    private void DrawGuestAnimalCare(DrawingContext g, ManorContent content)
     {
         if (!visitingNeighborFriend) return;
         foreach (var flag in animalFlags)

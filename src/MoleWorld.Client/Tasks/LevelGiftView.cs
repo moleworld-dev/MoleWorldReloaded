@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Simulation;
 using WindEngine;
 
@@ -15,7 +16,7 @@ internal sealed class LevelGiftView
     private static int Center(int column) => Left + 160 + 165 * column;
     private static Rect Button(int column) => new(Center(column) - 54, Bottom - 180 - 22, 109, 45);
 
-    internal void Draw(Graphics g, ManorHud hud, ManorContent content, FarmGame game, bool embedded = false)
+    internal void Draw(DrawingContext g, ManorHud hud, ManorContent content, FarmGame game, bool embedded = false)
     {
         if (!embedded) QuestBulletin.CenterLayer(g, content, false, false);
         g.DrawImage(content.Picture("LevelGiftBackground"), Left, Top);

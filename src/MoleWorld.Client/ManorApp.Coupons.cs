@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using System.Globalization;
 using System.Text.Json;
 using MoleWorld.Client.Residents;
@@ -54,7 +55,7 @@ public partial class ManorApp
         couponKeyboard = false;
     }
 
-    private void CrystalSprite(Graphics g, string key, int x, int y, int w = 0, int h = 0)
+    private void CrystalSprite(DrawingContext g, string key, int x, int y, int w = 0, int h = 0)
     {
         Rect src = content.CouponRegions[key];
         if (w == 0) w = src.Width;
@@ -62,10 +63,10 @@ public partial class ManorApp
         g.DrawImage(content.Picture("CouponAtlas"), new(x - w/2, y - h/2, w, h), src);
     }
 
-    private void CouponText(Graphics g, string text, int x, int y, int size, Color color) =>
+    private void CouponText(DrawingContext g, string text, int x, int y, int size, Color color) =>
         hud.Text(g, text, x - hud.TextWidth(text, size) / 2, y - hud.LineHeight(size) / 2, size, color);
 
-    private void DrawCouponCenter(Graphics g)
+    private void DrawCouponCenter(DrawingContext g)
     {
         DrawScene(g);
         g.SetColorizeImages(false);
@@ -91,7 +92,7 @@ public partial class ManorApp
         couponDialog?.Draw(g, hud, content);
     }
 
-    private void DrawCouponRows(Graphics g)
+    private void DrawCouponRows(DrawingContext g)
     {
         float offset = couponList.Offset;
         for (int row = (int)(offset / 200); row < CouponRowCount; row++)
@@ -103,7 +104,7 @@ public partial class ManorApp
         }
     }
 
-    private void DrawCouponCollection(Graphics g, int row, int top)
+    private void DrawCouponCollection(DrawingContext g, int row, int top)
     {
         for (int col = 0; col < 6; col++)
         {
@@ -124,7 +125,7 @@ public partial class ManorApp
         }
     }
 
-    private void DrawCouponOffer(Graphics g, int row, int y)
+    private void DrawCouponOffer(DrawingContext g, int row, int y)
     {
         var offer = ManorCoupons.Offers[row];
         CrystalSprite(g, "exchange_row_back", 382, y);
@@ -142,7 +143,7 @@ public partial class ManorApp
         if (couponKeyboard && couponFocus == row) CouponOutline(g, 868, y);
     }
 
-    private void DrawCouponRewardIcon(Graphics g, int id, int x, int y, int max)
+    private void DrawCouponRewardIcon(DrawingContext g, int id, int x, int y, int max)
     {
         if (id == 701)
         {
@@ -159,13 +160,13 @@ public partial class ManorApp
         }
     }
 
-    private static void CouponOutline(Graphics g, int x, int y)
+    private static void CouponOutline(DrawingContext g, int x, int y)
     {
         g.SetColor(new Color(252, 249, 184));
         g.DrawRect(x - 76, y - 76, 152, 152);
     }
 
-    private void DrawCouponInformation(Graphics g)
+    private void DrawCouponInformation(DrawingContext g)
     {
         var gem = couponIllustrations.First(entry => entry.Id == couponInfo);
         bool right = couponInfoPoint.X < 512, below = couponInfoPoint.Y < 420;

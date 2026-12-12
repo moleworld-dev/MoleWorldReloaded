@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using WindEngine;
 using Vector2 = System.Numerics.Vector2;
 
@@ -18,7 +19,7 @@ internal static class TutorialArrow
         _ => throw new ArgumentOutOfRangeException(nameof(direction))
     };
 
-    internal static void Draw(Graphics g, ManorContent content, Vector2 center, TutorialDirection direction,
+    internal static void Draw(DrawingContext g, ManorContent content, Vector2 center, TutorialDirection direction,
         double elapsedSeconds, float scale = 1)
     {
         var (recoil, angle) = direction switch

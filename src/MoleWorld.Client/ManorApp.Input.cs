@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using Vector2 = System.Numerics.Vector2;
 using MoleWorld.Simulation;
 using WindEngine;
@@ -504,7 +505,7 @@ public partial class ManorApp
         return ToScreen(ViewCenterTile());
     }
 
-    private void DrawMapKeyboardFocus(Graphics g)
+    private void DrawMapKeyboardFocus(DrawingContext g)
     {
         if (!keyboardMapFocus || !InManor || placing || stockOpen || manorNotice != null || upgradeDialog != null ||
             editDialog != EditDialog.None || StoringEditObjects) return;

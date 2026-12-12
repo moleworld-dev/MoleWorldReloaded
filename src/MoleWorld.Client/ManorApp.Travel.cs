@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using System.Text.Json;
 using MoleWorld.Client.Residents;
 using WindEngine;
@@ -89,7 +90,7 @@ public partial class ManorApp
 
     private static Rect SaveSlot(int n) => new(115,164+151*n,794,127);
 
-    private void DrawTravel(Graphics g)
+    private void DrawTravel(DrawingContext g)
     {
         // A shortcut to the real western-shore viewport. Keep the manor player's camera intact.
         var before = camera;

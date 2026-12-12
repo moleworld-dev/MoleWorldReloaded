@@ -1,3 +1,5 @@
+using WindEngine.Graphics.Drawing;
+using WindEngine.Graphics.Imaging;
 using Vector2 = System.Numerics.Vector2;
 using System.Runtime.InteropServices;
 using MoleWorld.Client;
@@ -88,7 +90,7 @@ internal sealed partial class ManorVerification(AppHostServices services, string
         RunWhenInactive = true;
     }
 
-    protected override void OnDraw(Graphics graphics, double interpolation)
+    protected override void OnDraw(DrawingContext graphics, double interpolation)
     {
         base.OnDraw(graphics, interpolation);
         // Existing specialist sessions continue after dismissing a genuine level-up, as a player would.

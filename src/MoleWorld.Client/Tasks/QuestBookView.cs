@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Client.Story;
 using MoleWorld.Client.Residents;
 using MoleWorld.Simulation;
@@ -39,7 +40,7 @@ internal sealed class QuestBookView(StoryJournal journal, WorkRecallView recall)
     internal void OpenEvents(bool club, bool showAssignment = false) { events.Open(club, showAssignment); page = Page.Events; }
     internal void ShowLevelGifts() { OpenEvents(false); events.OpenGifts(); }
 
-    internal void Draw(Graphics g, ManorHud hud, ManorContent content, FarmGame game, DateTimeOffset? clock = null, bool mainVillage = true)
+    internal void Draw(DrawingContext g, ManorHud hud, ManorContent content, FarmGame game, DateTimeOffset? clock = null, bool mainVillage = true)
     {
         shownTime = clock ?? DateTimeOffset.UtcNow;
         if (page == Page.Events && events.Festivals.Reading) { events.Festivals.DrawStory(g, hud, content); return; }
@@ -94,7 +95,7 @@ internal sealed class QuestBookView(StoryJournal journal, WorkRecallView recall)
         if (active) recall.Draw(g,hud,game,shownTime);
     }
 
-    private void DrawHistory(Graphics g, ManorHud hud, FarmGame game)
+    private void DrawHistory(DrawingContext g, ManorHud hud, FarmGame game)
     {
         RefreshHistory(game);
         if (completed.Length == 0)

@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Client.Animation;
 using MoleWorld.Simulation;
 using WindEngine;
@@ -218,7 +219,7 @@ internal sealed partial class ResidentCrowd
         actor.Position = Vector2.Lerp(scene.ActorFoot(actor.From), scene.ActorFoot(actor.To), (float)actor.Progress);
     }
 
-    internal void DrawThrough(Graphics g, ASpriteSheet sprite, Vector2 camera, Rect mapBounds, float depth)
+    internal void DrawThrough(DrawingContext g, ASpriteSheet sprite, Vector2 camera, Rect mapBounds, float depth)
     {
         while (drawIndex < ordered.Count && ordered[drawIndex].Depth <= depth)
         {

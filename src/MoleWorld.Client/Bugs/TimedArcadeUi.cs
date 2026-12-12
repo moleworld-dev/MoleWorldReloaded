@@ -1,3 +1,5 @@
+using WindEngine.Graphics.Drawing;
+using WindEngine.Graphics.Imaging;
 using System.Text.Json;
 using WindEngine;
 
@@ -38,7 +40,7 @@ internal sealed partial class TimedArcadeUi
         return new(left, top, (int)MathF.Round(width * s), (int)MathF.Round(height * s));
     }
 
-    internal void DrawSprite(Graphics g, int w, int h, string name, float cx, float cy, float scale = 1, bool mirror = false)
+    internal void DrawSprite(DrawingContext g, int w, int h, string name, float cx, float cy, float scale = 1, bool mirror = false)
     {
         if (name == "storebottom_1")
         {
@@ -50,7 +52,7 @@ internal sealed partial class TimedArcadeUi
         g.DrawImageMirror(sheet, Destination(w,h,cx-r.Width*scale/2,cy-r.Height*scale/2,r.Width*scale,r.Height*scale), r, mirror);
     }
 
-    internal void DrawLock(Graphics g, Rect bounds) => g.DrawImage(sheet, bounds, frames["storeitemback_2"]);
+    internal void DrawLock(DrawingContext g, Rect bounds) => g.DrawImage(sheet, bounds, frames["storeitemback_2"]);
 
     private static (float Top, float Height) FrameStrip(int gameId, bool result) => (gameId, result) switch
     {
@@ -63,7 +65,7 @@ internal sealed partial class TimedArcadeUi
     internal static Rect FrameCloseBounds(Rect view) => new(view.X + view.Width - 79, view.Y + 10, 69, 69);
     internal static Rect FrameConfirmBounds(Rect view) => new(view.X + view.Width - 132, view.Y + view.Height - 62, 122, 52);
 
-    internal void DrawFrame(Graphics g, int w, int h, int gameId, bool result, bool practice=false, Rect? viewport = null,
+    internal void DrawFrame(DrawingContext g, int w, int h, int gameId, bool result, bool practice=false, Rect? viewport = null,
         Rect? controlsViewport = null)
     {
         Rect view = viewport ?? new(0, 0, 1024, 768);
@@ -99,7 +101,7 @@ internal sealed partial class TimedArcadeUi
         }
     }
 
-    internal void DrawSurround(Graphics g, Rect viewport, int gameId, bool result)
+    internal void DrawSurround(DrawingContext g, Rect viewport, int gameId, bool result)
     {
         ArcadeBackdrop.Fill(g, viewport, FrameColor);
         var top = content.Picture("IpadStoreBack");

@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using System.Text.Json;
 using MoleWorld.Client.Residents;
 using MoleWorld.Client.Scenery;
@@ -65,11 +66,11 @@ internal sealed class SeabedView
     private static Rect Box(Vector2 at, int w, int h) =>
         new((int)MathF.Round(at.X - w * .5f), (int)MathF.Round(at.Y - h * .5f), w, h);
     private Rect Bounds(string frame, Vector2 at) => Box(at, frames[frame].Width, frames[frame].Height);
-    private void DrawFrame(Graphics g, string frame, Vector2 at) =>
+    private void DrawFrame(DrawingContext g, string frame, Vector2 at) =>
         g.DrawImage(content.Picture("SeabedAtlas"), Bounds(frame, at), frames[frame]);
     private bool Hit(string frame, Vector2 at, Vector2 p) => ManorHud.Inside(Bounds(frame, at), p);
 
-    internal void Draw(Graphics g, ManorHud hud, FarmGame game, DateTimeOffset now)
+    internal void Draw(DrawingContext g, ManorHud hud, FarmGame game, DateTimeOffset now)
     {
         Open(game, now);
         g.SetColorizeImages(false);
@@ -122,7 +123,7 @@ internal sealed class SeabedView
         message?.Draw(g, hud, content);
     }
 
-    private void DrawObject(Graphics g, int id, Vector2 at, float scale = 1)
+    private void DrawObject(DrawingContext g, int id, Vector2 at, float scale = 1)
     {
         if (content.Catalog.Icon(id) is not { } art) return;
         int w = (int)MathF.Round(art.Source.Width * scale), h = (int)MathF.Round(art.Source.Height * scale);
@@ -131,7 +132,7 @@ internal sealed class SeabedView
         art.Draw(g, content, Box(at, w, h));
     }
 
-    private void DrawExchange(Graphics g, ManorHud hud, FarmGame game)
+    private void DrawExchange(DrawingContext g, ManorHud hud, FarmGame game)
     {
         DrawFrame(g, "title_exchange", Small(.5f, .87f));
         if (stars == null)

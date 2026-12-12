@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using System.Text.Json;
 using MoleWorld.Client.Regions;
 using WindEngine;
@@ -25,7 +26,7 @@ internal sealed partial class ManorVisitsView
         playSound(32);
     }
 
-    private void DrawGuestFlight(Graphics g,ManorHud hud,ManorContent content)
+    private void DrawGuestFlight(DrawingContext g,ManorHud hud,ManorContent content)
     {
         if (departureText == null)
         {

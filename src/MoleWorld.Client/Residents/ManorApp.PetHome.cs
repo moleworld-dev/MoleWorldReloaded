@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Simulation;
 using WindEngine;
 using Vector2 = System.Numerics.Vector2;
@@ -73,13 +74,13 @@ public partial class ManorApp
         }
     }
 
-    private void DrawPetHomeCorner(Graphics g)
+    private void DrawPetHomeCorner(DrawingContext g)
     {
         var corner = content.Picture("PetHomeCorner");
         g.DrawImage(corner, Width - corner.Width, Height - corner.Height);
     }
 
-    private void DrawPetHome(Graphics g)
+    private void DrawPetHome(DrawingContext g)
     {
         BeginManorSidePane(g, 697);
         g.DrawImage(content.Picture("FieldEdge"), FieldLeft, 0);
@@ -94,7 +95,7 @@ public partial class ManorApp
         g.PopState();
     }
 
-    private void DrawPetHomeRows(Graphics g)
+    private void DrawPetHomeRows(DrawingContext g)
     {
         float offset = petHomeList.Offset;
         for (int i = (int)(offset / RowHeight); i < petHomeRows.Length; i++)

@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Simulation;
 using WindEngine;
 using Vector2 = System.Numerics.Vector2;
@@ -32,7 +33,7 @@ public partial class ManorApp
         tumblerMotions[site] = (id, animationTime, from, flipped);
     }
 
-    private void DrawTumblerShadow(Graphics g, Vector2 foot)
+    private void DrawTumblerShadow(DrawingContext g, Vector2 foot)
     {
         // Object.addSpecailAnimation adds an unflipped sibling one z-order behind the body.
         // Cocos anchors from the bottom, so its (.5, .25) anchor is (.5, .75) here.
@@ -42,7 +43,7 @@ public partial class ManorApp
         g.DrawImage(shadow, x, y);
     }
 
-    private bool DrawTouchedTumbler(Graphics g, ArtRegion art, Vector2 foot, bool flipped, Tile site)
+    private bool DrawTouchedTumbler(DrawingContext g, ArtRegion art, Vector2 foot, bool flipped, Tile site)
     {
         if (editing || tumblerEstate != Game || !tumblerMotions.TryGetValue(site, out var motion) || motion.Id != Game.GetStructureId(site) || motion.Flipped != flipped)
             return false;

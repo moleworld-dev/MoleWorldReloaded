@@ -1,3 +1,5 @@
+using WindEngine.Graphics.Drawing;
+using WindEngine.Graphics.Imaging;
 using MoleWorld.Simulation;
 using WindEngine;
 using Vector2 = System.Numerics.Vector2;
@@ -41,7 +43,7 @@ public partial class ManorApp
     }
 
     // BuildingView uses the same object frame, room name and note across its three detail modes.
-    private void DrawBuildingPane(Graphics g, Tile site, CatalogItem house)
+    private void DrawBuildingPane(DrawingContext g, Tile site, CatalogItem house)
     {
         g.DrawImage(content.Picture("FieldEdge"), FieldLeft, 0);
         g.DrawImage(content.Picture("FieldInfo"), 721, 57);
@@ -110,7 +112,7 @@ public partial class ManorApp
         }
     }
 
-    private void DrawBuildingInfo(Graphics g)
+    private void DrawBuildingInfo(DrawingContext g)
     {
         DrawScene(g, showFarmAmounts: true);
         if (petHomeOpen) { DrawPetHome(g); return; }

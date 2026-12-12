@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Simulation;
 using WindEngine;
 
@@ -136,7 +137,7 @@ public partial class ManorApp
         if ((movingStructure ?? selected) is {} tile) OpenBuildingUpgrade(tile);
     }
 
-    private void DrawEditControls(Graphics g)
+    private void DrawEditControls(DrawingContext g)
     {
         if (stockOpen) { DrawWarehouse(g); return; }
         if (!editing) return;

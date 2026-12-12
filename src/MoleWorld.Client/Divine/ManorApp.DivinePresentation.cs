@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using System.Numerics;
 using MoleWorld.Simulation;
 using WindEngine;
@@ -30,7 +31,7 @@ public partial class ManorApp
         divineStars?.Update((float)Math.Min(seconds, .1));
     }
 
-    private void DrawDivineStars(Graphics g)
+    private void DrawDivineStars(DrawingContext g)
     {
         if (divineStars == null) return;
         divineStarRenderer ??= new(g.Context);
@@ -39,7 +40,7 @@ public partial class ManorApp
         divineStarRenderer.Draw(g, divineStars, content.Picture("SeabedStars"), transform);
     }
 
-    private void DrawDivineStage(Graphics g, IReadOnlyList<DivinePrize> prizes)
+    private void DrawDivineStage(DrawingContext g, IReadOnlyList<DivinePrize> prizes)
     {
         Rect view = ScreenViewport;
         g.DrawImage(content.Picture("DivineSky"), view.X, view.Y, view.Width, view.Height);
@@ -89,7 +90,7 @@ public partial class ManorApp
         }
     }
 
-    private void DrawDivineGuide(Graphics g)
+    private void DrawDivineGuide(DrawingContext g)
     {
         if (!DivineGuideOpen) return;
         ManorHud.ShadeViewport(g, new(20, 20, 20, 200));

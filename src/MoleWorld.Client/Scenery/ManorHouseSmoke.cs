@@ -1,3 +1,6 @@
+using WindEngine.Graphics.Drawing;
+using WindEngine.Graphics.Imaging;
+using WindEngine.Graphics.Rendering;
 using System.Numerics;
 using MoleWorld.Simulation;
 using WindEngine;
@@ -47,7 +50,7 @@ internal sealed class ManorHouseSmoke(RenderContext render, Image texture)
         foreach (Tile site in retired) emitters.Remove(site);
     }
 
-    internal void Draw(Graphics graphics, Tile tile, int id, int grade, bool mirrored, Rect body, double time)
+    internal void Draw(DrawingContext graphics, Tile tile, int id, int grade, bool mirrored, Rect body, double time)
     {
         if (Chimney(id, grade, mirrored) is not {} offset) return;
         if (!emitters.TryGetValue(tile, out var emitter) || emitter.Id != id || emitter.Grade != grade || emitter.Mirrored != mirrored)

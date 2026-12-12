@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using System.Globalization;
 using System.Text.Json;
 using MoleWorld.Client.Animation;
@@ -44,13 +45,13 @@ internal sealed class ResortSceneMotion
 
     private static Vector2 Point(JsonElement pair) => new(pair[0].GetInt32(), pair[1].GetInt32());
 
-    internal void DrawCoast(Graphics g, Vector2 camera, double elapsed)
+    internal void DrawCoast(DrawingContext g, Vector2 camera, double elapsed)
     {
         foreach (var wave in waves) Draw(g, wave.Clip, elapsed, wave.Position-camera);
         Draw(g, clips["plane"], elapsed, plane-camera, true);
     }
 
-    internal void DrawShop(Graphics g, IslandShop shop, int left, int top, Vector2 camera, double elapsed, long now, bool flip=false, int width=0)
+    internal void DrawShop(DrawingContext g, IslandShop shop, int left, int top, Vector2 camera, double elapsed, long now, bool flip=false, int width=0)
     {
         int busy = shop.SaleReady > now ? 1 : 0;
         var clip = clips[$"{shop.Id}_{Math.Clamp(shop.Level,1,4)}_{busy}"];
@@ -72,7 +73,7 @@ internal sealed class ResortSceneMotion
         resident.Greet(clip.Sheet.DurationSeconds(clip.Action));
     }
 
-    private static void Draw(Graphics g, Clip clip, double elapsed, Vector2 pos, bool flip = false) =>
+    private static void Draw(DrawingContext g, Clip clip, double elapsed, Vector2 pos, bool flip = false) =>
         clip.Sheet.Draw(g, clip.Action, elapsed, pos.X, pos.Y, flipX: flip);
 }
 

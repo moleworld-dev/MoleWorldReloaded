@@ -1,3 +1,5 @@
+using WindEngine.Graphics.Drawing;
+using WindEngine.Graphics.Imaging;
 using MoleWorld.Simulation;
 using Vector2 = System.Numerics.Vector2;
 using WindEngine;
@@ -48,7 +50,7 @@ internal sealed partial class ManorHud
             (e.Phase == UiPointerPhase.Cancel || e.Button != UiPointerButton.Secondary && acceptsPointer(e)) &&
             base.OnPointerEvent(router, e);
 
-        protected override void DrawSelf(Graphics g)
+        protected override void DrawSelf(DrawingContext g)
         {
             if (!ShowArtwork || image == null) return;
             var bounds = GetAbsoluteBounds();
@@ -157,8 +159,8 @@ internal sealed partial class ManorHud
 
     internal bool HitVillage(Vector2 point) => village!.Root.IsPointVisible((int)point.X, (int)point.Y);
 
-    internal void DrawVillage(Graphics g, Rect view, FarmGame game, string nickname, string? warning, DateTimeOffset now,
-        Action<Graphics, Rect> drawPortrait)
+    internal void DrawVillage(DrawingContext g, Rect view, FarmGame game, string nickname, string? warning, DateTimeOffset now,
+        Action<DrawingContext, Rect> drawPortrait)
     {
         LayoutVillage(view);
         if (!BoardFolded)
@@ -192,7 +194,7 @@ internal sealed partial class ManorHud
             : Math.Max(0, slide - seconds / .3);
     }
 
-    private void DrawVillageOverlays(Graphics g, Rect view, FarmGame game, string? warning, DateTimeOffset now)
+    private void DrawVillageOverlays(DrawingContext g, Rect view, FarmGame game, string? warning, DateTimeOffset now)
     {
         g.PushState();
         g.Translate(view.X, view.Y + view.Height - ManorApp.Height);
@@ -207,7 +209,7 @@ internal sealed partial class ManorHud
         }
     }
 
-    private void DrawBoostClock(Graphics g, int seconds, string icon, int top)
+    private void DrawBoostClock(DrawingContext g, int seconds, string icon, int top)
     {
         if (seconds <= 0) return;
         var image = content.Picture(icon);
@@ -218,11 +220,11 @@ internal sealed partial class ManorHud
             top + 89 + (21 - LineHeight(16)) / 2f, 16, new Color(80, 36, 1));
     }
 
-    internal void DrawUserBoard(Graphics g, FarmGame game, string nickname, int dy)
+    internal void DrawUserBoard(DrawingContext g, FarmGame game, string nickname, int dy)
         => DrawUserBoard(g, nickname, dy, game.Level, game.Experience, game.Coins, game.BonusCurrency,
             game.AvailableResidentCount, game.ResidentCount, false);
 
-    internal void DrawUserBoard(Graphics g, string nickname, int dy, int level, int experience, int coins,
+    internal void DrawUserBoard(DrawingContext g, string nickname, int dy, int level, int experience, int coins,
         int shells, int availableWorkers, int totalWorkers, bool island)
     {
         g.DrawImage(content.Picture("HudWorkerBoard"), Workers.X, Workers.Y + dy);

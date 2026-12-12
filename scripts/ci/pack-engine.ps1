@@ -26,7 +26,7 @@ $projects = @(
     'tools/WindEngine.CocosParticle.Build/WindEngine.CocosParticle.Build.csproj'
     'tools/WindEngine.Build/WindEngine.Build.csproj'
 )
-$projects += $graphics[$Platform] | ForEach-Object { "src/graphics/WindEngine.$_/WindEngine.$_.csproj" }
+$projects += $graphics[$Platform] | ForEach-Object { "src/graphics/WindEngine.Graphics.$_/WindEngine.Graphics.$_.csproj" }
 $projects += "src/platforms/WindEngine.Platforms.$Platform/WindEngine.Platforms.$Platform.csproj"
 
 foreach ($project in $projects) {

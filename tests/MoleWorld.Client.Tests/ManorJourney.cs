@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Imaging;
 using System.Diagnostics;
 using MoleWorld.Client;
 using MoleWorld.Client.Bugs;
@@ -257,10 +258,11 @@ internal sealed partial class ManorJourney
         for (int attempt = 0; attempt < 8; attempt++)
         {
             int seed = 1000 + ++rounds;
+            using var atlas = new MemoryImage(1, 1); // These rounds exercise simulation without drawing.
             if (gameId == 1)
             {
                 using var data = File.OpenRead(Path.Combine(assets, "cutfruit/cutfruit.json"));
-                var fruit = CutFruitGame.Load(data, new Image(), seed, game.Level);
+                var fruit = CutFruitGame.Load(data, atlas, seed, game.Level);
                 for (int i = 1; i < stage; i++) fruit.ChooseRelative(1);
                 Check(fruit.StageNumber == stage, $"select cut-fruit stage {stage}");
                 fruit.Confirm();
@@ -278,8 +280,8 @@ internal sealed partial class ManorJourney
             {
                 string group = gameId switch { 2 => "bugs", 3 => "mining", 4 => "plow", _ => throw Failure("unknown game") };
                 using var data = File.OpenRead(Path.Combine(assets, group, group + ".json"));
-                ArcadeBoard board = gameId switch { 2 => BugGame.Load(data, new Image(), seed, game.Level),
-                    3 => MiningGame.Load(data, new Image(), seed, game.Level), _ => PlowGame.Load(data, new Image(), seed, game.Level) };
+                ArcadeBoard board = gameId switch { 2 => BugGame.Load(data, atlas, seed, game.Level),
+                    3 => MiningGame.Load(data, atlas, seed, game.Level), _ => PlowGame.Load(data, atlas, seed, game.Level) };
                 board.ChooseRelative(stage - 1); board.Confirm();
                 Check(board.HasPlayed && (gameId == 2 ? game.BeginBugs() : gameId == 3 ? game.BeginMining() : game.BeginPlow()), "start board");
                 int step = 0;

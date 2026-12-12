@@ -1,3 +1,5 @@
+using WindEngine.Graphics.Drawing;
+using WindEngine.Graphics.Rendering;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using MoleWorld.Client;
@@ -58,7 +60,7 @@ internal sealed class Test(AppHostServices services, ArcadeGamepadSource pad) : 
         return pixels;
     }
 
-    protected override void OnDraw(Graphics graphics,double interpolation)
+    protected override void OnDraw(DrawingContext graphics,double interpolation)
     {
         base.OnDraw(graphics,interpolation);
         switch (++frame)

@@ -1,3 +1,5 @@
+using WindEngine.Graphics.Drawing;
+using WindEngine.Graphics.Imaging;
 using Vector2 = System.Numerics.Vector2;
 using MoleWorld.Client.Animation;
 using MoleWorld.Client.Profile;
@@ -245,9 +247,9 @@ internal sealed partial class GoldenIslandView : IDisposable
         game.ToPoint(world);
     }
 
-    internal void DrawCameraWorld(Graphics g, ManorHud hud) => Draw(g, hud, Viewport, cameraOnly: true);
+    internal void DrawCameraWorld(DrawingContext g, ManorHud hud) => Draw(g, hud, Viewport, cameraOnly: true);
 
-    private void BeginSidePanel(Graphics g, int backgroundLeft)
+    private void BeginSidePanel(DrawingContext g, int backgroundLeft)
     {
         g.PushState();
         g.Translate(SidePanelOffset, 0);
@@ -256,7 +258,7 @@ internal sealed partial class GoldenIslandView : IDisposable
         g.FillRect(backgroundLeft, Viewport.Y, width - backgroundLeft, Viewport.Height);
     }
 
-    internal void Draw(Graphics g, ManorHud hud, Rect view, bool cameraOnly = false)
+    internal void Draw(DrawingContext g, ManorHud hud, Rect view, bool cameraOnly = false)
     {
         if (follow) Center(); else ClampCamera();
         if (!cameraOnly && IsReadingStory)
@@ -366,7 +368,7 @@ internal sealed partial class GoldenIslandView : IDisposable
         if (InShellTreeNotice) DrawShellTreeNotice(g,hud);
     }
 
-    private void DrawActor(Graphics g)
+    private void DrawActor(DrawingContext g)
     {
         var pos = game.Position-camera;
         int action = game.Walking ? (game.BackFacing ? MoleActions.WalkBack : MoleActions.WalkFront)
@@ -374,14 +376,14 @@ internal sealed partial class GoldenIslandView : IDisposable
         actor.Draw(g,action,animation,pos.X,pos.Y,1,game.Flip);
     }
 
-    private void Patch(Graphics g, IslandPatch patch, Rect terrain)
+    private void Patch(DrawingContext g, IslandPatch patch, Rect terrain)
     {
         Rect bounds = new(patch.X - (int)camera.X, patch.Y - (int)camera.Y, patch.W, patch.H);
         if (!terrain.Intersects(bounds)) return;
         DrawArt(g,patch.Art,patch.X,patch.Y);
     }
 
-    private void DrawArt(Graphics g, string art, int x, int y)
+    private void DrawArt(DrawingContext g, string art, int x, int y)
     {
         Image image = content.Picture(art);
         g.DrawImage(image,x-(int)camera.X,y-(int)camera.Y);

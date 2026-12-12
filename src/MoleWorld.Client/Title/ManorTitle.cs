@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using WindEngine;
 
 namespace MoleWorld.Client;
@@ -160,7 +161,7 @@ internal sealed class ManorTitle(ManorContent content)
         return TitleAction.None;
     }
 
-    internal void Draw(Graphics g, double time, ManorOptions options, ManorNotifications notifications, ManorHud hud, string preference)
+    internal void Draw(DrawingContext g, double time, ManorOptions options, ManorNotifications notifications, ManorHud hud, string preference)
     {
         g.SetColorizeImages(false);
         void Picture(string name,int x,int y) => g.DrawImage(content.Picture(name),x,y);

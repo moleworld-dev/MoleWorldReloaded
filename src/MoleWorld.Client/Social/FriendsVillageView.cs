@@ -1,3 +1,5 @@
+using WindEngine.Graphics.Drawing;
+using WindEngine.Graphics.Imaging;
 using MoleWorld.Client.Profile;
 using MoleWorld.Simulation;
 using System.Text.Json;
@@ -113,7 +115,7 @@ internal sealed partial class FriendsVillageView(UiManager ui, FontCatalog fonts
         if (next == Section.Visitors && visitors.MarkRead()) save();
     }
 
-    internal void Draw(Graphics g, ManorHud hud, ManorContent content, FarmGame game, PlayerPortraits portraits, DateTimeOffset now)
+    internal void Draw(DrawingContext g, ManorHud hud, ManorContent content, FarmGame game, PlayerPortraits portraits, DateTimeOffset now)
     {
         g.SetColorizeImages(false);
         LoadProfiles(content);
@@ -224,7 +226,7 @@ internal sealed partial class FriendsVillageView(UiManager ui, FontCatalog fonts
         }
     }
 
-    internal static void DrawBackdropTile(Graphics g, Image art, Rect view, int left, bool flip = false)
+    internal static void DrawBackdropTile(DrawingContext g, Image art, Rect view, int left, bool flip = false)
     {
         g.DrawImageMirror(art, new Rect(left, 0, art.Width, art.Height), new Rect(0, 0, art.Width, art.Height), flip);
         if (view.Y < 0)
@@ -234,7 +236,7 @@ internal sealed partial class FriendsVillageView(UiManager ui, FontCatalog fonts
             g.DrawImageMirror(art, new Rect(left, art.Height, art.Width, below), new Rect(0, art.Height - 1, art.Width, 1), flip);
     }
 
-    private void DrawVisitorShine(Graphics g, ManorContent content, Rect bounds)
+    private void DrawVisitorShine(DrawingContext g, ManorContent content, Rect bounds)
     {
         // FriendVillageUnit adds this node behind the entire sign, at (.5,.75) in bottom-up coordinates.
         float cx = bounds.X + bounds.Width * .5f, cy = bounds.Y + bounds.Height * .25f;
@@ -249,7 +251,7 @@ internal sealed partial class FriendsVillageView(UiManager ui, FontCatalog fonts
         g.DrawImage(star,(int)MathF.Round(cx-star.Width*.5f),(int)MathF.Round(cy-star.Height*.5f));
     }
 
-    private static void DrawVisitDetails(Graphics g, ManorHud hud, ManorContent content, Rect bounds, FriendVisit visit, DateTimeOffset now)
+    private static void DrawVisitDetails(DrawingContext g, ManorHud hud, ManorContent content, Rect bounds, FriendVisit visit, DateTimeOffset now)
     {
         string time = VisitTime(content, visit.At, now);
         if (time.Length != 0)
@@ -299,7 +301,7 @@ internal sealed partial class FriendsVillageView(UiManager ui, FontCatalog fonts
         }
     }
 
-    internal void DrawGuestBoard(Graphics g, ManorHud hud, ManorContent content, PlayerPortraits portraits, VisitDestination destination, DateTimeOffset now)
+    internal void DrawGuestBoard(DrawingContext g, ManorHud hud, ManorContent content, PlayerPortraits portraits, VisitDestination destination, DateTimeOffset now)
     {
         LoadProfiles(content);
         Resident? guest = destination switch

@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using WindEngine;
 using Vector2 = System.Numerics.Vector2;
 
@@ -48,7 +49,7 @@ internal sealed partial class AchievementsView
     internal int HitNotice(Vector2 point) =>
         activeNotice != 0 && NoticeBounds().Contains((int)point.X, (int)point.Y) ? activeNotice : 0;
 
-    internal void DrawNotice(Graphics g, ManorHud hud, ManorContent content)
+    internal void DrawNotice(DrawingContext g, ManorHud hud, ManorContent content)
     {
         if (activeNotice == 0) return;
         art ??= new(content,islandRows != null);

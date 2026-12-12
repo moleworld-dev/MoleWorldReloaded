@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Client.Animation;
 using MoleWorld.Simulation;
 using WindEngine;
@@ -86,7 +87,7 @@ internal sealed partial class ManorScenery
         return InteractionResult.Started;
     }
 
-    internal bool TryDrawPlacedInteraction(Graphics graphics, CatalogItem item, ArtRegion art, Rect screen,
+    internal bool TryDrawPlacedInteraction(DrawingContext graphics, CatalogItem item, ArtRegion art, Rect screen,
         Tile site, bool flip, double time)
     {
         if (!placedInteractions.TryGetValue(site, out var playback) || playback.Id != item.Id || time >= playback.Ends)

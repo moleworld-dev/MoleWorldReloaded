@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using WindEngine;
 
 namespace MoleWorld.Client;
@@ -7,7 +8,7 @@ public partial class ManorApp
     private bool UsesFixedBoard => !UsesManorMapBackdrop && !(page == Page.Title && title.ShowsCover) &&
         page is not (Page.Shop or Page.Island or Page.Visits or Page.Camera or Page.Divine or Page.LevelUp or Page.WashRoom);
 
-    private void DrawBoardSurround(Graphics g, Rect view)
+    private void DrawBoardSurround(DrawingContext g, Rect view)
     {
         g.Clear(Color.Black);
         if (board != null) { board.DrawSurround(g, view); return; }

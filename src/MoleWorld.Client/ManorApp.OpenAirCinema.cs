@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Simulation;
 using WindEngine;
 using Vector2 = System.Numerics.Vector2;
@@ -11,7 +12,7 @@ public partial class ManorApp
     private int cinemaFilm = 3;
     private double cinemaFlashStarted = double.NegativeInfinity;
 
-    private void DrawOpenAirCinema(Graphics g, Rect body, bool flipped)
+    private void DrawOpenAirCinema(DrawingContext g, Rect body, bool flipped)
     {
         bool sameEstate = cinemaEstate == Game;
         int frame = sameEstate ? cinemaFilm : 3;

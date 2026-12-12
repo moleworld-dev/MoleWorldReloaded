@@ -1,3 +1,5 @@
+using WindEngine.Graphics.Drawing;
+using WindEngine.Graphics.Imaging;
 using WindEngine;
 
 namespace MoleWorld.Client;
@@ -24,7 +26,7 @@ public partial class ManorApp
     private bool menuKeyboard;
     private void OpenMenu() { menuFocus = 0; helpSection = -1; menuKeyboard = false; page = Page.Menu; }
 
-    private void DrawMenu(Graphics g)
+    private void DrawMenu(DrawingContext g)
     {
         g.SetColor(new Color(240, 181, 89)); g.FillRect(0, 0, Width, Height);
         g.DrawImage(content.Picture("IpadStoreBack"), 0, 0);

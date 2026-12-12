@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using System.Runtime.InteropServices;
 using MoleWorld.Client;
 using StbImageWriteSharp;
@@ -17,7 +18,7 @@ internal sealed class SnowVerification(AppHostServices services, string images) 
 
     protected override void OnUpdate(TimeSpan elapsed) => base.OnUpdate(TimeSpan.FromSeconds(1d / 20));
 
-    protected override void OnDraw(Graphics graphics, double interpolation)
+    protected override void OnDraw(DrawingContext graphics, double interpolation)
     {
         base.OnDraw(graphics, interpolation);
         frame++;

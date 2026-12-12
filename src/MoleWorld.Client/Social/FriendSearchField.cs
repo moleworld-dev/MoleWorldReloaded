@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using WindEngine;
 using WindEngine.Fonts;
 using WindEngine.UI.Containers;
@@ -63,7 +64,7 @@ internal sealed class FriendSearchField : IDisposable
         handle.Root.UpdateViewport(viewport.X, viewport.Y, viewport.Width, viewport.Height);
     }
 
-    internal void Draw(Graphics graphics) => handle.Root.Draw(graphics);
+    internal void Draw(DrawingContext graphics) => handle.Root.Draw(graphics);
     public void Dispose()
     {
         if (input != null) { input.TextComposition -= OnComposition; input.TextInput -= OnText; }

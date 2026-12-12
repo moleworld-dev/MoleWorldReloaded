@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Client.Residents;
 using MoleWorld.Simulation;
 using WindEngine;
@@ -252,7 +253,7 @@ internal sealed partial class GoldenIslandView
         return true;
     }
 
-    private void EditOutline(Graphics g,IslandEditImage image,IslandTile tile,bool flip,Color tint)
+    private void EditOutline(DrawingContext g,IslandEditImage image,IslandTile tile,bool flip,Color tint)
     {
         int cols=flip?image.Rows:image.Columns,rows=flip?image.Columns:image.Rows;
         var front=tile.Center-camera+new Vector2(0,15);
@@ -264,7 +265,7 @@ internal sealed partial class GoldenIslandView
         Edge(front,right);Edge(right,back);Edge(back,left);Edge(left,front);
     }
 
-    private void DrawIslandEdit(Graphics g,ManorHud hud,Rect terrain)
+    private void DrawIslandEdit(DrawingContext g,ManorHud hud,Rect terrain)
     {
         g.PushState();
         g.ClipRect(terrain);
@@ -303,7 +304,7 @@ internal sealed partial class GoldenIslandView
         return image.Bounds(site, flip, worksite.Width, worksite.Height);
     }
 
-    private void DrawEditObject(Graphics g,IslandEditImage e,IslandTile site,bool flip,bool cameraOnly=false)
+    private void DrawEditObject(DrawingContext g,IslandEditImage e,IslandTile site,bool flip,bool cameraOnly=false)
     {
         bool building = IsDecorWorksite(e);
         var r = building ? DecorWorksiteBounds(e, site, flip) : e.Bounds(site, flip);

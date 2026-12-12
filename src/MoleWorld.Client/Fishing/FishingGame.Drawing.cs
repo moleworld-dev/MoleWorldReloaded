@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using WindEngine;
 using MoleWorld.Simulation;
 
@@ -14,7 +15,7 @@ public sealed partial class FishingGame
         public float Y => (height - 768 * Scale) / 2;
     }
 
-    public void Draw(Graphics g, int width, int height, Action<string, float, float, int, Color> drawText)
+    public void Draw(DrawingContext g, int width, int height, Action<string, float, float, int, Color> drawText)
     {
         var view = new Viewport(width, height);
         if (view.Scale <= 0 || IsClosed) return;
@@ -205,7 +206,7 @@ public sealed partial class FishingGame
         finally { g.PopState(); }
     }
 
-    internal void DrawSurround(Graphics g, Rect viewport)
+    internal void DrawSurround(DrawingContext g, Rect viewport)
     {
         if (IsClosed) return;
         ArcadeBackdrop.Fill(g, viewport, BackdropColor);
@@ -228,7 +229,7 @@ public sealed partial class FishingGame
         if (paused) ArcadeBackdrop.Fill(g, viewport, ArcadeBackdrop.PauseShade);
     }
 
-    private void DrawWaves(Graphics g, Viewport view, int layer, int left = 0, int right = 1024)
+    private void DrawWaves(DrawingContext g, Viewport view, int layer, int left = 0, int right = 1024)
     {
         var wave = frames[$"wave_{layer}"];
         float t = (float)clock;

@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Simulation;
 using WindEngine;
 using Vector2 = System.Numerics.Vector2;
@@ -34,7 +35,7 @@ internal sealed partial class ResidentCrowd
         }
     }
 
-    internal void DrawBallFlights(Graphics graphics, ManorContent content, Vector2 camera)
+    internal void DrawBallFlights(DrawingContext graphics, ManorContent content, Vector2 camera)
     {
         foreach (var flight in ballFlights)
         {

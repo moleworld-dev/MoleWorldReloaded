@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Client.Residents;
 using MoleWorld.Simulation;
 using WindEngine;
@@ -16,8 +17,8 @@ internal sealed partial class ManorStore
     // Artwork comes from the retail atlases. The input router owns button capture and activation.
     private sealed class StoreButton : UiButtonNode
     {
-        internal Action<Graphics, Rect>? Paint;
-        protected override void DrawSelf(Graphics g) => Paint?.Invoke(g, GetAbsoluteBounds().ToRect());
+        internal Action<DrawingContext, Rect>? Paint;
+        protected override void DrawSelf(DrawingContext g) => Paint?.Invoke(g, GetAbsoluteBounds().ToRect());
         protected override bool OnPointerEvent(UiInputRouter router, UiPointerEvent e) =>
             e.Button != UiPointerButton.Secondary && base.OnPointerEvent(router, e);
     }

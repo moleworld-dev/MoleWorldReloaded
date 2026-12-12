@@ -1,3 +1,5 @@
+using WindEngine.Graphics.Drawing;
+using WindEngine.Graphics.Imaging;
 using Vector2 = System.Numerics.Vector2;
 using MoleWorld.Client.Animation;
 using MoleWorld.Simulation;
@@ -114,7 +116,7 @@ public partial class ManorApp
         _ => false
     };
 
-    private void DrawManorHud(Graphics g) =>
+    private void DrawManorHud(DrawingContext g) =>
         hud.DrawVillage(g, SafeUiViewport(MapViewport), Game, portraits.DisplayNickname, storageMessage, CurrentTime,
             (canvas, bounds) => portraits.Draw(canvas, portraits.SelectedId, bounds, animationTime));
 
@@ -129,7 +131,7 @@ public partial class ManorApp
         return bounds;
     }
 
-    private void BeginManorSidePane(Graphics g, int left)
+    private void BeginManorSidePane(DrawingContext g, int left)
     {
         Rect view = MapViewport;
         g.PushState();
@@ -138,7 +140,7 @@ public partial class ManorApp
         g.FillRect(left, view.Y, Width - left, view.Height);
     }
 
-    private void DrawScene(Graphics g, bool showFarmAmounts = false)
+    private void DrawScene(DrawingContext g, bool showFarmAmounts = false)
     {
         if (!farmAudioSuspended && (flowerPictureEstate != Game || flowerPictureRevision != Game.Revision))
             UpdateFlowerAppearance(CurrentTime);
@@ -160,7 +162,7 @@ public partial class ManorApp
         if (NightScene) night!.Finish(g,camera,scene.PixelHeight,view,mapBounds);
     }
 
-    private void DrawWorld(Graphics g, Rect mapBounds)
+    private void DrawWorld(DrawingContext g, Rect mapBounds)
     {
         scenery.UpdatePlacedInteractions(Game);
         g.Clear(UsesManorMapBackdrop && !UsesWesternShoreBackdrop && estate == Estate.Home
@@ -234,7 +236,7 @@ public partial class ManorApp
         snow?.Draw(g, camera.X, mapBounds.Y);
     }
 
-    private void DrawSprite(Graphics g, SceneSprite s)
+    private void DrawSprite(DrawingContext g, SceneSprite s)
     {
         Rect r = s.Bounds;
         r.X -= (int)MathF.Round(camera.X);
@@ -249,7 +251,7 @@ public partial class ManorApp
         if (ladybug) scenery.DrawSnapshotLadybug(g, s, r, animationTime);
     }
 
-    private void DrawBed(Graphics g, BedView bed, DateTimeOffset now, bool roadLayer = false, bool draft = false)
+    private void DrawBed(DrawingContext g, BedView bed, DateTimeOffset now, bool roadLayer = false, bool draft = false)
     {
         if (!draft && editing && placing && movingStructure == bed.Tile) return;
         Vector2 foot = bed.Foot - camera;
@@ -428,7 +430,7 @@ public partial class ManorApp
         DrawAtFoot(g, crop, foot, scale);
     }
 
-    private void DrawPlacedStructure(Graphics g, CatalogItem? item, ArtRegion art, Vector2 foot, bool mirrored,int grade,Tile tile, bool preview = false)
+    private void DrawPlacedStructure(DrawingContext g, CatalogItem? item, ArtRegion art, Vector2 foot, bool mirrored,int grade,Tile tile, bool preview = false)
     {
         if (item != null && IsTumbler(item.Id) && DrawTouchedTumbler(g, art, foot, mirrored, tile)) return;
         if (item != null && FarmGame.IsResidentCopter(item.Id) && crowd.DrawCopterFlight(g, content, tile, item.Id, foot, mirrored)) return;
@@ -483,7 +485,7 @@ public partial class ManorApp
         if (experience > 0) farmAmounts.Add((foot - new Vector2(18, scene.TileHeight * .5f), experience, "FieldXp", animationTime));
     }
 
-    private void DrawAtFoot(Graphics g, ArtRegion region, Vector2 foot, float scale, bool mirrored = false)
+    private void DrawAtFoot(DrawingContext g, ArtRegion region, Vector2 foot, float scale, bool mirrored = false)
     {
         int w = (int)MathF.Round(region.Source.Width * scale), h = (int)MathF.Round(region.Source.Height * scale);
         g.DrawImageMirror(content.Picture(region.Id),
@@ -493,7 +495,7 @@ public partial class ManorApp
     private static float BuildingAnchor(CatalogItem? item) =>
         item is { SizeX: > 0, SizeY: > 0 } ? (float)item.SizeX / (item.SizeX + item.SizeY) : .5f;
 
-    private (Vector2 Base, int ParentHeight) DrawBuildingPreview(Graphics g, CatalogItem item, ArtRegion art,
+    private (Vector2 Base, int ParentHeight) DrawBuildingPreview(DrawingContext g, CatalogItem item, ArtRegion art,
         Vector2 foot, bool mirrored)
     {
         if (item.Field("rest_place") == 4 &&
@@ -529,7 +531,7 @@ public partial class ManorApp
     private Image DecorationOutputPrompt(int id) => content.Picture(
         FarmGame.UsesResidentFlag(id) ? "Scenery_resident_dispatch" : "HudExperience");
 
-    private void DrawProductionFlag(Graphics g, BedView bed)
+    private void DrawProductionFlag(DrawingContext g, BedView bed)
     {
         Rect badge = ProductionFlagBounds(bed);
         if (!badge.Intersects(MapViewport)) return;
@@ -555,14 +557,14 @@ public partial class ManorApp
         return null;
     }
 
-    private void DrawAtFoot(Graphics g, string id, Vector2 foot, float scale = 1)
+    private void DrawAtFoot(DrawingContext g, string id, Vector2 foot, float scale = 1)
     {
         Image image = content.Picture(id);
         int w = (int)MathF.Round(image.Width * scale), h = (int)MathF.Round(image.Height * scale);
         g.DrawImage(image, (int)MathF.Round(foot.X - w * .5f), (int)MathF.Round(foot.Y - h), w, h);
     }
 
-    private void Outline(Graphics g, Tile t, Color color)
+    private void Outline(DrawingContext g, Tile t, Color color)
     {
         Vector2 s = ToScreen(t);
         int x = (int)s.X, y = (int)s.Y, w = scene.TileWidth / 2, h = scene.TileHeight / 2;

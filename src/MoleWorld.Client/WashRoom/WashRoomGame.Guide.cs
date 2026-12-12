@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using WindEngine;
 
 namespace MoleWorld.Client.WashRoom;
@@ -15,7 +16,7 @@ public sealed partial class WashRoomGame
             screen = recordsPage ? Screen.Records : Screen.Guide;
     }
 
-    private void DrawGuide(Graphics g, ManorHud hud, ManorContent content, Rect view, Rect controlsViewport)
+    private void DrawGuide(DrawingContext g, ManorHud hud, ManorContent content, Rect view, Rect controlsViewport)
     {
         var ui = ArcadeUi ??= new(content);
         ui.DrawFrame(g, 1024, 768, 8, false, viewport: view, controlsViewport: controlsViewport);

@@ -1,3 +1,5 @@
+using WindEngine.Graphics.Drawing;
+using WindEngine.Graphics.Imaging;
 using WindEngine;
 
 namespace MoleWorld.Client;
@@ -7,7 +9,7 @@ internal static class ArcadeBackdrop
     internal const int Width = 1024, Height = 768;
     internal static readonly Color PauseShade = new(0, 0, 0, 160);
 
-    internal static void Fill(Graphics g, Rect bounds, Color color)
+    internal static void Fill(DrawingContext g, Rect bounds, Color color)
     {
         g.PushState();
         g.SetColor(color);
@@ -16,7 +18,7 @@ internal static class ArcadeBackdrop
     }
 
     // The source spans the central playfield in x. Only scenery strips are reflected into the surround.
-    internal static void Extend(Graphics g, Image image, Rect source, Rect bounds, Rect viewport,
+    internal static void Extend(DrawingContext g, Image image, Rect source, Rect bounds, Rect viewport,
         Range? leftBand = null, Range? rightBand = null, bool rotated = false)
     {
         int right = viewport.X + viewport.Width, bottom = viewport.Y + viewport.Height;

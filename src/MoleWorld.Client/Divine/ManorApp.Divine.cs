@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Simulation;
 using WindEngine;
 using WindEngine.UI.Controls;
@@ -24,7 +25,7 @@ public partial class ManorApp
 
     private sealed class DivineButton(Func<UiPointerEvent, bool> ownsPointer, bool crystal) : UiButtonNode
     {
-        internal Action<Graphics, Rect>? Paint { get; init; }
+        internal Action<DrawingContext, Rect>? Paint { get; init; }
         protected override bool OnPointerEvent(UiInputRouter router, UiPointerEvent e)
         {
             if (e.Button == UiPointerButton.Secondary || !ownsPointer(e)) return false;
@@ -39,7 +40,7 @@ public partial class ManorApp
             return base.OnPointerEvent(router, e);
         }
 
-        protected override void DrawSelf(Graphics graphics)
+        protected override void DrawSelf(DrawingContext graphics)
         {
             var area = GetAbsoluteBounds().ToRect();
             Paint?.Invoke(graphics, area);
@@ -186,7 +187,7 @@ public partial class ManorApp
         }
     }
 
-    private void DrawDivineButton(Graphics g, Rect area, string label, bool enabled, string? background, string? captionArt)
+    private void DrawDivineButton(DrawingContext g, Rect area, string label, bool enabled, string? background, string? captionArt)
     {
         var skin = content.Picture(background ?? "DivineActionBoard");
         float scale = Math.Min(1f, Math.Min((float)area.Width / skin.Width, (float)area.Height / skin.Height));
@@ -219,7 +220,7 @@ public partial class ManorApp
         _ => ManorCatalog.Default.FindItem(id)!.Name
     };
 
-    private void DrawDivinePrize(Graphics g, DivinePrize prize, int x, int y, int size)
+    private void DrawDivinePrize(DrawingContext g, DivinePrize prize, int x, int y, int size)
     {
         if (prize.Id == 700)
         {
@@ -294,7 +295,7 @@ public partial class ManorApp
         if (key is KeyCode.Escape or KeyCode.Back) BackDivine();
     }
 
-    private void DrawDivine(Graphics g)
+    private void DrawDivine(DrawingContext g)
     {
         void Caption(string label)
         {

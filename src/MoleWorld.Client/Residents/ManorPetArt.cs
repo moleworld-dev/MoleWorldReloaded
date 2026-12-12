@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using System.Text.Json;
 using MoleWorld.Client.Animation;
 using WindEngine;
@@ -34,7 +35,7 @@ internal sealed class ManorPetArt
         return sheets[m.Sheet] = ASpriteSheet.Load(source, content.Picture("Scenery_" + m.Sheet));
     }
 
-    internal bool DrawPreview(Graphics g, int itemId, Rect area, double seconds)
+    internal bool DrawPreview(DrawingContext g, int itemId, Rect area, double seconds)
     {
         if (!motions.TryGetValue(itemId, out var m)) return false;
         var b = m.Bounds;
@@ -52,7 +53,7 @@ internal sealed class ManorPetArt
         return (frame.Width, frame.Height);
     }
     internal double GreetingDuration(int id) => Load(motions[id]).DurationSeconds(motions[id].Greeting);
-    internal void DrawWorld(Graphics g, int id, float x, float y, bool flip, bool greeting, double seconds)
+    internal void DrawWorld(DrawingContext g, int id, float x, float y, bool flip, bool greeting, double seconds)
     {
         var motion = motions[id];
         Load(motion).Draw(g, greeting ? motion.Greeting : motion.Action, seconds, x, y, 1, flip, !greeting);

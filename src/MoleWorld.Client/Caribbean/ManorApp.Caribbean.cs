@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Simulation;
 using WindEngine;
 using WindEngine.UI.Core;
@@ -180,7 +181,7 @@ public partial class ManorApp
         }
     }
 
-    private void DrawCaribbean(Graphics g)
+    private void DrawCaribbean(DrawingContext g)
     {
         DrawScene(g);
         ManorHud.ShadeViewport(g, new(34, 41, 41, 190));

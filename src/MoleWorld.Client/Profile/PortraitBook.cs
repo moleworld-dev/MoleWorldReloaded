@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Simulation;
 using WindEngine;
 using WindEngine.UI.Controls;
@@ -25,7 +26,7 @@ internal sealed class PortraitBook(PlayerPortraits portraits, ManorContent conte
         hint = "";
     }
 
-    internal void Draw(Graphics g, ManorHud hud, double time, long receivedLikes, bool editingName = false)
+    internal void Draw(DrawingContext g, ManorHud hud, double time, long receivedLikes, bool editingName = false)
     {
         g.SetColorizeImages(false);
         g.SetColor(Background);
@@ -59,7 +60,7 @@ internal sealed class PortraitBook(PlayerPortraits portraits, ManorContent conte
             hud.Text(g, hint, (1024 - hud.TextWidth(hint, IpadUi.UiFontSize)) / 2, 600, IpadUi.UiFontSize, ManorHud.Ink);
     }
 
-    private void DrawAccount(Graphics g, ManorHud hud, long receivedLikes, bool editingName)
+    private void DrawAccount(DrawingContext g, ManorHud hud, long receivedLikes, bool editingName)
     {
         LayoutName(hud);
         int nameX = NameEditBounds.X, nameTop = NameEditBounds.Y, middle = nameTop + NameEditBounds.Height / 2;

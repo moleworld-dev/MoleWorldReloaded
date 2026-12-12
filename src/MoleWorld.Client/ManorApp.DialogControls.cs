@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Client.Residents;
 using MoleWorld.Client.Tasks;
 using WindEngine;
@@ -28,7 +29,7 @@ public partial class ManorApp
             return base.OnPointerEvent(router, e);
         }
 
-        protected override void DrawSelf(Graphics g)
+        protected override void DrawSelf(DrawingContext g)
         {
             if ((!DrawFocus && !TitleFocus) || !IsFocusVisible) return;
             Rect ring = GetAbsoluteBounds().ToRect();
@@ -46,13 +47,13 @@ public partial class ManorApp
         protected override bool OnPointerEvent(UiInputRouter router, UiPointerEvent pointer) =>
             pointer.Button != UiPointerButton.Secondary && ownsPointer(pointer) && base.OnPointerEvent(router, pointer);
 
-        protected override void DrawSelf(Graphics g)
+        protected override void DrawSelf(DrawingContext g)
         {
             if (IsFocusVisible) DrawTitleFocus(g, GetAbsoluteBounds().ToRect());
         }
     }
 
-    private static void DrawTitleFocus(Graphics g, Rect ring)
+    private static void DrawTitleFocus(DrawingContext g, Rect ring)
     {
         g.SetColor(Color.White);
         g.DrawRect(ring.X + 1, ring.Y + 1, ring.Width - 3, ring.Height - 3);

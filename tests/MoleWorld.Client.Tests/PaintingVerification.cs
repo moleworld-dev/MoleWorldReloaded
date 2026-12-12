@@ -1,3 +1,5 @@
+using WindEngine.Graphics.Drawing;
+using WindEngine.Graphics.Imaging;
 using System.Runtime.InteropServices;
 using MoleWorld.Client;
 using MoleWorld.Client.Painting;
@@ -21,7 +23,7 @@ internal sealed class PaintingVerification(AppHostServices services, string imag
         var manor = FarmGame.CreateEstate(map,CurrentTime,[new(PaintHouse,22001,0,0,0)]);
         Storage!.UserData.Write("manor/home.bin",manor.Save());
     }
-    protected override void OnDraw(Graphics graphics, double interpolation)
+    protected override void OnDraw(DrawingContext graphics, double interpolation)
     {
         base.OnDraw(graphics,interpolation);
         steps ??= Verify().GetEnumerator();

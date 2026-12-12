@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Simulation;
 using WindEngine;
 using Vector2 = System.Numerics.Vector2;
@@ -26,7 +27,7 @@ internal sealed partial class ResidentCrowd
     private static float CopterLift(double age) => (float)(180 * Math.Clamp(age / CopterRiseTime, 0, 1));
     internal float? ResidentCopterLift(Tile site) => CopterAge(site) is double age ? CopterLift(age) : null;
 
-    internal bool DrawCopterFlight(Graphics g, ManorContent content, Tile tile, int item, Vector2 foot, bool mirrored)
+    internal bool DrawCopterFlight(DrawingContext g, ManorContent content, Tile tile, int item, Vector2 foot, bool mirrored)
     {
         if (CopterAge(tile) is not double age || age < 0) return false;
         // StableAnimation.initCopterAnimation cycles frames 1, 2, 3, 2 ten times.

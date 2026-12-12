@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Simulation;
 using WindEngine;
 using Vector2 = System.Numerics.Vector2;
@@ -51,7 +52,7 @@ internal sealed partial class ResidentCrowd
     private double PetFrameTime(PetWalker pet, bool greeting) => greeting
         ? petArt!.GreetingDuration(pet.Id) - (pet.HelloUntil - clock) : pet.Clock;
 
-    private void DrawPet(Graphics g, PetWalker pet, Vector2 at)
+    private void DrawPet(DrawingContext g, PetWalker pet, Vector2 at)
     {
         bool greeting = clock < pet.HelloUntil;
         double time = PetFrameTime(pet, greeting);
@@ -63,7 +64,7 @@ internal sealed partial class ResidentCrowd
         }
     }
 
-    internal void DrawPetRewards(Graphics g, ManorHud hud, Vector2 camera)
+    internal void DrawPetRewards(DrawingContext g, ManorHud hud, Vector2 camera)
     {
         foreach (var pet in pets.Values)
         {

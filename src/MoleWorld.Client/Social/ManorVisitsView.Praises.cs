@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using System.Globalization;
 using WindEngine;
 
@@ -12,7 +13,7 @@ internal sealed partial class ManorVisitsView
     private static readonly int PraiseCenterY = PraisePlaque.Y + (PraisePlaque.Height + 1) / 2 + 4;
     private static readonly Rect PraiseHeart = new(PraiseCenterX - 40 - 23, PraiseCenterY - 29, 45, 57);
 
-    private void DrawPraiseBoard(Graphics g, ManorContent content, DateTimeOffset now)
+    private void DrawPraiseBoard(DrawingContext g, ManorContent content, DateTimeOffset now)
     {
         g.PushState();
         g.Translate(controlsViewport.X, controlsViewport.Y);

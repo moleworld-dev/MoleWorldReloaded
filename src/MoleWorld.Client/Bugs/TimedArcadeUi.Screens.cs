@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using WindEngine;
 using WindEngine.UI.Input;
 using WindEngine.UI.Layout;
@@ -77,7 +78,7 @@ internal sealed class ArcadeGallery
         tracking = false;
     }
 
-    internal void Draw(Graphics graphics, int width, int height, int count, Action<Graphics> draw)
+    internal void Draw(DrawingContext graphics, int width, int height, int count, Action<DrawingContext> draw)
     {
         Configure(count, width, height);
         list?.Draw(graphics, draw);
@@ -86,7 +87,7 @@ internal sealed class ArcadeGallery
 
 internal sealed partial class TimedArcadeUi
 {
-    internal void DrawPause(Graphics g,int w,int h,bool paused,int? focused = null, Rect? viewport = null)
+    internal void DrawPause(DrawingContext g,int w,int h,bool paused,int? focused = null, Rect? viewport = null)
     {
         if (!paused) { DrawSprite(g,w,h,"mg_buttonpause",37.5f,37.5f); return; }
         g.SetColor(ArcadeBackdrop.PauseShade);
@@ -109,7 +110,7 @@ internal sealed partial class TimedArcadeUi
     private static readonly string[] Grades = ["","cutfruit","wormgrade","oregrade","spiling"];
     private static readonly string[] Characters = ["","wensente","jieke","anzhuo","youna"];
 
-    internal void Choose(Graphics g,int w,int h,int game,int level,int selected,int[] requirements,
+    internal void Choose(DrawingContext g,int w,int h,int game,int level,int selected,int[] requirements,
         ArcadeGallery gallery,Action<string,float,float,int,Color> text)
     {
         DrawFrame(g,w,h,game,false);
@@ -119,7 +120,7 @@ internal sealed partial class TimedArcadeUi
             DrawChooseCells(graphics, w, h, game, level, selected, requirements, gallery, text));
     }
 
-    private void DrawChooseCells(Graphics g, int w, int h, int game, int level, int selected, int[] requirements,
+    private void DrawChooseCells(DrawingContext g, int w, int h, int game, int level, int selected, int[] requirements,
         ArcadeGallery gallery, Action<string,float,float,int,Color> text)
     {
         for (int i=0; i<requirements.Length; i++)
@@ -139,7 +140,7 @@ internal sealed partial class TimedArcadeUi
         }
     }
 
-    internal void DrawNumber(Graphics g,int w,int h,int value,float left,float top)
+    internal void DrawNumber(DrawingContext g,int w,int h,int value,float left,float top)
     {
         foreach (char digit in value.ToString(System.Globalization.CultureInfo.InvariantCulture))
         {
@@ -148,7 +149,7 @@ internal sealed partial class TimedArcadeUi
         }
     }
 
-    internal void Result(Graphics g,int w,int h,int game,bool practice,int rating,int xp,int coins,double age,
+    internal void Result(DrawingContext g,int w,int h,int game,bool practice,int rating,int xp,int coins,double age,
         Action<string,float,float,int,Color> text,Mining.MiningGame? mine=null)
     {
         DrawFrame(g,w,h,game,true,practice);
@@ -178,7 +179,7 @@ internal sealed partial class TimedArcadeUi
         DrawNumber(g,w,h,xp,667,457);
     }
 
-    internal void DrawResultBadge(Graphics g, int w, int h, int rating, double age)
+    internal void DrawResultBadge(DrawingContext g, int w, int h, int rating, double age)
     {
         string badge = rating == 1 ? "poor" : rating == 2 ? "good" : "perfect";
         double fade = Math.Clamp((age - .3) / .3, 0, 1);
@@ -201,7 +202,7 @@ internal sealed partial class TimedArcadeUi
         static float Lerp(float start, float end, double factor) => start + (end - start) * (float)factor;
     }
 
-    private void MineralResult(Graphics g,int w,int h,Mining.MiningGame mine,int xp,int coins,Action<string,float,float,int,Color> text)
+    private void MineralResult(DrawingContext g,int w,int h,Mining.MiningGame mine,int xp,int coins,Action<string,float,float,int,Color> text)
     {
         var strip = content.Picture("IpadStoreBottomStrip");
         var (stripTop, stripHeight) = FrameStrip(3, true);

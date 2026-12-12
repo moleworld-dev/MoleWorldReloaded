@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Simulation;
 using WindEngine;
 using Vector2 = System.Numerics.Vector2;
@@ -41,7 +42,7 @@ public partial class ManorApp
         return Vector2.Lerp(drop.FlyFrom.Value, new(390, 68), (float)Math.Clamp((animationTime - drop.FlyAt) / .5, 0, 1));
     }
 
-    private void DrawCouponDrops(Graphics graphics, bool giftsOnly = false)
+    private void DrawCouponDrops(DrawingContext graphics, bool giftsOnly = false)
     {
         foreach (var drop in couponDrops)
         {

@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Simulation;
 using WindEngine;
 using Vector2 = System.Numerics.Vector2;
@@ -60,10 +61,10 @@ internal sealed partial class ManorScenery
 
     internal bool FlySnapshotLadybug(SceneSprite sprite, double time) => Fly(SnapshotLadybug(sprite, time), sprite.Bounds, time);
 
-    internal void DrawSnapshotLadybug(Graphics g, SceneSprite sprite, Rect body, double time) =>
+    internal void DrawSnapshotLadybug(DrawingContext g, SceneSprite sprite, Rect body, double time) =>
         DrawLadybug(g, SnapshotLadybug(sprite, time), body, time);
 
-    internal void DrawPlacedLadybug(Graphics g, int id, bool mirror, Tile site, Rect body, double time, bool preview)
+    internal void DrawPlacedLadybug(DrawingContext g, int id, bool mirror, Tile site, Rect body, double time, bool preview)
     {
         if (preview) DrawLadybugWing(g, content, id, 1, new(body.X + body.Width * .5f, body.Y + body.Height * .5f), mirror, 0);
         else DrawLadybug(g, PlacedLadybug(site, id, mirror, time), body, time);
@@ -78,7 +79,7 @@ internal sealed partial class ManorScenery
         return phase < .375 ? LadybugFlapFrame(phase) : 1;
     }
 
-    private void DrawLadybug(Graphics g, Ladybug bug, Rect body, double time)
+    private void DrawLadybug(DrawingContext g, Ladybug bug, Rect body, double time)
     {
         Vector2 center = new(body.X + body.Width * .5f, body.Y + body.Height * .5f);
         if (bug.Flight is not {} flight || time >= flight.Ends)
@@ -118,7 +119,7 @@ internal sealed partial class ManorScenery
         DrawLadybugWing(g, content, bug.Id, frame, center, mirror, angle);
     }
 
-    internal static void DrawLadybugWing(Graphics g, ManorContent content, int id, int frame, Vector2 center, bool mirror, float clockwise)
+    internal static void DrawLadybugWing(DrawingContext g, ManorContent content, int id, int frame, Vector2 center, bool mirror, float clockwise)
     {
         if (content.Catalog.Variant(id, frame) is not {} wing) return;
         var transform = Transform2D.Identity;

@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using System.Globalization;
 using MoleWorld.Client.Residents;
 using WindEngine;
@@ -124,7 +125,7 @@ internal sealed partial class GoldenIslandView
         return true;
     }
 
-    private void DrawShellTreeFlag(Graphics g, long now)
+    private void DrawShellTreeFlag(DrawingContext g, long now)
     {
         if (game.Planting || game.PendingDecor != null || game.PendingBuild != null ||
             game.GetShellTree(now) is not {} tree || TreeFlag(tree) is not {} r) return;
@@ -132,7 +133,7 @@ internal sealed partial class GoldenIslandView
         if (!tree.Expired) g.DrawImage(content.Picture("HudShell"),r.X+20,r.Y+21);
     }
 
-    private void DrawShellTreeWindow(Graphics g, ManorHud hud)
+    private void DrawShellTreeWindow(DrawingContext g, ManorHud hud)
     {
         if (game.GetShellTree(Now()) is not {} tree) { InShellTreeWindow = false; return; }
         treeGainWasVisible = tree.Ready && !tree.Expired;
@@ -180,7 +181,7 @@ internal sealed partial class GoldenIslandView
         }
     }
 
-    private void DrawShellTreeNotice(Graphics g, ManorHud hud)
+    private void DrawShellTreeNotice(DrawingContext g, ManorHud hud)
     {
         if (treeExpiryNotice)
         {
@@ -193,7 +194,7 @@ internal sealed partial class GoldenIslandView
         if (treeExpiryNotice) g.PopTransform();
     }
 
-    private void DrawShellTreeOutput(Graphics g)
+    private void DrawShellTreeOutput(DrawingContext g)
     {
         if (treeReward == 0) return;
         double elapsed = animation-treeRewardStart;

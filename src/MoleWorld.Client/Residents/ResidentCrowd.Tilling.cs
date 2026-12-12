@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Client.Animation;
 using MoleWorld.Simulation;
 using WindEngine;
@@ -105,14 +106,14 @@ internal sealed partial class ResidentCrowd
         }
     }
 
-    private void DrawTillingResident(Graphics g, ASpriteSheet mole, Walker worker, Vector2 at)
+    private void DrawTillingResident(DrawingContext g, ASpriteSheet mole, Walker worker, Vector2 at)
     {
         int action = worker.Tilling!.Action;
         mole.Draw(g, action, worker.Clock, at.X, at.Y, 1, worker.Flip, loop: action != MoleActions.Till);
         if (action != MoleActions.Till) DrawWorkerAlarm(g, at + new Vector2(20, -96), worker.Clock, true);
     }
 
-    internal void DrawTillingClock(Graphics g, Tile site, Vector2 foot, int artHeight, DateTimeOffset time)
+    internal void DrawTillingClock(DrawingContext g, Tile site, Vector2 foot, int artHeight, DateTimeOffset time)
     {
         if (currentGame == null || !currentGame.PlowWorkers.TryGetValue(site, out var order)) return;
         long now = currentGame.PlowsPaused ? currentGame.PlowClockMilliseconds : time.ToUnixTimeMilliseconds();
@@ -121,7 +122,7 @@ internal sealed partial class ResidentCrowd
         DrawPropertyWorkerAlarm(g, foot - new Vector2(0, artHeight * .5f), artHeight, age);
     }
 
-    private void DrawPropertyWorkerAlarm(Graphics g, Vector2 basePoint, int parentHeight, double age)
+    private void DrawPropertyWorkerAlarm(DrawingContext g, Vector2 basePoint, int parentHeight, double age)
     {
         const double period = .8;
         double step = age / period % 2;

@@ -1,3 +1,5 @@
+using WindEngine.Graphics.Drawing;
+using WindEngine.Graphics.Imaging;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using MoleWorld.Client.Residents;
@@ -128,7 +130,7 @@ internal sealed partial class GoldenIslandView
 
     private static Rect OfferCard(int i) => new(558 + i % 2 * 215, StoreList.Y + 8 + i / 2 * 219, 207, 207);
 
-    private void DrawOfferImage(Graphics g, IslandStoreOffer offer, Rect box)
+    private void DrawOfferImage(DrawingContext g, IslandStoreOffer offer, Rect box)
     {
         Image sheet;
         Rect src;
@@ -148,7 +150,7 @@ internal sealed partial class GoldenIslandView
         g.DrawImage(sheet, new Rect(box.X + (box.Width-w)/2, box.Y + (box.Height-h)/2, w, h), src);
     }
 
-    private void DrawIslandStore(Graphics g, ManorHud hud)
+    private void DrawIslandStore(DrawingContext g, ManorHud hud)
     {
         var art = islandStoreArt!;
         ManorHud.ShadeViewport(g, new Color(239, 170, 66, 255));
@@ -224,7 +226,7 @@ internal sealed partial class GoldenIslandView
         storeMessage?.Draw(g,hud,content);
     }
 
-    private void DrawIslandOfferRows(Graphics g)
+    private void DrawIslandOfferRows(DrawingContext g)
     {
         var art = islandStoreArt!;
         float offset = islandOffers.Offset;

@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Client.Residents;
 using WindEngine;
 using Vector2 = System.Numerics.Vector2;
@@ -43,7 +44,7 @@ internal sealed partial class GoldenIslandView
 
     internal Rect? BeachWashRoomFlagBounds => WashRoomFlag(Now());
 
-    private void DrawWashRoomFlag(Graphics g, long now)
+    private void DrawWashRoomFlag(DrawingContext g, long now)
     {
         if (IsPlacingOnIsland || WashRoomFlag(now) is not {} flag || !flag.Intersects(Viewport)) return;
         g.DrawImage(content.Picture("ProductionFlag"), flag.X, flag.Y);
@@ -114,7 +115,7 @@ internal sealed partial class GoldenIslandView
         }
     }
 
-    private void DrawWashRoomBuilding(Graphics g, ManorHud hud, long now)
+    private void DrawWashRoomBuilding(DrawingContext g, ManorHud hud, long now)
     {
         var building = washRoomBuilding!.Value;
         var decor = game.Decor(building.Target.Id);

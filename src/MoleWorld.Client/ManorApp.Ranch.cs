@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using Vector2 = System.Numerics.Vector2;
 using MoleWorld.Simulation;
 using WindEngine;
@@ -33,7 +34,7 @@ public partial class ManorApp
         return true;
     }
 
-    private void DrawRanchBoundary(Graphics g)
+    private void DrawRanchBoundary(DrawingContext g)
     {
         if (!editing) return;
         Tile? facility = null;
@@ -65,7 +66,7 @@ public partial class ManorApp
         }
     }
 
-    private void DrawRanchInspector(Graphics g)
+    private void DrawRanchInspector(DrawingContext g)
     {
         if (selected is not {} tile || placing || !editing || Game.GetLand(tile) != LandStage.Ready) return;
         var item = ManorCatalog.Default.FindItem(Game.GetStructureId(tile));

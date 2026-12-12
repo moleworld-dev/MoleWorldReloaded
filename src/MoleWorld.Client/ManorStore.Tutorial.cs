@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Simulation;
 using WindEngine;
 using Vector2 = System.Numerics.Vector2;
@@ -67,6 +68,6 @@ internal sealed partial class ManorStore
         return new(kind, new(center.X - width * .5f, center.Y + width * .2f), TutorialDirection.Right);
     }
 
-    private void DrawGuide(Graphics g, ManorContent content, StoreGuide guide) =>
+    private void DrawGuide(DrawingContext g, ManorContent content, StoreGuide guide) =>
         TutorialArrow.Draw(g, content, guide.Center, guide.Direction, animationTime - guideStarted);
 }

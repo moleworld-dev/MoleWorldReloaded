@@ -1,3 +1,5 @@
+using WindEngine.Graphics.Drawing;
+using WindEngine.Graphics.Geometry;
 using WindEngine;
 using Vector2 = System.Numerics.Vector2;
 
@@ -5,7 +7,7 @@ namespace MoleWorld.Client.CutFruit;
 
 public sealed partial class CutFruitGame
 {
-    private void DrawRound(Graphics g,float left,float top,float scale,Action<string,float,float,int,Color> drawText)
+    private void DrawRound(DrawingContext g,float left,float top,float scale,Action<string,float,float,int,Color> drawText)
     {
         void Frame(string name,Vector2 center,float zoom=1,float angle=0)
         {
@@ -107,7 +109,7 @@ public sealed partial class CutFruitGame
         new(255,131,131),new(255,255,0),new(197,215,96),Color.White
     ];
 
-    private void DrawBlade(Graphics g,float left,float top,float scale)
+    private void DrawBlade(DrawingContext g,float left,float top,float scale)
     {
         if(trail.Count<2) return;
         Rect frame=frames["streak"+bladeType];

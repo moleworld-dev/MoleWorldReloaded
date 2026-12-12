@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using System.Globalization;
 using Vector2 = System.Numerics.Vector2;
 using WindEngine;
@@ -21,7 +22,7 @@ internal sealed partial class GoldenIslandView
     private void PlayIslandOutput(Vector2 origin, IslandShopYield reward) =>
         islandOutput.Add(new(origin, reward, animation));
 
-    private void DrawIslandOutput(Graphics g)
+    private void DrawIslandOutput(DrawingContext g)
     {
         islandOutput.RemoveAll(output => animation - output.Start >= 3);
         if (islandOutput.Count == 0) return;

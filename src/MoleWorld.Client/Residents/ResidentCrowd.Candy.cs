@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Client.Animation;
 using MoleWorld.Simulation;
 using WindEngine;
@@ -256,7 +257,7 @@ internal sealed partial class ResidentCrowd
 
     private static int AnimalClip(int id, Walker walker) => id == 1301 ? 0 : walker.Back ? 3 : 2;
 
-    private void DrawCandyResident(Graphics g, ASpriteSheet mole, Walker walker, Vector2 at)
+    private void DrawCandyResident(DrawingContext g, ASpriteSheet mole, Walker walker, Vector2 at)
     {
         var candy = walker.Candy!;
         int id = candy.Action;
@@ -277,7 +278,7 @@ internal sealed partial class ResidentCrowd
             DrawWorkerAlarm(g, at + new Vector2(20, -96), age, true);
     }
 
-    private void DrawGroundCandy(Graphics g, GroundCandy food, Vector2 at)
+    private void DrawGroundCandy(DrawingContext g, GroundCandy food, Vector2 at)
     {
         if (candyContent!.Catalog.World(food.CandyId) is not {} art) return;
         int width = art.Source.Width, height = art.Source.Height;
@@ -286,7 +287,7 @@ internal sealed partial class ResidentCrowd
         if (food.DispatchSeconds is {} age) DrawWorkerAlarm(g, at - new Vector2(0, height), age, false);
     }
 
-    private void DrawWorkerAlarm(Graphics g, Vector2 bottom, double age, bool onResident)
+    private void DrawWorkerAlarm(DrawingContext g, Vector2 bottom, double age, bool onResident)
     {
         float scale = onResident ? .8f : 1f;
         double period = onResident ? .4 : .5;
@@ -298,7 +299,7 @@ internal sealed partial class ResidentCrowd
         DrawWorkerAlarmAt(g, bottom, age, scale, period);
     }
 
-    private void DrawWorkerAlarmAt(Graphics g, Vector2 bottom, double age, float scale, double period)
+    private void DrawWorkerAlarmAt(DrawingContext g, Vector2 bottom, double age, float scale, double period)
     {
         var face = candyContent!.Picture("WorkerAlarmFace");
         var hand = candyContent.Picture("WorkerAlarmHand");

@@ -1,3 +1,5 @@
+using WindEngine.Graphics.Drawing;
+using WindEngine.Graphics.Rendering;
 using System.Numerics;
 using WindEngine;
 using WindEngine.Resources;
@@ -52,7 +54,7 @@ internal sealed class WinterSnow : IDisposable
         largeFlakes.Update(dt);
     }
 
-    internal void Draw(Graphics graphics, float cameraX, int top = 0)
+    internal void Draw(DrawingContext graphics, float cameraX, int top = 0)
     {
         // The original weather layer follows the village horizontally, with its
         // emission line fixed to the top of the screen when the map pans vertically.

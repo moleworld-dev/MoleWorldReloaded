@@ -1,3 +1,5 @@
+using WindEngine.Graphics.Drawing;
+using WindEngine.Graphics.Imaging;
 using WindEngine;
 
 namespace MoleWorld.Client.Tasks;
@@ -11,13 +13,13 @@ internal static class QuestDialog
     internal static Rect At(IpadUi.Placement p, int width, int height) =>
         new(p.X - width / 2, ManorApp.Height - p.Y - height / 2, width, height);
 
-    internal static void Image(Graphics g, ManorContent content, string id, IpadUi.Placement p)
+    internal static void Image(DrawingContext g, ManorContent content, string id, IpadUi.Placement p)
     {
         var image = content.Picture(id);
         g.DrawImage(image, p.X - image.Width / 2, ManorApp.Height - p.Y - image.Height / 2);
     }
 
-    private static void Label(Graphics g, ManorHud hud, string text, IpadUi.Placement p, int size, Color color, bool left = false)
+    private static void Label(DrawingContext g, ManorHud hud, string text, IpadUi.Placement p, int size, Color color, bool left = false)
     {
         if (string.IsNullOrWhiteSpace(text)) return;
         int top = ManorApp.Height - p.Y - p.Height / 2;
@@ -29,14 +31,14 @@ internal static class QuestDialog
         }
     }
 
-    private static void DrawSpeaker(Graphics g, ManorContent content, string face)
+    private static void DrawSpeaker(DrawingContext g, ManorContent content, string face)
     {
         g.SetColorizeImages(false);
         Image(g, content, "DialogBack", IpadUi.QuestBox);
         Image(g, content, "StoryFace_" + face, IpadUi.QuestNpc);
     }
 
-    internal static void DrawPutiHelp(Graphics g, ManorHud hud, ManorContent content, string body)
+    internal static void DrawPutiHelp(DrawingContext g, ManorHud hud, ManorContent content, string body)
     {
         DrawSpeaker(g, content, "puti");
         var text = IpadUi.QuestContent;
@@ -45,7 +47,7 @@ internal static class QuestDialog
         Image(g, content, "QuestConfirm", IpadUi.QuestOkButton);
     }
 
-    internal static void Draw(Graphics g, ManorHud hud, ManorContent content, string face, string title,
+    internal static void Draw(DrawingContext g, ManorHud hud, ManorContent content, string face, string title,
         string body, string hint, string progress, int experience = 0, int shells = 0, bool redShellCount = false)
     {
         DrawSpeaker(g, content, face);
@@ -72,7 +74,7 @@ internal static class QuestDialog
         }
     }
 
-    internal static void Number(Graphics g, ManorContent content, IpadUi.Placement point, int value, bool showPlus = false)
+    internal static void Number(DrawingContext g, ManorContent content, IpadUi.Placement point, int value, bool showPlus = false)
     {
         var sheet = content.Picture("HudNumbers");
         int w = IpadUi.FontWidth, h = IpadUi.FontHeight, x = point.X;
@@ -85,7 +87,7 @@ internal static class QuestDialog
         }
     }
 
-    internal static void MenuLabel(Graphics g, ManorHud hud, Rect r, string label, bool selected = false)
+    internal static void MenuLabel(DrawingContext g, ManorHud hud, Rect r, string label, bool selected = false)
     {
         int size = IpadUi.QuestBottomFontSize;
         g.SetColor(selected ? new Color(111, 62, 33, 232) : new Color(55, 38, 27, 195)); g.FillRect(r);

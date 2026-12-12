@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Client.Story;
 using MoleWorld.Client.Residents;
 using MoleWorld.Simulation;
@@ -35,7 +36,7 @@ internal sealed partial class DailyQuestView(StoryJournal journal)
         page = Page.Quest;
     }
 
-    internal void Draw(Graphics g, ManorHud hud, ManorContent content, FarmGame game, DateTimeOffset now, bool mainVillage, bool embedded = false)
+    internal void Draw(DrawingContext g, ManorHud hud, ManorContent content, FarmGame game, DateTimeOffset now, bool mainVillage, bool embedded = false)
     {
         game.OpenDaily(now);
         if (lastDate != game.DailyDate && page == Page.StampExchange) RefreshStampShelf(game);
@@ -91,13 +92,13 @@ internal sealed partial class DailyQuestView(StoryJournal journal)
         }
     }
 
-    private static void Center(Graphics g, ManorContent content, string id, int x, int y)
+    private static void Center(DrawingContext g, ManorContent content, string id, int x, int y)
     {
         var image = content.Picture(id);
         g.DrawImage(image, x - image.Width / 2, y - image.Height / 2);
     }
 
-    private static void Digits(Graphics g, ManorContent content, string id, int number, int x, int y, float scale)
+    private static void Digits(DrawingContext g, ManorContent content, string id, int number, int x, int y, float scale)
     {
         var image = content.Picture(id);
         int width = image.Width / 10, w = (int)Math.Round(width * scale), h = (int)Math.Round(image.Height * scale);
@@ -110,7 +111,7 @@ internal sealed partial class DailyQuestView(StoryJournal journal)
         }
     }
 
-    private void DrawCalendar(Graphics g, ManorHud hud, ManorContent content, FarmGame game, bool embedded)
+    private void DrawCalendar(DrawingContext g, ManorHud hud, ManorContent content, FarmGame game, bool embedded)
     {
         var today = game.DailyDate;
         g.SetColorizeImages(false);

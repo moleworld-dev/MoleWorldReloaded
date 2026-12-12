@@ -1,3 +1,6 @@
+using WindEngine.Graphics.Drawing;
+using WindEngine.Graphics.Imaging;
+using WindEngine.Graphics.Rendering;
 using System.Globalization;
 using System.Text.Json;
 using MoleWorld.Simulation;
@@ -38,7 +41,7 @@ internal sealed class ManorNight : IDisposable
     private readonly ParticleRenderer renderer;
     private readonly RenderContext render;
     private DeviceImage? world;
-    private Graphics? worldCanvas;
+    private DrawingContext? worldCanvas;
     private readonly Image atlas;
     private readonly ASpriteSheet flame;
     private double started, time;
@@ -84,7 +87,7 @@ internal sealed class ManorNight : IDisposable
         return bindings;
     }
 
-    internal Graphics BeginWorld(Rect view)
+    internal DrawingContext BeginWorld(Rect view)
     {
         if (world == null || world.Width != view.Width || world.Height != view.Height)
         {
@@ -114,7 +117,7 @@ internal sealed class ManorNight : IDisposable
         visible.Clear();
     }
 
-    internal bool Object(Graphics g,int id,int level,Rect r,bool flip,float anchor,int key)
+    internal bool Object(DrawingContext g,int id,int level,Rect r,bool flip,float anchor,int key)
     {
         if (level < 0 || id <= 0) return false;
         RegisterObjectLight(id, level, r, flip, anchor, key);
@@ -133,7 +136,7 @@ internal sealed class ManorNight : IDisposable
             objects.Add(new(family, grade, bounds, flip, anchor, key));
     }
 
-    internal void Finish(Graphics g,Vector2 camera,float mapHeight,Rect view,Rect mapBounds)
+    internal void Finish(DrawingContext g,Vector2 camera,float mapHeight,Rect view,Rect mapBounds)
     {
         worldCanvas!.PopState();
         g.PushState();
@@ -157,7 +160,7 @@ internal sealed class ManorNight : IDisposable
         g.PopState();
     }
 
-    private void DrawObjectLights(Graphics g,Placement o)
+    private void DrawObjectLights(DrawingContext g,Placement o)
     {
         Rect r=o.Bounds;
         float footX = r.X+r.Width*(o.Flip?1-o.Anchor:o.Anchor);
@@ -216,17 +219,17 @@ internal sealed class ManorNight : IDisposable
         }
     }
 
-    private static void DrawStarLamp(Graphics g,Image atlas,Rect source,Vector2 center,double elapsed)
+    private static void DrawStarLamp(DrawingContext g,Image atlas,Rect source,Vector2 center,double elapsed)
     {
         float cycle = (float)(elapsed % 3);
         float pulse = 1 - Math.Abs(cycle - 1.5f) / 1.5f;
         DrawLampFrame(g, atlas, source, center, 1, false, (float)(elapsed * Math.PI / 9), (int)(255 - 105 * pulse));
     }
 
-    private void DrawLamp(Graphics g,string name,Vector2 center,float scale,bool flip,float radians=0,int opacity=255) =>
+    private void DrawLamp(DrawingContext g,string name,Vector2 center,float scale,bool flip,float radians=0,int opacity=255) =>
         DrawLampFrame(g,atlas,frames[name],center,scale,flip,radians,opacity);
 
-    private static void DrawLampFrame(Graphics g,Image image,Rect source,Vector2 center,float scale,bool flip,float radians,int opacity)
+    private static void DrawLampFrame(DrawingContext g,Image image,Rect source,Vector2 center,float scale,bool flip,float radians,int opacity)
     {
         g.SetColor(new Color(255,255,255,opacity));
         var matrix=Transform2D.Identity;
@@ -236,7 +239,7 @@ internal sealed class ManorNight : IDisposable
         g.SetColor(Color.White);
     }
 
-    private void DrawEmitter(Graphics g,int key,string name,int slot,Vector2 point,bool enlarged=false)
+    private void DrawEmitter(DrawingContext g,int key,string name,int slot,Vector2 point,bool enlarged=false)
     {
         if (!assets.TryGetValue(name,out var asset))
             assets.Add(name,asset=resources.Get<ParticleAsset>(new("mole","Scenery_night_ps_"+name)).Load());

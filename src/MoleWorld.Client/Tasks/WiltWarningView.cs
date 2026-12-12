@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Client.Residents;
 using WindEngine;
 using Vector2 = System.Numerics.Vector2;
@@ -29,7 +30,7 @@ internal sealed class WiltWarningView
         noShell = strings["NO_VIPGOLD_CONTENT"];
     }
 
-    internal void Draw(Graphics g, ManorHud hud)
+    internal void Draw(DrawingContext g, ManorHud hud)
     {
         if (finished) return;
         if (prompt != null) { prompt.Draw(g, hud, content); return; }

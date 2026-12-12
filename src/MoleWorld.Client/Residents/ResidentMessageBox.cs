@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using System.Globalization;
 using MoleWorld.Simulation;
 using WindEngine;
@@ -37,7 +38,7 @@ internal sealed class ResidentMessageBox
     internal static ResidentMessageBox Notice(string message, float scale = 1f) => new(Purpose.Limit) { body = message, scale = scale };
     internal static ResidentMessageBox Confirm(string message) => new(Purpose.Confirm) { body = message };
 
-    internal void Draw(Graphics g, ManorHud hud, ManorContent content)
+    internal void Draw(DrawingContext g, ManorHud hud, ManorContent content)
     {
         if (body == null)
         {

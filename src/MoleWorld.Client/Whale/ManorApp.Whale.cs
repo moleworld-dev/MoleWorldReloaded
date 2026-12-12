@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Client.Animation;
 using MoleWorld.Simulation;
 using WindEngine;
@@ -9,7 +10,7 @@ public partial class ManorApp
 {
     private ASpriteSheet? whaleBaby;
 
-    private void DrawWhaleBaby(Graphics g, BedView bed, Vector2 foot)
+    private void DrawWhaleBaby(DrawingContext g, BedView bed, Vector2 foot)
     {
         if (whaleBaby == null)
         {

@@ -1,3 +1,5 @@
+using WindEngine.Graphics.Drawing;
+using WindEngine.Graphics.Imaging;
 using System.Text.Json;
 using MoleWorld.Client.Animation;
 using MoleWorld.Client.Regions;
@@ -33,7 +35,7 @@ internal sealed class ManorContent(ResourceManager resources, ManorLanguage? lan
             return couponRegions;
         }
     }
-    internal void DrawCoupon(Graphics g, int id, Rect target) =>
+    internal void DrawCoupon(DrawingContext g, int id, Rect target) =>
         g.DrawImage(Picture("CouponAtlas"), target, CouponRegions[id.ToString(System.Globalization.CultureInfo.InvariantCulture)]);
 
     internal Image Picture(string id)

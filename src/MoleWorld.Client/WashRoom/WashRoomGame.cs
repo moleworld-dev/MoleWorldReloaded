@@ -1,3 +1,5 @@
+using WindEngine.Graphics.Drawing;
+using WindEngine.Graphics.Imaging;
 using System.Text.Json;
 using WindEngine;
 using Vector2 = System.Numerics.Vector2;
@@ -228,7 +230,7 @@ public sealed partial class WashRoomGame
         }
     }
 
-    private void Sprite(Graphics g, string key, float x, float y, float scale = 1, bool flip = false, float clockwise = 0)
+    private void Sprite(DrawingContext g, string key, float x, float y, float scale = 1, bool flip = false, float clockwise = 0)
     {
         var matrix = Transform2D.Identity;
         matrix.M00 = flip ? -scale : scale;
@@ -237,7 +239,7 @@ public sealed partial class WashRoomGame
         g.DrawImageMatrix(atlas, ref matrix, frames[key], x, y);
     }
 
-    internal void Draw(Graphics g, ManorHud hud, ManorContent content, Rect view, Rect controlsViewport)
+    internal void Draw(DrawingContext g, ManorHud hud, ManorContent content, Rect view, Rect controlsViewport)
     {
         if (screen is Screen.Guide or Screen.Records) { DrawGuide(g, hud, content, view, controlsViewport); return; }
         if (screen == Screen.Result) { DrawResult(g, hud, content, view, controlsViewport); return; }

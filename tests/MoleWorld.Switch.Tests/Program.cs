@@ -1,3 +1,5 @@
+using WindEngine.Graphics.Drawing;
+using WindEngine.Graphics.Rendering;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using MoleWorld.Client;
@@ -37,7 +39,7 @@ internal sealed class Verification(AppHostServices services) : ManorApp(services
 {
     private int frames;
 
-    protected override void OnDraw(Graphics graphics, double interpolation)
+    protected override void OnDraw(DrawingContext graphics, double interpolation)
     {
         base.OnDraw(graphics, interpolation);
         switch (++frames)

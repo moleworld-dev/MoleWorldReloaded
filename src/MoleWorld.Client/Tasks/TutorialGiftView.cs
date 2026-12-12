@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using System.Text.Json;
 using MoleWorld.Client.Animation;
 using WindEngine;
@@ -26,7 +27,7 @@ internal sealed class TutorialGiftView
             labels.GetProperty("GIFT_MESSAGE").GetString()!.Replace("%@", itemName.ToUpperInvariant());
     }
 
-    internal void Draw(Graphics g, ManorHud hud, double elapsedSinceOpen)
+    internal void Draw(DrawingContext g, ManorHud hud, double elapsedSinceOpen)
     {
         g.PushState();
         ManorHud.ShadeViewport(g, new(0, 0, 0, 180));

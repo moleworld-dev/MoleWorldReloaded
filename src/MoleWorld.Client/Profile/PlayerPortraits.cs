@@ -1,3 +1,5 @@
+using WindEngine.Graphics.Drawing;
+using WindEngine.Graphics.Imaging;
 using System.Buffers.Binary;
 using System.Text;
 using System.Text.Json;
@@ -60,7 +62,7 @@ internal sealed class PlayerPortraits
         return true;
     }
 
-    internal void Draw(Graphics g, int id, Rect destination, double time)
+    internal void Draw(DrawingContext g, int id, Rect destination, double time)
     {
         var entry = Icons[id];
         g.DrawImage(sheet, destination, entry.Source);

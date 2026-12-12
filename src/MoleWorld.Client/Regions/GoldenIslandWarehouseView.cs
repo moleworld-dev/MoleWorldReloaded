@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using WindEngine;
 using WindEngine.UI.Layout;
 using Vector2=System.Numerics.Vector2;
@@ -138,12 +139,12 @@ internal sealed partial class GoldenIslandView
         }
     }
 
-    private void CenterImage(Graphics g,string art,int x,int y)
+    private void CenterImage(DrawingContext g,string art,int x,int y)
     {
         var pic=content.Picture(art);g.DrawImage(pic,x-pic.Width/2,y-pic.Height/2);
     }
 
-    private void WarehouseIcon(Graphics g,int id,int x,int y,int size)
+    private void WarehouseIcon(DrawingContext g,int id,int x,int y,int size)
     {
         var pic=content.Picture(game.Decor(id).Art);
         float scale=Math.Min(1f,size/(float)Math.Max(pic.Width,pic.Height));
@@ -151,7 +152,7 @@ internal sealed partial class GoldenIslandView
         g.DrawImage(pic,x-w/2,y-h/2,w,h);
     }
 
-    private void DrawIslandWarehouse(Graphics g,ManorHud hud)
+    private void DrawIslandWarehouse(DrawingContext g,ManorHud hud)
     {
         var brown=new Color(102,0,0);
         var cream=new Color(255,255,204);
@@ -193,7 +194,7 @@ internal sealed partial class GoldenIslandView
         g.PopState();
     }
 
-    private void DrawIslandWarehouseSales(Graphics g, ManorHud hud, Color brown)
+    private void DrawIslandWarehouseSales(DrawingContext g, ManorHud hud, Color brown)
     {
         float offset = warehouseSales.Offset;
         for (int i = 0; i < warehouseRows.Length; i++)
@@ -212,7 +213,7 @@ internal sealed partial class GoldenIslandView
         }
     }
 
-    private void DrawIslandWarehouseStock(Graphics g, ManorHud hud, Color brown, Color cream)
+    private void DrawIslandWarehouseStock(DrawingContext g, ManorHud hud, Color brown, Color cream)
     {
         float offset = warehouseStock.Offset;
         for (int i = (int)(offset / 192); i < warehouseRows.Length; i++)

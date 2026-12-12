@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using WindEngine;
 
 namespace MoleWorld.Client.WashRoom;
@@ -12,7 +13,7 @@ public sealed partial class WashRoomGame
         return x + view.X * leftWeight + (view.X + view.Width - 1024) * rightWeight;
     }
 
-    private void DrawBeach(Graphics g, Rect view)
+    private void DrawBeach(DrawingContext g, Rect view)
     {
         Rect bg = frames["bg"];
         if (view.Width == bg.Width)
@@ -30,7 +31,7 @@ public sealed partial class WashRoomGame
         }
     }
 
-    private void DrawBoats(Graphics g, Rect view)
+    private void DrawBoats(DrawingContext g, Rect view)
     {
         var boat = frames["sailingBoart"];
         float span = view.Width + 2 * boat.Width;
@@ -44,7 +45,7 @@ public sealed partial class WashRoomGame
         }
     }
 
-    private void DrawDoorFace(Graphics g, Rect view)
+    private void DrawDoorFace(DrawingContext g, Rect view)
     {
         string face = secondFace ? "face2" : "face1";
         float age = .75f - feedbackTime;
@@ -58,7 +59,7 @@ public sealed partial class WashRoomGame
         g.PopState();
     }
 
-    private void DrawMistake(Graphics g, Rect view, float age)
+    private void DrawMistake(DrawingContext g, Rect view, float age)
     {
         string visitor = failedAtRight ? "boyfly" : "girlfly";
         float progress = Math.Min(age / .5f, 1);

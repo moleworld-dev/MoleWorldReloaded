@@ -1,10 +1,12 @@
+using WindEngine.Graphics.Drawing;
+using WindEngine.Graphics.Imaging;
 using WindEngine;
 
 namespace MoleWorld.Client.Regions;
 
 internal sealed partial class GoldenIslandView
 {
-    private void DrawShipWindow(Graphics g, ManorHud hud)
+    private void DrawShipWindow(DrawingContext g, ManorHud hud)
     {
         LoadShipFrames();
         g.PushState();
@@ -33,12 +35,12 @@ internal sealed partial class GoldenIslandView
         g.PopState();
     }
 
-    private static void CenterShipLabel(Graphics g, ManorHud hud, string text, int x, int y, int size, Color color)
+    private static void CenterShipLabel(DrawingContext g, ManorHud hud, string text, int x, int y, int size, Color color)
     {
         hud.Text(g,text,x-hud.TextWidth(text,size)/2f,y-hud.LineHeight(size)/2f,size,color);
     }
 
-    private void DrawShipRepairClock(Graphics g, ManorHud hud)
+    private void DrawShipRepairClock(DrawingContext g, ManorHud hud)
     {
         long now=Now(), remaining=Math.Clamp(game.State.RepairReady-now,0,18000);
         int percent=(int)((18000-remaining)*100/18000);
@@ -56,7 +58,7 @@ internal sealed partial class GoldenIslandView
     }
 
     private static readonly string[] ShipRouteLabels=["discover_treeOcean","discover_sandGarden","discover_volCano","unlock_map"];
-    private void DrawShipRoutes(Graphics g, ManorHud hud)
+    private void DrawShipRoutes(DrawingContext g, ManorHud hud)
     {
         for (int i=0;i<4;i++)
         {
@@ -81,20 +83,20 @@ internal sealed partial class GoldenIslandView
 
     private static Rect ShipCurrencyBounds(int slot) => new(306+slot%4*129,297+slot/4*130,110,60);
 
-    private void DrawReturnedCargo(Graphics g, ManorHud hud)
+    private void DrawReturnedCargo(DrawingContext g, ManorHud hud)
     {
         DrawIslandRewardBoard(g,hud,cargoCards,id=>game.ReturnedGift(id)?.Count ?? 0,
             (id,r)=>DrawRewardImage(g,content.Picture(game.Decor(id).Art),r));
     }
 
-    private static void DrawRewardImage(Graphics g,Image image,Rect r)
+    private static void DrawRewardImage(DrawingContext g,Image image,Rect r)
     {
         float scale=Math.Min(1,Math.Min((float)r.Width/image.Width,(float)r.Height/image.Height));
         int w=(int)Math.Round(image.Width*scale),h=(int)Math.Round(image.Height*scale);
         g.DrawImage(image,r.X+(r.Width-w)/2,r.Y+(r.Height-h)/2,w,h);
     }
 
-    private void DrawIslandRewardBoard(Graphics g,ManorHud hud,int[] cards,Func<int,int> unclaimed,Action<int,Rect> drawObject)
+    private void DrawIslandRewardBoard(DrawingContext g,ManorHud hud,int[] cards,Func<int,int> unclaimed,Action<int,Rect> drawObject)
     {
         LoadShipFrames();
         ManorHud.ShadeViewport(g, new Color(20, 20, 20, 200));

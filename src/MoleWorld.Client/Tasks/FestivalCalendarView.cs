@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Client.Story;
 using MoleWorld.Simulation;
 using WindEngine;
@@ -16,7 +17,7 @@ internal sealed class FestivalCalendarView(StoryJournal archive)
     internal (int Chapter, bool RulesOpen)? SpringArchiveState => springPoem?.State;
     internal StoryJournal? ActiveReader => dialogue != null ? reader : null;
 
-    internal void DrawStory(Graphics g, ManorHud hud, ManorContent content)
+    internal void DrawStory(DrawingContext g, ManorHud hud, ManorContent content)
     {
         if (springPoem != null) springPoem.Draw(g, content);
         else dialogue!.Draw(g, hud, content);
@@ -28,7 +29,7 @@ internal sealed class FestivalCalendarView(StoryJournal archive)
         else if (dialogue!.Key(key)) dialogue = null;
     }
 
-    internal void Draw(Graphics g, ManorHud hud, ManorContent content, FarmGame game, DateTimeOffset now)
+    internal void Draw(DrawingContext g, ManorHud hud, ManorContent content, FarmGame game, DateTimeOffset now)
     {
         DateOnly date = FestivalCalendar.LocalDate(now);
         QuestBulletin.Background(g, content, true, false);

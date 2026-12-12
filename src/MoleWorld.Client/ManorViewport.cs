@@ -1,3 +1,5 @@
+using WindEngine.Graphics.Drawing;
+using WindEngine.Graphics.Imaging;
 using WindEngine;
 
 namespace MoleWorld.Client;
@@ -24,7 +26,7 @@ internal readonly record struct ManorViewport(Rect View, Rect SafeArea, float Sc
             new Rect(safe.X - offset, safe.Y, scale < 1 ? ManorApp.Width : safe.Width, safe.Height), scale, offset);
     }
 
-    internal void Present(Graphics graphics, Image frame)
+    internal void Present(DrawingContext graphics, Image frame)
     {
         if (!HasProjection)
         {

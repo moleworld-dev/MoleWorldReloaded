@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Client.Social;
 using MoleWorld.Client.Profile;
 using MoleWorld.Simulation;
@@ -46,7 +47,7 @@ internal sealed class ActivityCodePages(UiManager ui, FontCatalog fonts, ManorCo
     }
     public void Dispose() => StopTyping();
 
-    private void Picture(Graphics g, string name, int x, int y, bool flip = false, float scale = 1)
+    private void Picture(DrawingContext g, string name, int x, int y, bool flip = false, float scale = 1)
     {
         var image = content.Picture(name);
         int w = (int)MathF.Round(image.Width * scale), h = (int)MathF.Round(image.Height * scale);
@@ -59,10 +60,10 @@ internal sealed class ActivityCodePages(UiManager ui, FontCatalog fonts, ManorCo
         var image = content.Picture(name);
         return new(x - image.Width / 2, y - image.Height / 2, image.Width, image.Height);
     }
-    private static void Label(Graphics g, ManorHud hud, string text, int x, int y, int size, Color color)
+    private static void Label(DrawingContext g, ManorHud hud, string text, int x, int y, int size, Color color)
         => hud.Text(g, text, x - hud.TextWidth(text, size) / 2, y - hud.LineHeight(size) / 2, size, color);
 
-    internal void Draw(Graphics g, ManorHud hud, FarmGame game, bool invite)
+    internal void Draw(DrawingContext g, ManorHud hud, FarmGame game, bool invite)
     {
         if (!invite)
         {
@@ -132,7 +133,7 @@ internal sealed class ActivityCodePages(UiManager ui, FontCatalog fonts, ManorCo
 
     private static int RowY(int index) => 432 + (int)Math.Floor((index % RowsPerPage) * 55.5);
 
-    private void DrawInput(Graphics g, ManorHud hud, bool invite)
+    private void DrawInput(DrawingContext g, ManorHud hud, bool invite)
     {
         var r = invite ? ValidateInput : RedeemInput;
         var bg = content.Picture(invite ? "InviteInput" : "ActivityCodeInput");

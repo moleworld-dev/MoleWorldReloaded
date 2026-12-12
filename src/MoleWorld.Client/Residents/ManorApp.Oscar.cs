@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Client.Residents;
 using MoleWorld.Client.Tasks;
 using MoleWorld.Simulation;
@@ -37,7 +38,7 @@ public partial class ManorApp
             page = Page.Oscar;
     }
 
-    private void DrawOscarDialogue(Graphics g)
+    private void DrawOscarDialogue(DrawingContext g)
     {
         DrawScene(g);
         g.SetColorizeImages(false);

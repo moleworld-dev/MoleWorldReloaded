@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Simulation;
 using WindEngine;
 using Vector2 = System.Numerics.Vector2;
@@ -42,7 +43,7 @@ public partial class ManorApp
 
     private string RemodelMessage(string key) => content.Strings("HousingMessages")[key];
 
-    private void DrawHouseRemodel(Graphics g)
+    private void DrawHouseRemodel(DrawingContext g)
     {
         DrawScene(g);
         BeginManorSidePane(g, 814);
@@ -63,7 +64,7 @@ public partial class ManorApp
         if (remodelKeyboard) DrawArcadeFocus(g, remodelCancel ? DepartureNo : yes);
     }
 
-    private void DrawRemodelRows(Graphics g)
+    private void DrawRemodelRows(DrawingContext g)
     {
         float offset = remodelList.Offset;
         int grade = Game.GetUpgradeLevel(remodelSite);

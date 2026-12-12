@@ -1,3 +1,6 @@
+using WindEngine.Graphics.Drawing;
+using WindEngine.Graphics.Imaging;
+using WindEngine.Graphics.Rendering;
 using System.Text.Json;
 using MoleWorld.Client.Animation;
 using MoleWorld.Client.Profile;
@@ -176,7 +179,7 @@ internal sealed partial class ManorVisitsView(ResourceManager resources, RenderC
         receipt = null;
     }
 
-    internal void Draw(Graphics g, ManorHud hud, ManorContent content, FarmGame game, PlayerPortraits portraits, DateTimeOffset now)
+    internal void Draw(DrawingContext g, ManorHud hud, ManorContent content, FarmGame game, PlayerPortraits portraits, DateTimeOffset now)
     {
         g.SetColorizeImages(false);
         if (guestIsland != null)
@@ -403,7 +406,7 @@ internal sealed partial class ManorVisitsView(ResourceManager resources, RenderC
         else OfferGuestFlight();
     }
 
-    private void DrawGiftShelf(Graphics g, ManorHud hud, ManorContent content, FarmGame game)
+    private void DrawGiftShelf(DrawingContext g, ManorHud hud, ManorContent content, FarmGame game)
     {
         ManorHud.ShadeViewport(g, new(43, 35, 25, 150));
         ManorHud.Panel(g, new(202, 150, 621, 470), ManorHud.Brown, ManorHud.Cream);
@@ -493,7 +496,7 @@ internal sealed partial class ManorVisitsView(ResourceManager resources, RenderC
                 .OrderBy(entry => entry.Sprite.Depth).ToArray();
         }
 
-        internal void Draw(Graphics g, ManorContent content, Vector2 offset, Rect view, ASpriteSheet? tower, double time)
+        internal void Draw(DrawingContext g, ManorContent content, Vector2 offset, Rect view, ASpriteSheet? tower, double time)
         {
             foreach (var tile in Scene.Background) DrawSprite(tile);
             foreach (var ground in Scene.Ground) DrawSprite(ground);

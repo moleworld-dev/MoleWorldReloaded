@@ -1,3 +1,5 @@
+using WindEngine.Graphics.Drawing;
+using WindEngine.Graphics.Imaging;
 using MoleWorld.Simulation;
 using MoleWorld.Client.Animation;
 using MoleWorld.Client.Residents;
@@ -151,10 +153,10 @@ internal sealed partial class ManorStore(ManorContent assets, ManorScenery scene
         return new(centerX, front ? 376 : i < 3 ? 356 : 621);
     }
     private Rect Card(int i) => new(ShelfArea.X + 8 + i % Columns * 215, Table.Y + 8 + i / Columns * RowHeight - Scroll, 207, 207);
-    private static void CenterText(Graphics g, ManorHud hud, string s, int x, int y, int size, Color color) =>
+    private static void CenterText(DrawingContext g, ManorHud hud, string s, int x, int y, int size, Color color) =>
         hud.Text(g, s, x - hud.TextWidth(s, size) / 2, y - hud.LineHeight(size) / 2, size, color);
 
-    internal void Draw(Graphics g, ManorHud hud, ManorContent content, FarmGame game, double elapsed, DateTimeOffset now,
+    internal void Draw(DrawingContext g, ManorHud hud, ManorContent content, FarmGame game, double elapsed, DateTimeOffset now,
         int? tutorialObject = null)
     {
         art ??= new(content);
@@ -188,7 +190,7 @@ internal sealed partial class ManorStore(ManorContent assets, ManorScenery scene
         if (guide is {} overlay && overlay.Kind != GuideKind.Cell) DrawGuide(g, content, overlay);
     }
 
-    internal void DrawConfirmation(Graphics g, ManorHud hud, ManorContent content)
+    internal void DrawConfirmation(DrawingContext g, ManorHud hud, ManorContent content)
     {
         if (purchaseDialog == null) return;
         purchaseDialog.Draw(g, hud, content);
@@ -200,7 +202,7 @@ internal sealed partial class ManorStore(ManorContent assets, ManorScenery scene
         }
     }
 
-    private void DrawHeader(Graphics g, Image image)
+    private void DrawHeader(DrawingContext g, Image image)
     {
         if (viewport.Width == ManorApp.Width) { g.DrawImage(image, 0, 0); return; }
         // Preserve both ends of the beam and the centre plaque. Only the connecting wood widens.
@@ -214,7 +216,7 @@ internal sealed partial class ManorStore(ManorContent assets, ManorScenery scene
             g.DrawImage(image, new Rect(left, 0, end - left, image.Height), new Rect(from, 0, to - from, image.Height));
     }
 
-    private void DrawCategories(Graphics g, ManorHud hud, ManorContent content, double elapsed, bool guiding)
+    private void DrawCategories(DrawingContext g, ManorHud hud, ManorContent content, double elapsed, bool guiding)
     {
         bool front = group == 0;
         for (int i = 0; i < Groups.Length; i++)
@@ -252,7 +254,7 @@ internal sealed partial class ManorStore(ManorContent assets, ManorScenery scene
         art.Draw(g, "buttonStoreBuyNow", 512, 703);
     }
 
-    private void DrawDetails(Graphics g, ManorHud hud, ManorContent content, FarmGame game, DateTimeOffset now, StoreGuide? guide)
+    private void DrawDetails(DrawingContext g, ManorHud hud, ManorContent content, FarmGame game, DateTimeOffset now, StoreGuide? guide)
     {
         art!.Draw(g, "storeObjectInfoBoard", 768 + ShelfX + ShelfGrowth / 2, 492,
             .95f + (float)ShelfGrowth / art.Width("storeObjectInfoBoard"));
@@ -305,7 +307,7 @@ internal sealed partial class ManorStore(ManorContent assets, ManorScenery scene
         art.Draw(g, "storeTableMask4", 768 + shift, 763, 46 + (float)ShelfGrowth / art.Width("storeTableMask4"));
     }
 
-    private void DrawCard(Graphics g, ManorHud hud, FarmGame game, DateTimeOffset time, int i, Rect card)
+    private void DrawCard(DrawingContext g, ManorHud hud, FarmGame game, DateTimeOffset time, int i, Rect card)
     {
         int worldY = card.Y + viewport.Y;
         if (worldY >= Table.Y + Table.Height || worldY + card.Height <= Table.Y) return;
@@ -333,7 +335,7 @@ internal sealed partial class ManorStore(ManorContent assets, ManorScenery scene
         }
     }
 
-    private void DrawShelfLock(Graphics g, ManorHud hud, ManorContent content, string label, int x, int y, bool level)
+    private void DrawShelfLock(DrawingContext g, ManorHud hud, ManorContent content, string label, int x, int y, bool level)
     {
         const int maskSize = 202;
         const int fontSize = IpadUi.UiFontSize - 2;
@@ -353,7 +355,7 @@ internal sealed partial class ManorStore(ManorContent assets, ManorScenery scene
         ? "参与「水落石出」！拜访摩乐乐和丝尔特，点水滴帮忙浇水，他们也会为你的水塔浇水。水塔有效期为5天。"
         : item.Description;
 
-    private void DrawProduct(Graphics g, ManorContent content, CatalogItem item, Rect area, int grade = 0, int? shelfIndex = null)
+    private void DrawProduct(DrawingContext g, ManorContent content, CatalogItem item, Rect area, int grade = 0, int? shelfIndex = null)
     {
         if (ManorScenery.IsLadybug(item.Id) && content.Catalog.World(item.Id) is { } ladybug)
         {
@@ -388,7 +390,7 @@ internal sealed partial class ManorStore(ManorContent assets, ManorScenery scene
         product.Draw(g, content, new(area.X + (area.Width - w) / 2, area.Y + (area.Height - h) / 2, w, h));
     }
 
-    private void DrawLadybugProduct(Graphics g, ManorContent content, int id, ArtRegion body, Rect area, int? shelfIndex)
+    private void DrawLadybugProduct(DrawingContext g, ManorContent content, int id, ArtRegion body, Rect area, int? shelfIndex)
     {
         int x = area.X + area.Width / 2, y = area.Y + area.Height / 2;
         DrawCentered(body);

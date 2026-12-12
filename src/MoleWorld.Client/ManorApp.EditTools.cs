@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Client.Residents;
 using MoleWorld.Simulation;
 using WindEngine;
@@ -370,7 +371,7 @@ public partial class ManorApp
         return false;
     }
 
-    private void DrawEditTools(Graphics g)
+    private void DrawEditTools(DrawingContext g)
     {
         if (stockOpen) { DrawWarehouse(g); return; }
         if (!placing)
@@ -420,7 +421,7 @@ public partial class ManorApp
         return new(touch.X + refY - refX, touch.Y + (1 - (touch.X & 1) + refX + refY) / 2);
     }
 
-    private void DrawCrossingGuides(Graphics g, CatalogItem item)
+    private void DrawCrossingGuides(DrawingContext g, CatalogItem item)
     {
         if (item.Id is not (FarmGame.FirstBridgeId or FarmGame.HighlandStepsId) || content.Catalog.World(item.Id) is not {} art) return;
         g.PushState();
@@ -438,7 +439,7 @@ public partial class ManorApp
         g.PopState();
     }
 
-    private void DrawEditDraft(Graphics g,Tile tile,CatalogItem item)
+    private void DrawEditDraft(DrawingContext g,Tile tile,CatalogItem item)
     {
         var foot = PlacementFoot(tile, item);
         bool buying = !movingStructure.HasValue && !stockPlacement.HasValue &&
@@ -460,7 +461,7 @@ public partial class ManorApp
             DrawPlacedStructure(g,item,image,foot,placementFlipped,stockPlacement?.Grade ?? 0,tile,preview:true);
     }
 
-    private void DrawPlacementOutline(Graphics g, Tile[] cells, Color color)
+    private void DrawPlacementOutline(DrawingContext g, Tile[] cells, Color color)
     {
         g.SetColor(color);
         foreach (Tile cell in cells)

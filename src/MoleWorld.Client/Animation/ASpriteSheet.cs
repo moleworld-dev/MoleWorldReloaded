@@ -1,3 +1,5 @@
+using WindEngine.Graphics.Drawing;
+using WindEngine.Graphics.Imaging;
 using System.Text.Json;
 using WindEngine;
 
@@ -112,14 +114,14 @@ public sealed class ASpriteSheet
     }
 
     /// <summary>Places the actor's ground point (or an effect's authored origin) at x, y.</summary>
-    public void Draw(Graphics g, int action, double elapsedSeconds, float x, float y,
+    public void Draw(DrawingContext g, int action, double elapsedSeconds, float x, float y,
         float scale = 1, bool flipX = false, bool loop = true) =>
         Draw(g, action, elapsedSeconds, x, y, scale, flipX, loop, moduleBottomLeft: false);
 
-    internal void DrawFromModuleBottomLeft(Graphics g, int action, double elapsedSeconds, float x, float y, float scale) =>
+    internal void DrawFromModuleBottomLeft(DrawingContext g, int action, double elapsedSeconds, float x, float y, float scale) =>
         Draw(g, action, elapsedSeconds, x, y, scale, flipX: false, loop: true, moduleBottomLeft: true);
 
-    private void Draw(Graphics g, int action, double elapsedSeconds, float x, float y,
+    private void Draw(DrawingContext g, int action, double elapsedSeconds, float x, float y,
         float scale, bool flipX, bool loop, bool moduleBottomLeft)
     {
         Clip clip = clips[action];

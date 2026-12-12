@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using WindEngine;
 
 namespace MoleWorld.Client.Story;
@@ -43,7 +44,7 @@ internal sealed class StoryJournalView(StoryJournal journal, bool campaign = fal
         return !journal.Next();
     }
 
-    internal void Draw(Graphics g, ManorHud hud, ManorContent content, Rect? controlsViewport = null)
+    internal void Draw(DrawingContext g, ManorHud hud, ManorContent content, Rect? controlsViewport = null)
     {
         JournalLine line=journal.Current;
         double elapsed=LineSeconds();
@@ -95,7 +96,7 @@ internal sealed class StoryJournalView(StoryJournal journal, bool campaign = fal
         }
     }
 
-    private void DrawIndex(Graphics g, ManorHud hud)
+    private void DrawIndex(DrawingContext g, ManorHud hud)
     {
         ManorHud.ShadeViewport(g, new(32, 28, 26, 150));
         ManorHud.Panel(g, new Rect(107, 76, 810, 615), ManorHud.Brown, ManorHud.Cream);

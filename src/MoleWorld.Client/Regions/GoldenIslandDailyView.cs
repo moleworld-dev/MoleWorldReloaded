@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Client.Tasks;
 using WindEngine;
 using Vector2 = System.Numerics.Vector2;
@@ -27,7 +28,7 @@ internal sealed partial class GoldenIslandView
         shownQuest = game.CurrentDaily?.Id ?? 0;
     }
 
-    private void DrawIslandDaily(Graphics g, ManorHud hud)
+    private void DrawIslandDaily(DrawingContext g, ManorHud hud)
     {
         long now = Now();
         game.OpenDaily(now);

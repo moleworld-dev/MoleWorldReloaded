@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using WindEngine;
 using Vector2 = System.Numerics.Vector2;
 
@@ -38,7 +39,7 @@ internal sealed partial class GoldenIslandView
     private bool PetGreet(IslandPet pet) => animation < pet.GreetEnd;
     private double PetTime(IslandPet pet) => PetGreet(pet) ? animation - pet.GreetStart : animation;
 
-    private void DrawIslandPet(Graphics g, IslandEditTarget target, IslandPet pet)
+    private void DrawIslandPet(DrawingContext g, IslandEditTarget target, IslandPet pet)
     {
         var pos = pet.Walker.Position - camera;
         bool greeting = PetGreet(pet);

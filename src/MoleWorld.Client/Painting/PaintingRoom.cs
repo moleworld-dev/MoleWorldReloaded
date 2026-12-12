@@ -1,3 +1,6 @@
+using WindEngine.Graphics.Drawing;
+using WindEngine.Graphics.Imaging;
+using WindEngine.Graphics.Rendering;
 using WindEngine;
 using Vector2 = System.Numerics.Vector2;
 
@@ -255,7 +258,7 @@ internal sealed class PaintingRoom(IGraphicsDriver driver, PaintingBook book, Ma
         }
     }
 
-    internal void Draw(Graphics g, ManorHud hud, ManorContent content, string? saveError)
+    internal void Draw(DrawingContext g, ManorHud hud, ManorContent content, string? saveError)
     {
         g.SetColor(new Color(239,228,205)); g.FillRect(0,0,1024,768);
         g.DrawImage(content.Picture("PaintingTitle"),45,34,153,80);

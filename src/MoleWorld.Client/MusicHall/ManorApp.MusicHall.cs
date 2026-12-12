@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using System.Globalization;
 using MoleWorld.Client.Residents;
 using MoleWorld.Simulation;
@@ -146,7 +147,7 @@ public partial class ManorApp
         recordList.Reveal(recordIndex * RecordHeight, (recordIndex + 1) * RecordHeight);
     }
 
-    private void DrawMusicHall(Graphics g)
+    private void DrawMusicHall(DrawingContext g)
     {
         DrawScene(g);
         g.SetColorizeImages(false);
@@ -162,14 +163,14 @@ public partial class ManorApp
         recordDialog?.Draw(g, hud, content);
     }
 
-    private void DrawMusicSprite(Graphics g, string key, int cx, int cy, float scale = 1)
+    private void DrawMusicSprite(DrawingContext g, string key, int cx, int cy, float scale = 1)
     {
         var img = content.Picture(key);
         int w = (int)MathF.Round(img.Width * scale), h = (int)MathF.Round(img.Height * scale);
         g.DrawImage(img, cx - w / 2, cy - h / 2, w, h);
     }
 
-    private void DrawMusicRecords(Graphics g)
+    private void DrawMusicRecords(DrawingContext g)
     {
         Color ink = new(102, 0, 0);
         for (int i = 0; i < FarmGame.MusicRecords.Count; i++)

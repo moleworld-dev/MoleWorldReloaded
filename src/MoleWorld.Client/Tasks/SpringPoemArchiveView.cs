@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using WindEngine;
 
 namespace MoleWorld.Client.Tasks;
@@ -12,7 +13,7 @@ internal sealed class SpringPoemArchiveView
     private bool rulesOpen;
     internal (int Chapter, bool RulesOpen) State => (chapter, rulesOpen);
 
-    internal void Draw(Graphics g, ManorContent content)
+    internal void Draw(DrawingContext g, ManorContent content)
     {
         QuestBulletin.Shade(g);
         g.DrawImage(content.Picture("SpringPoemBoard"), 38, 51);

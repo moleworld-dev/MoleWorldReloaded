@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Simulation;
 using WindEngine;
 using WindEngine.UI.Controls;
@@ -66,7 +67,7 @@ public partial class ManorApp
     internal Rect ArcadeFlagAt(Tile site) => ArcadeFlagBounds(VisibleSites().First(b => b.Tile == site));
     internal bool InArcadeRoom => page == Page.ArcadeRoom;
 
-    private void DrawArcadeFlag(Graphics g, BedView bed)
+    private void DrawArcadeFlag(DrawingContext g, BedView bed)
     {
         Rect frame = ArcadeFlagBounds(bed);
         if (frame.Intersects(MapViewport)) DrawGameRoomFlag(g, frame, ArcadeIcon(Game.ArcadeRoomGame(bed.Tile)));
@@ -87,7 +88,7 @@ public partial class ManorApp
         return null;
     }
 
-    private void DrawArcadeRoom(Graphics g)
+    private void DrawArcadeRoom(DrawingContext g)
     {
         DrawScene(g);
         if (arcadeSite is not {} site || ManorCatalog.Default.FindItem(Game.GetStructureId(site)) is not {} house) return;
@@ -134,7 +135,7 @@ public partial class ManorApp
         VerticalAlignment = UiVerticalAlignment.Top
     };
 
-    private void DrawArcadeRoomDescription(Graphics g, string text, Color color)
+    private void DrawArcadeRoomDescription(DrawingContext g, string text, Color color)
     {
         var box = new Rect(732, 391, 245, 91);
         text = content.Text(text);
@@ -159,7 +160,7 @@ public partial class ManorApp
         g.PopState();
     }
 
-    private void DrawArcadeRoomProduction(Graphics g, ProductionStatus output)
+    private void DrawArcadeRoomProduction(DrawingContext g, ProductionStatus output)
     {
         // BuildingView truncates the display clock independently of the instant the output becomes ready.
         long interval = output.IntervalSeconds * 1000L;
@@ -178,7 +179,7 @@ public partial class ManorApp
         arcadeDialog ? arcadeNoShells ? DepartureOk : arcadeFocusRight ? DepartureNo : DepartureYes :
         Game.ArcadeCooldownRemaining(site, CurrentTime) == 0 ? ArcadeReady : arcadeFocusRight ? ArcadeRewardButton : ArcadePracticeButton;
 
-    private static void DrawArcadeFocus(Graphics g, Rect button)
+    private static void DrawArcadeFocus(DrawingContext g, Rect button)
     {
         g.SetColor(ManorHud.Cream);
         g.DrawRect(button.X - 2, button.Y - 2, button.Width + 4, button.Height + 4);

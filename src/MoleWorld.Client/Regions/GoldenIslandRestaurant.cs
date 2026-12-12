@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using System.Text.Json;
 using MoleWorld.Client.Residents;
 using WindEngine;
@@ -34,7 +35,7 @@ internal sealed partial class GoldenIslandView
             restaurantStrings.Add(entry.Name,entry.Value.GetString()!);
     }
 
-    private void RestaurantSprite(Graphics g,string frame,int x,int y,float scale=1,bool flip=false)
+    private void RestaurantSprite(DrawingContext g,string frame,int x,int y,float scale=1,bool flip=false)
     {
         LoadRestaurantArt();
         var src=restaurantFrames[frame];
@@ -58,7 +59,7 @@ internal sealed partial class GoldenIslandView
         return new(x-icon.Width/2,y-icon.Height,icon.Width,icon.Height);
     }
 
-    private void DrawRestaurantFlag(Graphics g,long now)
+    private void DrawRestaurantFlag(DrawingContext g,long now)
     {
         bool reward=game.IsHouseRewardReady(now);
         if(!reward && !HouseCanUpgrade)return;
@@ -95,7 +96,7 @@ internal sealed partial class GoldenIslandView
         InRestaurant=false;houseDialog=null;playUi(38);
     }
 
-    private void DrawRestaurant(Graphics g,ManorHud hud)
+    private void DrawRestaurant(DrawingContext g,ManorHud hud)
     {
         LoadRestaurantArt();LoadShopArt();
         var next=game.NextHouse;

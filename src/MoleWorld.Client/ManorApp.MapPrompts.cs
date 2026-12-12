@@ -1,3 +1,5 @@
+using WindEngine.Graphics.Drawing;
+using WindEngine.Graphics.Imaging;
 using Vector2 = System.Numerics.Vector2;
 using MoleWorld.Simulation;
 using WindEngine;
@@ -113,7 +115,7 @@ public partial class ManorApp
         return BottomAnchoredPrompt(foot - new Vector2(0, .68f * height + 35 * up), content.Picture("ProductionFlag"));
     }
 
-    private void DrawGameRoomFlag(Graphics g, Rect bounds, string symbol)
+    private void DrawGameRoomFlag(DrawingContext g, Rect bounds, string symbol)
     {
         g.DrawImage(content.Picture("ProductionFlag"), bounds.X, bounds.Y);
         var mark = content.Picture(symbol);

@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Client.Animation;
 using WindEngine;
 using Vector2 = System.Numerics.Vector2;
@@ -190,7 +191,7 @@ internal sealed partial class GoldenIslandView
 
     private static float IslandWorkerDepth(LeisureWorker worker) => worker.Visit is { Started: >= 0 } visit ? visit.Depth : worker.Walker.Position.Y;
 
-    private void DrawIslandWorker(Graphics g, LeisureWorker worker)
+    private void DrawIslandWorker(DrawingContext g, LeisureWorker worker)
     {
         var walker = worker.Walker;
         var pos = walker.Position;
@@ -227,7 +228,7 @@ internal sealed partial class GoldenIslandView
         actor.Draw(g, action, elapsed, pos.X, pos.Y, flipX: flip);
     }
 
-    private void DrawGymExercise(Graphics g, Vector2 foot, GymStance stance)
+    private void DrawGymExercise(DrawingContext g, Vector2 foot, GymStance stance)
     {
         if (stance.Drop == 0)
         {

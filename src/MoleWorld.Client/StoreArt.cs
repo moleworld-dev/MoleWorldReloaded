@@ -1,3 +1,5 @@
+using WindEngine.Graphics.Drawing;
+using WindEngine.Graphics.Imaging;
 using System.Text;
 using System.Text.Json;
 using MoleWorld.Client.Animation;
@@ -26,7 +28,7 @@ internal sealed class StoreArt
         Animation = ASpriteSheet.Load(metadata, sheet);
     }
 
-    internal Rect Draw(Graphics g, string name, int centerX, int centerY, float sx = 1, float sy = 1)
+    internal Rect Draw(DrawingContext g, string name, int centerX, int centerY, float sx = 1, float sy = 1)
     {
         var r = frames[name];
         int w = (int)MathF.Round(sx * r.Width), h = (int)MathF.Round(sy * r.Height);

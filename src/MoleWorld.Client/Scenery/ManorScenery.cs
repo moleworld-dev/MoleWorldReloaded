@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using Vector2 = System.Numerics.Vector2;
 using System.Globalization;
 using System.Text.Json;
@@ -60,7 +61,7 @@ internal sealed partial class ManorScenery
     }
 
     /// <summary>Returns true if the original static image has already been handled.</summary>
-    internal bool TryDraw(Graphics graphics, string imageId, Rect screen, bool flip, double time,ManorNight? owlClock=null)
+    internal bool TryDraw(DrawingContext graphics, string imageId, Rect screen, bool flip, double time,ManorNight? owlClock=null)
     {
         if (backgrounds.TryGetValue(imageId, out var cleanImage))
         {
@@ -82,7 +83,7 @@ internal sealed partial class ManorScenery
         return true;
     }
 
-    internal bool TryDrawPlaced(Graphics graphics, CatalogItem item, ArtRegion art, Rect screen, bool flip,
+    internal bool TryDrawPlaced(DrawingContext graphics, CatalogItem item, ArtRegion art, Rect screen, bool flip,
         double time, ManorNight? owlClock, Tile? placedSite)
     {
         if (!placed.TryGetValue(item.Id, out var motion)) return false;
@@ -124,7 +125,7 @@ internal sealed partial class ManorScenery
         return new(screen.X + (flip ? screen.Width - x : x), screen.Y + y);
     }
 
-    internal bool DrawStoreActor(Graphics g, int id, Vector2 center, int firstFrameHeight, float scale, double elapsed)
+    internal bool DrawStoreActor(DrawingContext g, int id, Vector2 center, int firstFrameHeight, float scale, double elapsed)
     {
         if (!placed.TryGetValue(id, out var actor) || actor.Overlay) return false;
         // StableAnimation 0xF8ACC attaches a looping actor at two thirds of its first-frame height.
@@ -133,7 +134,7 @@ internal sealed partial class ManorScenery
         return true;
     }
 
-    internal bool TryDrawStoreProduct(Graphics g, CatalogItem item, Rect box, double elapsed, bool shelfCell, bool night)
+    internal bool TryDrawStoreProduct(DrawingContext g, CatalogItem item, Rect box, double elapsed, bool shelfCell, bool night)
     {
         if (storeAnimations == null) LoadStoreMotion();
         var actor = storeAnimations!.GetValueOrDefault(item.Id) ?? placed.GetValueOrDefault(item.Id);
@@ -208,7 +209,7 @@ internal sealed partial class ManorScenery
 
     // A Building backed by an ASprite has its authored origin at the world foot.
     // The hiring clock is attached at the first module's height on a zero-size parent.
-    internal bool TryDrawBuildingActor(Graphics g, int id, Vector2 foot, bool flipped, double elapsed, out int clockHeight)
+    internal bool TryDrawBuildingActor(DrawingContext g, int id, Vector2 foot, bool flipped, double elapsed, out int clockHeight)
     {
         clockHeight = 0;
         if (!placed.TryGetValue(id, out var binding) || binding.Overlay) return false;
@@ -218,13 +219,13 @@ internal sealed partial class ManorScenery
         return true;
     }
 
-    private void DrawMotion(Graphics graphics, Binding binding,float x,float y,float scale,bool flip,double time,ManorNight? owlClock)
+    private void DrawMotion(DrawingContext graphics, Binding binding,float x,float y,float scale,bool flip,double time,ManorNight? owlClock)
     {
         if (owlClock is {Active:true}) Sheet("night_owl").Draw(graphics,0,owlClock.Elapsed,x,y,scale,flip);
         else Sheet(binding.Sheet).Draw(graphics,binding.Action,owlClock?.OwlDayElapsed ?? time,x,y,scale,flip);
     }
 
-    internal void DrawWater(Graphics graphics, Vector2 camera, Rect view, double time)
+    internal void DrawWater(DrawingContext graphics, Vector2 camera, Rect view, double time)
     {
         foreach (var actor in water)
         {

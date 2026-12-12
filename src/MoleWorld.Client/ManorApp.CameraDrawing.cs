@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Simulation;
 using WindEngine;
 
@@ -7,7 +8,7 @@ public partial class ManorApp
 {
     private TimedArcadeUi? cameraLockArt;
 
-    private void DrawStoreCamera(Graphics g)
+    private void DrawStoreCamera(DrawingContext g)
     {
         if (cameraOrigin == Page.Island) island!.DrawCameraWorld(g, hud);
         else DrawScene(g);
@@ -44,7 +45,7 @@ public partial class ManorApp
         cameraNotice?.Draw(g, hud, content);
     }
 
-    private void DrawCameraBorder(Graphics g)
+    private void DrawCameraBorder(DrawingContext g)
     {
         g.PushState();
         g.ClipRect(DesignViewport);
@@ -64,7 +65,7 @@ public partial class ManorApp
         g.PopState();
     }
 
-    private void DrawCameraFrameList(Graphics g)
+    private void DrawCameraFrameList(DrawingContext g)
     {
         g.PushState();
         g.ClipRect(new Rect(0, FramePanelTop, Width, Height - FramePanelTop));
@@ -80,7 +81,7 @@ public partial class ManorApp
         g.PopState();
     }
 
-    private void DrawCameraFrameRows(Graphics g)
+    private void DrawCameraFrameRows(DrawingContext g)
     {
         float offset = cameraFrameList.Offset;
         for (int i = 0; i < CameraFrames.Length; i++)

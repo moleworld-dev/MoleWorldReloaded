@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Client.Residents;
 using WindEngine;
 using Vector2 = System.Numerics.Vector2;
@@ -73,7 +74,7 @@ internal sealed partial class GoldenIslandView
             add(DecorConstructionSpeed, "加速施工", SelectDecorSpeed);
     }
 
-    private void DrawDecorConstruction(Graphics g, ManorHud hud)
+    private void DrawDecorConstruction(DrawingContext g, ManorHud hud)
     {
         var worksite = inspectedDecor!;
         var decor = game.Decor(worksite.Id);

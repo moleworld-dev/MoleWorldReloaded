@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Simulation;
 using WindEngine;
 using WindEngine.UI.Layout;
@@ -80,7 +81,7 @@ public partial class ManorApp
         SaveProgress();
     }
 
-    private void DrawReclaimProceeds(Graphics g)
+    private void DrawReclaimProceeds(DrawingContext g)
     {
         if (reclaimAward == 0) return;
         double elapsed = animationTime - reclaimAwardTime;
@@ -97,7 +98,7 @@ public partial class ManorApp
         hud.Text(g,"+" + reclaimAward,x + art.Width / 2,y - hud.LineHeight(22) / 2,22,new Color(255,220,80,alpha));
     }
 
-    private void DrawBuildingReclaim(Graphics g)
+    private void DrawBuildingReclaim(DrawingContext g)
     {
         ManorHud.ShadeViewport(g, new(20, 20, 20, 200));
         g.SetColor(new Color(239,170,66)); g.FillRect(0,441,Width,327);
@@ -117,7 +118,7 @@ public partial class ManorApp
         reclaimList.Draw(g, DrawReclaimRows);
     }
 
-    private void DrawReclaimRows(Graphics g)
+    private void DrawReclaimRows(DrawingContext g)
     {
         var ink = new Color(102, 0, 0);
         float offset = reclaimList.Offset;

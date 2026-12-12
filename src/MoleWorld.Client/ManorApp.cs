@@ -1,3 +1,5 @@
+using WindEngine.Graphics.Drawing;
+using WindEngine.Graphics.Imaging;
 using Vector2 = System.Numerics.Vector2;
 using MoleWorld.Client.Animation;
 using MoleWorld.Simulation;
@@ -38,9 +40,9 @@ public partial class ManorApp : App
     private Scenery.WinterSnow? snow;
     internal int SnowflakeCount => page == Page.Visits ? visits.SnowflakeCount : snow?.Count ?? 0;
     private ASpriteSheet actor = null!;
-    private Graphics designCanvas = null!;
+    private DrawingContext designCanvas = null!;
     private DeviceImage? wideFrame;
-    private Graphics? wideCanvas;
+    private DrawingContext? wideCanvas;
     private ManorHud hud = null!;
     private ManorTitle title = null!;
     private readonly Achievements.AchievementsView achievements = new();
@@ -488,11 +490,11 @@ public partial class ManorApp : App
         camera = ClampCamera(scene.Center(tile) - new Vector2(Width / 2, Height / 2));
     }
 
-    protected override void OnDraw(Graphics graphics, double interpolation)
+    protected override void OnDraw(DrawingContext graphics, double interpolation)
     {
         Rect view = ScreenViewport;
         bool fixedBoard = UsesFixedBoard;
-        Graphics output = designCanvas;
+        DrawingContext output = designCanvas;
         if (view != DesignViewport)
         {
             if (UsesManorMapBackdrop && !UsesWesternShoreBackdrop) camera = ClampCamera(camera);
@@ -506,7 +508,7 @@ public partial class ManorApp : App
             output.PushState();
             output.Translate(-view.X, -view.Y);
         }
-        Graphics canvas = fixedBoard ? designCanvas : output;
+        DrawingContext canvas = fixedBoard ? designCanvas : output;
         canvas.Clear(Color.Black);
         if (page == Page.Title)
             title.Draw(canvas, titleTime, options, notifications, hud, languagePreference);

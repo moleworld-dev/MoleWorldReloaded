@@ -1,3 +1,5 @@
+using WindEngine.Graphics.Drawing;
+using WindEngine.Graphics.Imaging;
 using WindEngine;
 
 namespace MoleWorld.Client.Regions;
@@ -122,7 +124,7 @@ internal sealed partial class GoldenIslandView
         return buttons;
     }
 
-    private void DrawLedger(Graphics g,ManorHud hud)
+    private void DrawLedger(DrawingContext g,ManorHud hud)
     {
         ManorHud.ShadeViewport(g, new Color(35, 30, 22, 135));
         ManorHud.Panel(g,new(82,90,860,577),ManorHud.Brown,ManorHud.Cream);

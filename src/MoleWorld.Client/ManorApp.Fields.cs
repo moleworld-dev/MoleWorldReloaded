@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using System.Text.Json;
 using MoleWorld.Simulation;
 using WindEngine;
@@ -72,7 +73,7 @@ public partial class ManorApp
         cropFlags[tile] = flag with { FlowerId = displayId, UseFullIcon = full };
     }
 
-    private void DrawCropFlag(Graphics g, BedView bed, int? previousPlant = null)
+    private void DrawCropFlag(DrawingContext g, BedView bed, int? previousPlant = null)
     {
         Rect box = CropFlagBounds(bed);
         if (!box.Intersects(MapViewport)) return;
@@ -317,7 +318,7 @@ public partial class ManorApp
         : seconds >= 3600 ? content.Format($"{seconds / 3600}小时{seconds % 3600 / 60}分") :
             seconds >= 60 ? content.Format($"{seconds / 60}分{seconds % 60}秒") : content.Format($"{seconds}秒");
 
-    private void DrawField(Graphics g)
+    private void DrawField(DrawingContext g)
     {
         DrawScene(g, showFarmAmounts: true);
         g.SetColorizeImages(false);
@@ -339,16 +340,16 @@ public partial class ManorApp
         }
     }
 
-    private void FieldArt(Graphics g, string id, int x, int y)
+    private void FieldArt(DrawingContext g, string id, int x, int y)
     {
         var image = content.Picture("Field" + id);
         g.DrawImage(image, x - image.Width / 2, y - image.Height / 2);
     }
 
-    private void DrawInfoProgress(Graphics g, int percent, int seconds) =>
+    private void DrawInfoProgress(DrawingContext g, int percent, int seconds) =>
         DrawInfoProgress(g, hud, content, percent, seconds, FieldString("TIME_LEFT"));
 
-    internal static void DrawInfoProgress(Graphics g, ManorHud hud, ManorContent content, int percent, int seconds, string timeFormat)
+    internal static void DrawInfoProgress(DrawingContext g, ManorHud hud, ManorContent content, int percent, int seconds, string timeFormat)
     {
         g.DrawImage(content.Picture("FieldBar"), 727, 391);
         var bar = content.Picture("FieldProgress");
@@ -367,12 +368,12 @@ public partial class ManorApp
         return $"{parts[0]}{seconds / 3600}{parts[1]}{seconds / 60 % 60}{parts[2]}{seconds % 60}{parts[3]}";
     }
 
-    private void FieldLabel(Graphics g, string text, int x, int y, Color color, bool center = true, int size = IpadUi.UiFontSize)
+    private void FieldLabel(DrawingContext g, string text, int x, int y, Color color, bool center = true, int size = IpadUi.UiFontSize)
     {
         hud.Text(g, text, x - (center ? hud.TextWidth(text, size) / 2 : 0), y - hud.LineHeight(size) / 2, size, color);
     }
 
-    private void FieldIcon(Graphics g, int id, int x, int y, int maxSize)
+    private void FieldIcon(DrawingContext g, int id, int x, int y, int maxSize)
     {
         if (content.Catalog.Icon(id) is not {} region) return;
         float scale = Math.Min(1, maxSize / (float)Math.Max(region.Source.Width, region.Source.Height));
@@ -380,14 +381,14 @@ public partial class ManorApp
         region.Draw(g, content, new(x - w / 2, y - h / 2, w, h));
     }
 
-    private void DrawFieldSeeds(Graphics g)
+    private void DrawFieldSeeds(DrawingContext g)
     {
         fieldList.Draw(g, DrawFieldSeedRows);
         g.DrawImage(content.Picture("FieldHeader"), 697, 0);
         FieldArt(g, seedBed switch { 2001 => "Flowers", FarmGame.NurseryId => "Fruit", _ => "Crops" }, 841, 41);
     }
 
-    private void DrawFieldSeedRows(Graphics g)
+    private void DrawFieldSeedRows(DrawingContext g)
     {
         float offset = fieldList.Offset;
         for (int i = (int)(offset / RowHeight); i < fieldSeeds.Length; i++)
@@ -440,7 +441,7 @@ public partial class ManorApp
         return reduction < 1 ? 0 : (Game.SecondsUntilMature(fieldTile, CurrentTime) + reduction - 1) / reduction;
     }
 
-    private void DrawGrowingInfo(Graphics g)
+    private void DrawGrowingInfo(DrawingContext g)
     {
         if (ManorCatalog.Default.FindItem(fieldPlant) is not {} seed) return;
         int remaining;

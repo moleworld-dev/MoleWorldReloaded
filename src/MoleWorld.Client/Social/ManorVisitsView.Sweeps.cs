@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using System.Globalization;
 using System.Text.Json;
 using MoleWorld.Simulation;
@@ -92,7 +93,7 @@ internal sealed partial class ManorVisitsView
         return false;
     }
 
-    private void DrawGuestSweeps(Graphics g, ManorContent content)
+    private void DrawGuestSweeps(DrawingContext g, ManorContent content)
     {
         visibleSweepFlags.Clear();
         foreach (var flag in sweepFlags)
@@ -124,7 +125,7 @@ internal sealed partial class ManorVisitsView
         }
     }
 
-    private void DrawVisitExperience(Graphics g, ManorContent content, Vector2 world, int amount, double elapsed)
+    private void DrawVisitExperience(DrawingContext g, ManorContent content, Vector2 world, int amount, double elapsed)
     {
         var origin = world - camera;
         int x = (int)Math.Round(origin.X), bottom = (int)Math.Round(origin.Y - 30 * elapsed);

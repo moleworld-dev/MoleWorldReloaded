@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using System.Globalization;
 using MoleWorld.Client.Residents;
 using WindEngine;
@@ -111,7 +112,7 @@ internal sealed partial class GoldenIslandView
         return true;
     }
 
-    private void DrawApartment(Graphics g, ManorHud hud)
+    private void DrawApartment(DrawingContext g, ManorHud hud)
     {
         // ApartmentView.init uses bottom-left local coordinates relative to (screenWidth-351, 0).
         BeginSidePanel(g, 697);

@@ -1,3 +1,5 @@
+using WindEngine.Graphics.Drawing;
+using WindEngine.Graphics.Imaging;
 using System.Text.Json;
 using WindEngine;
 using Vector2 = System.Numerics.Vector2;
@@ -30,7 +32,7 @@ public abstract partial class ArcadeBoard
         public Vector2 Local(float x, float y) => new((x - X) / S, (y - Y) / S);
     }
 
-    protected sealed class Canvas(Graphics g, Image texture, Dictionary<string, Rect> rects,
+    protected sealed class Canvas(DrawingContext g, Image texture, Dictionary<string, Rect> rects,
         Layout l, Action<string, float, float, int, Color> text)
     {
         public static readonly Color Ink = new(70, 40, 24), Cream = new(255, 240, 206);
@@ -234,7 +236,7 @@ public abstract partial class ArcadeBoard
             if (SecondsLeft <= 0) Finish(true);
         }
     }
-    public void Draw(Graphics g, int width, int height, Action<string, float, float, int, Color> text)
+    public void Draw(DrawingContext g, int width, int height, Action<string, float, float, int, Color> text)
     {
         var l = Layout.Fit(width, height);
         if (width <= 0 || height <= 0 || IsClosed) return;
@@ -270,7 +272,7 @@ public abstract partial class ArcadeBoard
         finally { g.PopState(); }
     }
 
-    internal void DrawSurround(Graphics g, Rect viewport)
+    internal void DrawSurround(DrawingContext g, Rect viewport)
     {
         if (IsClosed) return;
         ArcadeBackdrop.Fill(g, viewport, Canvas.Ink);

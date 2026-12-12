@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Simulation;
 using WindEngine;
 using Vector2 = System.Numerics.Vector2;
@@ -65,7 +66,7 @@ public partial class ManorApp
         return true;
     }
 
-    private void DrawWarehouse(Graphics g)
+    private void DrawWarehouse(DrawingContext g)
     {
         BeginManorSidePane(g, 697);
         g.DrawImage(content.Picture("FieldEdge"),FieldLeft,0);
@@ -86,7 +87,7 @@ public partial class ManorApp
 
     private static readonly Color StockQuantityColor = new(255,255,204);
 
-    private void DrawWarehouseRows(Graphics g)
+    private void DrawWarehouseRows(DrawingContext g)
     {
         float offset = stockList.Offset;
         int rowHeight = StockRowHeight;
@@ -101,7 +102,7 @@ public partial class ManorApp
         }
     }
 
-    private void DrawStoredHouse(Graphics g, StoredStack row, CatalogItem item, int bottom)
+    private void DrawStoredHouse(DrawingContext g, StoredStack row, CatalogItem item, int bottom)
     {
         int cy = bottom - RowHeight / 2, left = ListLeft + 104, right = ListLeft + 254;
         FieldArt(g,"Item",left,cy);
@@ -118,7 +119,7 @@ public partial class ManorApp
         FieldLabel(g,"X " + row.Count,right-35,cy,StockQuantityColor,false);
     }
 
-    private void DrawStoredGoods(Graphics g, StoredStack row, CatalogItem item, int bottom)
+    private void DrawStoredGoods(DrawingContext g, StoredStack row, CatalogItem item, int bottom)
     {
         g.DrawImage(content.Picture("FieldItem"), ListLeft+15,bottom-184,176,187);
         FieldArt(g,"Stats",ListLeft+255,bottom-90);

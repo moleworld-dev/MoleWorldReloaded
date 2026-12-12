@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using System.Text.Json;
 using MoleWorld.Client.Residents;
 using WindEngine;
@@ -184,7 +185,7 @@ internal sealed partial class GoldenIslandView
         return true;
     }
 
-    private void DrawCafeFlag(Graphics g, Rect view)
+    private void DrawCafeFlag(DrawingContext g, Rect view)
     {
         if(game.State.Expansion<3)return;
         var r=CafeFlagBounds();
@@ -198,15 +199,15 @@ internal sealed partial class GoldenIslandView
         CafeFrame(g,flag,new(r.X+(79-w)/2,r.Y+8,w,41));
     }
 
-    private void CafeFrame(Graphics g,string key,Rect dest) =>
+    private void CafeFrame(DrawingContext g,string key,Rect dest) =>
         g.DrawImage(content.Picture("IslandCafeAtlas"),dest,cafeFrames[key]);
 
-    private void CafeFrame(Graphics g,string key,int left,int top)
+    private void CafeFrame(DrawingContext g,string key,int left,int top)
     {
         var f=cafeFrames[key];CafeFrame(g,key,new(left,top,f.Width,f.Height));
     }
 
-    private void DrawCafe(Graphics g, ManorHud hud)
+    private void DrawCafe(DrawingContext g, ManorHud hud)
     {
         LoadCafe();
         g.PushState();g.SetColorizeImages(false);
@@ -238,7 +239,7 @@ internal sealed partial class GoldenIslandView
         g.PopState();
     }
 
-    private void DrawCafeRows(Graphics g, ManorHud hud, int[] rows)
+    private void DrawCafeRows(DrawingContext g, ManorHud hud, int[] rows)
     {
         float offset = cafeList.Offset;
         for (int i = (int)(offset / 150); i < rows.Length; i++)
@@ -249,7 +250,7 @@ internal sealed partial class GoldenIslandView
         }
     }
 
-    private void DrawCafeRow(Graphics g,ManorHud hud,CafeContract q,int top,bool focused)
+    private void DrawCafeRow(DrawingContext g,ManorHud hud,CafeContract q,int top,bool focused)
     {
         int phase=game.CafePhase(q.Id);
         var dark=new Color(102,0,0);

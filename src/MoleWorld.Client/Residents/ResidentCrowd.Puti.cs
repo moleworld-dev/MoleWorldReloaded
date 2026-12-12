@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Imaging;
 using MoleWorld.Client.Animation;
 using MoleWorld.Simulation;
 using WindEngine;

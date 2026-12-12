@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Client.Animation;
 using MoleWorld.Simulation;
 using WindEngine;
@@ -98,14 +99,14 @@ internal sealed partial class ResidentCrowd
         }
     }
 
-    private void DrawResidenceWorker(Graphics g, ASpriteSheet mole, Walker worker, Vector2 at)
+    private void DrawResidenceWorker(DrawingContext g, ASpriteSheet mole, Walker worker, Vector2 at)
     {
         int action = worker.Residence!.Action;
         mole.Draw(g, action, worker.Clock, at.X, at.Y, 1, worker.Flip);
         if (action != MoleActions.Build) DrawWorkerAlarm(g, at + new Vector2(20,-96), worker.Clock, true);
     }
 
-    internal void DrawResidenceClock(Graphics g, Tile site, Vector2 basePoint, int parentHeight, DateTimeOffset time)
+    internal void DrawResidenceClock(DrawingContext g, Tile site, Vector2 basePoint, int parentHeight, DateTimeOffset time)
     {
         if (currentGame == null || !currentGame.ResidenceWorkers.TryGetValue(site, out var work) ||
             work.StartedAt != long.MaxValue) return;

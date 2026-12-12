@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Client.Tasks;
 using MoleWorld.Simulation;
 using WindEngine;
@@ -50,7 +51,7 @@ public partial class ManorApp
         else farmAmounts.Add((camera + new Vector2(Width / 2, Height / 2 - 2 * scene.TileHeight), 1, "FieldShell", animationTime));
     }
 
-    private void DrawHomeLeleGift(Graphics g)
+    private void DrawHomeLeleGift(DrawingContext g)
     {
         DrawScene(g, showFarmAmounts: true);
         DrawManorHud(g);

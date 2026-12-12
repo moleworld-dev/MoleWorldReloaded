@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Client.Story;
 using WindEngine;
 using Vector2 = System.Numerics.Vector2;
@@ -86,7 +87,7 @@ internal sealed class GoldenIslandStory
         return 0;
     }
 
-    internal void Draw(Graphics g, ManorHud hud, ManorContent content) => view.Draw(g, hud, content);
+    internal void Draw(DrawingContext g, ManorHud hud, ManorContent content) => view.Draw(g, hud, content);
     internal void Tap(Vector2 p) => Advance(view.Advance());
     internal void Key(KeyCode key) => Advance(view.Key(key));
 

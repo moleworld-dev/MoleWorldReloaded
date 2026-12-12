@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Client.Story;
 using MoleWorld.Client.Residents;
 using MoleWorld.Simulation;
@@ -57,7 +58,7 @@ internal sealed class ActivityCenterView(StoryJournal journal, ManorContent cont
         if (leaf == Leaf.Gifts) gifts.Open();
     }
 
-    internal void Draw(Graphics g, ManorHud hud, FarmGame game, DateTimeOffset now)
+    internal void Draw(DrawingContext g, ManorHud hud, FarmGame game, DateTimeOffset now)
     {
         if (Current == Leaf.Bulletin && bulletin.Festivals.Reading) { bulletin.Festivals.DrawStory(g,hud,content); return; }
         QuestBulletin.Shade(g);

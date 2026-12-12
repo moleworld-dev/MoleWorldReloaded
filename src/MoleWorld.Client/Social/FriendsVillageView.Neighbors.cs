@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Client.Residents;
 using WindEngine;
 
@@ -39,7 +40,7 @@ internal sealed partial class FriendsVillageView
         }
     }
 
-    private void DrawPlaqueDialog(Graphics g, ManorHud hud, ManorContent content)
+    private void DrawPlaqueDialog(DrawingContext g, ManorHud hud, ManorContent content)
     {
         ManorHud.ShadeViewport(g, new Color(0, 0, 0, 115));
         plaqueDialog!.Draw(g,hud,content);

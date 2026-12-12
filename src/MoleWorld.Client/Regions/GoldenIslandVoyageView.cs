@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Client.Animation;
 using WindEngine;
 
@@ -8,7 +9,7 @@ internal sealed partial class GoldenIslandView
     private int cargoPage;
     private IEnumerable<KeyValuePair<int,int>> Cargo => game.State.Souvenirs.Where(p=>p.Value>0).OrderBy(p=>p.Key);
 
-    private void DrawShip(Graphics g, Rect view)
+    private void DrawShip(DrawingContext g, Rect view)
     {
         double now=ShipClock();
         float t=0;
@@ -56,7 +57,7 @@ internal sealed partial class GoldenIslandView
         return commands;
     }
 
-    private void DrawVoyagePage(Graphics g,ManorHud hud,long now)
+    private void DrawVoyagePage(DrawingContext g,ManorHud hud,long now)
     {
         {
             var stock=Cargo.ToArray();

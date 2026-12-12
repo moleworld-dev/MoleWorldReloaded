@@ -1,3 +1,5 @@
+using WindEngine.Graphics.Drawing;
+using WindEngine.Graphics.Imaging;
 using System.Globalization;
 using System.Text.Json;
 using MoleWorld.Client.Residents;
@@ -48,7 +50,7 @@ internal sealed partial class GoldenIslandView
         _ => false
     };
 
-    private void DrawIslandNpcPrompt(Graphics g, ResortResident resident, NpcPose pose)
+    private void DrawIslandNpcPrompt(DrawingContext g, ResortResident resident, NpcPose pose)
     {
         if (!HasNpcPrompt(resident.Id)) return;
         var image = content.Picture("HudQuest");
@@ -95,7 +97,7 @@ internal sealed partial class GoldenIslandView
 
     private string WorkString(string key) => content.Strings("IslandDispatchStrings")[key];
 
-    private void DrawBranQuest(Graphics g, ManorHud hud)
+    private void DrawBranQuest(DrawingContext g, ManorHud hud)
     {
         if (branJournal.FindQuest("holiday", branQuest) is not {} text) return;
         bool returned = game.State.ReturnedDispatchQuest == branQuest;
@@ -129,7 +131,7 @@ internal sealed partial class GoldenIslandView
         workPrompt?.Draw(g, hud, content);
     }
 
-    private void DrawBranRewards(Graphics g, StoryQuest text)
+    private void DrawBranRewards(DrawingContext g, StoryQuest text)
     {
         int Read(string key) => int.TryParse(text.Rules.GetValueOrDefault(key), out int n) ? n : 0;
         int xp = Read("rew_exp"), shells = Read("rew_potato"), value = Read("rew_buildvalue");

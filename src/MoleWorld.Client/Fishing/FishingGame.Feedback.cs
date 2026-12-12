@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using WindEngine;
 using MoleWorld.Client.Scenery;
 using WindEngine.CocosParticle;
@@ -43,7 +44,7 @@ public sealed partial class FishingGame
         catchStars.RemoveAll(static spark => spark.IsFinished);
     }
 
-    private void DrawCatchStars(Graphics g, Viewport view)
+    private void DrawCatchStars(DrawingContext g, Viewport view)
     {
         if (catchStars.Count == 0) return;
         Rect frame = frames["mg_star_1"];

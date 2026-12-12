@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Client.Story;
 using MoleWorld.Simulation;
 using WindEngine;
@@ -19,7 +20,7 @@ internal sealed class EventQuestView(StoryJournal journal)
     internal bool ShowingBulletin => !detail && !calendar && !GiftsOpen;
     internal FestivalCalendarView Festivals { get; } = new(journal);
 
-    internal void Draw(Graphics g, ManorHud hud, ManorContent content, FarmGame game, DateTimeOffset now, bool mainVillage, bool embedded = false)
+    internal void Draw(DrawingContext g, ManorHud hud, ManorContent content, FarmGame game, DateTimeOffset now, bool mainVillage, bool embedded = false)
     {
         if (GiftsOpen) { gifts.Draw(g, hud, content, game); return; }
         if (calendar) { Festivals.Draw(g, hud, content, game, now); return; }

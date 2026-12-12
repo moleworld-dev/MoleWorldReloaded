@@ -1,3 +1,5 @@
+using WindEngine.Graphics.Drawing;
+using WindEngine.Graphics.Rendering;
 using System.Text.Json;
 using MoleWorld.Client.Residents;
 using MoleWorld.Simulation;
@@ -85,28 +87,28 @@ internal sealed class GreenhouseView
         inventoryFocus = true;
     }
 
-    private void Sprite(Graphics g, ManorContent art, string frame, int x, int y, int width = 0, int height = 0)
+    private void Sprite(DrawingContext g, ManorContent art, string frame, int x, int y, int width = 0, int height = 0)
     {
         Rect src = frames[frame];
         if (width == 0) width = src.Width;
         if (height == 0) height = src.Height;
         g.DrawImage(art.Picture("GreenhouseAtlas"), new(x - width / 2, y - height / 2, width, height), src);
     }
-    private static void Picture(Graphics g, ManorContent art, string name, int x, int y)
+    private static void Picture(DrawingContext g, ManorContent art, string name, int x, int y)
     {
         var image = art.Picture(name);
         g.DrawImage(image, x - image.Width / 2, y - image.Height / 2);
     }
-    private static void Icon(Graphics g, ManorContent art, int id, int x, int y, float scale)
+    private static void Icon(DrawingContext g, ManorContent art, int id, int x, int y, float scale)
     {
         if (art.Catalog.Icon(id) is not {} icon) return;
         int w = (int)MathF.Round(icon.Source.Width * scale), h = (int)MathF.Round(icon.Source.Height * scale);
         icon.Draw(g, art, new(x - w / 2, y - h / 2, w, h));
     }
-    private static void Label(Graphics g, ManorHud hud, string value, int x, int y, int size, Color color) =>
+    private static void Label(DrawingContext g, ManorHud hud, string value, int x, int y, int size, Color color) =>
         hud.Text(g, value, x - hud.TextWidth(value, size) / 2, y - hud.LineHeight(size) / 2, size, color);
 
-    internal void Draw(Graphics g, ManorHud hud, ManorContent art, FarmGame game)
+    internal void Draw(DrawingContext g, ManorHud hud, ManorContent art, FarmGame game)
     {
         g.SetColorizeImages(false);
         g.Clear(new(239, 170, 66));
@@ -143,14 +145,14 @@ internal sealed class GreenhouseView
         dialog?.Draw(g, hud, art);
     }
 
-    private void DrawTab(Graphics g, ManorContent art, Rect bounds, bool active, string icon)
+    private void DrawTab(DrawingContext g, ManorContent art, Rect bounds, bool active, string icon)
     {
         int width = active ? 110 : 99, x = bounds.X + width / 2, y = bounds.Y + 52;
         Sprite(g, art, active ? "studio_button1" : "studio_button2", x, y);
         Picture(g, art, icon, x, y);
     }
 
-    private void DrawStockRows(Graphics g, ManorHud hud, ManorContent art, FarmGame game, int[] stock)
+    private void DrawStockRows(DrawingContext g, ManorHud hud, ManorContent art, FarmGame game, int[] stock)
     {
         float offset = inventoryList.Offset;
         for (int i = (int)(offset / 169); i < stock.Length; i++)
@@ -166,7 +168,7 @@ internal sealed class GreenhouseView
         }
     }
 
-    private void DrawRecipeRows(Graphics g, ManorHud hud, ManorContent art, FarmGame game)
+    private void DrawRecipeRows(DrawingContext g, ManorHud hud, ManorContent art, FarmGame game)
     {
         float offset = recipeList.Offset;
         for (int row = (int)(offset / 189); row <= FarmGame.BouquetRecipes.Count; row++)
@@ -181,7 +183,7 @@ internal sealed class GreenhouseView
             else DrawRecipe(g, hud, art, game, row - 1, top);
         }
     }
-    private void DrawRecipe(Graphics g, ManorHud hud, ManorContent art, FarmGame game, int index, int top)
+    private void DrawRecipe(DrawingContext g, ManorHud hud, ManorContent art, FarmGame game, int index, int top)
     {
         var recipe = FarmGame.BouquetRecipes[index];
         Sprite(g, art, "studio_ditiao", 670, top + 95);
@@ -206,7 +208,7 @@ internal sealed class GreenhouseView
         if ((Item(recipe.Id).Field("store_able") & 4) != 0) Sprite(g, art, "storeitemback_new", 964, top + 40);
         if (keyboard && !inventoryFocus && selectedRecipe == index) Outline(g, 334, top + 15, 671, 159);
     }
-    private static void Outline(Graphics g, int x, int y, int w, int h)
+    private static void Outline(DrawingContext g, int x, int y, int w, int h)
     {
         g.SetColor(new(255, 252, 170)); g.DrawRect(x, y, w, h);
     }

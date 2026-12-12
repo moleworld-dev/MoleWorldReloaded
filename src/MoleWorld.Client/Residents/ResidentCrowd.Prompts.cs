@@ -1,3 +1,5 @@
+using WindEngine.Graphics.Drawing;
+using WindEngine.Graphics.Imaging;
 using MoleWorld.Client.Animation;
 using WindEngine;
 using Vector2 = System.Numerics.Vector2;
@@ -49,7 +51,7 @@ internal readonly record struct NpcPose(ASpriteSheet Sheet, int Action, double E
             bounds.Width + 1, bounds.Height + 1);
     }
 
-    internal void Draw(Graphics graphics, Vector2 foot)
+    internal void Draw(DrawingContext graphics, Vector2 foot)
     {
         Vector2 origin = foot + DrawOffset;
         Sheet.Draw(graphics, Action, Elapsed, origin.X, origin.Y, flipX: Flip, loop: Loop);
@@ -87,7 +89,7 @@ internal sealed partial class ResidentCrowd
         return NpcPrompt.Center(pose.PromptAnchor(foot), prompt.Image, age);
     }
 
-    private void DrawNpc(Graphics g, Vector2 foot, NpcPose pose, NpcPrompt? prompt, Rect view)
+    private void DrawNpc(DrawingContext g, Vector2 foot, NpcPose pose, NpcPrompt? prompt, Rect view)
     {
         if (pose.ScreenBounds(foot).Intersects(view)) pose.Draw(g, foot);
         if (prompt == null) return;

@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Simulation;
 using WindEngine;
 using Vector2 = System.Numerics.Vector2;
@@ -88,7 +89,7 @@ public partial class ManorApp
         tutorialPointerSince = animationTime;
     }
 
-    private void DrawTutorialPointer(Graphics g, bool mapObject)
+    private void DrawTutorialPointer(DrawingContext g, bool mapObject)
     {
         if (tutorialPointer is {} pointer && pointer.Site.HasValue == mapObject)
             TutorialArrow.Draw(g, content, PointerCenter(pointer), pointer.Direction, animationTime - tutorialPointerSince);

@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using Vector2 = System.Numerics.Vector2;
 using WindEngine;
 
@@ -32,7 +33,7 @@ internal sealed partial class GoldenIslandView
         return new(x - icon.Width / 2, bottom - icon.Height, icon.Width, icon.Height);
     }
 
-    private void DrawDecorProductionFlags(Graphics g, long now)
+    private void DrawDecorProductionFlags(DrawingContext g, long now)
     {
         if (IsPlacingOnIsland) return;
         var icon = content.Picture("HudExperience");

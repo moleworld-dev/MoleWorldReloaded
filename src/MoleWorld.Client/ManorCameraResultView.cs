@@ -1,3 +1,5 @@
+using WindEngine.Graphics.Drawing;
+using WindEngine.Graphics.Imaging;
 using MoleWorld.Client.Residents;
 using WindEngine;
 using WindEngine.UI.Controls;
@@ -24,7 +26,7 @@ internal sealed class ManorCameraResultView(Image photo)
     private Control focusAfterNotice;
     private ResidentMessageBox? notice;
 
-    internal void Draw(Graphics g, ManorHud hud, ManorContent content)
+    internal void Draw(DrawingContext g, ManorHud hud, ManorContent content)
     {
         g.PushState();
         ManorHud.ShadeViewport(g, new(20, 20, 20, 200));

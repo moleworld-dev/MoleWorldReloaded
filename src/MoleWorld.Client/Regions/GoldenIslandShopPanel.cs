@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using System.Text.Json;
 using WindEngine;
 using Vector2 = System.Numerics.Vector2;
@@ -61,7 +62,7 @@ internal sealed partial class GoldenIslandView
         return new(x-image.Width/2,y-image.Height,image.Width,image.Height);
     }
 
-    private void DrawShopFlags(Graphics g,long now)
+    private void DrawShopFlags(DrawingContext g,long now)
     {
         foreach(var shop in game.State.Shops)
         {
@@ -111,7 +112,7 @@ internal sealed partial class GoldenIslandView
         else { openShop=null; shopProducts=false; }
     }
 
-    private void ShopSprite(Graphics g,string frame,int x,int y,int? maxSize=null)
+    private void ShopSprite(DrawingContext g,string frame,int x,int y,int? maxSize=null)
     {
         Rect src=shopFrames[frame];
         float scale=maxSize.HasValue ? Math.Min(1,(float)maxSize.Value/Math.Max(src.Width,src.Height)) : 1;
@@ -119,13 +120,13 @@ internal sealed partial class GoldenIslandView
         g.DrawImage(content.Picture("GoldenShopAtlas"),new Rect(x-w/2,y-h/2,w,h),src);
     }
 
-    private void ShopPicture(Graphics g,string key,int x,int y)
+    private void ShopPicture(DrawingContext g,string key,int x,int y)
     {
         var pic=content.Picture(key);
         g.DrawImage(pic,x-pic.Width/2,y-pic.Height/2);
     }
 
-    private static void ShopLabel(Graphics g,ManorHud hud,string value,int x,int y,Color color,int size=22,bool center=true) =>
+    private static void ShopLabel(DrawingContext g,ManorHud hud,string value,int x,int y,Color color,int size=22,bool center=true) =>
         hud.Text(g,value,x-(center?hud.TextWidth(value,size)/2:0),y-hud.LineHeight(size)/2,size,color);
 
     private long ShopDeadline(IslandShop shop) => Math.Max(shop.SaleReady,Math.Max(shop.ConstructionReady,shop.UpgradeReady));
@@ -137,7 +138,7 @@ internal sealed partial class GoldenIslandView
         string key=unit==3600?"HOUR":unit==60?"MINUTE":"SECOND";
         return shopText[value>1?key+"S":key].Replace(unit==1?"%d":"%.*f",value.ToString());
     }
-    private void DrawIslandShop(Graphics g,ManorHud hud)
+    private void DrawIslandShop(DrawingContext g,ManorHud hud)
     {
         IslandShop shop=openShop!;
         var plan=game.Blueprint(shop.Id);
@@ -330,7 +331,7 @@ internal sealed partial class GoldenIslandView
         return true;
     }
 
-    private void DrawIslandGoods(Graphics g, ManorHud hud, IslandShop shop)
+    private void DrawIslandGoods(DrawingContext g, ManorHud hud, IslandShop shop)
     {
         float offset = islandGoods.Offset;
         for(int i=(int)(offset / ShopRowHeight);i<shopGoods.Length;i++)

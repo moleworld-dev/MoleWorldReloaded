@@ -1,3 +1,5 @@
+using WindEngine.Graphics.Drawing;
+using WindEngine.Graphics.Imaging;
 using System.Globalization;
 using System.Text.Json;
 using MoleWorld.Simulation;
@@ -61,12 +63,12 @@ internal sealed partial class AchievementsView
         return false;
     }
 
-    internal void Draw(Graphics g, ManorHud hud, ManorContent content, FarmGame game) =>
+    internal void Draw(DrawingContext g, ManorHud hud, ManorContent content, FarmGame game) =>
         DrawAlbum(g,hud,content,game.AchievementUnlocked);
-    internal void DrawIsland(Graphics g, ManorHud hud, ManorContent content, GoldenIslandGame island) =>
+    internal void DrawIsland(DrawingContext g, ManorHud hud, ManorContent content, GoldenIslandGame island) =>
         DrawAlbum(g,hud,content,island.AchievementUnlocked);
 
-    private void DrawAlbum(Graphics g, ManorHud hud, ManorContent content, Func<int,bool> unlocked)
+    private void DrawAlbum(DrawingContext g, ManorHud hud, ManorContent content, Func<int,bool> unlocked)
     {
         art ??= new(content,islandRows != null);
         g.PushState();
@@ -84,7 +86,7 @@ internal sealed partial class AchievementsView
         g.PopState();
     }
 
-    private void DrawRows(Graphics g, ManorHud hud, Func<int, bool> unlocked)
+    private void DrawRows(DrawingContext g, ManorHud hud, Func<int, bool> unlocked)
     {
         float offset = Offset;
         int first = Math.Max(0, (int)Math.Floor((offset - (TableTop - TableClip.Y)) / CellHeight));
@@ -105,7 +107,7 @@ internal sealed partial class AchievementsView
         }
     }
 
-    private void DrawRow(Graphics g, ManorHud hud, int id, string name, string description, int gold,
+    private void DrawRow(DrawingContext g, ManorHud hud, int id, string name, string description, int gold,
         int experience, int shells, int? popularity, bool unlocked, int top)
     {
         art!.Draw(g, "achievement_item", 101, top);
@@ -129,14 +131,14 @@ internal sealed partial class AchievementsView
         art.Draw(g, badge, 121, top + (CellHeight - art.Frames[badge].Height) / 2);
     }
 
-    private void DrawReward(Graphics g, ManorHud hud, string icon, int amount, int top)
+    private void DrawReward(DrawingContext g, ManorHud hud, string icon, int amount, int top)
     {
         var source = art!.Frames[icon];
         art.Draw(g, icon, 772, top + (22 - source.Height) / 2);
         hud.Text(g, amount.ToString(CultureInfo.InvariantCulture), 792 + source.Width, top, 22, Ink);
     }
 
-    private static void DrawCount(Graphics g, Image digits, string text)
+    private static void DrawCount(DrawingContext g, Image digits, string text)
     {
         const int width = 16, height = 20;
         int x = 512 - text.Length * width / 2;
@@ -173,7 +175,7 @@ internal sealed partial class AchievementsView
             }
         }
 
-        internal void Draw(Graphics g, string name, int x, int y, int? width = null, int? height = null)
+        internal void Draw(DrawingContext g, string name, int x, int y, int? width = null, int? height = null)
         {
             Rect src = Frames[name];
             var image = islandSheet != null && (name == "star" || name.StartsWith("achievement_badge_hv_",StringComparison.Ordinal)) ? islandSheet : sheet;

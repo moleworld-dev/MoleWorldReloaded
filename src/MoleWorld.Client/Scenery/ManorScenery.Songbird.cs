@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Simulation;
 using WindEngine;
 using Vector2 = System.Numerics.Vector2;
@@ -19,7 +20,7 @@ internal sealed partial class ManorScenery
         return bounds;
     }
 
-    private void DrawSongbirdNotes(Graphics g, Tile site, Vector2 origin, bool flipped, double time)
+    private void DrawSongbirdNotes(DrawingContext g, Tile site, Vector2 origin, bool flipped, double time)
     {
         if (!songbirds.TryGetValue(site, out var bird) || bird.Flipped != flipped)
             songbirds[site] = bird = (flipped, time);

@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using System.Globalization;
 using MoleWorld.Client.Residents;
 using MoleWorld.Simulation;
@@ -158,7 +159,7 @@ public partial class ManorApp
         constructionKeyboard = true;
     }
 
-    private void DrawConstructionInfo(Graphics g)
+    private void DrawConstructionInfo(DrawingContext g)
     {
         DrawScene(g, showFarmAmounts: true);
         if (CurrentConstruction(CurrentTime) is not {} quote) return;
@@ -192,14 +193,14 @@ public partial class ManorApp
         constructionPrompt?.Draw(g,hud,content);
     }
 
-    private void DrawFarmAmounts(Graphics g)
+    private void DrawFarmAmounts(DrawingContext g)
     {
         foreach (var entry in farmAmounts)
             if (animationTime >= entry.Start)
                 DrawFarmAmount(g, entry.Origin-camera, entry.Amount, entry.Icon, animationTime-entry.Start);
     }
 
-    private void DrawFarmAmount(Graphics g, Vector2 at, int amount, string icon, double elapsed)
+    private void DrawFarmAmount(DrawingContext g, Vector2 at, int amount, string icon, double elapsed)
     {
         int x = (int)MathF.Round(at.X), y = (int)Math.Round(at.Y-scene.TileHeight*elapsed);
         int alpha = (int)Math.Round(255*(1-elapsed/3));

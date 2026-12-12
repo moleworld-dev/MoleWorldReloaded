@@ -1,3 +1,6 @@
+using WindEngine.Graphics.Drawing;
+using WindEngine.Graphics.Imaging;
+using WindEngine.Graphics.Rendering;
 using WindEngine;
 using Vector2 = System.Numerics.Vector2;
 
@@ -23,10 +26,10 @@ internal sealed class ScreenWipe : IDisposable
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(scale);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(brushScale);
         this.driver = driver;
-        width = pattern.MaxS - pattern.S;
-        height = pattern.MaxT - pattern.T;
-        brushWidth = brush.MaxS - brush.S;
-        brushHeight = brush.MaxT - brush.T;
+        width = pattern.PixelWidth;
+        height = pattern.PixelHeight;
+        brushWidth = brush.PixelWidth;
+        brushHeight = brush.PixelHeight;
         int screenWidth = Math.Max(1, (int)MathF.Round(pattern.Width * scale));
         int screenHeight = Math.Max(1, (int)MathF.Round(pattern.Height * scale));
         bounds = new((int)MathF.Round(center.X - screenWidth / 2f),
@@ -107,7 +110,7 @@ internal sealed class ScreenWipe : IDisposable
         }
     }
 
-    internal void Draw(Graphics graphics, float opacity = 1)
+    internal void Draw(DrawingContext graphics, float opacity = 1)
     {
         if (disposed || !(opacity > 0)) return;
         texture ??= driver.CreateImage(width, height);

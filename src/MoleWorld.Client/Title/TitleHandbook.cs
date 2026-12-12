@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using System.Text.Json;
 using WindEngine;
 using Vector2 = System.Numerics.Vector2;
@@ -66,9 +67,9 @@ internal sealed class TitleHandbook
         return true;
     }
 
-    internal void Draw(Graphics graphics, ManorContent content) => List.Draw(graphics, g => DrawContents(g, content));
+    internal void Draw(DrawingContext graphics, ManorContent content) => List.Draw(graphics, g => DrawContents(g, content));
 
-    private void DrawContents(Graphics graphics, ManorContent content)
+    private void DrawContents(DrawingContext graphics, ManorContent content)
     {
         int lastTile = Math.Min(tiles.Length - 1, (Scroll + Viewport.Height - 1) / tileHeight);
         for (int i = Scroll / tileHeight; i <= lastTile; i++)

@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using System.Globalization;
 using System.Text.Json;
 using WindEngine;
@@ -34,7 +35,7 @@ internal sealed class CandyKitchenArt
 
 public partial class ManorApp
 {
-    private void DrawCandyKitchen(Graphics g)
+    private void DrawCandyKitchen(DrawingContext g)
     {
         g.SetColorizeImages(false);
         g.SetColor(new(250, 226, 175));
@@ -100,20 +101,20 @@ public partial class ManorApp
         g.DrawImage(content.Picture("TravelConfirm"), CandyGiftOk.X, CandyGiftOk.Y);
     }
 
-    private void KitchenNode(Graphics g, string node, string? frame = null)
+    private void KitchenNode(DrawingContext g, string node, string? frame = null)
     {
         var box = kitchenArt!.Bounds(node, content, frame);
         g.DrawImage(content.Picture(frame ?? node), box.X, box.Y);
     }
 
-    private void KitchenPicture(Graphics g, string id, float x, float y, float scale = 1)
+    private void KitchenPicture(DrawingContext g, string id, float x, float y, float scale = 1)
     {
         var image = content.Picture(id);
         int w = (int)MathF.Round(image.Width * scale), h = (int)MathF.Round(image.Height * scale);
         g.DrawImage(image, (int)MathF.Round(x - w * .5f), (int)MathF.Round(y - h * .5f), w, h);
     }
 
-    private void DrawKitchenFade(Graphics g, string id, float x, float y, float scale, float opacity)
+    private void DrawKitchenFade(DrawingContext g, string id, float x, float y, float scale, float opacity)
     {
         g.PushState();
         g.SetColorizeImages(true);
@@ -122,7 +123,7 @@ public partial class ManorApp
         g.PopState();
     }
 
-    private void DrawCandyLessonArrow(Graphics g)
+    private void DrawCandyLessonArrow(DrawingContext g)
     {
         float offset = 20 * (1 - Math.Abs((float)(animationTime % 1) * 2 - 1));
         var arrow = content.Picture("CandyGuideArrow");
@@ -135,13 +136,13 @@ public partial class ManorApp
         KitchenPicture(g, "CandyGuideArrow", cancel ? 516 : 615, (cancel ? 663 : 561) - 40 + offset - arrow.Height * .5f);
     }
 
-    private void DrawCandyShelf(Graphics g, bool fruit)
+    private void DrawCandyShelf(DrawingContext g, bool fruit)
     {
         var list = fruit ? fruitList : sweetList;
         list.Draw(g, graphics => DrawCandyShelfRows(graphics, fruit, list.Offset));
     }
 
-    private void DrawCandyShelfRows(Graphics g, bool fruit, float offset)
+    private void DrawCandyShelfRows(DrawingContext g, bool fruit, float offset)
     {
         var items = fruit ? fruitShelf : sweetShelf;
         var sign = content.Picture("CandyNameBack");

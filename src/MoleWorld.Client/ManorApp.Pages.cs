@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using Vector2 = System.Numerics.Vector2;
 using MoleWorld.Client.Fishing;
 using MoleWorld.Client.CutFruit;
@@ -199,7 +200,7 @@ public partial class ManorApp
         }
     }
 
-    private bool DrawOtherPage(Graphics g)
+    private bool DrawOtherPage(DrawingContext g)
     {
         if (page == Page.Vip) { DrawVip(g); return true; }
         if (InStoreCamera) { DrawStoreCamera(g); return true; }

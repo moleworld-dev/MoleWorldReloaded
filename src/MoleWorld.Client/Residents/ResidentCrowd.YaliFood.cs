@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Client.Animation;
 using MoleWorld.Simulation;
 using WindEngine;
@@ -227,7 +228,7 @@ internal sealed partial class ResidentCrowd
         walkers.Add(worker);
     }
 
-    private bool DrawYaliFoodWorker(Graphics g, ASpriteSheet mole, Walker worker, Vector2 at)
+    private bool DrawYaliFoodWorker(DrawingContext g, ASpriteSheet mole, Walker worker, Vector2 at)
     {
         foreach (var visit in foodVisits.Values)
         {
@@ -267,7 +268,7 @@ internal sealed partial class ResidentCrowd
         visit.Emitter.Update((float)Math.Min(dt, age - 1));
     }
 
-    internal void DrawBlowingParticles(Graphics g, ManorContent content, Tile site, Rect body)
+    internal void DrawBlowingParticles(DrawingContext g, ManorContent content, Tile site, Rect body)
     {
         if (foodVisits.GetValueOrDefault(site) is not { Emitter: { Count: > 0 } particles } visit) return;
         blowingRenderer ??= new(g.Context);
@@ -277,7 +278,7 @@ internal sealed partial class ResidentCrowd
         blowingRenderer.Draw(g, particles, content.Picture(texture), transform);
     }
 
-    internal void DrawYaliFoodClock(Graphics g, Tile site, Vector2 top)
+    internal void DrawYaliFoodClock(DrawingContext g, Tile site, Vector2 top)
     {
         if (foodVisits.GetValueOrDefault(site) is { PerformingAction: false, InteractionEnds: null, BlowingAction: null } visit)
             DrawWorkerAlarm(g, top, visit.Age, false);

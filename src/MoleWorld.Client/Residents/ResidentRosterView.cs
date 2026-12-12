@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Client.Story;
 using MoleWorld.Client.Tasks;
 using MoleWorld.Simulation;
@@ -32,7 +33,7 @@ internal sealed class ResidentRosterView(StoryJournal journal, Action openRecrui
         rememberedQuest = game.ActiveQuestId;
     }
 
-    internal void Draw(Graphics g, ManorHud hud, ManorContent content, FarmGame game, DateTimeOffset now)
+    internal void Draw(DrawingContext g, ManorHud hud, ManorContent content, FarmGame game, DateTimeOffset now)
     {
         if (page is Page.Work or Page.Report)
         {

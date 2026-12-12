@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using Vector2 = System.Numerics.Vector2;
 using WindEngine;
 using WindEngine.UI.Controls;
@@ -143,7 +144,7 @@ internal sealed class ManorListScroll
         return activated;
     }
 
-    internal void Draw(Graphics graphics, Action<Graphics> draw)
+    internal void Draw(DrawingContext graphics, Action<DrawingContext> draw)
     {
         content.DrawContent = draw;
         try { scroll.DrawTree(graphics); }
@@ -154,14 +155,14 @@ internal sealed class ManorListScroll
 
     private sealed class ListButtonNode : UiButtonNode
     {
-        protected override void DrawSelf(Graphics graphics) { }
+        protected override void DrawSelf(DrawingContext graphics) { }
     }
 
     private sealed class ContentNode(Rect viewport) : UiButtonNode
     {
-        internal Action<Graphics>? DrawContent { get; set; }
+        internal Action<DrawingContext>? DrawContent { get; set; }
 
-        protected override void DrawSelf(Graphics graphics)
+        protected override void DrawSelf(DrawingContext graphics)
         {
             var bounds = GetAbsoluteBounds();
             graphics.PushState();

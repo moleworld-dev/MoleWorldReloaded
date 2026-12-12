@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using Vector2 = System.Numerics.Vector2;
 using WindEngine.UI.Controls;
 using WindEngine.UI.Layout;
@@ -15,11 +16,11 @@ internal sealed partial class ManorHud(FontCatalog fonts, ManorContent content) 
     internal static bool Inside(Rect r, Vector2 p) =>
         p.X >= r.X && p.Y >= r.Y && p.X < r.X + r.Width && p.Y < r.Y + r.Height;
 
-    internal static Rect CanvasBounds(Graphics g) =>
+    internal static Rect CanvasBounds(DrawingContext g) =>
         new(-(int)g.TransX, -(int)g.TransY,
             g.DestImage?.GetWidth() ?? ManorApp.Width, g.DestImage?.GetHeight() ?? ManorApp.Height);
 
-    internal static void ShadeViewport(Graphics g, Color tint)
+    internal static void ShadeViewport(DrawingContext g, Color tint)
     {
         // The scene target's origin is translated to keep the 1024 × 768 panel centered.
         var bounds = CanvasBounds(g);
@@ -38,10 +39,10 @@ internal sealed partial class ManorHud(FontCatalog fonts, ManorContent content) 
     internal int TextWidth(string text, int size) => Font(size).StringWidth(content.Text(text));
     internal int LineHeight(int size) => Font(size).GetLineSpacing();
 
-    internal void Text(Graphics g, string text, float x, float top, int size, Color color)
+    internal void Text(DrawingContext g, string text, float x, float top, int size, Color color)
         => LiteralText(g, content.Text(text), x, top, size, color);
 
-    internal void LiteralText(Graphics g, string text, float x, float top, int size, Color color)
+    internal void LiteralText(DrawingContext g, string text, float x, float top, int size, Color color)
     {
         var font = Font(size);
         g.SetFont(font); g.SetColor(color);
@@ -53,7 +54,7 @@ internal sealed partial class ManorHud(FontCatalog fonts, ManorContent content) 
         Wrapping = UiTextWrapping.Wrap, VerticalAlignment = UiVerticalAlignment.Top
     };
 
-    internal void Wrap(Graphics g, string text, Rect box, int size, Color color, int? lineSpacing = null,
+    internal void Wrap(DrawingContext g, string text, Rect box, int size, Color color, int? lineSpacing = null,
         UiHorizontalAlignment alignment = UiHorizontalAlignment.Left, bool literal = false)
     {
         if (string.IsNullOrEmpty(text) || box.Width <= 0 || box.Height <= 0) return;
@@ -83,14 +84,14 @@ internal sealed partial class ManorHud(FontCatalog fonts, ManorContent content) 
         g.PopState();
     }
 
-    internal static void Panel(Graphics g, Rect r, Color edge, Color fill)
+    internal static void Panel(DrawingContext g, Rect r, Color edge, Color fill)
     {
         Round(g, r.X, r.Y + 3, r.Width, r.Height, new Color(75, 44, 27, 130));
         Round(g, r.X, r.Y, r.Width, r.Height, edge);
         Round(g, r.X + 2, r.Y + 2, r.Width - 4, r.Height - 4, fill);
     }
 
-    private static void Round(Graphics g, int x, int y, int w, int h, Color color)
+    private static void Round(DrawingContext g, int x, int y, int w, int h, Color color)
     {
         g.SetColor(color);
         g.FillRect(x + 6, y, w - 12, h);
@@ -99,7 +100,7 @@ internal sealed partial class ManorHud(FontCatalog fonts, ManorContent content) 
         g.FillRect(x, y + 6, 1, h - 12); g.FillRect(x + w - 1, y + 6, 1, h - 12);
     }
 
-    internal void Button(Graphics g, Rect r, string label, bool primary = false, bool literal = false)
+    internal void Button(DrawingContext g, Rect r, string label, bool primary = false, bool literal = false)
     {
         Panel(g, r, Brown, primary ? Orange : Cream);
         int size = r.Height >= 60 ? 28 : 19;

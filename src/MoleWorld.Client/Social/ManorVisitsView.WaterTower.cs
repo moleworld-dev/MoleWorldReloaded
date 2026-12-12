@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Client.Animation;
 using MoleWorld.Simulation;
 using WindEngine;
@@ -68,7 +69,7 @@ internal sealed partial class ManorVisitsView
         }
     }
 
-    private void DrawGuestWatering(Graphics g, ManorHud hud, ManorContent content, FarmGame game, DateTimeOffset now)
+    private void DrawGuestWatering(DrawingContext g, ManorHud hud, ManorContent content, FarmGame game, DateTimeOffset now)
     {
         dropButton = null;
         if (estate == null) return;

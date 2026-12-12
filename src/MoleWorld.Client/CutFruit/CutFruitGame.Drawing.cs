@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Simulation;
 using WindEngine;
 using Vector2 = System.Numerics.Vector2;
@@ -13,7 +14,7 @@ public sealed partial class CutFruitGame
         .Select(i => new[] { $"fruit{i}_3", $"fruit{i}_4" }).ToArray();
     private static readonly string[] Explosion = Enumerable.Range(1, 5).Select(i => $"bombblast{i}").ToArray();
 
-    public void Draw(Graphics g, int width, int height, Action<string, float, float, int, Color> drawText)
+    public void Draw(DrawingContext g, int width, int height, Action<string, float, float, int, Color> drawText)
     {
         float s = Math.Min(width / 1024f, height / 768f);
         if (s <= 0 || IsClosed) return;
@@ -50,7 +51,7 @@ public sealed partial class CutFruitGame
         finally { g.PopState(); }
     }
 
-    internal void DrawSurround(Graphics g, Rect viewport)
+    internal void DrawSurround(DrawingContext g, Rect viewport)
     {
         if (IsClosed) return;
         ArcadeBackdrop.Fill(g, viewport, BackdropColor);

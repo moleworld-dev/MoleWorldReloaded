@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using System.Runtime.InteropServices;
 using MoleWorld.Client;
 using MoleWorld.Simulation;
@@ -27,7 +28,7 @@ internal sealed class OrchardVerification(AppHostServices services, string image
         Storage.UserData.Write("manor/world.bin", farm.Save());
     }
 
-    protected override void OnDraw(Graphics graphics, double interpolation)
+    protected override void OnDraw(DrawingContext graphics, double interpolation)
     {
         base.OnDraw(graphics, interpolation);
         if (++frames > 1000) throw new TimeoutException("Orchard input test timed out.");

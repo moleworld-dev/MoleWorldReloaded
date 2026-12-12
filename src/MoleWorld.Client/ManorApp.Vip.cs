@@ -1,3 +1,5 @@
+using WindEngine.Graphics.Drawing;
+using WindEngine.Graphics.Imaging;
 using MoleWorld.Client.Residents;
 using MoleWorld.Simulation;
 using WindEngine;
@@ -48,7 +50,7 @@ public partial class ManorApp
         PlayFarmSound(37);
     }
 
-    private void DrawVip(Graphics g)
+    private void DrawVip(DrawingContext g)
     {
         g.SetColorizeImages(false);
         if (vipTutorialPage != 0)
@@ -97,7 +99,7 @@ public partial class ManorApp
         vipDialog?.Draw(g, hud, content);
     }
 
-    private void DrawVipImage(Graphics g, string name, int x, int y)
+    private void DrawVipImage(DrawingContext g, string name, int x, int y)
     {
         var image = content.Picture(name);
         g.DrawImage(image, x - image.Width / 2, y - image.Height / 2);

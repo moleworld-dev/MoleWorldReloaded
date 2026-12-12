@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Simulation;
 using WindEngine;
 
@@ -42,7 +43,7 @@ public partial class ManorApp
         divinePreview = Game.PreviewDivinePrize(divinePreviewRandom);
     }
 
-    private void DrawDivineCrystalBoard(Graphics g)
+    private void DrawDivineCrystalBoard(DrawingContext g)
     {
         var board = content.Picture("DivineCrystalBoard");
         g.DrawImage(board, DivineFocusX - board.Width / 2, DivineFocusY - board.Height / 2);

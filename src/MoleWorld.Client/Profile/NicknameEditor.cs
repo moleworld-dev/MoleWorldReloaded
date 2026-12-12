@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using Vector2 = System.Numerics.Vector2;
 using WindEngine;
 using WindEngine.Fonts;
@@ -17,7 +18,7 @@ internal sealed class NicknameEditor : IDisposable
         protected override bool OnPointerEvent(UiInputRouter router, UiPointerEvent e) =>
             e.Button != UiPointerButton.Secondary && acceptsPointer(e) && base.OnPointerEvent(router, e);
 
-        protected override void DrawSelf(Graphics graphics) { }
+        protected override void DrawSelf(DrawingContext graphics) { }
     }
 
     private readonly UiRootHandle handle;
@@ -112,7 +113,7 @@ internal sealed class NicknameEditor : IDisposable
         return choice;
     }
 
-    internal void Draw(Graphics graphics, ManorHud hud)
+    internal void Draw(DrawingContext graphics, ManorHud hud)
     {
         handle.Root.Draw(graphics);
         hud.Button(graphics, cancel, "取消");

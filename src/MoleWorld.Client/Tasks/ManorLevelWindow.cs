@@ -1,3 +1,5 @@
+using WindEngine.Graphics.Drawing;
+using WindEngine.Graphics.Imaging;
 using MoleWorld.Simulation;
 using WindEngine;
 
@@ -52,7 +54,7 @@ internal sealed class ManorLevelWindow
         flowers = values.ToArray();
     }
 
-    internal void Draw(Graphics g, ManorHud hud, ManorContent content, double time, Rect view)
+    internal void Draw(DrawingContext g, ManorHud hud, ManorContent content, double time, Rect view)
     {
         g.SetColorizeImages(false);
         g.DrawImage(content.Picture("LevelUpBackground"), view.X, view.Y, view.Width, view.Height);
@@ -99,6 +101,6 @@ internal sealed class ManorLevelWindow
 
     private static readonly string[] FlowerIds = ["LevelUpFlower1", "LevelUpFlower2", "LevelUpFlower3", "LevelUpFlower4", "LevelUpFlower5"];
 
-    private static void CenterText(Graphics g, ManorHud hud, string text, IpadUi.Placement point, int size, Color color) =>
+    private static void CenterText(DrawingContext g, ManorHud hud, string text, IpadUi.Placement point, int size, Color color) =>
         hud.Text(g, text, point.X - hud.TextWidth(text, size) / 2, ManorApp.Height - point.Y - hud.LineHeight(size) / 2, size, color);
 }

@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using WindEngine;
 
 namespace MoleWorld.Client.WashRoom;
@@ -39,7 +40,7 @@ public sealed partial class WashRoomGame
         resultAge += seconds;
     }
 
-    private void DrawResult(Graphics g, ManorHud hud, ManorContent content, Rect view, Rect controlsViewport)
+    private void DrawResult(DrawingContext g, ManorHud hud, ManorContent content, Rect view, Rect controlsViewport)
     {
         const int width = 1024, height = 768;
         var ui = ArcadeUi ??= new TimedArcadeUi(content);

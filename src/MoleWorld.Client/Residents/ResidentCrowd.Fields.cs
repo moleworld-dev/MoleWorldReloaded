@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using MoleWorld.Client.Animation;
 using MoleWorld.Simulation;
 using WindEngine;
@@ -312,7 +313,7 @@ internal sealed partial class ResidentCrowd
         return false;
     }
 
-    private void DrawFieldResident(Graphics g, ASpriteSheet mole, Walker worker, Vector2 at)
+    private void DrawFieldResident(DrawingContext g, ASpriteSheet mole, Walker worker, Vector2 at)
     {
         var visit = worker.Field!;
         mole.Draw(g, visit.Action, worker.Clock, at.X, at.Y, 1, worker.Flip);

@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using System.Globalization;
 using MoleWorld.Simulation;
 using WindEngine;
@@ -79,7 +80,7 @@ public partial class ManorApp
         page = Page.Manor;
     }
 
-    private void DrawCandyResidentInfo(Graphics g)
+    private void DrawCandyResidentInfo(DrawingContext g)
     {
         DrawScene(g);
         var form = inspectedCandy;
@@ -112,7 +113,7 @@ public partial class ManorApp
         g.PopState();
     }
 
-    private void DrawCandyExperience(Graphics g)
+    private void DrawCandyExperience(DrawingContext g)
     {
         foreach (var (world, amount, start) in candyExperience)
         {

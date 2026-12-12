@@ -1,3 +1,5 @@
+using WindEngine.Graphics.Drawing;
+using WindEngine.Graphics.Imaging;
 using System.Runtime.InteropServices;
 using MoleWorld.Client.Residents;
 using MoleWorld.Simulation;
@@ -92,7 +94,7 @@ public partial class ManorApp
         cameraPhoto = null;
     }
 
-    private void CaptureCameraPhoto(Graphics viewfinder)
+    private void CaptureCameraPhoto(DrawingContext viewfinder)
     {
         cameraShutterTime = null;
         cameraFrame = NoCameraFrame;

@@ -1,3 +1,4 @@
+using WindEngine.Graphics.Drawing;
 using System.Numerics;
 using MoleWorld.Simulation;
 using WindEngine;
@@ -23,13 +24,13 @@ internal sealed partial class ManorScenery
     internal (int Count, Vector2 Origin)? DecorationAtmosphereAt(Tile site) =>
         atmosphere.TryGetValue(site, out var mist) ? (mist.System.Count, mist.Origin) : null;
 
-    internal void DrawSpringSteam(Graphics g, Tile site, Rect pool, bool mirrored, double time)
+    internal void DrawSpringSteam(DrawingContext g, Tile site, Rect pool, bool mirrored, double time)
     {
         // Object.addFlog keeps the same local offset when the pool sprite flips.
         DrawMist(g, site, FarmGame.VacationSpringId, mirrored, new(pool.X + 120, pool.Y + pool.Height - 110), .9f, time);
     }
 
-    private void DrawMist(Graphics g, Tile site, int id, bool mirrored, Vector2 origin, float scaleX, double time)
+    private void DrawMist(DrawingContext g, Tile site, int id, bool mirrored, Vector2 origin, float scaleX, double time)
     {
         if (!atmosphere.TryGetValue(site, out var mist) || mist.Id != id || mist.Mirrored != mirrored)
         {
