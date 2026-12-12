@@ -1,6 +1,7 @@
 using MoleWorld.Client.WashRoom;
 using MoleWorld.Client.Regions;
 using WindEngine;
+using WindEngine.Resources;
 
 namespace MoleWorld.Client;
 

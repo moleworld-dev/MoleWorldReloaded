@@ -5,6 +5,7 @@ using Vector2 = System.Numerics.Vector2;
 using Matrix3x2 = System.Numerics.Matrix3x2;
 using MoleWorld.Client.Animation;
 using WindEngine;
+using WindEngine.Resources;
 using WindEngine.CocosParticle;
 
 namespace MoleWorld.Client.Scenery;

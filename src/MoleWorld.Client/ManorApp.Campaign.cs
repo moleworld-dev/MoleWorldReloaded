@@ -2,6 +2,7 @@ using System.Buffers.Binary;
 using MoleWorld.Client.Story;
 using MoleWorld.Simulation;
 using WindEngine;
+using WindEngine.Resources;
 
 namespace MoleWorld.Client;
 

@@ -1,5 +1,6 @@
 using System.Text;
 using WindEngine;
+using WindEngine.Resources;
 
 namespace MoleWorld.Client;
 

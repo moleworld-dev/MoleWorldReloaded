@@ -32,12 +32,14 @@ public sealed class ManorDesktopInstance : IDisposable
     public bool Forwarded => windows?.Forwarded ?? false;
     public static ManorDesktopInstance Open(string directory, string? uri) => new(directory, uri);
 
-    public void Attach(nint window, SystemNotifications notifications)
+    public delegate bool TryDecodeActivation(string directory, string uri, out string payload);
+
+    public void Attach(nint window, SystemNotifications notifications, TryDecodeActivation decode)
     {
         if (windows == null) return;
         windows.AttachWindow(window, uri =>
         {
-            if (DesktopNotifications.TryDecodeActivation(directory, uri, out var payload))
+            if (decode(directory, uri, out var payload))
                 notifications.ReceiveActivation(payload);
         });
     }

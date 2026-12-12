@@ -4,6 +4,7 @@ using MoleWorld.Client.Painting;
 using MoleWorld.Simulation;
 using StbImageWriteSharp;
 using WindEngine;
+using WindEngine.Resources;
 
 internal sealed class PaintingVerification(AppHostServices services, string images, bool reload) : ManorApp(services)
 {

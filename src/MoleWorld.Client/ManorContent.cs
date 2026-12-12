@@ -2,6 +2,7 @@ using System.Text.Json;
 using MoleWorld.Client.Animation;
 using MoleWorld.Client.Regions;
 using WindEngine;
+using WindEngine.Resources;
 
 namespace MoleWorld.Client;
 
@@ -39,7 +40,7 @@ internal sealed class ManorContent(ResourceManager resources, ManorLanguage? lan
     {
         id = language?.Asset(id) ?? id;
         if (!pictures.TryGetValue(id, out var lease))
-            pictures.Add(id, lease = resources.Get<Image>(new("mole", id)).Load());
+            pictures.Add(id, lease = resources.Load<Image>("mole", id));
         return lease.Value;
     }
 
@@ -47,20 +48,20 @@ internal sealed class ManorContent(ResourceManager resources, ManorLanguage? lan
     {
         id = language?.Asset(id) ?? id;
         if (!stringTables.TryGetValue(id, out var lease))
-            stringTables.Add(id, lease = resources.Get<LocalizationTable>(new("mole", id)).Load());
+            stringTables.Add(id, lease = resources.Load<LocalizationTable>("mole", id));
         return lease.Value.Strings;
     }
 
     internal byte[] Data(string id)
     {
         id = language?.Asset(id) ?? id;
-        using var value = resources.Get<BinaryResource>(new("mole", id)).Load();
+        using var value = resources.Load<BinaryResource>("mole", id);
         return value.Value.Bytes.ToArray();
     }
 
     internal WindEngine.CocosParticle.ParticleDefinition Particle(string id)
     {
-        using var asset = resources.Get<WindEngine.CocosParticle.ParticleAsset>(new("mole", id)).Load();
+        using var asset = resources.Load<WindEngine.CocosParticle.ParticleAsset>("mole", id);
         return asset.Value.Definition;
     }
 

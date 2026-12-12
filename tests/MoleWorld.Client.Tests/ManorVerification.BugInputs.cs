@@ -6,6 +6,7 @@ using MoleWorld.Simulation;
 using Vector2 = System.Numerics.Vector2;
 using MoleWorld.Client.Bugs;
 using WindEngine;
+using WindEngine.Resources;
 
 internal sealed partial class ManorVerification
 {

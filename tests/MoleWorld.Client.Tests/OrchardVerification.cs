@@ -3,6 +3,7 @@ using MoleWorld.Client;
 using MoleWorld.Simulation;
 using StbImageWriteSharp;
 using WindEngine;
+using WindEngine.Resources;
 using Vector2 = System.Numerics.Vector2;
 
 internal sealed class OrchardVerification(AppHostServices services, string images) : ManorApp(services)

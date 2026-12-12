@@ -4,6 +4,7 @@ using MoleWorld.Client.Mining;
 using MoleWorld.Client.Plow;
 using MoleWorld.Simulation;
 using WindEngine;
+using WindEngine.Resources;
 using Vector2 = System.Numerics.Vector2;
 
 internal sealed partial class ManorVerification

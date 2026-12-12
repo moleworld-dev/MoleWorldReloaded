@@ -20,7 +20,7 @@ host.Run(services =>
     string iconPath = Path.Combine(AppContext.BaseDirectory, "AppIcon.png");
     if (File.Exists(iconPath)) host.SetIcon(File.ReadAllBytes(iconPath), 1024, 1024);
     var app = new ManorApp(services) { FrameLimit = launch.Frames };
-    instance.Attach(host.NativeVideoWindowHandle, app.Notifications);
+    instance.Attach(host.NativeVideoWindowHandle, app.Notifications, SdlNotifications.TryDecodeActivation);
     return app;
 });
 return 0;

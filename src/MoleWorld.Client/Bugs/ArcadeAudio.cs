@@ -1,5 +1,6 @@
 using MoleWorld.Client.Bugs;
 using WindEngine;
+using WindEngine.Resources;
 
 namespace MoleWorld.Client;
 

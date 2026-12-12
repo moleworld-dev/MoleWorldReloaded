@@ -1,5 +1,6 @@
 using System.Numerics;
 using WindEngine;
+using WindEngine.Resources;
 using WindEngine.CocosParticle;
 
 namespace MoleWorld.Client.Scenery;
