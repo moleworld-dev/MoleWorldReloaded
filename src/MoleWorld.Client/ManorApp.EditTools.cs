@@ -81,9 +81,10 @@ public partial class ManorApp
     {
         if (selected is not {} tile) return default;
         var item = PlacementItem();
-        Vector2 foot = PlacementFoot(tile, item);
+        Vector2 foot = MapToScreen(PlacementFoot(tile, item));
         int height = item != null ?
             content.Catalog.Structure(item.Id,movingStructure is {} original ? Game.GetUpgradeLevel(original) : stockPlacement?.Grade ?? 0)?.Source.Height ?? 0 : 0;
+        height = (int)MathF.Round(height * ManorZoom);
         int count = ShowStoreAllTool ? 5 : ShowStoreTool ? 4 : 3;
         Rect view = SafeUiViewport(MapViewport);
         int bottom = view.Y + view.Height - 62;
@@ -197,9 +198,10 @@ public partial class ManorApp
         dragSource = null;
         if (StoringEditObjects) return;
         if (stockOpen) return;
-        if (!editing || editDialog != EditDialog.None || !ManorHud.Inside(VisibleMapBounds(), p) ||
+        if (!editing || editDialog != EditDialog.None || !ManorHud.Inside(VisibleMapBounds(), ScreenToMap(p)) ||
             !placing && (ManorHud.Inside(MoveSign,p) || ManorHud.Inside(ReturnSign,p))) return;
         if (EditingObject && Enumerable.Range(0,EditTools.Length).Any(i => ToolVisible(i) && ManorHud.Inside(EditToolRect(i),p))) return;
+        p = ScreenToMap(p);
         var tile = scene.Pick(p + camera);
         var site = !placing ? PickMapSite(p, tile) : tile;
         if (placing && selected is {} draft)
@@ -260,6 +262,7 @@ public partial class ManorApp
         if (!drag && Vector2.DistanceSquared(pressPoint,p) < 49) return true;
         if (!placing && !BeginMoveObject(start)) return false;
         drag = true;
+        p = ScreenToMap(p);
         if (!ManorHud.Inside(VisibleMapBounds(), p)) return true;
         newDraftAwaitingTap = false;
         var target = PlacementItem() is {} item && FarmGame.IsCrossing(item.Id)
@@ -298,6 +301,7 @@ public partial class ManorApp
             return true;
         }
         if (movingStructure.HasValue && UpgradePrice() > 0 && ManorHud.Inside(UpgradeButton,p)) { UpgradeSelected(); return true; }
+        p = ScreenToMap(p);
         if (!ManorHud.Inside(VisibleMapBounds(), p)) return true;
         Tile target = scene.Pick(p+camera);
         if (candyToDrop == 0 && !newDraftAwaitingTap && DraftContains(p,front)) PlaceAt(front);
@@ -372,6 +376,16 @@ public partial class ManorApp
         return false;
     }
 
+    private void DrawPlacementPreview(DrawingContext g, Tile tile, CatalogItem item)
+    {
+        Color color = PlacementValid(tile,item) ? new Color(0,255,255) : new Color(255,0,0);
+        g.PushState();
+        g.ClipRect(VisibleMapBounds());
+        DrawPlacementOutline(g,Game.Map.Footprint(tile,item,placementFlipped),color);
+        if (!NightScene) DrawEditDraft(g,tile,item);
+        g.PopState();
+    }
+
     private void DrawEditTools(DrawingContext g)
     {
         if (stockOpen) { DrawWarehouse(g); return; }
@@ -381,13 +395,7 @@ public partial class ManorApp
             g.DrawImage(content.Picture("EditBack"),ReturnSign.X,ReturnSign.Y);
             return;
         }
-        if (selected is not {} tile || PlacementItem() is not {} item) return;
-        Color color = PlacementValid(tile,item) ? new Color(0,255,255) : new Color(255,0,0);
-        g.PushState();
-        g.ClipRect(VisibleMapBounds());
-        DrawPlacementOutline(g,Game.Map.Footprint(tile,item,placementFlipped),color);
-        if (!NightScene) DrawEditDraft(g,tile,item);
-        g.PopState();
+        if (selected == null || PlacementItem() == null) return;
         for (int i=0; i<EditTools.Length; ++i)
         {
             if (!ToolVisible(i)) continue;

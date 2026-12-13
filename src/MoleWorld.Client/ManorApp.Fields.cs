@@ -77,7 +77,7 @@ public partial class ManorApp
     private void DrawCropFlag(DrawingContext g, BedView bed, int? previousPlant = null)
     {
         Rect box = CropFlagBounds(bed);
-        if (!box.Intersects(MapViewport)) return;
+        if (!box.Intersects(WorldViewport)) return;
         g.DrawImage(content.Picture("ProductionFlag"), box.X, box.Y, box.Width, box.Height);
         int id = previousPlant ?? Game.GetPlantId(bed.Tile);
         ArtRegion? marker = content.Catalog.Icon(id);

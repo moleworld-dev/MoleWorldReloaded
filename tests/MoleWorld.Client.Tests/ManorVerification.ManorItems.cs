@@ -36,5 +36,31 @@ internal sealed partial class ManorVerification
         base.OnUpdate(TimeSpan.FromSeconds(.95));
         yield return true;
         Capture("firework");
+
+        InputPoint At(int x, int y) => new(Viewport.Transform.LogicalToPixels(x, y));
+        void Wheel(int value) => Input.Dispatch(InputEvent.Mouse(new(At(530, 420),
+            InputButtonState.Released, InputButtonState.Released, value)));
+        void Touch(int id, int x, InputTouchState state) =>
+            Input.Dispatch(InputEvent.Touch(new(id, At(x, 410), default, id == 11, state)));
+        Wheel(0);
+        Wheel(-120);
+        Require(ManorZoom == 1 && Game.ExpandSouth(), "only enable zoom after expansion");
+        Wheel(-600);
+        yield return true;
+        Require(ManorZoom is > .68f and < .8f, "wheel zooms out to expanded map");
+        Capture("expanded");
+        Touch(11, 430, InputTouchState.Pressed);
+        Touch(12, 580, InputTouchState.Pressed);
+        Touch(12, 690, InputTouchState.Moved);
+        Touch(11, 430, InputTouchState.Released);
+        Touch(12, 690, InputTouchState.Released);
+        yield return true;
+        Require(ManorZoom > 1 && InManor, "pinch zoom without a stray tap");
+        Capture("pinched");
+        Require(Game.SelectConstruction(firework) && Game.PlaceConstruction(site, CurrentTime), "place while zoomed");
+        base.OnUpdate(TimeSpan.FromSeconds(10));
+        yield return true;
+        Tap(MapToScreen(ToScreen(site)));
+        Require(Game.GetStructureId(site) == 0, "tap correct tile after pinch");
     }
 }

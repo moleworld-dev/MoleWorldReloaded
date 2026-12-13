@@ -147,7 +147,9 @@ public partial class ManorApp
         int stage = NightEffectsEnabled ? Scenery.ManorNight.Stage(CurrentTime) : -1;
         if (stage >= 0) night ??= new(content, Resources, Render);
         night?.Begin(stage,animationTime);
-        Rect view = MapViewport;
+        Rect view = WorldViewport;
+        var output = g;
+        if (ManorZoom != 1) g = BeginZoomFrame(view);
         Rect mapBounds = UsesWesternShoreBackdrop ? view : VisibleMapBounds();
         var world = NightScene ? night!.BeginWorld(view) : g;
         world.PushState();
@@ -160,6 +162,17 @@ public partial class ManorApp
             DrawEditDraft(world,tile,item);
         world.PopState();
         if (NightScene) night!.Finish(g,camera,scene.PixelHeight,view,mapBounds);
+        if (page == Page.Manor)
+        {
+            DrawMapKeyboardFocus(g);
+            if (editing && placing && !stockOpen && selected is {} front && PlacementItem() is {} placement)
+                DrawPlacementPreview(g, front, placement);
+        }
+        if (ManorZoom != 1)
+        {
+            g.PopState();
+            output.DrawImage(zoomFrame!, MapViewport, new(0, 0, view.Width, view.Height));
+        }
     }
 
     private void DrawWorld(DrawingContext g, Rect mapBounds)
@@ -240,7 +253,7 @@ public partial class ManorApp
     }
 
     private void DrawSprite(DrawingContext g, SceneSprite sprite) =>
-        scenery.DrawSnapshot(g, sprite, camera, MapViewport, animationTime, night);
+        scenery.DrawSnapshot(g, sprite, camera, WorldViewport, animationTime, night);
 
     private void DrawBed(DrawingContext g, BedView bed, DateTimeOffset now, bool roadLayer = false, bool draft = false)
     {
@@ -256,7 +269,7 @@ public partial class ManorApp
         bool cinema = structure == OpenAirCinemaId;
         int horizontalMargin = cinema ? 200 : 120;
         int topMargin = cinema || structure == FarmGame.WaterTowerId || FarmGame.IsResidentCopter(structure) ? 257 : 160;
-        Rect view = MapViewport;
+        Rect view = WorldViewport;
         int right = view.X + view.Width, bottom = view.Y + view.Height;
         if (foot.X < view.X - horizontalMargin || foot.X > right + horizontalMargin ||
             foot.Y < view.Y - 30 || foot.Y > bottom + topMargin)
@@ -525,7 +538,7 @@ public partial class ManorApp
     private void DrawProductionFlag(DrawingContext g, BedView bed)
     {
         Rect badge = ProductionFlagBounds(bed);
-        if (!badge.Intersects(MapViewport)) return;
+        if (!badge.Intersects(WorldViewport)) return;
         int id = Game.GetStructureId(bed.Tile);
         string? symbol = id switch
         {

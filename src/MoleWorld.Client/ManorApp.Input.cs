@@ -41,7 +41,7 @@ public partial class ManorApp
         keyboardMapFocus = false;
         manorHudPress = pressedOutsideBoard = false;
         pendingHudCommand = ManorCommand.None;
-        finger = null;
+        secondFinger = finger = null;
         lastPad = 0;
         ballWipe?.Cancel();
         ballMouse = false;
@@ -58,6 +58,11 @@ public partial class ManorApp
         {
             ballWipe?.Cancel();
             ballFinger = null;
+        }
+        if (secondFinger.HasValue && (Canceled(secondFinger) || Canceled(finger)))
+        {
+            secondFinger = finger = null;
+            return;
         }
         if (!Canceled(finger)) return;
         CancelListPointer();
@@ -135,7 +140,11 @@ public partial class ManorApp
                 if (lastWheel is int previousListWheel && previousListWheel != m.ScrollWheelValue)
                 {
                     Vector2 position = e.LogicalPosition;
-                    ListAt(position)?.Wheel(position, unchecked(m.ScrollWheelValue - previousListWheel));
+                    int delta = unchecked(m.ScrollWheelValue - previousListWheel);
+                    if (ListAt(position) is {} list) list.Wheel(position, delta);
+                    else if (!mouseDown && CanZoomManor && ManorHud.Inside(MapViewport, position) &&
+                        !(VillageHudInteractive && hud.HitVillage(position)))
+                        ZoomManor(position, position, MathF.Pow(1.12f, Math.Clamp(delta / 120f, -10, 10)));
                 }
                 lastWheel = m.ScrollWheelValue;
                 bool down = m.LeftButton == InputButtonState.Pressed;
@@ -146,6 +155,7 @@ public partial class ManorApp
                 break;
             case InputEventKind.Touch:
                 var t = e.TouchState;
+                if (HandlePinch(t, e.LogicalPosition)) break;
                 if (t.State == InputTouchState.Pressed && finger == null)
                 {
                     CancelListPointer();
@@ -219,8 +229,9 @@ public partial class ManorApp
         if (manorHudPress) return;
         pointerList = ListAt(p);
         if (pointerList != null) { pointerList.Pointer(UiPointerPhase.Down, p, finger); return; }
-        if (VillageHudInteractive && ManorHud.Inside(VisibleMapBounds(), p) &&
-            PickCouponDrop(p) == null) pressedCropFlag = PickCropFlag(p);
+        var mapPoint = ScreenToMap(p);
+        if (VillageHudInteractive && ManorHud.Inside(VisibleMapBounds(), mapPoint) &&
+            PickCouponDrop(mapPoint) == null) pressedCropFlag = PickCropFlag(mapPoint);
         islandPointer = p;
         if (page == Page.Visits) visits.Press(p, Game);
         if (page == Page.Manor) PrepareEditDrag(p);
@@ -269,7 +280,7 @@ public partial class ManorApp
         if (!InManor || !ManorHud.Inside(MapViewport, pressPoint)) return;
         if (!drag && Vector2.DistanceSquared(pressPoint, p) < 49) return;
         drag = true;
-        camera = ClampCamera(pressCamera + pressPoint - p);
+        camera = ClampCamera(pressCamera + (pressPoint - p) / ManorZoom);
         if (!placing) selected = null;
     }
 
@@ -315,7 +326,7 @@ public partial class ManorApp
     private void Tap(Vector2 p)
     {
         if (IsManagementPage) return;
-        if (InManor && !editing && !stockOpen && ManorHud.Inside(VisibleMapBounds(), p) && TouchCouponDrop(p)) return;
+        if (InManor && !editing && !stockOpen && ManorHud.Inside(VisibleMapBounds(), ScreenToMap(p)) && TouchCouponDrop(ScreenToMap(p))) return;
         if (page == Page.Title) { title.ActiveHandbook?.Tap(p); return; }
         if (page == Page.Island) { IslandClick(p); return; }
         if (page == Page.Caribbean) return;
@@ -336,7 +347,7 @@ public partial class ManorApp
         if (page == Page.Residents) { if (residents!.TapRecall(p, Game, CurrentTime)) page = Page.Manor; return; }
         if (HandlePageTap(p)) return;
         if ((editing || stockOpen) && HandleEditToolsTap(p)) return;
-        TapMap(p);
+        TapMap(ScreenToMap(p));
     }
 
     private void DispatchHudCommand()
@@ -520,7 +531,7 @@ public partial class ManorApp
     }
 
     internal bool IsMapFocusVisible(Vector2 point) => ManorHud.Inside(VisibleMapBounds(), point) &&
-        !(VillageHudInteractive && hud.HitVillage(point));
+        !(VillageHudInteractive && hud.HitVillage(MapToScreen(point)));
 
     private Vector2 MapFocusPoint()
     {

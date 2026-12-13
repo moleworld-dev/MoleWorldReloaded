@@ -164,7 +164,7 @@ public partial class ManorApp
             island!.PanCameraWorld(point - islandPointer);
             islandPointer = point;
         }
-        else camera = ClampCamera(pressCamera + pressPoint - point);
+        else camera = ClampCamera(pressCamera + (pressPoint - point) / ManorZoom);
     }
 
     private void KeyStoreCamera(KeyCode key)

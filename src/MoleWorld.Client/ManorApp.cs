@@ -120,6 +120,8 @@ public partial class ManorApp : Application
             buildingAnimationStarts.Clear();
             houseSmoke?.Clear();
             snow?.Dispose();
+            zoomFrame?.Dispose();
+            zoomFrame = null;
             night?.Dispose();
             island?.Dispose();
             island = null;
@@ -154,6 +156,7 @@ public partial class ManorApp : Application
                 Game.SuspendResidenceWorkers(now);
             }
             // VillageLayer.resetPosAndZoom uses the iPad map origin for both new and restored estates.
+            ManorZoom = 1;
             ResetManorCamera();
             savedRevision = saved == null || Game.NeedsSaveAfterLoad ? -1 : Game.Revision;
             savedCandyPositionRevision = Game.CandyPositionRevision;
@@ -305,7 +308,7 @@ public partial class ManorApp : Application
     }
 
     private Vector2 ClampCamera(Vector2 p)
-        => ClampToMapViewport(p, MapViewport, ManorWorldBounds());
+        => ClampToMapViewport(p, WorldViewport, ManorWorldBounds());
 
     internal static Vector2 ClampToMapViewport(Vector2 position, Rect view, Rect world)
     {
@@ -322,7 +325,7 @@ public partial class ManorApp : Application
 
     private Rect VisibleMapBounds()
     {
-        Rect view = MapViewport;
+        Rect view = WorldViewport;
         if (!UsesManorMapBackdrop) return view;
         Rect world = ManorWorldBounds();
         world.X -= (int)MathF.Round(camera.X);
@@ -533,7 +536,6 @@ public partial class ManorApp : Application
             {
                 if (page == Page.Manor)
                 {
-                    DrawMapKeyboardFocus(canvas);
                     DrawReclaimProceeds(canvas);
                 }
                 if (InManor && !stockOpen && !editing && ballWipe == null)
@@ -584,6 +586,8 @@ public partial class ManorApp : Application
         finally
         {
             snow?.Dispose();
+            zoomFrame?.Dispose();
+            zoomFrame = null;
             night?.Dispose();
             island?.Dispose();
             visits?.Dispose();
