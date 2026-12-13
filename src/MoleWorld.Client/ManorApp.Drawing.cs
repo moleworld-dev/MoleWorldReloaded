@@ -236,6 +236,7 @@ public partial class ManorApp
         crowd.DrawBallFlights(g, content, camera);
         if (Game.OwnedCount(FarmGame.BirdsId) != 0) scenery.DrawBirds(g, mapBounds, animationTime);
         snow?.Draw(g, camera.X, mapBounds.Y);
+        DrawFireworks(g);
     }
 
     private void DrawSprite(DrawingContext g, SceneSprite sprite) =>

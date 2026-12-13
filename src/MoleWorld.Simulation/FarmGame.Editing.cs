@@ -43,7 +43,21 @@ public sealed partial class FarmGame
     public bool CanMoveStructure(Tile tile) => ManorCatalog.Default.FindItem(GetStructureId(ResolveSite(tile))) is {} item && Editable(item);
     public static bool AllowsFlip(CatalogItem item) => Editable(item) && item.Id is not (>= 14067 and <= 14070 or HighlandStepsId);
     public bool CanFlipStructure(Tile tile) => ManorCatalog.Default.FindItem(GetStructureId(ResolveSite(tile))) is {} item && AllowsFlip(item);
-    private static bool IsStorable(CatalogItem item) => Editable(item) && (item.Field("store_able") & 1) != 0 &&
+    public static bool IsFirework(int id) => id is >= 14949 and <= 14952;
+
+    public bool LaunchFirework(Tile site)
+    {
+        site = ResolveSite(site);
+        int id = GetStructureId(site);
+        if (!land.Contains(site) || !IsFirework(id)) return false;
+        ReleaseSite(site, Item(id));
+        Revision++;
+        Status = $"燃放了{Item(id).Name}";
+        return true;
+    }
+
+    private static bool IsStorable(CatalogItem item) => Editable(item) &&
+        (IsFirework(item.Id) || (item.Field("store_able") & 1) != 0) &&
         (item.Field("limit_count") == 0 || item.Id == WaterTowerId);
 
     public bool CanStoreStructure(Tile tile)

@@ -211,6 +211,7 @@ public partial class ManorApp : Application
         Game.ProductionCollected -= OnProductionCollected;
         Game.CouponHarvested -= OnCouponHarvested;
         Game.MedalAwarded -= achievements.EnqueueNotice;
+        fireworks.Clear();
         Game = null!;
         mineFlagOrder = null;
         candyToDrop = 0;

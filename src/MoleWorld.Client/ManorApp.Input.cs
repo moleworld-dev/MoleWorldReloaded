@@ -427,7 +427,7 @@ public partial class ManorApp
             if (id == Scenery.ManorScenery.SongbirdId && item != null)
                 bounds = scenery.SongbirdBounds(item, bounds, flipped, animationTime);
             if (ManorHud.Inside(bounds, point))
-                return (FarmGame.IsResidentDecoration(id) || Scenery.ManorScenery.IsLadybug(id) || IsTumbler(id) || id == Scenery.ManorScenery.SongbirdId) &&
+                return (FarmGame.IsFirework(id) || FarmGame.IsResidentDecoration(id) || Scenery.ManorScenery.IsLadybug(id) || IsTumbler(id) || id == Scenery.ManorScenery.SongbirdId) &&
                     Game.GetLand(bed.Tile) == LandStage.Ready ? bed.Tile : null;
         }
         return null;
@@ -489,6 +489,14 @@ public partial class ManorApp
     {
         if (Game.GetLand(site) != LandStage.Ready ||
             ManorCatalog.Default.FindItem(Game.GetStructureId(site)) is not {} item) return false;
+        if (FarmGame.IsFirework(item.Id) && Game.LaunchFirework(site))
+        {
+            fireworks.Add(new(scene.Center(site), item.Id, animationTime));
+            PlayObjectTouchSound("SOUND_158");
+            selected = null;
+            SaveProgress();
+            return true;
+        }
         bool animated = scenery.TryPlayPlacedInteraction(Game, site, animationTime) != Scenery.ManorScenery.InteractionResult.None;
         bool ordinary = item.BuildSeconds == 0 && item.Type is (7 or 8 or 14) &&
             FarmGame.UsesDirectGroundPlacement(item.Id) && item.Id != FarmGame.WhiteWhaleId;
