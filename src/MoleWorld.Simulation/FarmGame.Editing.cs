@@ -176,7 +176,7 @@ public sealed partial class FarmGame
         if (source.HasValue || fromStock || placingSeabed && id == PendingSeabedItem)
             return FitsEdit(source, destination, item, flipped);
         if (item.IsResidentFood) return id == PendingYaliGift && CanPlaceYaliGift(destination, flipped);
-        if (ReachedHouseLimit(item)) return false;
+        if (ReachedHouseLimit(item) || item.Type == 5 && NeedsBuilder(item)) return false;
         if (IsCrossing(id)) return FitsNewCrossing(destination,item,flipped);
         return FitsNewFootprint(destination, id, flipped);
     }

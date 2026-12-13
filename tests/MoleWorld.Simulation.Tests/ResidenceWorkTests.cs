@@ -27,6 +27,22 @@ internal static class ResidenceWorkTests
 
     internal static void Run(DateTimeOffset now)
     {
+        var busy = LivestockTests.FundedProfile(new FarmMap(60, 30, Spawn, []), now);
+        busy.SceneAssignsResidenceWorkers = true;
+        Check(busy.SelectConstruction(5001), "choose house for the worker availability check");
+        for (int i = 0; i < 3; i++)
+        {
+            var site = new Tile(12 + 10 * i, 12);
+            Check(busy.PlaceConstruction(site, now) && busy.AssignResidenceWorker(site, Spawn, now.AddSeconds(i + 1)),
+                "assign one resident to each current build");
+        }
+        var next = new Tile(43, 12);
+        int balance = busy.Coins;
+        Check(busy.NeedsBuilder(ManorCatalog.Default.FindItem(5001)!) &&
+            !busy.CanPreviewPlacement(null, next, 5001, false, false) &&
+            !busy.PlaceConstruction(next, now.AddSeconds(4)) && busy.Status.Contains("居民") && busy.Coins == balance,
+            "shop, preview and confirmation agree when every builder is busy");
+
         var farm = Buy(now);
         var first = farm.GetConstructionQuote(Site, now)!.Value;
         Check(first is { DurationSeconds: 120, RemainingSeconds: 120, ProgressPercent: 0, Shells: 1 } &&

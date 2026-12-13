@@ -36,6 +36,7 @@ public partial class ManorApp
         if (page == Page.Painting) { painting?.Cancel(); SavePainting(); }
         keys = InputKeyboardState.Empty;
         pressedCropFlag = null;
+        pressedEditTool = null;
         mouseDown = drag = false;
         lastWheel = null;
         keyboardMapFocus = false;
@@ -65,6 +66,7 @@ public partial class ManorApp
             return;
         }
         if (!Canceled(finger)) return;
+        pressedEditTool = null;
         CancelListPointer();
         CancelArcadeMenuPointer();
         pressedCropFlag = null;
@@ -129,6 +131,7 @@ public partial class ManorApp
                 if (mouseDown && finger == null)
                 {
                     pressedCropFlag = null;
+                    pressedEditTool = null;
                     drag = false;
                     if (page == Page.Painting) { painting?.Cancel(); SavePainting(); }
                 }
@@ -216,6 +219,7 @@ public partial class ManorApp
 
     private void PointerDown(Vector2 p)
     {
+        pressedEditTool = null;
         pressedOutsideBoard = UsesFixedBoard && !ManorHud.Inside(DesignViewport, p);
         if (pressedOutsideBoard) return;
         keyboardMapFocus = false;
@@ -241,7 +245,7 @@ public partial class ManorApp
     }
     private void PointerMove(Vector2 p)
     {
-        if (pressedOutsideBoard) return;
+        if (pressedOutsideBoard || pressedEditTool.HasValue) return;
         if (pointerList is {} list)
         {
             if (IsActiveList(list)) list.Pointer(UiPointerPhase.Move, p, finger);
@@ -286,6 +290,16 @@ public partial class ManorApp
 
     private void PointerUp(Vector2 p)
     {
+        // A captured edit button owns the gesture even if the finger travels
+        // beyond the map pan threshold. Releasing outside cancels the action.
+        if (pressedEditTool is {} index)
+        {
+            pressedEditTool = null;
+            if (InManor && EditingObject && !stockOpen && editDialog == EditDialog.None &&
+                ToolVisible(index) && ManorHud.Inside(EditToolRect(index), p))
+                HandleEditToolsTap(p);
+            return;
+        }
         if (pressedOutsideBoard)
         {
             pressedOutsideBoard = false;

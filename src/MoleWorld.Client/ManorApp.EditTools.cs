@@ -22,7 +22,7 @@ public partial class ManorApp
     private enum EditDialog { None, Message, Store, Delete, StoreAll, LocateWarehouse }
     private EditDialog editDialog;
     private ResidentMessageBox? editPrompt;
-    private int? focusedEditTool;
+    private int? focusedEditTool, pressedEditTool;
     private readonly Queue<Tile> bulkStoreSites = new();
     private int bulkStoreId;
     private double bulkStoreElapsed;
@@ -108,6 +108,7 @@ public partial class ManorApp
     {
         if (!ToolVisible(1)) return;
         PlayFarmSound(39);
+        placementErrorUntil = 0;
         placementFlipped = !placementFlipped;
     }
 
@@ -198,10 +199,17 @@ public partial class ManorApp
         dragSource = null;
         if (StoringEditObjects) return;
         if (stockOpen) return;
-        if (!editing || editDialog != EditDialog.None || !ManorHud.Inside(VisibleMapBounds(), ScreenToMap(p)) ||
+        if (!editing || editDialog != EditDialog.None) return;
+        if (EditingObject)
+            for (int i = 0; i < EditTools.Length; i++)
+                if (ToolVisible(i) && ManorHud.Inside(EditToolRect(i), p))
+                {
+                    pressedEditTool = i;
+                    return;
+                }
+        if (!ManorHud.Inside(VisibleMapBounds(), ScreenToMap(p)) ||
             !placing && (ManorHud.Inside(MoveSign,p) || ManorHud.Inside(ReturnSign,p))) return;
         if (batchPlacement && ManorHud.Inside(FinishOrder, p)) return;
-        if (EditingObject && Enumerable.Range(0,EditTools.Length).Any(i => ToolVisible(i) && ManorHud.Inside(EditToolRect(i),p))) return;
         p = ScreenToMap(p);
         var tile = scene.Pick(p + camera);
         var site = !placing ? PickMapSite(p, tile) : tile;
@@ -265,6 +273,7 @@ public partial class ManorApp
         drag = true;
         p = ScreenToMap(p);
         if (!ManorHud.Inside(VisibleMapBounds(), p)) return true;
+        placementErrorUntil = 0;
         newDraftAwaitingTap = false;
         var target = PlacementItem() is {} item && FarmGame.IsCrossing(item.Id)
             ? CrossingFront(scene.Pick(p + camera)) : scene.Pick(p + camera + grabOffset);
@@ -322,6 +331,7 @@ public partial class ManorApp
             target = CrossingFront(target);
         }
         if (!Game.Map.Contains(target)) return;
+        placementErrorUntil = 0;
         selected = target;
         newDraftAwaitingTap = false;
     }

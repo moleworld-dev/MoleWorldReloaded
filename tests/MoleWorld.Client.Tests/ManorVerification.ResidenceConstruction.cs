@@ -47,7 +47,9 @@ internal sealed partial class ManorVerification
         }
         EnterWithPrimaryTouch();
         if (InCampaign) Key(KeyCode.Escape);
+        base.OnUpdate(TimeSpan.Zero);
         yield return true;
+        if (InMainQuestDialog) { Key(KeyCode.Escape); yield return true; }
         Require(InManor && Game.Level == 2 && Game.ActiveQuestId == 4, "enter the home estate with the active red house quest");
         Tile site = cold ? new Tile((int)record[0],(int)record[1]) : new Tile[] { new(95,18), new(94,18), new(94,20) }
             .First(t=>Game.CanPreviewPlacement(null,t,house,false,false));
@@ -89,10 +91,16 @@ internal sealed partial class ManorVerification
                 Game.ResidentCount == record[5],
                 "the in-transit snapshot starts its archived construction clock at save time; opening it at +60s leaves one minute");
             At(record[2]+60100); yield return true;
-            var labor=ResidenceResidents.Single(r=>r.Site==site);
-            Require(Game.AvailableResidentCount == record[5]-1 && labor.Action==7 &&
-                Vector2.Distance(labor.Position,Game.ResidenceWorkers[site].Target)<1,
-                "the original 100ms restore callback places a single builder with his hammer directly at the site");
+            var restored = Game.ResidenceWorkers[site];
+            var dispatched = ResidenceResidents.Single(r => r.Site == site);
+            Require(Game.AvailableResidentCount == record[5]-1 && restored.DispatchedAt == record[2]+60100 &&
+                Vector2.Distance(dispatched.Position, restored.Origin) < 1,
+                "the 100ms callback restores a single builder at the front of the house");
+            At(restored.ArrivesAt); yield return true;
+            var labor = ResidenceResidents.Single(r => r.Site == site);
+            Require(labor.Action == 7 && Vector2.Distance(labor.Position, restored.Target) < 1,
+                "the restored builder starts hammering after the last step to the work point");
+            if (InMainQuestDialog) { Key(KeyCode.Escape); yield return true; }
             CheckFrame(Capture("10-cold-worksite"),late);
             At(due-1); yield return true;
             Require(Game.GetLand(site) == LandStage.Building && Game.Experience == record[3],
@@ -123,16 +131,39 @@ internal sealed partial class ManorVerification
         Require(InManor && EditingObject && Game.SelectedConstructionId==house && Game.Coins==beans,
             $"the counter selects the red house before charging (manor={InManor}, editing={EditingObject}, id={Game.SelectedConstructionId}, " +
             $"beans={Game.Coins}, count={Game.HouseCount}, allowed={Game.CanSelectConstruction(house)}, order={item.FirstOrderQuest})");
+        Require(PreviewTile is {} suggested && Game.CanPreviewPlacement(null, suggested, house, false, false),
+            "new house initially suggests a buildable site");
+        var occupied = scene.InitialObjects.Single(o => o.Id == house).Site;
+        Tap(ToScreen(occupied));
+        TapEditTool(0);
+        yield return true;
+        Require(EditingObject && PlacementError != null && Game.Coins == beans && Game.HouseCount == 1,
+            "an occupied site explains the rejected checkmark and keeps the draft without a charge");
+        Capture("blocked-site");
         if(PreviewTile is {} origin && origin!=site) DragBuilding(origin,site); else Tap(ToScreen(site));
         yield return true;
         var confirm=EditToolRect(0);
         MatchScreenArt(Capture("02-position-red-house"),"EditConfirm",confirm.X,confirm.Y,8);
-        TapEditTool(0); yield return true;
+        // A finger can move more than the map pan threshold while staying inside the checkmark.
+        void ConfirmTouch(int dx, InputTouchState state)
+        {
+            var point = new InputPoint(Viewport.Transform.LogicalToPixels(confirm.X + 31 + dx, confirm.Y + 31));
+            Input.Dispatch(InputEvent.Touch(new(17, point, default, true, state)));
+        }
+        ConfirmTouch(0, InputTouchState.Pressed);
+        ConfirmTouch(70, InputTouchState.Released);
+        Require(EditingObject && PreviewTile == site && Game.Coins == beans && PlacementError == null,
+            "release outside the original button cancels without activating another tool");
+        ConfirmTouch(0, InputTouchState.Pressed);
+        ConfirmTouch(12, InputTouchState.Moved);
+        ConfirmTouch(12, InputTouchState.Released);
+        yield return true;
         Require(Game.GetStructureId(site)==house && Game.GetLand(site)==LandStage.Building &&
             Game.ResidenceWorkers.ContainsKey(site) && Game.QuestProgress==1 && Game.Coins==beans-30 &&
             Game.Experience==xp && Game.ResidentCount==population && Game.HousedResidentCount==housed,
             "confirming the location charges thirty beans and credits chapter 4 once, before a resident moves in");
         long paid = Game.ResidenceWorkers[site].OrderedAt;
+        if (InMainQuestDialog) { Key(KeyCode.Escape); yield return true; }
         MatchMapAmount(art,Capture("03-paid-house"),Foot()-new Vector2(18,69),"FieldGold","-30");
         At(paid+99); yield return true;
         Require(!ResidenceResidents.Any(r=>r.Site==site), "no resident is sent before the 100ms call");
@@ -142,7 +173,8 @@ internal sealed partial class ManorVerification
         Require(job.ObjectId==house && job.Route.Count>0 && job.ArrivesAt>job.DispatchedAt &&
             Game.AvailableResidentCount==population-1 && Game.GetConstructionQuote(site,testTime) is {ProgressPercent:0,RemainingSeconds:120},
             "one real builder takes the job and the two-minute clock is still full");
-        long middle=job.DispatchedAt+(job.ArrivesAt-job.DispatchedAt)/2;
+        // Sample after the worker passes behind the starter spinach flag.
+        long middle=job.DispatchedAt+(job.ArrivesAt-job.DispatchedAt)*7/10;
         At(middle); yield return true;
         var walking=ResidenceResidents.Single(r=>r.Key==job.Key);
         float walked=Vector2.Distance(walking.Position,start.Position);

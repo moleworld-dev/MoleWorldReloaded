@@ -176,6 +176,9 @@ public sealed partial class FarmGame
     };
     public int GetUpgradeLevel(Tile tile) => upgrades.GetValueOrDefault(ResolveSite(tile));
 
+    public bool NeedsBuilder(CatalogItem item) =>
+        item.Field("need_farmer_to_build") is > 0 and var count && count > AvailableResidentCount;
+
     public int ShopOrderCapacity(CatalogItem item)
     {
         bool pet = IsManorPet(item);
@@ -362,7 +365,7 @@ public sealed partial class FarmGame
             Status = HouseLimitMessage;
             return false;
         }
-        if (structure.Field("need_farmer_to_build") > AvailableResidentCount)
+        if (NeedsBuilder(structure))
         {
             Status = "空闲居民不足，等待居民归来后再建造";
             return false;

@@ -57,6 +57,7 @@ public partial class ManorApp
                 !ManorHud.Inside(MapViewport, point) || !ManorHud.Inside(MapViewport, primaryPoint)) return false;
             secondFinger = touch.Id;
             secondaryPoint = point;
+            pressedEditTool = null;
             dragSource = pressedCropFlag = null;
             drag = false;
             return true;

@@ -19,7 +19,7 @@ internal sealed partial class ManorStore
         if (required > 0 && game.OwnedCount(required) == 0) return OrderLock.RequiredObject;
         if (game.AtConstructionLimit(item)) return OrderLock.Owned;
         if (game.Level < item.OfflineLevel) return OrderLock.Level;
-        if (item.Field("need_worker") > game.AvailableResidentCount) return OrderLock.Worker;
+        if (game.NeedsBuilder(item)) return OrderLock.Worker;
         if (game.Coins < item.CostGold) return OrderLock.Beans;
         if (game.BonusCurrency < item.CostVipGold) return OrderLock.Shells;
         if (!game.ReachedHouseLimit(item)) return OrderLock.None;

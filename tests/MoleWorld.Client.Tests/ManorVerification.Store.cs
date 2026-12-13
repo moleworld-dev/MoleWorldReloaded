@@ -16,6 +16,7 @@ internal sealed partial class ManorVerification
         EnterWithPrimaryTouch();
         if (InCampaign) Key(KeyCode.Escape);
         yield return true;
+        if (InMainQuestDialog) { Key(KeyCode.Escape); yield return true; }
         Require(InManor, "Open the manor for the storefront check");
         SetFixtureBalance(Game, coins: 0, experience: 50, shells: 0);
         Tap(new(946, 711));

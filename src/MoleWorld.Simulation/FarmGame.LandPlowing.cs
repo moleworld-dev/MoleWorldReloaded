@@ -63,8 +63,20 @@ public sealed partial class FarmGame
         return IsSeedBed(SelectedConstructionId) && PlaceOnFootprint(site, flipped);
     }
 
-    private bool PlaceOnFootprint(Tile site, bool flipped) => FitsNewFootprint(site, SelectedConstructionId, flipped) &&
-        StartConstruction(site, Item(SelectedConstructionId), flipped, fromLeleGift: SelectedConstructionId == leleGiftPlacementId);
+    private bool PlaceOnFootprint(Tile site, bool flipped)
+    {
+        var item = Item(SelectedConstructionId);
+        if (!FitsNewFootprint(site, item.Id, flipped))
+        {
+            Status = !Map.Contains(site) ? "请选择庄园内的空地" :
+                LockedSouthFront(Map.FrontOf(site)) ? "请先扩充南部土地" :
+                !PlacementRegionAllowed(Map.FrontOf(site), item) ? "请先开通这片区域" :
+                Map.Footprint(site, item, flipped).Any(CandyBlocks) ? "请先清理占地的糖果" :
+                "这里没有足够的空地，请移动到轮廓变为青色再确认";
+            return false;
+        }
+        return StartConstruction(site, item, flipped, fromLeleGift: item.Id == leleGiftPlacementId);
+    }
 
     private void RegisterPlow(Tile site, int id)
     {
