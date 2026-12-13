@@ -16,13 +16,14 @@ runtime_release=https://github.com/springmin/runtime-ohos/releases/download/v11.
 download() {
   local origin=$1 file=$2 checksum=$3
   curl --fail --silent --show-error --location --retry 3 --output "$feed/$file" "$origin/$file"
-  printf '%s  %s\n' "$checksum" "$feed/$file" | sha256sum --check --status
+  printf '%s  %s\n' "$checksum" "$feed/$file" | sha256sum --check --quiet
 }
-download "$aot_release" Microsoft.DotNet.ILCompiler.11.0.1.nupkg 7fae2f9eb35ec3d0b74cf86fe029d793ad5e18e6b476c7e979fceb09328cf340
+# sdk-ohos refreshed the 11.0.1 packs from full build 48419728904.
+download "$aot_release" Microsoft.DotNet.ILCompiler.11.0.1.nupkg c0f69fab5a773bb83259f508619ad3f2cccf480b2762eda1cf840411076b4392
 download "$aot_release" Microsoft.NET.ILLink.Tasks.11.0.0-rtm.26472.124.nupkg 9df0c53dbda5feb4f8df06fe0a8fe66fa5c3db7d021e6b3fa5c079d601630e0e
-download "$aot_release" Microsoft.NETCore.App.Runtime.NativeAOT.openharmony-arm64.11.0.1.nupkg 44a39c9063a1c372195483d0551d7f5ccee7ca19b8cf0df4468ed09e238d5f2f
-download "$aot_release" runtime.linux-x64.Microsoft.DotNet.ILCompiler.11.0.1.nupkg f8292e53c30542fff29666edbd09700edd1b5868269ed324878d2aaf3af09000
-download "$aot_release" runtime.openharmony-arm64.Microsoft.DotNet.ILCompiler.11.0.1.nupkg b889aa97a8a49e8bdd8e7419b4980f2fa0769ed4d1bd87c5ca08ad601cc62340
+download "$aot_release" Microsoft.NETCore.App.Runtime.NativeAOT.openharmony-arm64.11.0.1.nupkg f057494dc3b25552d4408daef867a6c6e95c2273c6277d42f72a3eb4dffb353a
+download "$aot_release" runtime.linux-x64.Microsoft.DotNet.ILCompiler.11.0.1.nupkg ecd9551b37c0b71a231dfc80b91b5aeea36fb0776943e8795fe20292a6231c15
+download "$aot_release" runtime.openharmony-arm64.Microsoft.DotNet.ILCompiler.11.0.1.nupkg 46ac22c15aaa74f53594fba7c3117b8fe4ac55257074e884611aaeea0e1d9edd
 download "$runtime_release" Microsoft.NETCore.App.Host.openharmony-arm64.11.0.1.nupkg 1f1759358e4fff79f663762b05a7ff50263fd019afd6e7da704bbaa4621c1fd4
 download "$runtime_release" Microsoft.NETCore.App.Runtime.openharmony-arm64.11.0.1.nupkg a17283e0dbead4fe5b722a97fc307d2c48133d771d92870c7d4b204ed304e960
 
