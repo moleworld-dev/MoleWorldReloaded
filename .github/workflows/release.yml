@@ -146,6 +146,15 @@ jobs:
           }
           ./scripts/ci/package-windows.ps1 -PlayerDirectory outputs/player/Windows -OutputDirectory dist -Version $env:RELEASE_VERSION -VerifyInstall
 
+      # Debian rotated the pinned LoongArch package out of its live pool.
+      # Use the archived file and leave WindEngine's SHA-256 check intact.
+      - name: Use Debian snapshot for the pinned LoongArch OpenSSL package
+        if: matrix.rid == 'linux-loongarch64'
+        shell: bash
+        run: |
+          sed -i '/libssl3t64_3\.6\.5-1_loong64\.deb/s|https://deb\.debian\.org/debian/|https://snapshot.debian.org/archive/debian/20261206T000000Z/|' \
+            ../WindEngine/tools/WindEngine.Publish/syslibs.json
+
       - name: Package Linux
         if: matrix.platform == 'SDL'
         shell: pwsh
