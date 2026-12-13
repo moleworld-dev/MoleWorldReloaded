@@ -94,12 +94,12 @@ public partial class ManorApp
             farmAmounts.Add((center - new Vector2(0, 2 * scene.TileHeight), -bundle.CostVipGold, "FieldShell", animationTime));
             farmAmounts.Add((center - new Vector2(0, scene.TileHeight - 1.5f * IpadUi.FontWidth), bundle.RewardGold, "FieldGold", animationTime));
         }
-        else if (store.PetPurchase is {} pet)
+        else if (store.InstantPurchase is {} purchase)
         {
             var center = camera + new Vector2(Width / 2, Height / 2);
-            if (pet.Coins > 0) farmAmounts.Add((center - new Vector2(0, 2 * scene.TileHeight), -pet.Coins, "FieldGold", animationTime));
-            if (pet.Shells > 0) farmAmounts.Add((center - new Vector2(0, 2 * scene.TileHeight), -pet.Shells, "FieldShell", animationTime));
-            if (pet.Experience > 0) farmAmounts.Add((center, pet.Experience, "FieldXp", animationTime));
+            if (purchase.Coins > 0) farmAmounts.Add((center - new Vector2(0, 2 * scene.TileHeight), -purchase.Coins, "FieldGold", animationTime));
+            if (purchase.Shells > 0) farmAmounts.Add((center - new Vector2(0, 2 * scene.TileHeight), -purchase.Shells, "FieldShell", animationTime));
+            if (purchase.Experience > 0) farmAmounts.Add((center, purchase.Experience, "FieldXp", animationTime));
         }
         else if (store.ChoseStored is {} stored) BeginStockPlacement(stored);
         else if (store.ChoseBuilding) BeginEdit(true);

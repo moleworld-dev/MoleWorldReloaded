@@ -132,7 +132,7 @@ public sealed partial class FarmGame
 
     public bool CanSelectPlant(int id) => ManorCatalog.Default.FindItem(id) is { IsPlant: true } item && Eligible(item);
     public bool CanSelectConstruction(int id) => !PendingYaliGift.HasValue && ManorCatalog.Default.FindItem(id) is { IsStructure: true } item &&
-        !item.IsResidentFood && !IsManorPet(item) && (id != WaterTowerId || !waterTowerPurchase.HasValue) &&
+        !item.IsResidentFood && !IsManorPet(item) && !IsWildlife(id) && (id != WaterTowerId || !waterTowerPurchase.HasValue) &&
         (Eligible(item) || gifts.ContainsKey(id)) && !ReachedHouseLimit(item);
 
     public bool SelectConstruction(int id)
@@ -168,6 +168,7 @@ public sealed partial class FarmGame
     {
         >= 1201 and <= 1208 => CandyCount(id),
         MiningPickId => HasMiningPick ? 1 : 0,
+        FishId or BirdsId => produce.GetValueOrDefault(id),
         ClearSnowfieldId => SnowfieldOpen ? 1 : 0,
         ExpandSouthId => SouthExpanded ? 1 : 0,
         _ when IsManorPet(ManorCatalog.Default.FindItem(id)) => activePets.Count(p=>p.Id==id)+storedPets.GetValueOrDefault(id),

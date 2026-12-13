@@ -209,6 +209,26 @@ def xml_water(src, output):
                frames=[[[i,0,0,0]] for i in range(len(modules))],actions=actions,grounds=[[0,0]]*len(actions)))
 
 
+def ambient_wildlife(src, output):
+    # FishLayer uses the sprite ids for traversal; plist children are in draw order.
+    paths = []
+    for i, offset in enumerate((550, 1780), 1):
+        points = plistlib.loads(src.read(f"fishPoint{i}.plist"))["children"]
+        paths.append([[LEFT + offset + int(p["posX"]), WORLD_H - int(p["posY"])]
+                      for p in sorted(points, key=lambda p: p["spriteId"])])
+    write_json(output / "fish_paths.json", paths)
+    atlas = Image.new("RGBA", (3 * 65, 58 + 3 * 54))
+    for frame in range(3):
+        bird, _ = src.find(f"14182_{frame + 1}.png")
+        assert bird.size == (63, 56)
+        atlas.paste(bird, (1 + frame * 65, 1))
+        for kind in range(3):
+            fish, _ = src.find(hashed_name(f"riverfish{kind}_{frame}"))
+            assert fish.size == (26, 52)
+            atlas.paste(fish, (1 + frame * 28, 59 + kind * 54))
+    atlas.save(output / "ambient_wildlife.png")
+
+
 def named_wildlife(src, output, scenes):
     active={k for scene in scenes for k in scene["objects"]}
     definitions=plistlib.loads(src.read("new_animation.plist"))
@@ -266,6 +286,7 @@ def build(ipa, manor, output):
         resident = resident_interactions(src, output)
         divine = divine_prize_motion(src, output)
         common_scenery(src, output)
+        ambient_wildlife(src, output)
         objects.update(named_wildlife(src,output,scenes))
         plane=objects.pop("background_plane")
         xml_water(src,output)

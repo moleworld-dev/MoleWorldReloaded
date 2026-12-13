@@ -17,6 +17,7 @@ if (args is ["--candy-quest"]) { CandyResidentTests.RunQuestPlacement(clock); re
 if (args is ["--field-workers"]) { FieldWorkerTests.Run(clock); return; }
 if (args is ["--land-plowing"]) { LandPlowingTests.Run(clock); return; }
 if (args is ["--ground-input"]) { GroundInputTests.Run(clock); return; }
+if (args is ["--wildlife"]) { WildlifeTests.Run(clock); return; }
 if (args is ["--offline-decorations"]) { OfflineManorDecorationTests.Run(clock); return; }
 if (args is ["--daily-sign"]) { DailyQuestTests.RunSignCalendar(); Console.WriteLine("Daily sign-in passed."); return; }
 if (args is ["--residence-work"]) { ResidenceWorkTests.Run(clock); return; }
@@ -96,6 +97,7 @@ if (args is not ["--full"])
 }
 var game = new FarmGame(map, clock);
 GroundInputTests.Run(clock);
+WildlifeTests.Run(clock);
 OfflineManorDecorationTests.Run(clock);
 Check(game.Click(bed, clock) && game.GetLand(bed) == LandStage.Building && game.Coins == 290 && game.QuestProgress == 0,
     "land construction charged at placement");

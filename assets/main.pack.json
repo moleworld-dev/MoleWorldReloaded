@@ -4369,6 +4369,12 @@
       "source": "manor/winter-scene.json"
     },
     {
+      "id": "Scenery_ambient_wildlife",
+      "group": "scenery",
+      "type": "wind.image",
+      "source": "scenery/ambient_wildlife.png"
+    },
+    {
       "id": "Scenery_ball_eraser",
       "group": "scenery",
       "type": "wind.image",
@@ -4679,6 +4685,12 @@
       "group": "scenery",
       "type": "wind.image",
       "source": "scenery/divine_scene.png"
+    },
+    {
+      "id": "Scenery_fish_paths",
+      "group": "scenery",
+      "type": "wind.binary",
+      "source": "scenery/fish_paths.json"
     },
     {
       "id": "Scenery_house_smoke",

@@ -19,7 +19,7 @@ internal sealed partial class ManorStore(ManorContent assets, ManorScenery scene
     internal void ResumeAfterEdit() => Destination = Exit.Manor;
     internal bool ChoseBuilding { get; private set; }
     internal CatalogItem? ExchangedBundle { get; private set; }
-    internal (int Coins, int Shells, int Experience)? PetPurchase { get; private set; }
+    internal (int Coins, int Shells, int Experience)? InstantPurchase { get; private set; }
     internal StoredStack? ChoseStored { get; private set; }
 
     private const int Seeds = 18, Inventory = 19, BoardSize = 235, RowHeight = 219;
@@ -34,7 +34,7 @@ internal sealed partial class ManorStore(ManorContent assets, ManorScenery scene
     private ASpriteSheet? resident;
     private ResidentMessageBox? purchaseDialog;
     private CatalogItem? boostPurchase;
-    private CatalogItem? petOrder;
+    private CatalogItem? instantOrder;
     private TimedArcadeUi? lockArt;
     private double animationTime;
     private readonly Dictionary<int, (int Frame, double Started)> ladybugShelfAnimations = [];
@@ -64,11 +64,11 @@ internal sealed partial class ManorStore(ManorContent assets, ManorScenery scene
         ChoseBuilding = PhotoRequested = false;
         ChoseStored = null;
         ExchangedBundle = null;
-        PetPurchase = null;
+        InstantPurchase = null;
         purchaseDialog = null;
         merchandisePrompt = null;
         boostPurchase = null;
-        petOrder = null;
+        instantOrder = null;
         recommendations = Merchandise(game, 3);
         SetGroup(game, initialGroup);
     }
@@ -474,13 +474,13 @@ internal sealed partial class ManorStore(ManorContent assets, ManorScenery scene
         bool notice = purchaseDialog!.IsNotice;
         bool shells = purchaseDialog.OffersShellStore;
         var item = boostPurchase;
-        var pet = petOrder;
+        var pet = instantOrder;
         purchaseDialog = null;
         boostPurchase = null;
-        petOrder = null;
+        instantOrder = null;
         if (notice || !confirm.Value) return false;
         if (shells) { Destination = Exit.LevelGifts; return true; }
-        if (pet != null) return PurchasePet(game, pet);
+        if (pet != null) return PurchaseInstantItem(game, pet);
         if (item != null)
         {
             if (game.BuyBoostCard(item.Id, now)) return true;
@@ -509,10 +509,10 @@ internal sealed partial class ManorStore(ManorContent assets, ManorScenery scene
         }
         if (item.Type == 28) { ShowBoostPurchase(game, item, now); return false; }
         if (item.Id == 19001) { purchaseDialog = ResidentMessageBox.ForRecruitment(game); return false; }
-        if (FarmGame.IsManorPet(item))
+        if (FarmGame.IsManorPet(item) || FarmGame.IsWildlife(item.Id))
         {
-            if (item.CostVipGold <= 0 || game.GiftInventory.ContainsKey(item.Id)) return PurchasePet(game, item);
-            petOrder = item;
+            if (item.CostVipGold <= 0 || game.GiftInventory.ContainsKey(item.Id)) return PurchaseInstantItem(game, item);
+            instantOrder = item;
             purchaseDialog = ResidentMessageBox.ForShellPurchase(item, game.BonusCurrency);
             return false;
         }
@@ -540,11 +540,12 @@ internal sealed partial class ManorStore(ManorContent assets, ManorScenery scene
         return ok;
     }
 
-    private bool PurchasePet(FarmGame game, CatalogItem item)
+    private bool PurchaseInstantItem(FarmGame game, CatalogItem item)
     {
         bool gift = game.GiftInventory.ContainsKey(item.Id);
-        if (!game.BuyPet(item.Id)) { feedback = game.Status; return false; }
-        PetPurchase = (gift ? 0 : item.CostGold, gift ? 0 : item.CostVipGold, item.RewardExperience);
+        bool purchased = FarmGame.IsWildlife(item.Id) ? game.BuyWildlife(item.Id) : game.BuyPet(item.Id);
+        if (!purchased) { feedback = game.Status; return false; }
+        InstantPurchase = (gift ? 0 : item.CostGold, gift ? 0 : item.CostVipGold, item.RewardExperience);
         return true;
     }
 }

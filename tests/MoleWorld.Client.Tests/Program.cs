@@ -675,14 +675,15 @@ try
         host.Run(services => tested = new ManorVerification(services,cinemaRoot,cinemaImages,false) { CinemaSession = args[1] });
         return tested?.Completed == true ? 0 : 1;
     }
-    if (args is ["--session", "placed-motion" or "night-scene" or "night-scene-reload", var motionRoot, var motionImages])
+    if (args is ["--session", "manor-items" or "placed-motion" or "night-scene" or "night-scene-reload", var motionRoot, var motionImages])
     {
         Directory.CreateDirectory(motionImages);
         using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 摆件动画", Path.Combine(motionRoot,"userdata"),
             1024, 768, GraphicsBackend.Direct3D11));
         ManorVerification? tested = null;
         host.Run(services => tested = new ManorVerification(services,motionRoot,motionImages,false)
-            { PlacedMotionSession = args[1]=="placed-motion", NightSceneSession = args[1]=="placed-motion" ? null : args[1] });
+            { ManorItemsSession = args[1]=="manor-items", PlacedMotionSession = args[1]=="placed-motion",
+              NightSceneSession = args[1].StartsWith("night-scene", StringComparison.Ordinal) ? args[1] : null });
         return tested?.Completed == true ? 0 : 1;
     }
     if (args is ["--session", "fields" or "fields-wide", var fieldRoot, var fieldImages])
@@ -920,6 +921,7 @@ try
         RunSession("plant", scratch, output);
         RunSession("fields", Path.Combine(scratch, "field-profile"), output);
         RunSession("friends-native", Path.Combine(scratch, "friend-profile"), output);
+        RunSession("manor-items", Path.Combine(scratch, "manor-items"), Path.Combine(output, "manor-items"));
         RunSession("placed-motion", Path.Combine(scratch, "placed-motion"), Path.Combine(output, "placed-motion"));
         RunSession("nickname", Path.Combine(scratch, "nickname-profile"), output);
         RunSession("nickname-reload", Path.Combine(scratch, "nickname-profile"), output);

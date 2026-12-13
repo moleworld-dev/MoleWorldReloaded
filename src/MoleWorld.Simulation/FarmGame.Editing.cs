@@ -38,7 +38,7 @@ public sealed partial class FarmGame
 
     // ObjectManager.canBeEditedObject excludes actors, currencies and specific event props.
     private static bool Editable(CatalogItem item) => item.IsStructure && item.Field("rest_place") != 2 &&
-        item.Type is not (20 or 25 or 28) && item.Id > 1000 && item.Id is not (14172 or 14182 or 20002 or 20101 or FirstBridgeId or MermaidId) &&
+        item.Type is not (20 or 25 or 28) && item.Id > 1000 && !IsWildlife(item.Id) && item.Id is not (20002 or 20101 or FirstBridgeId or MermaidId) &&
         item.Id is not (>= 31001 and <= 31012);
     public bool CanMoveStructure(Tile tile) => ManorCatalog.Default.FindItem(GetStructureId(ResolveSite(tile))) is {} item && Editable(item);
     public static bool AllowsFlip(CatalogItem item) => Editable(item) && item.Id is not (>= 14067 and <= 14070 or HighlandStepsId);

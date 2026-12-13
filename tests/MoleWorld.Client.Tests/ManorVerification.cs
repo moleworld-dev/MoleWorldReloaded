@@ -469,6 +469,11 @@ internal sealed partial class ManorVerification(AppHostServices services, string
             foreach (bool frame in VerifyCinema()) yield return frame;
             yield break;
         }
+        if (ManorItemsSession)
+        {
+            foreach (bool frame in VerifyManorItems()) yield return frame;
+            yield break;
+        }
         if (PlacedMotionSession)
         {
             foreach (bool frame in VerifyPlacedMotion()) yield return frame;

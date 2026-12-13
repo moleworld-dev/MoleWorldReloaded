@@ -175,6 +175,7 @@ public partial class ManorApp
         }
         foreach (var item in scene.Background) DrawSprite(g, item);
         scenery.DrawWater(g, camera, mapBounds, animationTime);
+        if (Game.OwnedCount(FarmGame.FishId) != 0) scenery.DrawFish(g, camera, animationTime);
         foreach (var item in scene.Ground) DrawSprite(g, item);
         foreach (var road in VisibleSites())
             if (ManorCatalog.Default.FindItem(Game.GetStructureId(road.Tile))?.Type == 4)
@@ -233,6 +234,7 @@ public partial class ManorApp
         crowd.DrawPrincessRewards(g, hud, camera);
         crowd.DrawPetRewards(g, hud, camera);
         crowd.DrawBallFlights(g, content, camera);
+        if (Game.OwnedCount(FarmGame.BirdsId) != 0) scenery.DrawBirds(g, mapBounds, animationTime);
         snow?.Draw(g, camera.X, mapBounds.Y);
     }
 

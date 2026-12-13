@@ -202,6 +202,7 @@ public sealed partial class FarmGame
         restored.Status = "已返回庄园";
 
         long revisionBeforeRecovery = restored.Revision;
+        restored.RestoreWildlife();
         if (!restored.RestorePlows() || !restored.RestoreResidences() || !restored.RestoreCrossings()) return false;
         restored.CheckObjectQuest();
         restored.CheckUniqueUpgradeQuest();
@@ -346,8 +347,8 @@ public sealed partial class FarmGame
         {
             int id = reader.ReadInt32();
             int amount = reader.ReadInt32();
-            if (amount <= 0 || id is SpinachId or PotatoId || id == MiningPickId && amount != 1 ||
-                id is not (3113 or MiningPickId) && ManorCatalog.Default.FindItem(id) is not { IsPlant: true } ||
+            if (amount <= 0 || id is SpinachId or PotatoId || (id == MiningPickId || IsWildlife(id)) && amount != 1 ||
+                id is not (3113 or MiningPickId or FishId or BirdsId) && ManorCatalog.Default.FindItem(id) is not { IsPlant: true } ||
                 !produce.TryAdd(id, amount)) return false;
         }
         if (!Count(16, out int ranches)) return false;
