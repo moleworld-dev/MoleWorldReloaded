@@ -200,6 +200,7 @@ public partial class ManorApp
         if (stockOpen) return;
         if (!editing || editDialog != EditDialog.None || !ManorHud.Inside(VisibleMapBounds(), ScreenToMap(p)) ||
             !placing && (ManorHud.Inside(MoveSign,p) || ManorHud.Inside(ReturnSign,p))) return;
+        if (batchPlacement && ManorHud.Inside(FinishOrder, p)) return;
         if (EditingObject && Enumerable.Range(0,EditTools.Length).Any(i => ToolVisible(i) && ManorHud.Inside(EditToolRect(i),p))) return;
         p = ScreenToMap(p);
         var tile = scene.Pick(p + camera);
@@ -300,6 +301,7 @@ public partial class ManorApp
             UseEditTool(i, front);
             return true;
         }
+        if (batchPlacement && ManorHud.Inside(FinishOrder, p)) { ToggleEdit(); return true; }
         if (movingStructure.HasValue && UpgradePrice() > 0 && ManorHud.Inside(UpgradeButton,p)) { UpgradeSelected(); return true; }
         p = ScreenToMap(p);
         if (!ManorHud.Inside(VisibleMapBounds(), p)) return true;

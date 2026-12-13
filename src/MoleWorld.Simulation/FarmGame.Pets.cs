@@ -22,21 +22,27 @@ public sealed partial class FarmGame
     private void SpawnPet(int id, Tile origin, long giftAt) => activePets.Add(new(++lastPetKey,id,origin,giftAt));
     private static long PetTime(long start,int seconds) => Math.Min(DateTimeOffset.MaxValue.ToUnixTimeMilliseconds(),start+1000L*seconds);
 
-    public bool BuyPet(int id)
+    public bool BuyPet(int id, int amount = 1)
     {
         var item=ManorCatalog.Default.FindItem(id);
         if (item is null || !IsManorPet(item)) return false;
-        if (!HasRoomForPets(item, 1))
+        if (!HasRoomForPets(item, amount))
         {
             Status="该宠物已达到数量上限";
             return false;
         }
         if (gifts.TryGetValue(id,out var quantity))
         {
-            if (quantity==1) gifts.Remove(id); else gifts[id]=quantity-1;
+            if (amount > quantity) return false;
+            if (quantity == amount) gifts.Remove(id); else gifts[id] = quantity - amount;
         }
-        else if (item.ShopType is not (1 or 2) || !Pay(item)) return false;
-        ReceivePet(item);
+        else
+        {
+            if (item.ShopType is not (1 or 2) || !CanPay(item) || amount > ShopOrderCapacity(item)) return false;
+            Coins -= item.CostGold * amount;
+            BonusCurrency -= item.CostVipGold * amount;
+        }
+        for (int i = 0; i < amount; i++) ReceivePet(item);
         return true;
     }
 

@@ -10,8 +10,14 @@ public partial class ManorApp
     private Tile? movingStructure;
     private bool editingFromStore;
 
-    private void BeginEdit(bool place)
+    private int remainingOrder;
+    private bool batchPlacement;
+    private Rect FinishOrder => AnchorManorControl(new(783, 18, 218, 52), right: true, bottom: false);
+
+    private void BeginEdit(bool place, int quantity = 1)
     {
+        remainingOrder = quantity;
+        batchPlacement = quantity > 1;
         editingFromStore = false;
         movingStructure = null;
         editDialog = EditDialog.None;
@@ -53,6 +59,7 @@ public partial class ManorApp
         if (!editing) { Game.EnterEditMode(); BeginEdit(false); return; }
         if (Game.PendingYaliGift != null && Game.FinishYaliGift(CurrentTime)) SaveProgress();
         if (StoringEditObjects) { bulkStoreSites.Clear(); SaveProgress(); }
+        batchPlacement = false;
         editing = placing = false;
         divinePlacementQueue.Clear();
         editDialog = EditDialog.None;
@@ -111,6 +118,23 @@ public partial class ManorApp
             return;
         }
         PlayFarmSound(40);
+        if (batchPlacement && --remainingOrder > 0 && PlacementItem() is {} next && Game.ShopOrderCapacity(next) > 0)
+        {
+            // Only a confirmed placement spends currency. Suggest a free neighbouring footprint.
+            newDraftAwaitingTap = true;
+            foreach (int dx in new[] { 1, -1 })
+            {
+                Tile candidate = target;
+                int width = (dx == 1) != placementFlipped ? next.SizeY : next.SizeX;
+                for (int step = 0; step < Math.Max(1, width); step++)
+                    candidate = FarmMap.Neighbor(candidate, dx, -1);
+                if (!Game.Map.Contains(candidate) || !IsMapFocusVisible(ToScreen(candidate)) || !PlacementValid(candidate, next)) continue;
+                selected = candidate;
+                break;
+            }
+            SaveProgress();
+            return;
+        }
         ToggleEdit();
         selected = null;
         SaveProgress();
@@ -141,6 +165,7 @@ public partial class ManorApp
     {
         if (stockOpen) { DrawWarehouse(g); return; }
         if (!editing) return;
+        if (batchPlacement) hud.Button(g, FinishOrder, content.Format($"剩余 {remainingOrder} 件   结束购买"), literal: true);
         DrawEditTools(g);
     }
 }

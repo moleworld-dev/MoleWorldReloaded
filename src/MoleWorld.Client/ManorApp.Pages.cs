@@ -102,7 +102,7 @@ public partial class ManorApp
             if (purchase.Experience > 0) farmAmounts.Add((center, purchase.Experience, "FieldXp", animationTime));
         }
         else if (store.ChoseStored is {} stored) BeginStockPlacement(stored);
-        else if (store.ChoseBuilding) BeginEdit(true);
+        else if (store.ChoseBuilding) BeginEdit(true, store.OrderQuantity);
         else if (store.Destination == ManorStore.Exit.Edit)
         {
             Game.EnterEditMode();

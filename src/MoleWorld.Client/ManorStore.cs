@@ -17,6 +17,26 @@ internal sealed partial class ManorStore(ManorContent assets, ManorScenery scene
     internal Exit Destination { get; private set; }
     internal bool PhotoRequested { get; set; }
     internal void ResumeAfterEdit() => Destination = Exit.Manor;
+    internal int OrderQuantity { get; private set; } = 1;
+    private static readonly Rect Minus = new(78, 585, 55, 51), Plus = new(398, 585, 55, 51);
+
+    private void SelectProduct(int index)
+    {
+        if (focused != index) OrderQuantity = 1;
+        focused = index;
+        feedback = "";
+    }
+
+    private bool AdjustQuantity(FarmGame game, int change)
+    {
+        if (items.Length == 0 || group is Inventory or Seeds) return false;
+        int maximum = game.ShopOrderCapacity(items[focused]);
+        if (maximum < 2) return false;
+        OrderQuantity = Math.Clamp(OrderQuantity + change, 1, maximum);
+        playSound(37);
+        return false;
+    }
+
     internal bool ChoseBuilding { get; private set; }
     internal CatalogItem? ExchangedBundle { get; private set; }
     internal (int Coins, int Shells, int Experience)? InstantPurchase { get; private set; }
@@ -133,6 +153,7 @@ internal sealed partial class ManorStore(ManorContent assets, ManorScenery scene
     {
         group = value;
         if (group == 0 && recommendations.Length != 0) featured = Random.Shared.Next(recommendations.Length);
+        OrderQuantity = 1;
         focused = menuFocus = 0;
         ladybugDetailIndex = -1;
         ladybugShelfAnimations.Clear();
@@ -286,7 +307,15 @@ internal sealed partial class ManorStore(ManorContent assets, ManorScenery scene
                 assets.Format($"已收获 {game.InventoryCount(sel.Id)}　庄园中 {game.OwnedCount(sel.Id)}　") + description;
         hud.Wrap(g, description, new(285, 353, 200, 200), 20, Color.White);
         int price = sel.CostVipGold > 0 ? sel.CostVipGold : sel.CostGold;
-        if (group != Inventory)
+        if (group is not (Inventory or Seeds) && game.ShopOrderCapacity(sel) > 1)
+        {
+            hud.Button(g, Minus, "−", literal: true);
+            hud.Button(g, Plus, "+", primary: true, literal: true);
+            hud.Text(g, assets.Format($"×{OrderQuantity}"), 147, 598, 22, Color.White);
+            art.Draw(g, sel.CostVipGold > 0 ? "vipgold" : "gold", 230, 612);
+            hud.Text(g, ((long)price * OrderQuantity).ToString(), 255, 598, 22, Color.White);
+        }
+        else if (group != Inventory)
         {
             art.Draw(g, sel.CostVipGold > 0 ? "vipgold" : "gold", 232, 612);
             hud.Text(g, price.ToString(), 259, 599, 22, Color.White);
@@ -446,7 +475,7 @@ internal sealed partial class ManorStore(ManorContent assets, ManorScenery scene
 
     private void Focus(int index)
     {
-        focused = index; feedback = "";
+        SelectProduct(index);
         storeRoot.InputRouter.SetFocus(choices[index], false);
         int y = index / Columns * RowHeight;
         shelf.SetScrollOffset(0, Math.Clamp(Scroll, Math.Max(0, y + RowHeight - Table.Height), Math.Min(MaxScroll, y)));
@@ -513,7 +542,12 @@ internal sealed partial class ManorStore(ManorContent assets, ManorScenery scene
         {
             if (item.CostVipGold <= 0 || game.GiftInventory.ContainsKey(item.Id)) return PurchaseInstantItem(game, item);
             instantOrder = item;
-            purchaseDialog = ResidentMessageBox.ForShellPurchase(item, game.BonusCurrency);
+            var order = OrderQuantity == 1 ? item : item with
+            {
+                Name = assets.Format($"{item.Name} ×{OrderQuantity}"),
+                CostVipGold = item.CostVipGold * OrderQuantity
+            };
+            purchaseDialog = ResidentMessageBox.ForShellPurchase(order, game.BonusCurrency);
             return false;
         }
         if (item.Id == FarmGame.MiningPickId) { game.BuyMiningPick(); feedback = game.Status; return false; }
@@ -534,6 +568,8 @@ internal sealed partial class ManorStore(ManorContent assets, ManorScenery scene
         }
         bool ok = item.IsPlant ? game.SelectPlant(item.Id) : game.SelectConstruction(item.Id);
         ChoseBuilding = ok && !item.IsPlant;
+        if (ChoseBuilding && OrderQuantity > 1)
+            OrderQuantity = Math.Min(OrderQuantity, Math.Max(1, game.ShopOrderCapacity(item)));
         if (!ok) feedback = item.FirstOrderQuest > game.ActiveQuestId ? assets.Format($"主线任务 {item.FirstOrderQuest} 开放订购") :
             item.OfflineLevel > game.Level ? assets.Format($"需要等级 {item.OfflineLevel}") :
             game.ReachedHouseLimit(item) ? FarmGame.HouseLimitMessage : "目前还不能选择这件商品。";
@@ -543,9 +579,10 @@ internal sealed partial class ManorStore(ManorContent assets, ManorScenery scene
     private bool PurchaseInstantItem(FarmGame game, CatalogItem item)
     {
         bool gift = game.GiftInventory.ContainsKey(item.Id);
-        bool purchased = FarmGame.IsWildlife(item.Id) ? game.BuyWildlife(item.Id) : game.BuyPet(item.Id);
+        bool purchased = FarmGame.IsWildlife(item.Id) ? game.BuyWildlife(item.Id) : game.BuyPet(item.Id, OrderQuantity);
         if (!purchased) { feedback = game.Status; return false; }
-        InstantPurchase = (gift ? 0 : item.CostGold, gift ? 0 : item.CostVipGold, item.RewardExperience);
+        InstantPurchase = (gift ? 0 : item.CostGold * OrderQuantity, gift ? 0 : item.CostVipGold * OrderQuantity,
+            (int)Math.Min(int.MaxValue, (long)item.RewardExperience * OrderQuantity));
         return true;
     }
 }

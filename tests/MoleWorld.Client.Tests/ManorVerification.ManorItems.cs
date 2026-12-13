@@ -16,7 +16,38 @@ internal sealed partial class ManorVerification
         base.OnUpdate(TimeSpan.Zero);
         yield return true;
         Require(InManor, "entered manor");
-        Game.ApplyIslandAccountChange(100000, 100, 5674250);
+        Game.ApplyIslandAccountChange(100000, 100, 0);
+        const int flag = 22023;
+        Tap(new(946, 711));
+        SelectStoreItem(flag);
+        Tap(new(425, 610));
+        Tap(new(425, 610));
+        yield return true;
+        Capture("quantity");
+        int balance = Game.Coins;
+        Tap(new(266, 683));
+        Require(EditingObject && Game.Coins == balance, $"order three without prepayment {EditingObject} {balance} -> {Game.Coins} {Game.Status}");
+        var first = (from x in Enumerable.Range(0, Game.Map.Width) from y in Enumerable.Range(0, Game.Map.Height)
+                     let tile = new Tile(x, y) let p = ToScreen(tile)
+                     where p.X > 500 && p.X < 670 && p.Y > 400 && p.Y < 555 &&
+                         Game.CanPreviewPlacement(null, tile, flag, false, false) &&
+                         Game.CanPreviewPlacement(null, FarmMap.Neighbor(FarmMap.Neighbor(tile, 1, -1), 1, -1), flag, false, false)
+                     select tile).First();
+        Tap(ToScreen(first));
+        TapEditTool(0);
+        Require(EditingObject && Game.GetStructureId(first) == flag && Game.Coins == balance - 200, "first of three");
+        yield return true;
+        Capture("batch");
+        TapEditTool(0);
+        Require(EditingObject && Game.OwnedCount(flag) == 2 && Game.Coins == balance - 400, "second without reopening shop");
+        Tap(new(870, 44));
+        Require(!EditingObject && Game.Coins == balance - 400, "unplaced remainder canceled without charge");
+        Game.ApplyIslandAccountChange(0, 0, 5674250);
+        int shells = Game.BonusCurrency;
+        Require(!Game.BuyPet(14157, shells / 75 + 1) && Game.BonusCurrency == shells, "insufficient shells never partially purchase");
+        Game.ApplyIslandAccountChange(0, 150, 0);
+        Require(Game.BuyPet(14157, 2) && Game.BonusCurrency == shells && Game.OwnedCount(14157) == 2,
+            "bulk pet purchase");
         Require(Game.BuyWildlife(FarmGame.FishId) && Game.BuyWildlife(FarmGame.BirdsId), "activate wildlife");
         base.OnUpdate(TimeSpan.FromSeconds(4));
         yield return true;

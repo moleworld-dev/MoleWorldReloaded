@@ -176,12 +176,32 @@ public sealed partial class FarmGame
     };
     public int GetUpgradeLevel(Tile tile) => upgrades.GetValueOrDefault(ResolveSite(tile));
 
+    public int ShopOrderCapacity(CatalogItem item)
+    {
+        bool pet = IsManorPet(item);
+        if (!(pet ? Eligible(item) : CanSelectConstruction(item.Id)) || !item.HasPrice || IsCrossing(item.Id) ||
+            gifts.ContainsKey(item.Id) || item.Id is MermaidId or WaterTowerId or MiningPickId) return 0;
+        int capacity = pet ? int.MaxValue - lastPetKey : int.MaxValue;
+        if (item.CostGold > 0) capacity = Math.Min(capacity, Coins / item.CostGold);
+        if (item.CostVipGold > 0) capacity = Math.Min(capacity, BonusCurrency / item.CostVipGold);
+        if (item.Type == 5) capacity = Math.Min(capacity, Level - HouseCount);
+        if (item.Field("need_farmer_to_build") is > 0 and var workers)
+            capacity = Math.Min(capacity, AvailableResidentCount / workers);
+        if (IsSeedBed(item.Id)) capacity = Math.Min(capacity, ResidentCount - SeedBedCount());
+        if (item.Field("limit_count") is > 0 and var limit)
+            capacity = Math.Min(capacity, limit - ConstructionCount(item.Id));
+        return Math.Max(0, capacity);
+    }
+
+    private int SeedBedCount() => land.Concat(building.Keys).Count(t => GetStructureId(t) is 1001 or 2001 or 1010);
+    private int ConstructionCount(int id) => OwnedCount(id) + StoredCount(id) +
+        building.Keys.Count(site => GetStructureId(site) == id);
+
     public bool AtConstructionLimit(CatalogItem item)
     {
         int limit = item.Field("limit_count");
         return item.Id == WaterTowerId && waterTowerPurchase.HasValue ||
-            limit > 0 && OwnedCount(item.Id) + StoredCount(item.Id) +
-                building.Keys.Count(site => GetStructureId(site) == item.Id) >= limit;
+            limit > 0 && ConstructionCount(item.Id) >= limit;
     }
 
     public bool UpgradeStructure(Tile tile, DateTimeOffset now)
@@ -348,7 +368,7 @@ public sealed partial class FarmGame
             return false;
         }
         if (structure.Type is 1 or 2 or 29 &&
-            land.Concat(building.Keys).Count(t => GetStructureId(t) is 1001 or 2001 or 1010) >= ResidentCount)
+            SeedBedCount() >= ResidentCount)
         {
             Status = "每块地都需要一个摩尔来照看";
             return false;

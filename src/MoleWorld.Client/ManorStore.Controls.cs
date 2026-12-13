@@ -144,6 +144,11 @@ internal sealed partial class ManorStore
             if (group != Inventory)
                 AddButton(controls, "查看仓库", new(338 + DetailsX, 122, 120, 51), () => { SetGroup(game, Inventory); return false; });
             AddButton(controls, group == Inventory ? "取出并摆放" : "购买", Buy with { X = Buy.X + DetailsX }, () => Choose(game, now()));
+            if (group is not (Inventory or Seeds))
+            {
+                AddButton(controls, "减少数量", Minus with { X = Minus.X + DetailsX }, () => AdjustQuantity(game, -1));
+                AddButton(controls, "增加数量", Plus with { X = Plus.X + DetailsX }, () => AdjustQuantity(game, 1));
+            }
             controls.AddChild(shelf);
             var areaOnScreen = ShelfArea;
             shelf.Layout = UiLayoutSpec.Absolute(areaOnScreen.X - viewport.X, areaOnScreen.Y - viewport.Y, areaOnScreen.Width, areaOnScreen.Height);
@@ -153,15 +158,14 @@ internal sealed partial class ManorStore
             {
                 int index = i;
                 var area = new Rect(8 + index % Columns * 215, 8 + index / Columns * RowHeight, 207, 207);
-                var button = AddButton(grid, items[index].Name, area, () => { focused = index; feedback = ""; return false; });
+                var button = AddButton(grid, items[index].Name, area, () => { SelectProduct(index); return false; });
                 button.Activated = context =>
                 {
                     bool buy = context.InputRouter.FocusVisible;
                     pendingActivation = () =>
                     {
                         storeRoot.InputRouter.SetFocus(button, false);
-                        focused = index;
-                        feedback = "";
+                        SelectProduct(index);
                         return buy && Choose(game, now());
                     };
                 };
@@ -195,7 +199,7 @@ internal sealed partial class ManorStore
             {
                 if (!selected || !storeRoot.InputRouter.FocusVisible) return;
                 if (Menu) { menuFocus = index; keyboardMenu = storeRoot.InputRouter.FocusVisible; }
-                else { focused = index; feedback = ""; }
+                else { SelectProduct(index); }
             };
             if (!Menu)
                 button.CommandRequested = (_, command) =>
