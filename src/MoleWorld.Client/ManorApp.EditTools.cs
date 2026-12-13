@@ -457,7 +457,7 @@ public partial class ManorApp
             g.PopState();
         }
         else if (movingStructure is {} source)
-            DrawBed(g,new(source,foot + camera,0,0),CurrentTime,roadLayer:true,draft:true);
+            DrawBed(g,new(source,foot + camera,0),CurrentTime,roadLayer:true,draft:true);
         else if (content.Catalog.Structure(item.Id,stockPlacement?.Grade ?? 0) is {} image)
             DrawPlacedStructure(g,item,image,foot,placementFlipped,stockPlacement?.Grade ?? 0,tile,preview:true);
     }

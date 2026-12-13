@@ -1,4 +1,5 @@
 using WindEngine.Input;
+using MoleWorld.Client;
 using MoleWorld.Simulation;
 using WindEngine;
 using Vector2 = System.Numerics.Vector2;
@@ -9,13 +10,23 @@ internal sealed partial class ManorVerification
 
     private IEnumerable<bool> VerifyPlacedMotion()
     {
+        frameClockPaused = true;
         EnterWithPrimaryTouch();
         if (InCampaign) Key(KeyCode.Escape);
+        base.OnUpdate(TimeSpan.Zero);
         yield return true;
+        if (InMainQuestDialog) Tap(new(893, 703));
+        base.OnUpdate(TimeSpan.Zero);
+        yield return true;
+        Require(InManor, "closed the opening task before checking placement");
+        using var art = new ManorContent(Resources);
+        var scene = ManorScene.Load(art.Data("Manor_home"));
         var house = Game.Map.Plots.Single(t => Game.GetStructureId(t) == 6001);
-        var houseFoot = ToScreen(house) + new Vector2(0,45); // home.json's managed building anchor
-        var worker = new Rect((int)houseFoot.X + 19,(int)houseFoot.Y - 89,42,70);
-        var roof = new Rect((int)houseFoot.X - 36,(int)houseFoot.Y - 178,58,46);
+        Vector2 HouseFoot() => ToScreen(house) + scene.BedFoot(house) - scene.Center(house);
+        // Stay above the bobbing spinach flag, which can obscure the worker's feet.
+        static Rect Worker(Vector2 foot) => new((int)foot.X + 19, (int)foot.Y - 89, 42, 24);
+        static Rect Roof(Vector2 foot) => new((int)foot.X - 26, (int)foot.Y - 178, 48, 46);
+        var houseFoot = HouseFoot();
         var first = Capture("house-a");
         var spinach = Game.Map.Plots.Single(t=>Game.GetPlantId(t)==FarmGame.SpinachId);
         var badgeA = CropFlagAt(spinach);
@@ -23,8 +34,8 @@ internal sealed partial class ManorVerification
         yield return true;
         var second = Capture("house-b");
         var badgeB = CropFlagAt(spinach);
-        var secondHouseFoot = ToScreen(house) + new Vector2(0,45);
-        int moving = Changed(first,second,worker), stationary = Changed(first,second,roof);
+        var secondHouseFoot = HouseFoot();
+        int moving = Changed(first,second,Worker(houseFoot)), stationary = Changed(first,second,Roof(houseFoot));
         Require(moving > 35 && stationary < 5, $"6001 worker and roof pixels: {moving}, {stationary}");
 
         const int flag = 22023; // Level-one, ordinary-currency blue carp flag; absent from both fixed maps.
@@ -40,6 +51,8 @@ internal sealed partial class ManorVerification
         Require(Game.PlaceConstruction(site,CurrentTime), "place purchased carp flag");
         for (int i=0;i<80 && Game.GetLand(site)!=LandStage.Ready;i++) base.OnUpdate(TimeSpan.FromSeconds(.2));
         Require(Game.GetStructureId(site)==flag && Game.GetLand(site)==LandStage.Ready, "carp flag is ready");
+        // Let the purchase price and XP clear before comparing the fabric itself.
+        base.OnUpdate(TimeSpan.FromSeconds(3.1));
         yield return true;
         var flagFoot = ToScreen(site)+new Vector2(0,15);
         var left = (int)flagFoot.X-55; var top = (int)flagFoot.Y-106;
@@ -80,5 +93,47 @@ internal sealed partial class ManorVerification
             $"house-b {badgeB.X} {badgeB.Y} {badgeB.Width} {badgeB.Height}"]);
         Console.WriteLine($"D3D11 placed-motion: {moving} changed worker pixels and {stationary} roof pixels; "
             + "purchased a waving 22023, selected its footprint, flipped and confirmed.");
+
+        // Lele's copy of the starter home stores the drinks shop in the plot layer.
+        Tap(new(81, 710));
+        Tap(new(201, 515));
+        Tap(new(341, 148));
+        Tap(new(540, 673));
+        yield return true;
+        Require(GuestWaterTowerPoint.HasValue, "entered Lele's estate");
+        var guestFoot = scene.BedFoot(house) - GuestVisitCamera;
+        var before = Capture("visit-house-a");
+        base.OnUpdate(TimeSpan.FromSeconds(.28));
+        yield return true;
+        var after = Capture("visit-house-b");
+        int staff = Changed(before, after, Worker(guestFoot)), body = Changed(before, after, Roof(guestFoot));
+        Require(staff == moving && body < 5, $"visited 6001 worker and roof pixels: {staff}, {body}");
+        // The broom flag can cover the chimney. Check the upgraded house below it.
+        var residence = scene.InitialObjects.Single(o => o.Id == 5001);
+        var upgraded = art.Catalog.Structure(residence.Id, residence.BuildingState - 4)!.Value;
+        var houseBase = scene.BedFoot(residence.Site) - GuestVisitCamera;
+        var facade = upgraded.Source;
+        facade.Y += facade.Height - 75;
+        facade.Height = 75;
+        MatchScreenArt(after, upgraded.Id, (int)houseBase.X - facade.Width / 2, (int)houseBase.Y - facade.Height, 5, facade);
+        ExitSiltEstate();
+
+        // The mirrored fortune house uses a full sprite in both seasonal object layers.
+        foreach (bool winter in new[] { false, true })
+        {
+            foreach (bool frame in EnterSiltEstate(winter)) yield return frame;
+            var season = ManorScene.Load(art.Data(winter ? "Manor_winter_scene" : "Manor_scene"));
+            var shop = season.Objects.Single(s => s.ObjectId == 6012);
+            var bounds = shop.Bounds;
+            foreach (bool frame in PanToSweepRoom(new(bounds.X + 86, bounds.Y + 122))) yield return frame;
+            int shopX = bounds.X - (int)GuestVisitCamera.X, shopY = bounds.Y - (int)GuestVisitCamera.Y;
+            var window = new Rect(shopX + (shop.Flip ? bounds.Width - 139 : 99), shopY + 122, 40, 40);
+            var start = ReadFrame();
+            base.OnUpdate(TimeSpan.FromSeconds(.375));
+            yield return true;
+            int changes = Changed(start, ReadFrame(), window);
+            Require(changes > 100, $"6012 animation during winter={winter} visit: {changes} changed pixels");
+            ExitSiltEstate();
+        }
     }
 }

@@ -27,6 +27,8 @@ internal sealed partial class ManorVerification
             testTime=At(22,0).AddDays(1);
             EnterWithPrimaryTouch();
             if (InCampaign) Key(KeyCode.Escape);
+            base.OnUpdate(TimeSpan.Zero);
+            if (InWiltWarning) Key(KeyCode.Escape);
             yield return true;
             var nightEntry=Capture("entry-night-saved");
             Require(Game.OwnedCount(14512)==1 && Game.OwnedCount(14282)==1,"both restored objects survived the night edit");

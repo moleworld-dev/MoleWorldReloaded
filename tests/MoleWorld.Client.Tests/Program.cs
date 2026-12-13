@@ -920,6 +920,7 @@ try
         RunSession("plant", scratch, output);
         RunSession("fields", Path.Combine(scratch, "field-profile"), output);
         RunSession("friends-native", Path.Combine(scratch, "friend-profile"), output);
+        RunSession("placed-motion", Path.Combine(scratch, "placed-motion"), Path.Combine(output, "placed-motion"));
         RunSession("nickname", Path.Combine(scratch, "nickname-profile"), output);
         RunSession("nickname-reload", Path.Combine(scratch, "nickname-profile"), output);
         RunSession("story-native", Path.Combine(scratch, "story-profile"), output);
@@ -982,6 +983,8 @@ try
         RunSession("bouquets-reload", Path.Combine(scratch, "bouquet-profile"), output);
         RunSession("house-remodel", Path.Combine(scratch, "house-remodel-profile"), output);
         RunSession("house-remodel-reload", Path.Combine(scratch, "house-remodel-profile"), output);
+        foreach (string mode in new[] { "building-workers", "building-workers-reload" })
+            RunSession(mode, Path.Combine(scratch, "building-workers"), Path.Combine(output, "building-workers"));
         foreach (string mode in new[] { "building-upgrade", "building-upgrade-reload" })
             RunSession(mode, Path.Combine(scratch, "upgrade-profile"), output);
         foreach (string mode in new[] { "house-stock", "house-stock-reload", "house-stock-returned" })

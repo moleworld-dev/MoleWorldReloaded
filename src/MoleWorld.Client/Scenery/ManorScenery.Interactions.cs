@@ -25,7 +25,7 @@ internal sealed partial class ManorScenery
         {
             placedInteractions.Clear();
             placedLadybugs.Clear();
-            snapshotLadybugs.Clear();
+            ResetSnapshot();
             atmosphere.Clear();
             songbirds.Clear();
             interactionGame = game;

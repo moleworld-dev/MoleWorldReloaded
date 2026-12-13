@@ -76,6 +76,7 @@ internal sealed partial class ManorVisitsView(ResourceManager resources, RenderC
     }
 
     private Scenery.WinterSnow? snow;
+    private Scenery.ManorScenery? guestScenery;
     private double estateAnimationTime;
     internal int SnowflakeCount => snow?.Count ?? 0;
     internal void Update(float dt, FarmGame game, DateTimeOffset now)
@@ -212,7 +213,8 @@ internal sealed partial class ManorVisitsView(ResourceManager resources, RenderC
             g.FillRect(Viewport);
             g.PushState();
             g.ClipRect(EstateViewport);
-            estate.Draw(g, content, camera, EstateViewport, neighbor == null ? GetWaterTowerActor(content) : null, estateAnimationTime);
+            guestScenery ??= new(content);
+            estate.Draw(g, content, guestScenery, camera, EstateViewport, neighbor == null ? GetWaterTowerActor(content) : null, estateAnimationTime);
             DrawGuestSweeps(g,content);
             DrawGuestWatering(g,hud,content,game,now);
             DrawGuestAnimalCare(g,content);
@@ -375,6 +377,7 @@ internal sealed partial class ManorVisitsView(ResourceManager resources, RenderC
         friendNotice = null;
         estate = null;
         estateAnimationTime = 0;
+        guestScenery?.ResetSnapshot();
         ResetGuestWatering();
         snow = winter ? new(resources, render, ManorApp.Width, ManorApp.Height) : null;
         page = Page.Estate;
@@ -466,8 +469,7 @@ internal sealed partial class ManorVisitsView(ResourceManager resources, RenderC
 
     private sealed class GuestEstate
     {
-        private readonly record struct BedCrop(int Id, Vector2 Foot);
-        private readonly record struct GuestSprite(SceneSprite Sprite, BedCrop? Crop);
+        private readonly record struct GuestSprite(SceneSprite Sprite, int CropId = 0, Vector2 Foot = default);
         private readonly GuestSprite[] sprites;
         internal ManorScene Scene { get; }
         internal Rect WorldBounds => new(0, 0, Scene.PixelWidth, Scene.PixelHeight);
@@ -484,33 +486,26 @@ internal sealed partial class ManorVisitsView(ResourceManager resources, RenderC
             using var doc = JsonDocument.Parse(data);
             Houses = ReadGuestHouses(doc.RootElement,Scene.TileWidth,Scene.TileHeight);
             Animals = ReadGuestAnimals(doc.RootElement,Scene.TileHeight);
-            var beds = doc.RootElement.GetProperty("plots").EnumerateArray().Select(row =>
-            {
-                int id = row.GetProperty("objectId").GetInt32();
-                var foot = new Vector2(row.GetProperty("footX").GetSingle(), row.GetProperty("footY").GetSingle());
-                var sprite = new SceneSprite($"Manor_sprites_object_{id}",
-                    new(row.GetProperty("left").GetInt32(), row.GetProperty("top").GetInt32(), 0, 0),
-                    false, row.GetProperty("depth").GetSingle());
-                return new GuestSprite(sprite, new(row.GetProperty("sourceCropId").GetInt32(), foot));
-            });
-            sprites = Scene.Objects.Select(s => new GuestSprite(s, null)).Concat(beds)
+            var beds = Scene.Beds.Select(bed => new GuestSprite(bed.Original!.Sprite, bed.Original.CropId, bed.Foot));
+            sprites = Scene.Objects.Select(s => new GuestSprite(s)).Concat(beds)
                 .OrderBy(entry => entry.Sprite.Depth).ToArray();
         }
 
-        internal void Draw(DrawingContext g, ManorContent content, Vector2 offset, Rect view, ASpriteSheet? tower, double time)
+        internal void Draw(DrawingContext g, ManorContent content, Scenery.ManorScenery scenery, Vector2 offset, Rect view, ASpriteSheet? tower, double time)
         {
             foreach (var tile in Scene.Background) DrawSprite(tile);
+            scenery.DrawWater(g, offset, view, time);
             foreach (var ground in Scene.Ground) DrawSprite(ground);
             bool towerDrawn = tower == null;
             foreach (var entry in sprites)
             {
                 if (!towerDrawn && entry.Sprite.Depth >= TowerFoot.Y - 1.5f * Scene.TileHeight) DrawTower();
                 DrawSprite(entry.Sprite);
-                if (entry.Crop is not { Id: > 0 } crop) continue;
-                Vector2 foot = crop.Foot - offset;
+                if (entry.CropId <= 0) continue;
+                Vector2 foot = entry.Foot - offset;
                 if (foot.X < view.X - 160 || foot.X > view.X + view.Width + 160 ||
                     foot.Y < view.Y - 20 || foot.Y > view.Y + view.Height + 172) continue;
-                if ((content.Catalog.Stage(crop.Id, "mature") ?? content.Catalog.World(crop.Id)) is not {} art) continue;
+                if ((content.Catalog.Stage(entry.CropId, "mature") ?? content.Catalog.World(entry.CropId)) is not {} art) continue;
                 art.Draw(g, content, new((int)foot.X - art.Source.Width / 2, (int)foot.Y - art.Source.Height,
                     art.Source.Width, art.Source.Height));
             }
@@ -520,23 +515,10 @@ internal sealed partial class ManorVisitsView(ResourceManager resources, RenderC
             {
                 towerDrawn = true;
                 var foot = TowerFoot - offset;
-                tower!.Draw(g,0,0,foot.X + 12,foot.Y + 19);
+                tower!.Draw(g,0,time,foot.X + 12,foot.Y + 19);
             }
 
-            void DrawSprite(SceneSprite sprite)
-            {
-                Rect dest = sprite.Bounds;
-                dest.X -= (int)Math.Round(offset.X);
-                dest.Y -= (int)Math.Round(offset.Y);
-                if (dest.X >= view.X + view.Width || dest.Y >= view.Y + view.Height) return;
-                if (dest.Width > 0 && (dest.X + dest.Width <= view.X || dest.Y + dest.Height <= view.Y)) return;
-                Image im = content.Picture(sprite.ImageId);
-                if (dest.Width == 0) { dest.Width = im.Width; dest.Height = im.Height; }
-                g.DrawImageMirror(im, dest, new(0, 0, im.Width, im.Height), sprite.Flip);
-                if (Scenery.ManorScenery.IsLadybug(sprite.ObjectId))
-                    Scenery.ManorScenery.DrawLadybugWing(g, content, sprite.ObjectId, Scenery.ManorScenery.RestingLadybugFrame(time),
-                        new(dest.X + dest.Width * .5f, dest.Y + dest.Height * .5f), sprite.Flip, 0);
-            }
+            void DrawSprite(SceneSprite sprite) => scenery.DrawSnapshot(g, sprite, offset, view, time);
         }
     }
 }

@@ -6,8 +6,9 @@ using WindEngine;
 namespace MoleWorld.Client;
 
 internal readonly record struct SceneSprite(string ImageId, Rect Bounds, bool Flip, float Depth, int ObjectId = 0,
-    int Grade = 0, float Anchor = .5f, int Index = 0);
-internal readonly record struct BedView(Tile Tile, Vector2 Foot, float Depth, int OriginalId);
+    int Grade = 0, float Anchor = .5f, int Index = 0, Tile Site = default);
+internal sealed record OriginalPlot(SceneSprite Sprite, int CropId);
+internal readonly record struct BedView(Tile Tile, Vector2 Foot, float Depth, OriginalPlot? Original = null);
 
 internal sealed class ManorScene
 {
@@ -94,21 +95,23 @@ internal sealed class ManorScene
             e.TryGetProperty("flip", out var f) && f.ValueKind == JsonValueKind.True, Scalar(e, "depth", 0),
             e.TryGetProperty("objectId", out var id) ? id.GetInt32() : 0,
             e.TryGetProperty("source",out var source) ? (int)Scalar(source,"buildingState",4)-4 : 0,
-            Scalar(e,"anchorX",.5f), (int)Scalar(e,"index",0));
+            Scalar(e,"anchorX",.5f), (int)Scalar(e,"index",0), e.TryGetProperty("x", out _) ? Grid(e) : default);
         int width = Number(root, "tileWidth"), height = Number(root, "tileHeight");
+        var sprites = root.GetProperty("sprites").EnumerateArray().ToArray();
+        // The archived sprite uses the front tile, while gameplay addresses the plot by its centre.
+        var plots = sprites.Where(s => s.GetProperty("layer").GetString() == "plot").Select(Sprite).ToDictionary(s => s.Site);
+        var anchors = root.GetProperty("plots").EnumerateArray().ToDictionary(Grid,
+            e => new Tile(Number(e, "baseX"), Number(e, "baseY")));
         var beds = root.GetProperty("plots").EnumerateArray().Select(e =>
         {
             var t = Grid(e);
             float centerX = (t.X + 1) * width * .5f, centerY = (t.Y + 1) * height - (t.X & 1) * height * .5f;
             return new BedView(t, new(Scalar(e, "footX", centerX), Scalar(e, "footY", centerY + height * .5f)),
-                Scalar(e, "depth", centerY), Number(e, "objectId"));
+                Scalar(e, "depth", centerY), new OriginalPlot(plots[anchors[t]], Number(e, "sourceCropId")));
         }).OrderBy(p => p.Depth).ToArray();
-        var anchors = root.GetProperty("plots").EnumerateArray().ToDictionary(Grid,
-            e => new Tile(Number(e, "baseX"), Number(e, "baseY")));
         var bridges = root.GetProperty("bridgeSites").EnumerateArray().Select(e =>
             new BridgeSite(Number(e, "id"), Grid(e), e.GetProperty("cells").EnumerateArray().Select(Grid).ToArray(),
                 e.GetProperty("waterCells").EnumerateArray().Select(Grid).ToArray())).ToArray();
-        var sprites = root.GetProperty("sprites").EnumerateArray().ToArray();
         var nativeCrossings = sprites.Select(e => new EstateDecoration(Grid(e), Number(e, "objectId")))
             .Where(e => FarmGame.IsCrossing(e.Id));
         var map = new FarmMap(Number(root, "width"), Number(root, "height"), Grid(root.GetProperty("spawn")),

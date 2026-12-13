@@ -55,8 +55,22 @@ internal sealed partial class ManorVerification
 
         EnterWithPrimaryTouch();
         if (InCampaign) Key(KeyCode.Escape);
+        base.OnUpdate(TimeSpan.Zero);
         yield return true;
+        if (InMainQuestDialog) { Key(KeyCode.Escape); base.OnUpdate(TimeSpan.Zero); yield return true; }
+        if (InWiltWarning) { Key(KeyCode.Escape); yield return true; }
         Require(InManor && Game.ActiveQuestId == 23 && Game.Level == 18, "enter the original chapter-23 estate");
+        IEnumerable<bool> CheckEngineeringWorker(Tile tile)
+        {
+            var foot = ToScreen(tile) + scene.BedFoot(tile) - scene.Center(tile);
+            var worker = new Rect((int)foot.X - 57, (int)foot.Y - 119, 36, 52);
+            int[] first = ReadFrame();
+            // The engineering room holds the first pose for 15 of its 38 ticks.
+            base.OnUpdate(TimeSpan.FromSeconds(.85));
+            yield return true;
+            int changed = Changed(first, ReadFrame(), worker);
+            Require(changed > 30, $"engineering worker moves after {(restart ? "reload" : "completion")}: {changed} pixels");
+        }
         if (restart)
         {
             long[] values = File.ReadAllLines(checkpoint).Select(long.Parse).ToArray();
@@ -69,13 +83,14 @@ internal sealed partial class ManorVerification
                 Game.HousedResidentCount==values[7] && Game.AvailableResidentCount==values[6] &&
                 Game.GetBuildingUpgradeOffer(house).Lock==BuildingUpgradeLock.None,
                 "past the original construction deadline, the room, one medal, one fee and one pending quest reward survive");
+            foreach (bool frame in CheckEngineeringWorker(built)) yield return frame;
             Key(KeyCode.Tab); yield return true;
-            Capture("quest-23-ready-on-restart");
+            MatchScreenArt(Capture("quest-23-ready-on-restart"), "QuestXp", 454, 647, 8);
             Tap(new(893, 703)); yield return true;
             Require(Game.ActiveQuestId == 24 && Game.IsQuestCompleted(23) && Game.Experience == values[2] + 540 &&
                 Game.Coins == values[3] && Game.BonusCurrency == values[4],
                 "the player collects the separate 540 XP chapter reward exactly once after relaunch");
-            MatchScreenArt(Capture("quest-23-reward"), "QuestXp", 454, 647, 8);
+            Capture("quest-23-reward");
             Console.WriteLine($"Cold restart: room {built}, #6 original timestamp preserved; #23 earned 540 XP separately, now #24: XP={Game.Experience}, beans={Game.Coins}, shells={Game.BonusCurrency}.");
             yield break;
         }
@@ -201,6 +216,8 @@ internal sealed partial class ManorVerification
             $"one room, one worker, 86 build XP and the separate builder medal: {xp}->{Game.Experience} XP, {beans}->{Game.Coins} beans, {shells}->{Game.BonusCurrency} shells");
         var done=Capture("completed-engineering-room");
         MatchMapAmount(content,done,Foot()-new Vector2(18,90),"FieldXp","+86");
+        if (InMainQuestDialog) { Key(KeyCode.Escape); yield return true; }
+        foreach (bool frame in CheckEngineeringWorker(site)) yield return frame;
         Tap(ToScreen(site)); yield return true;
         Require(InArcadeRoom && Game.ArcadeRoomGame(site)==4,"the finished engineering room opens its original stump-game room");
         Capture("07-engineering-room-opens");

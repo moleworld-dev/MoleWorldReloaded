@@ -88,7 +88,7 @@ public partial class ManorApp
         var additions = Game.FreeSites.Select(tile =>
         {
             Vector2 point = scene.Center(tile);
-            return new BedView(tile, point + new Vector2(0, scene.TileHeight * .5f), point.Y, 0);
+            return new BedView(tile, point + new Vector2(0, scene.TileHeight * .5f), point.Y);
         });
         orderedScene = scene;
         orderedGame = Game;
@@ -236,24 +236,18 @@ public partial class ManorApp
         snow?.Draw(g, camera.X, mapBounds.Y);
     }
 
-    private void DrawSprite(DrawingContext g, SceneSprite s)
-    {
-        Rect r = s.Bounds;
-        r.X -= (int)MathF.Round(camera.X);
-        r.Y -= (int)MathF.Round(camera.Y);
-        bool ladybug = Scenery.ManorScenery.IsLadybug(s.ObjectId);
-        var visible = ladybug ? new Rect(r.X - 20, r.Y - 48, r.Width + 40, r.Height + 48) : r;
-        if (!visible.Intersects(MapViewport)) return;
-        if (NightScene && night!.Object(g,s.ObjectId,s.Grade,r,s.Flip,s.Flip ? 1-s.Anchor : s.Anchor,-2-s.Index)) return;
-        if (scenery.TryDraw(g, s.ImageId, r, s.Flip, animationTime, s.ObjectId==14512 ? night : null)) return;
-        Image im = content.Picture(s.ImageId);
-        g.DrawImageMirror(im, r, new Rect(0, 0, im.Width, im.Height), s.Flip);
-        if (ladybug) scenery.DrawSnapshotLadybug(g, s, r, animationTime);
-    }
+    private void DrawSprite(DrawingContext g, SceneSprite sprite) =>
+        scenery.DrawSnapshot(g, sprite, camera, MapViewport, animationTime, night);
 
     private void DrawBed(DrawingContext g, BedView bed, DateTimeOffset now, bool roadLayer = false, bool draft = false)
     {
         if (!draft && editing && placing && movingStructure == bed.Tile) return;
+        var land = Game.GetLand(bed.Tile);
+        if (land == LandStage.Unopened)
+        {
+            if (bed.Original is {} original && !Game.IsVacatedSlot(bed.Tile)) DrawSprite(g, original.Sprite);
+            return;
+        }
         Vector2 foot = bed.Foot - camera;
         int structure = Game.GetStructureId(bed.Tile);
         bool cinema = structure == OpenAirCinemaId;
@@ -270,14 +264,8 @@ public partial class ManorApp
                 foot.X < view.X - body.Source.Width || foot.X > right + body.Source.Width || foot.Y < view.Y - 30 ||
                 foot.Y > bottom + body.Source.Height + 64) return;
         }
-        if (Game.GetLand(bed.Tile) == LandStage.Unopened)
-        {
-            if (bed.OriginalId == 0 || Game.IsVacatedSlot(bed.Tile)) return;
-            DrawAtFoot(g, $"Manor_sprites_object_{bed.OriginalId}", foot);
-            return;
-        }
         const float scale = 1;
-        if (Game.GetLand(bed.Tile) == LandStage.Building)
+        if (land == LandStage.Building)
         {
             var item = ManorCatalog.Default.FindItem(Game.GetStructureId(bed.Tile));
             if (item == null) return;

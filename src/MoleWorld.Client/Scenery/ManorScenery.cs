@@ -24,6 +24,7 @@ internal sealed partial class ManorScenery
     private Dictionary<int, StoreLayout>? storeLayouts;
     private Dictionary<int, Binding>? storeAnimations;
     private ASpriteSheet? storePrincess;
+    private ManorHouseSmoke? snapshotSmoke;
 
     internal ManorScenery(ManorContent content)
     {
@@ -60,27 +61,51 @@ internal sealed partial class ManorScenery
         return sheet;
     }
 
-    /// <summary>Returns true if the original static image has already been handled.</summary>
-    internal bool TryDraw(DrawingContext graphics, string imageId, Rect screen, bool flip, double time,ManorNight? owlClock=null)
+    internal void ResetSnapshot()
     {
-        if (backgrounds.TryGetValue(imageId, out var cleanImage))
-        {
-            var image = content.Picture(cleanImage);
-            graphics.DrawImageMirror(image, screen, new(0, 0, image.Width, image.Height), flip);
-            return true;
-        }
+        snapshotLadybugs.Clear();
+        snapshotSmoke?.Clear();
+    }
 
-        if (!objects.TryGetValue(imageId, out var motion)) return false;
-
-        // Certain buildings have an independent gear, flame or worker above a static body.
-        if (motion.Overlay)
+    // The same archived buildings appear on playable seasonal maps and on visits.
+    internal void DrawSnapshot(DrawingContext g, SceneSprite sprite, Vector2 camera, Rect view, double time, ManorNight? night = null)
+    {
+        Rect original = sprite.Bounds;
+        original.X -= (int)MathF.Round(camera.X);
+        original.Y -= (int)MathF.Round(camera.Y);
+        Rect screen = original;
+        // The archive stores first-grade bounds even for upgraded houses. Keep the
+        // foot and moving child fixed when fitting a taller roof and its chimney.
+        var upgrade = sprite.Grade > 0 ? content.Catalog.Structure(sprite.ObjectId, sprite.Grade) : null;
+        if (upgrade is {} body)
         {
-            var image = content.Picture(imageId);
-            graphics.DrawImageMirror(image, screen, new(0, 0, image.Width, image.Height), flip);
+            screen.X += (int)MathF.Round((original.Width - body.Source.Width) * sprite.Anchor);
+            screen.Y += original.Height - body.Source.Height;
+            screen.Width = body.Source.Width;
+            screen.Height = body.Source.Height;
         }
-        float originX = screen.X + (flip ? screen.Width - motion.X : motion.X);
-        DrawMotion(graphics,motion,originX,screen.Y+motion.Y,1,flip,time,owlClock);
-        return true;
+        bool ladybug = IsLadybug(sprite.ObjectId);
+        var visible = ladybug ? new Rect(screen.X - 20, screen.Y - 48, screen.Width + 40, screen.Height + 48) : screen;
+        if (!visible.Intersects(view)) return;
+        if (night is { Active: true } && night.Object(g, sprite.ObjectId, sprite.Grade, screen, sprite.Flip,
+            sprite.Flip ? 1 - sprite.Anchor : sprite.Anchor, -2 - sprite.Index)) return;
+
+        if (!objects.TryGetValue(sprite.ImageId, out var motion) || motion.Overlay)
+        {
+            var image = content.Picture(upgrade?.Id ?? backgrounds.GetValueOrDefault(sprite.ImageId, sprite.ImageId));
+            g.DrawImageMirror(image, screen, upgrade?.Source ?? new Rect(0, 0, image.Width, image.Height), sprite.Flip);
+        }
+        if (motion != null)
+        {
+            float x = original.X + (sprite.Flip ? original.Width - motion.X : motion.X);
+            DrawMotion(g, motion, x, original.Y + motion.Y, 1, sprite.Flip, time, sprite.ObjectId == 14512 ? night : null);
+        }
+        if (ladybug) DrawSnapshotLadybug(g, sprite, screen, time);
+        if (sprite.Grade > 0 && FarmGame.IsResidence(sprite.ObjectId))
+        {
+            snapshotSmoke ??= new(g.Context, content.Picture("Scenery_house_smoke"));
+            snapshotSmoke.Draw(g, sprite.Site, sprite.ObjectId, sprite.Grade, sprite.Flip, screen, time);
+        }
     }
 
     internal bool TryDrawPlaced(DrawingContext graphics, CatalogItem item, ArtRegion art, Rect screen, bool flip,
