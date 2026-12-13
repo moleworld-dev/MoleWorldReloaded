@@ -172,6 +172,22 @@ def divine_prize_motion(src, output):
     return bindings
 
 
+def additional_decorations(src, manor, props, existing, output):
+    # Keep art used by events, gifts and older saves independent of the current shop.
+    # Pack separately so existing references to action numbers remain stable.
+    art = json.loads((manor / "shop-art.json").read_text("utf-8"))["items"]
+    candidates = {key: entry["world"] for key, entry in art.items()
+                  if key not in existing and entry["world"] and int(key) not in (1305, 31198)
+                  and props[int(key)].get("type") == "14" and props[int(key)].get("rest_place") in ("3", "4")}
+    bindings = {}
+    for sheet, group in sorted(sheets_for_objects(src, candidates, props).items()):
+        entries = [row for row in group if row[0] in candidates]
+        if entries:
+            name = "decor_" + sheet.removesuffix("_asprite")
+            bindings.update(compact_sheet(src, sheet, entries, output, scene_name=name))
+    return bindings
+
+
 def common_scenery(src, output):
     from legacy_textures import atlas_frame
     ui = plistlib.loads(src.read("commonui.plist"))
@@ -285,6 +301,7 @@ def build(ipa, manor, output):
         interactions = {str(number): objects.pop("touch_" + str(number)) for number in touch_ids}
         resident = resident_interactions(src, output)
         divine = divine_prize_motion(src, output)
+        additional = additional_decorations(src, manor, props, placed | divine, output)
         common_scenery(src, output)
         ambient_wildlife(src, output)
         objects.update(named_wildlife(src,output,scenes))
@@ -309,7 +326,7 @@ def build(ipa, manor, output):
                     (output/(key+".png")).write_bytes(data)
                     clean["Manor_"+re.sub("[^A-Za-z0-9]","_",str(Path(name).with_suffix("")).replace("\\","/"))]=key
     presentation={"objects":{"Manor_sprites_object_"+k:v for k,v in objects.items() if k in fixed},
-                  "placed":{k:v for k,v in objects.items() if k in placed} | divine,
+                  "placed":{k:v for k,v in objects.items() if k in placed} | divine | additional,
                   "interactions":interactions,"residentInteractions":resident,
                   "cleanBackgrounds":clean,"water":background}
     write_json(output/"presentation.json",presentation)

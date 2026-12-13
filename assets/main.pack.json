@@ -4423,6 +4423,66 @@
       "source": "scenery/bg_3072_768.png"
     },
     {
+      "id": "Scenery_decor_magic_data",
+      "group": "scenery",
+      "type": "wind.binary",
+      "source": "scenery/data/decor_magic.json"
+    },
+    {
+      "id": "Scenery_decor_mainvillage_data",
+      "group": "scenery",
+      "type": "wind.binary",
+      "source": "scenery/data/decor_mainvillage.json"
+    },
+    {
+      "id": "Scenery_decor_mainvillage2_data",
+      "group": "scenery",
+      "type": "wind.binary",
+      "source": "scenery/data/decor_mainvillage2.json"
+    },
+    {
+      "id": "Scenery_decor_mainvillage3_data",
+      "group": "scenery",
+      "type": "wind.binary",
+      "source": "scenery/data/decor_mainvillage3.json"
+    },
+    {
+      "id": "Scenery_decor_scene_data",
+      "group": "scenery",
+      "type": "wind.binary",
+      "source": "scenery/data/decor_scene.json"
+    },
+    {
+      "id": "Scenery_decor_share3_scene_data",
+      "group": "scenery",
+      "type": "wind.binary",
+      "source": "scenery/data/decor_share3_scene.json"
+    },
+    {
+      "id": "Scenery_decor_share4_scene_data",
+      "group": "scenery",
+      "type": "wind.binary",
+      "source": "scenery/data/decor_share4_scene.json"
+    },
+    {
+      "id": "Scenery_decor_share5_scene_data",
+      "group": "scenery",
+      "type": "wind.binary",
+      "source": "scenery/data/decor_share5_scene.json"
+    },
+    {
+      "id": "Scenery_decor_share_02_scene_data",
+      "group": "scenery",
+      "type": "wind.binary",
+      "source": "scenery/data/decor_share_02_scene.json"
+    },
+    {
+      "id": "Scenery_decor_share_scene_data",
+      "group": "scenery",
+      "type": "wind.binary",
+      "source": "scenery/data/decor_share_scene.json"
+    },
+    {
       "id": "Scenery_divine_animal_data",
       "group": "scenery",
       "type": "wind.binary",
@@ -4667,6 +4727,66 @@
       "group": "scenery",
       "type": "wind.binary",
       "source": "scenery/data/wildlife.json"
+    },
+    {
+      "id": "Scenery_decor_magic",
+      "group": "scenery",
+      "type": "wind.image",
+      "source": "scenery/decor_magic.png"
+    },
+    {
+      "id": "Scenery_decor_mainvillage",
+      "group": "scenery",
+      "type": "wind.image",
+      "source": "scenery/decor_mainvillage.png"
+    },
+    {
+      "id": "Scenery_decor_mainvillage2",
+      "group": "scenery",
+      "type": "wind.image",
+      "source": "scenery/decor_mainvillage2.png"
+    },
+    {
+      "id": "Scenery_decor_mainvillage3",
+      "group": "scenery",
+      "type": "wind.image",
+      "source": "scenery/decor_mainvillage3.png"
+    },
+    {
+      "id": "Scenery_decor_scene",
+      "group": "scenery",
+      "type": "wind.image",
+      "source": "scenery/decor_scene.png"
+    },
+    {
+      "id": "Scenery_decor_share3_scene",
+      "group": "scenery",
+      "type": "wind.image",
+      "source": "scenery/decor_share3_scene.png"
+    },
+    {
+      "id": "Scenery_decor_share4_scene",
+      "group": "scenery",
+      "type": "wind.image",
+      "source": "scenery/decor_share4_scene.png"
+    },
+    {
+      "id": "Scenery_decor_share5_scene",
+      "group": "scenery",
+      "type": "wind.image",
+      "source": "scenery/decor_share5_scene.png"
+    },
+    {
+      "id": "Scenery_decor_share_02_scene",
+      "group": "scenery",
+      "type": "wind.image",
+      "source": "scenery/decor_share_02_scene.png"
+    },
+    {
+      "id": "Scenery_decor_share_scene",
+      "group": "scenery",
+      "type": "wind.image",
+      "source": "scenery/decor_share_scene.png"
     },
     {
       "id": "Scenery_divine_animal",
@@ -5210,6 +5330,18 @@
       "group": "scenery",
       "type": "wind.binary",
       "source": "scenery/store_14266Motion.json"
+    },
+    {
+      "id": "Scenery_store_magic",
+      "group": "scenery",
+      "type": "wind.image",
+      "source": "scenery/store_magic.png"
+    },
+    {
+      "id": "Scenery_store_magicMotion",
+      "group": "scenery",
+      "type": "wind.binary",
+      "source": "scenery/store_magicMotion.json"
     },
     {
       "id": "Scenery_store_mainvillage",

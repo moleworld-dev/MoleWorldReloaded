@@ -22,7 +22,8 @@ internal sealed partial class ManorScenery
     private readonly Dictionary<string, ASpriteSheet> opened = new(StringComparer.Ordinal);
     private readonly List<WaterActor> water = [];
     private Dictionary<int, StoreLayout>? storeLayouts;
-    private Dictionary<int, Binding>? storeAnimations;
+    private readonly Dictionary<int, Binding> storeAnimations = [];
+    private readonly Dictionary<int, Binding> displayActions = [];
     private ASpriteSheet? storePrincess;
     private ManorHouseSmoke? snapshotSmoke;
 
@@ -42,6 +43,7 @@ internal sealed partial class ManorScenery
             foreach (var entry in residentInteractionBindings.EnumerateObject())
                 residentInteractions.Add(int.Parse(entry.Name, CultureInfo.InvariantCulture), ReadBinding(entry.Value));
 
+        LoadStoreMotion();
         foreach (var p in root.GetProperty("cleanBackgrounds").EnumerateObject())
             backgrounds.Add(p.Name, "Scenery_" + p.Value.GetString());
 
@@ -111,7 +113,7 @@ internal sealed partial class ManorScenery
     internal bool TryDrawPlaced(DrawingContext graphics, CatalogItem item, ArtRegion art, Rect screen, bool flip,
         double time, ManorNight? owlClock, Tile? placedSite)
     {
-        if (!placed.TryGetValue(item.Id, out var motion)) return false;
+        if (!placed.TryGetValue(item.Id, out var motion) && !displayActions.TryGetValue(item.Id, out motion)) return false;
         float footX = PlacedFootX(item, screen);
         float scale = 1;
         Vector2 origin;
@@ -161,8 +163,7 @@ internal sealed partial class ManorScenery
 
     internal bool TryDrawStoreProduct(DrawingContext g, CatalogItem item, Rect box, double elapsed, bool shelfCell, bool night)
     {
-        if (storeAnimations == null) LoadStoreMotion();
-        var actor = storeAnimations!.GetValueOrDefault(item.Id) ?? placed.GetValueOrDefault(item.Id);
+        var actor = storeAnimations.GetValueOrDefault(item.Id) ?? placed.GetValueOrDefault(item.Id);
         if (actor == null && item.Id != FarmGame.PrincessVillaId) return false;
         var layout = storeLayouts!.GetValueOrDefault(item.Id, DefaultStoreLayout);
         Vector2 center = new Vector2(box.X + box.Width * .5f, box.Y + box.Height * .5f) + layout.Position;
@@ -217,7 +218,6 @@ internal sealed partial class ManorScenery
     {
         using var doc = JsonDocument.Parse(content.Data("Scenery_store_motion"));
         storeLayouts = [];
-        storeAnimations = [];
         foreach (var entry in doc.RootElement.GetProperty("layouts").EnumerateObject())
         {
             var a = entry.Value;
@@ -225,8 +225,17 @@ internal sealed partial class ManorScenery
                 a[2].GetSingle(), new(a[3].GetSingle(), a[4].GetSingle()), a[5].GetSingle()));
         }
         foreach (var entry in doc.RootElement.GetProperty("animations").EnumerateObject())
-            storeAnimations.Add(int.Parse(entry.Name, CultureInfo.InvariantCulture),
-                new(entry.Value.GetProperty("sheet").GetString()!, entry.Value.GetProperty("action").GetInt32(), false, 0, 0));
+        {
+            int id = int.Parse(entry.Name, CultureInfo.InvariantCulture);
+            var actor = new Binding(entry.Value.GetProperty("sheet").GetString()!,
+                entry.Value.GetProperty("action").GetInt32(), false, 0, 0);
+            storeAnimations.Add(id, actor);
+            if (!entry.Value.TryGetProperty("mapOrigin", out var origin)) continue;
+            // Reuse the touch sheet when available. Keep the first module of the
+            // original pose for production flags, independent of the display action.
+            interactions.TryAdd(id, actor with { X = origin[0].GetSingle(), Y = origin[1].GetSingle() });
+            displayActions.Add(id, interactions[id]);
+        }
     }
 
     internal int? FirstPlacedModuleHeight(int id) => placed.TryGetValue(id, out var binding) && !binding.Overlay

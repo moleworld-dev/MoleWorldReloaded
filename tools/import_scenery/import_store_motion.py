@@ -122,7 +122,13 @@ def main():
                 sheet, action = source.actions[key]
                 touches = number in (14266, 14940) or probe.run(TOUCHING_ANIMATION, item)[0]
                 if touches or key not in placed:
-                    grouped[sheet].append((key, action + int(bool(touches)), None))
+                    # The shop plays a moving interaction for goods whose default map pose
+                    # is a single frame. Keep the original cropped map origin for those clips.
+                    binding = None
+                    if touches and key not in placed:
+                        x, y = source.action_still(key)[2]
+                        binding = dict(mapOrigin=[-x, -y])
+                    grouped[sheet].append((key, action + int(bool(touches)), binding))
             elif key not in placed and number != PRINCESS_VILLA:
                 continue
             _, outer_scale, (x, y) = probe.run(SPRITE_ADJUST, item)

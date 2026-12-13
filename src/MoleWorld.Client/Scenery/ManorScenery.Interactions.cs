@@ -48,6 +48,8 @@ internal sealed partial class ManorScenery
                 game.GetLand(site) != LandStage.Ready) placedInteractions.Remove(site);
     }
 
+    internal bool HasPlacedInteraction(int id) => interactions.ContainsKey(id);
+
     internal InteractionResult TryPlayPlacedInteraction(FarmGame game, Tile site, double time)
         => TryPlayPlacedInteraction(game, site, time, interactions, out _);
 

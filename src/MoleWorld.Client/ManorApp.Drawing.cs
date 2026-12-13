@@ -473,7 +473,8 @@ public partial class ManorApp
             }
             if (!editing && scenery.TryDrawPlacedInteraction(g, item, art, screen, tile, mirrored, animationTime)) return;
             bool workerAnimation = item.BuildSeconds > 0 && item.Field("rest_place") is 3 or 4 && FarmGame.UsesBuildingWorker(item.Id);
-            double started = workerAnimation ? buildingAnimationStarts.GetValueOrDefault(tile, manorAnimationStart) : 0;
+            double started = workerAnimation || scenery.HasPlacedInteraction(item.Id)
+                ? buildingAnimationStarts.GetValueOrDefault(tile, manorAnimationStart) : 0;
             if (!editing) started = scenery.PlacedIdleStart(tile, item.Id, animationTime, started);
             double elapsed = animationTime - started;
             if (workerAnimation && item.Field("rest_place") == 4 &&

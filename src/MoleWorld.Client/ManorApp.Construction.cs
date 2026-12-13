@@ -37,7 +37,8 @@ public partial class ManorApp
 
     private void StartPlacedBuildingAnimation(Tile site, int id)
     {
-        if (ManorCatalog.Default.FindItem(id)?.Field("rest_place") is 3 or 4 && FarmGame.UsesBuildingWorker(id))
+        if (ManorCatalog.Default.FindItem(id)?.Field("rest_place") is 3 or 4 &&
+            (FarmGame.UsesBuildingWorker(id) || scenery.HasPlacedInteraction(id)))
             buildingAnimationStarts[site] = animationTime;
     }
 

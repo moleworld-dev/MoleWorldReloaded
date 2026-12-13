@@ -93,5 +93,25 @@ internal sealed partial class ManorVerification
         yield return true;
         Tap(MapToScreen(ToScreen(site)));
         Require(Game.GetStructureId(site) == 0, "tap correct tile after pinch");
+
+        const int koala = 14196;
+        Require(Game.SelectConstruction(koala), "choose animated koala");
+        var tree = sites.First(t => Game.PlaceConstruction(t, CurrentTime));
+        base.OnUpdate(TimeSpan.FromSeconds(3.2));
+        yield return true;
+        var koalaPoint = MapToScreen(ToScreen(tree));
+        var before = Capture("koala-a");
+        var region = new WindEngine.Rect((int)koalaPoint.X - 52, (int)koalaPoint.Y - 86, 94, 80);
+        int changes = 0;
+        for (int frame = 1; frame <= 9; frame++)
+        {
+            base.OnUpdate(TimeSpan.FromSeconds(.28));
+            yield return true;
+            changes = Math.Max(changes, Changed(before, ReadFrame(), region));
+        }
+        Capture("koala-b");
+        Require(changes > 50, $"placed koala has motion without a tap ({changes} at {koalaPoint})");
+        Tap(MapToScreen(ToScreen(tree) - new System.Numerics.Vector2(0, 59)));
+        Require(PlacedInteractionPlayback(tree).HasValue, "touch upper artwork outside the footprint");
     }
 }

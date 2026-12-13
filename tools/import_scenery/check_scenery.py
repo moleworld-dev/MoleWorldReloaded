@@ -26,7 +26,8 @@ def check_touch_clips(output, ipa):
         @lru_cache(None)
         def packed(name):
             image = Image.open(output/(name+".png")).convert("RGBA")
-            data = json.loads((output/"data"/(name+".json")).read_text())
+            path = output/(name+"Motion.json") if name.startswith("store_") else output/"data"/(name+".json")
+            data = json.loads(path.read_text())
             assert data["tickRate"] == 24
             return image, data
 
@@ -37,7 +38,15 @@ def check_touch_clips(output, ipa):
             assert 0 <= x <= x + width <= image.width and 0 <= y <= y + height <= image.height
             return width, height, image.crop((x, y, x + width, y + height)).tobytes()
 
-        for key, binding in interactions.items():
+        display = {}
+        if (output/"store_motion.json").is_file():
+            store = json.loads((output/"store_motion.json").read_text())["animations"]
+            for key, binding in store.items():
+                if "mapOrigin" in binding:
+                    ox, oy = binding["mapOrigin"]
+                    display[key] = dict(**binding, overlay=False, ox=ox, oy=oy)
+            assert len(display) == 12
+        for key, binding in [*interactions.items(), *display.items()]:
             name, default = source.actions[key]
             modules, frames, actions = source.animation(name)
             source_keys = actions[default + 1]
@@ -53,7 +62,7 @@ def check_touch_clips(output, ipa):
                     expected = module_pixels(name, tuple(modules[old[0]]), True)
                     actual = module_pixels(sheet, tuple(data["modules"][new[0]]), False)
                     assert expected == actual, key
-    print(f"{len(interactions)} original touch actions match all source keys, transforms, module pixels and idle origins.")
+    print(f"{len(interactions)} original touch actions and {len(display)} placed shop actions match all source keys, transforms, module pixels and idle origins.")
 
 
 def check(output, preview=None):

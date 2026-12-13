@@ -438,7 +438,7 @@ public partial class ManorApp
             if (id == Scenery.ManorScenery.SongbirdId && item != null)
                 bounds = scenery.SongbirdBounds(item, bounds, flipped, animationTime);
             if (ManorHud.Inside(bounds, point))
-                return (FarmGame.IsFirework(id) || FarmGame.IsResidentDecoration(id) || Scenery.ManorScenery.IsLadybug(id) || IsTumbler(id) || id == Scenery.ManorScenery.SongbirdId) &&
+                return (scenery.HasPlacedInteraction(id) || FarmGame.IsFirework(id) || FarmGame.IsResidentDecoration(id) || Scenery.ManorScenery.IsLadybug(id) || IsTumbler(id) || id == Scenery.ManorScenery.SongbirdId) &&
                     Game.GetLand(bed.Tile) == LandStage.Ready ? bed.Tile : null;
         }
         return null;
