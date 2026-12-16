@@ -1,9 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <OutputType>Library</OutputType>
+    <TargetFramework>net11.0-libnx</TargetFramework>
+    <OutputType>Exe</OutputType>
     <AssemblyName>MoleWorld.Client.Tests</AssemblyName>
-    <WindSwitchTitle>MoleWorld arcade controls</WindSwitchTitle>
-    <WindSwitchAuthor>MoleWorld</WindSwitchAuthor>
+    <LibnxTitle>MoleWorld arcade controls</LibnxTitle>
+    <LibnxAuthor>MoleWorld</LibnxAuthor>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../MoleWorld.Client.Tests/ArcadeGamepadSource.cs" Link="ArcadeGamepadSource.cs" />

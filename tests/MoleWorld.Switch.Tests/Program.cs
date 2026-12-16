@@ -2,7 +2,6 @@ using WindEngine.Input;
 using WindEngine.App;
 using WindEngine.Graphics.Drawing;
 using WindEngine.Graphics.Rendering;
-using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using MoleWorld.Client;
 using StbImageWriteSharp;
@@ -13,7 +12,6 @@ internal static class Program
 {
     internal const string Output = "/switch/MoleWorld-verification";
 
-    [UnmanagedCallersOnly(EntryPoint = "wind_switch_main", CallConvs = [typeof(CallConvCdecl)])]
     private static int Main()
     {
         try

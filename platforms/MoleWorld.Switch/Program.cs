@@ -1,13 +1,10 @@
 using WindEngine.Graphics.Rendering;
-using System.Runtime.CompilerServices;
-using System.Runtime.InteropServices;
 using MoleWorld.Client;
 using WindEngine;
 using WindEngine.Platforms.Switch;
 
 internal static class Program
 {
-    [UnmanagedCallersOnly(EntryPoint = "wind_switch_main", CallConvs = [typeof(CallConvCdecl)])]
     private static int Main()
     {
         try
