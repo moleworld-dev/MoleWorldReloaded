@@ -356,7 +356,7 @@ internal sealed partial class GoldenIslandView
             }
             if(shopKeyboard && i==shopFocus)
             {
-                g.SetColor(new Color(255,230,117));g.DrawRect(709,y+1,300,ShopRowHeight-3);
+                g.SetColor(new Color(255,230,117));g.DrawRect(709,y+1,300,ShopRowHeight-2);
             }
         }
     }

@@ -164,7 +164,7 @@ public partial class ManorApp
     private static void CouponOutline(DrawingContext g, int x, int y)
     {
         g.SetColor(new Color(252, 249, 184));
-        g.DrawRect(x - 76, y - 76, 152, 152);
+        g.DrawRect(x - 76, y - 76, 153, 153);
     }
 
     private void DrawCouponInformation(DrawingContext g)

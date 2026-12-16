@@ -57,7 +57,7 @@ public partial class ManorApp
     private static void DrawTitleFocus(DrawingContext g, Rect ring)
     {
         g.SetColor(Color.White);
-        g.DrawRect(ring.X + 1, ring.Y + 1, ring.Width - 3, ring.Height - 3);
+        g.DrawRect(ring.X + 1, ring.Y + 1, ring.Width - 2, ring.Height - 2);
     }
 
     private sealed class PromptLayer : UiModalLayerNode

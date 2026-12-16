@@ -292,7 +292,7 @@ internal sealed class PaintingRoom(IGraphicsDriver driver, PaintingBook book, Ma
         g.DrawImage(content.Picture(plate.Asset), Paper.X, Paper.Y);
         if (keyCursor)
         {
-            g.SetColor(ManorHud.Brown); g.DrawRect((int)cursor.X-6,(int)cursor.Y-6,12,12);
+            g.SetColor(ManorHud.Brown); g.DrawRect((int)cursor.X-6,(int)cursor.Y-6,13,13);
         }
         ManorHud.Panel(g, ReferencePanel, ManorHud.Brown, Color.White);
         hud.Text(g, "彩色对照", 770, 163, 19, ManorHud.Ink);
