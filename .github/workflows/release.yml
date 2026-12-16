@@ -65,7 +65,7 @@ jobs:
               {platform: "Android", rid: "android", runner: "ubuntu-24.04"},
               {platform: "iOS", rid: "ios-arm64", runner: "xcode-27"},
               {platform: "macOS", rid: "osx-arm64", runner: "xcode-27"},
-              {platform: "Switch", rid: "switch-arm64", runner: "ubuntu-24.04"},
+              {platform: "Switch", rid: "switch-arm64", runner: "windows-2025"},
               {platform: "OpenHarmony", rid: "openharmony-arm64", runner: "ubuntu-24.04"}
             ] | if $installers == "true" then map(select(.platform == "Windows" or .platform == "Android")) else . end')
           printf 'builds=%s\n' "$builds" >> "$GITHUB_OUTPUT"
@@ -97,7 +97,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: YingFengTingYu/WindEngine
-          ref: 21d1aa33bcc3566c4b412917f6c4940b483366e6
+          ref: ${{ matrix.platform == 'Switch' && (vars.WINDENGINE_SWITCH_REF || '2cf1c65950fc54019888fba99245c122cc69355c') || '21d1aa33bcc3566c4b412917f6c4940b483366e6' }}
           path: WindEngine
           persist-credentials: false
 
@@ -105,11 +105,31 @@ jobs:
         with:
           dotnet-version: |
             10.0.x
-            11.0.100
+            ${{ matrix.platform == 'Switch' && '11.0.101' || '11.0.100' }}
 
       - name: Pin the .NET SDK
         shell: pwsh
-        run: dotnet new globaljson --sdk-version 11.0.100 --roll-forward disable
+        run: dotnet new globaljson --sdk-version ${{ matrix.platform == 'Switch' && '11.0.101' || '11.0.100' }} --roll-forward ${{ matrix.platform == 'Switch' && 'latestPatch' || 'disable' }}
+
+      - name: Install the private .NET 11 libnx workload
+        if: matrix.platform == 'Switch'
+        shell: pwsh
+        run: |
+          $release = 'https://github.com/YingFengTingYu/NativeAOT_libnx/releases/download/v11.0.1-preview.3'
+          $kit = Join-Path $env:RUNNER_TEMP libnx-kit
+          Invoke-WebRequest "$release/NativeAOT.Libnx.Workload.win-x64.zip" -OutFile "$kit.zip" -MaximumRetryCount 3
+          if ((Get-FileHash "$kit.zip").Hash -ne 'a1566a8582c919d5a12be3d7d88d219ff31e2e4b8ab4e2e99cf315d4c174e056') {
+            throw 'Unexpected libnx workload digest.'
+          }
+          Expand-Archive "$kit.zip" -DestinationPath $kit
+          & "$kit/install-workload.ps1" -Root "$kit/dotnet"
+          "$kit/dotnet" >> $env:GITHUB_PATH
+          "DOTNET_ROOT=$kit/dotnet" >> $env:GITHUB_ENV
+          "DOTNET_ROOT_X64=$kit/dotnet" >> $env:GITHUB_ENV
+          "DOTNET_CLI_HOME=$kit/dotnet/.cli-home" >> $env:GITHUB_ENV
+          "DOTNET_ROLL_FORWARD=Major" >> $env:GITHUB_ENV
+          $version = ([xml](Get-Content ../WindEngine/Directory.Build.props -Raw)).Project.PropertyGroup.Version
+          "WindEngineVersion=$version" >> $env:GITHUB_ENV
 
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         if: matrix.platform == 'Android' || matrix.platform == 'OpenHarmony'
@@ -172,10 +192,13 @@ jobs:
 
       - name: Package Switch NRO
         if: matrix.platform == 'Switch'
-        shell: bash
+        shell: pwsh
         run: |
-          bash "$WINDENGINE_SOURCE/build/publish-switch-nro.sh" "$PWD" platforms/MoleWorld.Switch/MoleWorld.Switch.csproj dist/MoleWorld-switch-arm64.nro
-          pwsh -NoProfile -File scripts/set-switch-title.ps1 -Nro dist/MoleWorld-switch-arm64.nro -Title 摩尔庄园
+          dotnet publish platforms/MoleWorld.Switch -c Release -o artifacts/switch
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item artifacts/switch/MoleWorld.Switch.nro dist/MoleWorld-switch-arm64.nro
+          ./scripts/set-switch-title.ps1 -Nro dist/MoleWorld-switch-arm64.nro -Title 摩尔庄园
 
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         if: matrix.platform == 'OpenHarmony'
