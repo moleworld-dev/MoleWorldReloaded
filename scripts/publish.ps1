@@ -20,9 +20,8 @@ $defaults = @{ Windows='win-x64'; Linux='linux-x64'; Android='android-arm64'; iO
 if (!$RuntimeIdentifier) { $RuntimeIdentifier = $defaults[$Platform] }
 if ($RuntimeIdentifier -and $RuntimeIdentifier -notmatch '^[a-zA-Z0-9]+([.-][a-zA-Z0-9]+)*$') { throw "Invalid runtime identifier: $RuntimeIdentifier" }
 if ($Platform -eq 'macOS' -and $RuntimeIdentifier -notin 'osx-arm64','osx-x64') { throw "Unsupported macOS runtime: $RuntimeIdentifier" }
-$hostName = if ($Platform -eq 'Linux') { 'SDL' } else { $Platform }
-$projectDir = Join-Path $root "platforms/MoleWorld.$hostName"
-$project = Join-Path $projectDir "MoleWorld.$hostName.csproj"
+$projectDir = Join-Path $root "platforms/MoleWorld.$Platform"
+$project = Join-Path $projectDir "MoleWorld.$Platform.csproj"
 $target = if ($RuntimeIdentifier) { "$Platform/$RuntimeIdentifier" } else { $Platform }
 $output = Join-Path $root "outputs/player/$target"
 $options = @('-c', 'Release')

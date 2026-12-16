@@ -5,7 +5,7 @@
   </Folder>
   <Folder Name="/platforms/">
     <Project Path="platforms/MoleWorld.Windows/MoleWorld.Windows.csproj" />
-    <Project Path="platforms/MoleWorld.SDL/MoleWorld.SDL.csproj" />
+    <Project Path="platforms/MoleWorld.Linux/MoleWorld.Linux.csproj" />
     <Project Path="platforms/MoleWorld.Android/MoleWorld.Android.csproj" />
     <Project Path="platforms/MoleWorld.iOS/MoleWorld.iOS.csproj" />
     <Project Path="platforms/MoleWorld.macOS/MoleWorld.macOS.csproj" />

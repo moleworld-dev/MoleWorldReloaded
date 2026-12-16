@@ -1,17 +1,17 @@
-# Linux 原生后端（不依赖 SDL）
+# Linux 原生后端
 
-这是独立的 Linux 入口。现有 SDL 项目和正式发行包保持不变。原生入口在 Wayland 会话里默认使用 Wayland，否则使用 X11。渲染、音频和桌面集成使用系统已安装的库；不会随游戏分发这些库。
+源码运行和 Linux 发行包都使用此入口。在 Wayland 会话里默认使用 Wayland，否则使用 X11。渲染、音频和桌面集成使用系统已安装的库。
 
 ## 从源码运行
 
-需要 .NET 10 SDK、PowerShell 7.2+（用于打包引擎依赖），以及有可用图形驱动的 X11 或 Wayland 桌面。把 WindEngine 检出到 MoleWorldReloaded 的同级目录。以下命令从 MoleWorldReloaded 根目录执行：
+需要 .NET 11 SDK、.NET 10 运行时、PowerShell 7.2+（用于打包引擎依赖），以及有可用图形驱动的 X11 或 Wayland 桌面。把 WindEngine 检出到 MoleWorldReloaded 的同级目录。以下命令从 MoleWorldReloaded 根目录执行：
 
 ```sh
 git clone https://github.com/YingFengTingYu/WindEngine.git ../WindEngine # 已有目录则跳过
 git -C ../WindEngine fetch origin main
-git -C ../WindEngine checkout --detach 0ed88bf4955e4e074f2cf5b061db17f9d7e82498
+git -C ../WindEngine checkout --detach 6cc6e07e1b45a1b1197ea8cc6b6a0d77b036e929
 
-export WindEngineVersion=0.1.0-linuxnative.1
+export WindEngineVersion=0.1.0-dev.94
 pwsh -NoProfile -File scripts/ci/pack-engine.ps1 -EngineDirectory ../WindEngine -Platform Linux
 dotnet run --project platforms/MoleWorld.Linux
 ```
@@ -26,4 +26,7 @@ MOLEWORLD_NATIVE_WINDOW_SYSTEM=x11 MOLEWORLD_NATIVE_GRAPHICS=vulkan \
 
 - 窗口系统：`auto`、`x11`、`wayland`。
 - 渲染后端：`auto`、`gles`、`gl`、`vulkan`。自动模式使用引擎的回退顺序；显式指定时不会偷偷切到别的后端。
-- 当前没有接入 Linux 发行矩阵。不改动已有的 SDL 发布入口。
+
+## 发布
+
+在 Windows x64 上，先将对应的 `WindEngine.Publish.<RID>` 包放入本地包源，再运行 `./scripts/publish.ps1 Linux -RuntimeIdentifier linux-x64`。发行流程为 x64、ARM64、RISC-V64 和 LoongArch64 分别生成 glibc 和 musl 包。

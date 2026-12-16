@@ -7,6 +7,16 @@
     <WindEngineAppIconPlatform>linux</WindEngineAppIconPlatform>
     <WindEngineAppIconName>moleworld</WindEngineAppIconName>
   </PropertyGroup>
+  <PropertyGroup Condition="$([System.String]::Copy('$(RuntimeIdentifier)').StartsWith('linux-'))">
+    <!-- WindEngine's Windows dispatcher restores the native compiler in its own nested build. -->
+    <_MoleWindowsLinuxDispatch Condition="'$(OS)' == 'Windows_NT' and '$(WindPublishRoot)' == ''">true</_MoleWindowsLinuxDispatch>
+    <PublishAot Condition="'$(Configuration)' == 'Release' and '$(_MoleWindowsLinuxDispatch)' != 'true'">true</PublishAot>
+  </PropertyGroup>
+  <Target Name="RequireNativeAotPublication" BeforeTargets="PrepareForPublish;Publish;WindEnginePublishFiles"
+          Condition="$([System.String]::Copy('$(RuntimeIdentifier)').StartsWith('linux-'))">
+    <Error Condition="'$(PublishAot)' != 'true' and ('$(_WindPlatformPublishTarget)' == '' or '$(PublishAot)' != '')"
+           Text="MoleWorld Linux publication requires NativeAOT or the WindEngine Linux NativeAOT dispatcher." />
+  </Target>
   <ItemGroup>
     <Compile Include="../DesktopLaunch.cs" />
     <ProjectReference Include="../../src/MoleWorld.Client/MoleWorld.Client.csproj"

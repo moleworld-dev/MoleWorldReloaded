@@ -5,7 +5,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../..')).Path
-$project = Join-Path $root 'platforms/MoleWorld.SDL/MoleWorld.SDL.csproj'
+$project = Join-Path $root 'platforms/MoleWorld.Linux/MoleWorld.Linux.csproj'
 $player = Join-Path $root "outputs/ci-linux/$RuntimeIdentifier"
 $dist = (New-Item -ItemType Directory -Path $OutputDirectory -Force).FullName
 

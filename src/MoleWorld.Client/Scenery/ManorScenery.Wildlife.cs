@@ -13,8 +13,12 @@ internal sealed partial class ManorScenery
 
     internal void DrawFish(DrawingContext g, Vector2 camera, double time)
     {
-        fishPaths ??= JsonSerializer.Deserialize<int[][][]>(content.Data("Scenery_fish_paths"))!
-            .Select(path => path.Select(p => new Vector2(p[0], p[1])).ToArray()).ToArray();
+        if (fishPaths == null)
+        {
+            using var doc = JsonDocument.Parse(content.Data("Scenery_fish_paths"));
+            fishPaths = doc.RootElement.EnumerateArray()
+                .Select(path => path.EnumerateArray().Select(p => new Vector2(p[0].GetInt32(), p[1].GetInt32())).ToArray()).ToArray();
+        }
         var atlas = content.Picture("Scenery_ambient_wildlife");
         for (int i = 0; i < 4; i++)
         {
