@@ -99,7 +99,7 @@ jobs:
           ref: >-
             ${{ (matrix.platform == 'OpenHarmony' && '6cc6e07e1b45a1b1197ea8cc6b6a0d77b036e929') ||
                 (matrix.platform == 'Switch' && vars.WINDENGINE_SWITCH_REF) ||
-                '747f950a8750d367f00e8271a5ccc149eb4a974d' }}
+                '3c492f4045b14069686b1889a23b05cf87af5a47' }}
           path: WindEngine
           persist-credentials: false
 
