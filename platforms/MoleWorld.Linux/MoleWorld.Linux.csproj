@@ -1,10 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <WindEngineAppPlatform>linux</WindEngineAppPlatform>
     <OutputType>Exe</OutputType>
     <AssemblyName>MoleWorld</AssemblyName>
-    <WindEngineAppIconBackground>$(MoleWorldAppIconBackground)</WindEngineAppIconBackground>
-    <WindEngineAppIconForeground>$(MoleWorldAppIconForeground)</WindEngineAppIconForeground>
-    <WindEngineAppIconPlatform>linux</WindEngineAppIconPlatform>
     <WindEngineAppIconName>moleworld</WindEngineAppIconName>
   </PropertyGroup>
   <PropertyGroup Condition="$([System.String]::Copy('$(RuntimeIdentifier)').StartsWith('linux-'))">
@@ -24,10 +22,4 @@
     <PackageReference Include="WindEngine.Platforms.Linux" Version="$(WindEngineVersion)" />
     <PackageReference Include="WindEngine.Build" Version="$(WindEngineBuildVersion)" PrivateAssets="all" />
   </ItemGroup>
-  <Target Name="IncludeWindowIcon" BeforeTargets="AssignTargetPaths" DependsOnTargets="WindEngineGenerateAppIcon">
-    <ItemGroup>
-      <Content Include="$(WindEngineAppIconOutput)/share/icons/hicolor/256x256/apps/$(WindEngineAppIconName).png"
-               Link="AppIcon.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    </ItemGroup>
-  </Target>
 </Project>

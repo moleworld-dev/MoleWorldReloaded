@@ -28,18 +28,13 @@ GraphicsBackend graphics = Environment.GetEnvironmentVariable("MOLEWORLD_NATIVE_
 
 var host = new LinuxHost(new()
 {
-    Title = "摩尔庄园",
-    ApplicationId = "MoleWorld",
+    Title = WindEngine.Generated.AppInfo.Title,
+    ApplicationId = WindEngine.Generated.AppInfo.Id,
     StorageDirectory = launch.DataRoot,
     Width = ManorApp.Width,
     Height = ManorApp.Height,
     WindowSystem = window,
     Backend = graphics
 });
-host.Run(services =>
-{
-    string iconPath = Path.Combine(AppContext.BaseDirectory, "AppIcon.png");
-    if (File.Exists(iconPath)) host.SetIcon(File.ReadAllBytes(iconPath), 256, 256);
-    return new ManorApp(services) { FrameLimit = launch.Frames };
-});
+host.Run(services => new ManorApp(services) { FrameLimit = launch.Frames });
 return 0;
