@@ -129,10 +129,6 @@ if ($Platform -eq 'Web') {
         throw
     }
 }
-if ($Platform -eq 'Switch') {
-    # The Windows libnx tool passes non-ASCII argv in the local code page. NACP uses UTF-8.
-    & (Join-Path $PSScriptRoot 'set-switch-title.ps1') -Nro (Join-Path $output 'MoleWorld.Switch.nro') -Title '摩尔庄园'
-}
 if ($Platform -eq 'macOS') {
     $archive = Join-Path $root "outputs/player/macOS/MoleWorld-$RuntimeIdentifier.zip"
     $packager = Join-Path $PSScriptRoot 'package-macos.py'
