@@ -23,7 +23,6 @@ concurrency:
   group: native-release-${{ inputs.tag }}
 
 env:
-  WindEngineVersion: 0.1.0-dev.94
   DOTNET_CLI_TELEMETRY_OPTOUT: '1'
   DOTNET_NOLOGO: '1'
 
@@ -97,7 +96,10 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: YingFengTingYu/WindEngine
-          ref: ${{ (matrix.platform == 'Switch' && vars.WINDENGINE_SWITCH_REF) || '6cc6e07e1b45a1b1197ea8cc6b6a0d77b036e929' }}
+          ref: >-
+            ${{ (matrix.platform == 'OpenHarmony' && '6cc6e07e1b45a1b1197ea8cc6b6a0d77b036e929') ||
+                (matrix.platform == 'Switch' && vars.WINDENGINE_SWITCH_REF) ||
+                '747f950a8750d367f00e8271a5ccc149eb4a974d' }}
           path: WindEngine
           persist-credentials: false
 
@@ -128,8 +130,6 @@ jobs:
           "DOTNET_ROOT_X64=$kit/dotnet" >> $env:GITHUB_ENV
           "DOTNET_CLI_HOME=$kit/dotnet/.cli-home" >> $env:GITHUB_ENV
           "DOTNET_ROLL_FORWARD=Major" >> $env:GITHUB_ENV
-          $version = ([xml](Get-Content ../WindEngine/Directory.Build.props -Raw)).Project.PropertyGroup.Version
-          "WindEngineVersion=$version" >> $env:GITHUB_ENV
 
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         if: matrix.platform == 'Android' || matrix.platform == 'OpenHarmony'
@@ -155,7 +155,10 @@ jobs:
 
       - name: Build WindEngine packages
         shell: pwsh
-        run: ./scripts/ci/pack-engine.ps1 -EngineDirectory ../WindEngine -Platform $env:TARGET_PLATFORM
+        run: |
+          $env:WindEngineVersion = ([xml](Get-Content ../WindEngine/Directory.Build.props -Raw)).Project.PropertyGroup.Version
+          "WindEngineVersion=$env:WindEngineVersion" >> $env:GITHUB_ENV
+          ./scripts/ci/pack-engine.ps1 -EngineDirectory ../WindEngine -Platform $env:TARGET_PLATFORM
 
       - name: Package Windows installer
         if: matrix.platform == 'Windows'
