@@ -8,7 +8,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/MoleWorld.Client/MoleWorld.Client.csproj" />
-    <PackageReference Include="WindEngine.Platforms.Switch" Version="$(WindEngineVersion)" />
+    <PackageReference Include="WindEngine.Platforms.Switch.Homebrew" Version="$(WindEngineVersion)" />
     <PackageReference Include="WindEngine.Build" Version="$(WindEngineBuildVersion)" PrivateAssets="all" />
     <PackageReference Include="StbImageWriteSharp" Version="1.16.7" />
   </ItemGroup>

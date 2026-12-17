@@ -26,7 +26,8 @@ $projects = @(
     'tools/WindEngine.Build/WindEngine.Build.csproj'
 )
 $projects += $graphics[$Platform] | ForEach-Object { "src/graphics/WindEngine.Graphics.$_/WindEngine.Graphics.$_.csproj" }
-$projects += "src/platforms/WindEngine.Platforms.$Platform/WindEngine.Platforms.$Platform.csproj"
+$platformProject = if ($Platform -eq 'Switch') { 'WindEngine.Platforms.Switch.Homebrew' } else { "WindEngine.Platforms.$Platform" }
+$projects += "src/platforms/$platformProject/$platformProject.csproj"
 
 foreach ($project in $projects) {
     $properties = @("-p:Version=$env:WindEngineVersion", '-p:NuGetAudit=false')

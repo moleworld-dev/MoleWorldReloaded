@@ -6,7 +6,7 @@ using System.Runtime.InteropServices;
 using MoleWorld.Client;
 using StbImageWriteSharp;
 using WindEngine;
-using WindEngine.Platforms.Switch;
+using WindEngine.Platforms.Switch.Homebrew;
 
 internal static class Program
 {

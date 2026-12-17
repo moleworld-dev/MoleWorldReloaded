@@ -20,8 +20,9 @@ $defaults = @{ Windows='win-x64'; Linux='linux-x64'; Android='android-arm64'; iO
 if (!$RuntimeIdentifier) { $RuntimeIdentifier = $defaults[$Platform] }
 if ($RuntimeIdentifier -and $RuntimeIdentifier -notmatch '^[a-zA-Z0-9]+([.-][a-zA-Z0-9]+)*$') { throw "Invalid runtime identifier: $RuntimeIdentifier" }
 if ($Platform -eq 'macOS' -and $RuntimeIdentifier -notin 'osx-arm64','osx-x64') { throw "Unsupported macOS runtime: $RuntimeIdentifier" }
-$projectDir = Join-Path $root "platforms/MoleWorld.$Platform"
-$project = Join-Path $projectDir "MoleWorld.$Platform.csproj"
+$projectName = if ($Platform -eq 'Switch') { 'MoleWorld.Switch.Homebrew' } else { "MoleWorld.$Platform" }
+$projectDir = Join-Path $root "platforms/$projectName"
+$project = Join-Path $projectDir "$projectName.csproj"
 $target = if ($RuntimeIdentifier) { "$Platform/$RuntimeIdentifier" } else { $Platform }
 $output = Join-Path $root "outputs/player/$target"
 $options = @('-c', 'Release')

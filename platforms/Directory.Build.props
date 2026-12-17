@@ -5,7 +5,7 @@
     <ApplicationId>org.moleworld.manor</ApplicationId>
     <ApplicationVersion>1</ApplicationVersion>
     <ApplicationDisplayVersion>0.1.0</ApplicationDisplayVersion>
-    <ApplicationTitle Condition="'$(MSBuildProjectName)' == 'MoleWorld.Switch'">MoleWorld</ApplicationTitle>
+    <ApplicationTitle Condition="'$(MSBuildProjectName)' == 'MoleWorld.Switch.Homebrew'">MoleWorld</ApplicationTitle>
     <!-- Preserve existing desktop save locations. -->
     <ApplicationId Condition="'$(MSBuildProjectName)' == 'MoleWorld.Linux' or '$(MSBuildProjectName)' == 'MoleWorld.Windows'">MoleWorld</ApplicationId>
     <WindEngineGenerateAppInfo Condition="'$(MSBuildProjectName)' == 'MoleWorld.Windows' or '$(MSBuildProjectName)' == 'MoleWorld.Linux' or '$(MSBuildProjectName)' == 'MoleWorld.macOS'">true</WindEngineGenerateAppInfo>

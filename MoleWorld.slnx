@@ -11,7 +11,7 @@
     <Project Path="platforms/MoleWorld.macOS/MoleWorld.macOS.csproj" />
     <Project Path="platforms/MoleWorld.OpenHarmony/MoleWorld.OpenHarmony.csproj" />
     <Project Path="platforms/MoleWorld.Web/MoleWorld.Web.csproj" />
-    <Project Path="platforms/MoleWorld.Switch/MoleWorld.Switch.csproj" />
+    <Project Path="platforms/MoleWorld.Switch.Homebrew/MoleWorld.Switch.Homebrew.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/MoleWorld.Client.Tests/MoleWorld.Client.Tests.csproj" />

@@ -1,7 +1,7 @@
 using WindEngine.Graphics.Rendering;
 using MoleWorld.Client;
 using WindEngine;
-using WindEngine.Platforms.Switch;
+using WindEngine.Platforms.Switch.Homebrew;
 
 internal static class Program
 {

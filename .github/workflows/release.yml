@@ -98,7 +98,7 @@ jobs:
           repository: YingFengTingYu/WindEngine
           ref: >-
             ${{ (matrix.platform == 'OpenHarmony' && '6cc6e07e1b45a1b1197ea8cc6b6a0d77b036e929') ||
-                (matrix.platform == 'Switch' && vars.WINDENGINE_SWITCH_REF) ||
+                (matrix.platform == 'Switch' && (vars.WINDENGINE_SWITCH_REF || '5bc717a415bf59b55e962fb8fa1057a30571e37c')) ||
                 '3c492f4045b14069686b1889a23b05cf87af5a47' }}
           path: WindEngine
           persist-credentials: false
@@ -197,10 +197,10 @@ jobs:
         if: matrix.platform == 'Switch'
         shell: pwsh
         run: |
-          dotnet publish platforms/MoleWorld.Switch -c Release -o artifacts/switch
+          dotnet publish platforms/MoleWorld.Switch.Homebrew -c Release -o artifacts/switch
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           New-Item -ItemType Directory -Force dist | Out-Null
-          Copy-Item artifacts/switch/MoleWorld.Switch.nro dist/MoleWorld-switch-arm64.nro
+          Copy-Item artifacts/switch/MoleWorld.Switch.Homebrew.nro dist/MoleWorld-switch-arm64.nro
 
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         if: matrix.platform == 'OpenHarmony'
