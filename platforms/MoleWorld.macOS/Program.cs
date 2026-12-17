@@ -20,7 +20,7 @@ namespace MoleWorld.macOS
     [Register("GameDelegate")]
     public sealed class GameDelegate : MacOSAppDelegate
     {
-        protected override MacOSHostOptions HostOptions => new("摩尔庄园", 1024, 768);
+        protected override MacOSHostOptions HostOptions => new(WindEngine.Generated.AppInfo.Title, 1024, 768);
         protected override Application CreateApp(AppHostServices services) => new ManorApp(services);
     }
 }

@@ -7,7 +7,7 @@ using WindEngine.Platforms.Android;
 
 namespace MoleWorld.Android;
 
-[Activity(Label = "摩尔庄园", MainLauncher = true, Exported = true,
+[Activity(MainLauncher = true, Exported = true,
     Theme = "@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen",
     ScreenOrientation = ScreenOrientation.SensorLandscape,
     ConfigurationChanges = ConfigChanges.KeyboardHidden | ConfigChanges.Keyboard | ConfigChanges.Navigation |

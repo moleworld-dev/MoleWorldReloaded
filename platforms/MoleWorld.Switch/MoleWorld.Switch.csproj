@@ -1,13 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <WindEngineAppPlatform>switch</WindEngineAppPlatform>
     <TargetFramework>net11.0-libnx</TargetFramework>
     <OutputType>Exe</OutputType>
-    <LibnxTitle>MoleWorld</LibnxTitle>
     <LibnxAuthor>MoleWorld</LibnxAuthor>
-    <LibnxVersion>0.1.0</LibnxVersion>
-    <WindEngineAppIconBackground>$(MoleWorldAppIconBackground)</WindEngineAppIconBackground>
-    <WindEngineAppIconForeground>$(MoleWorldAppIconForeground)</WindEngineAppIconForeground>
-    <WindEngineAppIconPlatform>switch</WindEngineAppIconPlatform>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/MoleWorld.Client/MoleWorld.Client.csproj" />

@@ -1,0 +1,20 @@
+<Project>
+  <Import Project="../Directory.Build.props" />
+  <PropertyGroup Condition="'$(MSBuildProjectName)' != 'MoleWorld.OpenHarmony'">
+    <ApplicationTitle>摩尔庄园</ApplicationTitle>
+    <ApplicationId>org.moleworld.manor</ApplicationId>
+    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>0.1.0</ApplicationDisplayVersion>
+    <ApplicationTitle Condition="'$(MSBuildProjectName)' == 'MoleWorld.Switch'">MoleWorld</ApplicationTitle>
+    <!-- Preserve existing desktop save locations. -->
+    <ApplicationId Condition="'$(MSBuildProjectName)' == 'MoleWorld.Linux' or '$(MSBuildProjectName)' == 'MoleWorld.Windows'">MoleWorld</ApplicationId>
+    <WindEngineGenerateAppInfo Condition="'$(MSBuildProjectName)' == 'MoleWorld.Windows' or '$(MSBuildProjectName)' == 'MoleWorld.Linux' or '$(MSBuildProjectName)' == 'MoleWorld.macOS'">true</WindEngineGenerateAppInfo>
+    <WindEngineAppIconBackground>$(MoleWorldAppIconBackground)</WindEngineAppIconBackground>
+    <WindEngineAppIconForeground>$(MoleWorldAppIconForeground)</WindEngineAppIconForeground>
+    <WindEngineAppIconDarkBackground Condition="'$(MSBuildProjectName)' == 'MoleWorld.iOS' or '$(MSBuildProjectName)' == 'MoleWorld.macOS'">$(MoleWorldAppIconDarkBackground)</WindEngineAppIconDarkBackground>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(MSBuildProjectName)' != 'MoleWorld.OpenHarmony'">
+    <WindEngineAppTitle Include="zh" Text="摩尔庄园" />
+    <WindEngineAppTitle Include="en" Text="MoleWorld" />
+  </ItemGroup>
+</Project>

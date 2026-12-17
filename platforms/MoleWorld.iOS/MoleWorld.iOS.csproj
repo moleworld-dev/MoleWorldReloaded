@@ -1,16 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <WindEngineAppPlatform>ios</WindEngineAppPlatform>
     <TargetFramework>net11.0-ios</TargetFramework>
     <SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion>
     <OutputType>Exe</OutputType>
-    <ApplicationId>org.moleworld.manor</ApplicationId>
-    <ApplicationTitle>摩尔庄园</ApplicationTitle>
-    <ApplicationVersion>1</ApplicationVersion>
-    <ApplicationDisplayVersion>0.1.0</ApplicationDisplayVersion>
-    <WindEngineAppIconBackground>$(MoleWorldAppIconBackground)</WindEngineAppIconBackground>
-    <WindEngineAppIconDarkBackground>$(MoleWorldAppIconDarkBackground)</WindEngineAppIconDarkBackground>
-    <WindEngineAppIconForeground>$(MoleWorldAppIconForeground)</WindEngineAppIconForeground>
-    <WindEngineAppIconPlatform>ios</WindEngineAppIconPlatform>
     <WindEngineAppIconName>AppIcon</WindEngineAppIconName>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">
