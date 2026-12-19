@@ -27,7 +27,10 @@ binary="$app/$name"
 shopt -s nullglob
 apps=("$work/check/Payload/"*.app)
 [[ ${#apps[@]} == 1 && -x $binary ]] || { echo "Expected one executable app in Payload" >&2; exit 1; }
-cmp "$binary" "$work/publish/$name.app/$name"
+# The SDK places the app in the build tree since 9.3.7. Earlier kits used PublishDir.
+built=$(find "$work/build/bin" "$work/publish" -type d -name "$name.app" -prune -print)
+[[ -n $built && -x "$built/$name" ]] || { echo "Expected exactly one built $name.app" >&2; exit 1; }
+cmp "$binary" "$built/$name"
 plist="$app/Info.plist"
 [[ $(plutil -extract CFBundleIdentifier raw "$plist") == org.moleworld.manor.legacy &&
    $(plutil -extract CFBundleExecutable raw "$plist") == "$name" &&

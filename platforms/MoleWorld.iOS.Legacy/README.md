@@ -13,12 +13,12 @@ pwsh -NoProfile -File scripts/ci/pack-engine.ps1 -Platform iOS.Legacy -EngineDir
 export RestoreConfigFile="$PWD/../WindEngine/artifacts/packages/NuGet.Config"
 app=platforms/MoleWorld.iOS.Legacy
 dotnet build "$app"
+dotnet publish "$app"
 dotnet publish "$app" -c Release -r ioslegacy-arm
 dotnet publish "$app" -c Release -r ioslegacy-arm64
-dotnet publish "$app" -c Release -r ioslegacy-universal
 ```
 
-也可运行 `pwsh -File scripts/publish.ps1 iOS.Legacy -RuntimeIdentifier ioslegacy-arm`。默认目标是 ARM64 真机，普通构建输出 APP，发布时默认另生成未签名 IPA。安装前需要自行签名。用 `-p:BuildIpa=false` 只发布 APP。
+也可运行 `pwsh -File scripts/publish.ps1 iOS.Legacy -RuntimeIdentifier ioslegacy-arm`。普通构建默认选择 ARM64 真机，发布默认生成 ARMv7 和 ARM64 通用 IPA。安装前需要自行签名。使用工作负载 9.3.7 时，APP 保留在构建目录，发布目录包含 IPA 和 dSYM 副本。`-p:BuildIpa=false` 关闭 IPA 打包，`-p:CopyDSYMToPublishDirectory=false` 关闭符号复制。上述安装脚本固定的旧版工作负载会将 APP 一并放入发布目录。
 
 默认应用标识为 `org.moleworld.manor.legacy`。要在同一设备并排测试，请分别指定 `-p:ApplicationId=org.moleworld.manor.legacy.armv7 "-p:ApplicationTitle=Mole ARMv7"` 和 `-p:ApplicationId=org.moleworld.manor.legacy.arm64 "-p:ApplicationTitle=Mole ARM64"`。两者各有自己的存档。真机检查包括进入庄园、拖动地图、点菜单、音频和切到后台后恢复。
 

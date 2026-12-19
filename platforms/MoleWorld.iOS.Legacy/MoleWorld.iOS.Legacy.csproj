@@ -4,6 +4,7 @@
     <OutputType>Exe</OutputType>
     <WindEngineAppPlatform>ios-legacy</WindEngineAppPlatform>
     <ApplicationId>org.moleworld.manor.legacy</ApplicationId>
+    <RuntimeIdentifier Condition="'$(_IsPublishing)' == 'true' and '$(RuntimeIdentifier)' == '' and '$(RuntimeIdentifiers)' == ''">ioslegacy-universal</RuntimeIdentifier>
     <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == '' and '$(RuntimeIdentifiers)' == ''">ioslegacy-arm64</RuntimeIdentifier>
     <EnableCodeSigning Condition="'$(EnableCodeSigning)' == ''">false</EnableCodeSigning>
   </PropertyGroup>

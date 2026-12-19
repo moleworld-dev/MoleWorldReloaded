@@ -16,7 +16,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
-$defaults = @{ Windows='win-x64'; Linux='linux-x64'; Android='android-arm64'; iOS='ios-arm64'; 'iOS.Legacy'='ioslegacy-arm64'; macOS='osx-arm64'; OpenHarmony='linux-musl-arm64' }
+$defaults = @{ Windows='win-x64'; Linux='linux-x64'; Android='android-arm64'; iOS='ios-arm64'; 'iOS.Legacy'='ioslegacy-universal'; macOS='osx-arm64'; OpenHarmony='linux-musl-arm64' }
 if (!$RuntimeIdentifier) { $RuntimeIdentifier = $defaults[$Platform] }
 if ($RuntimeIdentifier -and $RuntimeIdentifier -notmatch '^[a-zA-Z0-9]+([.-][a-zA-Z0-9]+)*$') { throw "Invalid runtime identifier: $RuntimeIdentifier" }
 if ($Platform -eq 'macOS' -and $RuntimeIdentifier -notin 'osx-arm64','osx-x64') { throw "Unsupported macOS runtime: $RuntimeIdentifier" }
