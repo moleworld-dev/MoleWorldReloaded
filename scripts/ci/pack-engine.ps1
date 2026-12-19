@@ -2,7 +2,7 @@
 param(
     [Parameter(Mandatory)][string]$EngineDirectory,
     [Parameter(Mandatory)]
-    [ValidateSet('Windows','Linux','Android','iOS','macOS','Switch','OpenHarmony')]
+    [ValidateSet('Windows','Linux','Android','iOS','iOS.Legacy','macOS','Switch','OpenHarmony')]
     [string]$Platform
 )
 
@@ -14,6 +14,7 @@ $graphics = @{
     Linux = 'OpenGL','Vulkan'
     Android = 'OpenGL','Vulkan'
     iOS = 'OpenGL','Metal'
+    'iOS.Legacy' = 'OpenGL'
     macOS = 'OpenGL','Metal'
     Switch = 'OpenGL','Deko3d'
     OpenHarmony = 'OpenGL','Vulkan'

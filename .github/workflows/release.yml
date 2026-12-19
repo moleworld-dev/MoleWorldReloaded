@@ -1,26 +1,14 @@
 name: Native platform release
 
 on:
-  workflow_dispatch:
-    inputs:
-      tag:
-        description: Version tag in the form vMAJOR.MINOR.PATCH
-        required: true
-        type: string
-      installers_only:
-        description: Update Windows and Android downloads in an existing Release
-        type: boolean
-        default: false
-      apk_revision:
-        description: Android package revision for the same tag (0 to 99)
-        type: string
-        default: '0'
+  push:
+    tags: ['v*']
 
 permissions:
   contents: read
 
 concurrency:
-  group: native-release-${{ inputs.tag }}
+  group: native-release-${{ github.ref_name }}
 
 env:
   DOTNET_CLI_TELEMETRY_OPTOUT: '1'
@@ -28,46 +16,29 @@ env:
 
 jobs:
   prepare:
+    if: github.event.deleted == false
     runs-on: ubuntu-24.04
     outputs:
       version: ${{ steps.version.outputs.version }}
       version-code: ${{ steps.version.outputs.code }}
-      builds: ${{ steps.version.outputs.builds }}
     steps:
       - name: Validate version
         id: version
         shell: bash
         env:
-          TAG: ${{ inputs.tag }}
-          INSTALLERS_ONLY: ${{ inputs.installers_only }}
-          APK_REVISION: ${{ inputs.apk_revision }}
+          TAG: ${{ github.ref_name }}
         run: |
-          [[ "$GITHUB_REF" == refs/heads/main ]]
-          [[ "$TAG" =~ ^v(0|[1-9][0-9]{0,2})\.(0|[1-9][0-9]{0,2})\.(0|[1-9][0-9]{0,2})$ ]]
+          [[ "$TAG" =~ ^v(0|[1-9][0-9]{0,2})\.(0|[1-9][0-9]{0,2})\.(0|[1-9][0-9]{0,2})$ ]] || {
+            echo "Expected a vMAJOR.MINOR.PATCH tag." >&2
+            exit 1
+          }
           code=$((BASH_REMATCH[1] * 1000000 + BASH_REMATCH[2] * 1000 + BASH_REMATCH[3]))
-          (( code > 0 ))
-          [[ "$APK_REVISION" =~ ^(0|[1-9][0-9]?)$ ]]
-          apk_code=$((code * 100 + APK_REVISION))
-          (( apk_code <= 2100000000 ))
+          apk_code=$((code * 100))
+          (( apk_code > 0 && apk_code <= 2100000000 )) || {
+            echo "Version is outside the Android version code range." >&2
+            exit 1
+          }
           printf 'version=%s\ncode=%s\n' "${TAG:1}" "$apk_code" >> "$GITHUB_OUTPUT"
-          builds=$(jq -cn --arg installers "$INSTALLERS_ONLY" '
-            [
-              {platform: "Windows", rid: "windows", runner: "windows-2022"},
-              {platform: "Linux", rid: "linux-x64", runner: "windows-2025"},
-              {platform: "Linux", rid: "linux-arm64", runner: "windows-2025"},
-              {platform: "Linux", rid: "linux-riscv64", runner: "windows-2025"},
-              {platform: "Linux", rid: "linux-loongarch64", runner: "windows-2025"},
-              {platform: "Linux", rid: "linux-musl-x64", runner: "windows-2025"},
-              {platform: "Linux", rid: "linux-musl-arm64", runner: "windows-2025"},
-              {platform: "Linux", rid: "linux-musl-riscv64", runner: "windows-2025"},
-              {platform: "Linux", rid: "linux-musl-loongarch64", runner: "windows-2025"},
-              {platform: "Android", rid: "android", runner: "ubuntu-24.04"},
-              {platform: "iOS", rid: "ios-arm64", runner: "xcode-27"},
-              {platform: "macOS", rid: "osx-arm64", runner: "xcode-27"},
-              {platform: "Switch", rid: "switch-arm64", runner: "windows-2025"},
-              {platform: "OpenHarmony", rid: "openharmony-arm64", runner: "ubuntu-24.04"}
-            ] | if $installers == "true" then map(select(.platform == "Windows" or .platform == "Android")) else . end')
-          printf 'builds=%s\n' "$builds" >> "$GITHUB_OUTPUT"
 
   build:
     name: ${{ matrix.platform }} / ${{ matrix.rid }}
@@ -85,7 +56,22 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(needs.prepare.outputs.builds) }}
+        include:
+          - {platform: Windows, rid: windows, runner: windows-2022}
+          - {platform: Linux, rid: linux-x64, runner: windows-2025}
+          - {platform: Linux, rid: linux-arm64, runner: windows-2025}
+          - {platform: Linux, rid: linux-riscv64, runner: windows-2025}
+          - {platform: Linux, rid: linux-loongarch64, runner: windows-2025}
+          - {platform: Linux, rid: linux-musl-x64, runner: windows-2025}
+          - {platform: Linux, rid: linux-musl-arm64, runner: windows-2025}
+          - {platform: Linux, rid: linux-musl-riscv64, runner: windows-2025}
+          - {platform: Linux, rid: linux-musl-loongarch64, runner: windows-2025}
+          - {platform: Android, rid: android, runner: ubuntu-24.04}
+          - {platform: iOS, rid: ios-arm64, runner: xcode-27}
+          - {platform: iOS.Legacy, rid: ioslegacy, runner: xcode-27}
+          - {platform: macOS, rid: osx-arm64, runner: xcode-27}
+          - {platform: Switch, rid: switch-arm64, runner: windows-2025}
+          - {platform: OpenHarmony, rid: openharmony-arm64, runner: ubuntu-24.04}
 
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -97,7 +83,8 @@ jobs:
         with:
           repository: YingFengTingYu/WindEngine
           ref: >-
-            ${{ (matrix.platform == 'OpenHarmony' && '6cc6e07e1b45a1b1197ea8cc6b6a0d77b036e929') ||
+            ${{ (matrix.platform == 'iOS.Legacy' && '45e02e984e9778ae070001c243eb94336306a7ba') ||
+                (matrix.platform == 'OpenHarmony' && '6cc6e07e1b45a1b1197ea8cc6b6a0d77b036e929') ||
                 (matrix.platform == 'Switch' && (vars.WINDENGINE_SWITCH_REF || '5bc717a415bf59b55e962fb8fa1057a30571e37c')) ||
                 '3c492f4045b14069686b1889a23b05cf87af5a47' }}
           path: WindEngine
@@ -144,7 +131,11 @@ jobs:
           export DEVELOPER_DIR=/Applications/Xcode_27.2.app/Contents/Developer
           xcodebuild -version
           echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
-          dotnet workload install "$(echo "$TARGET_PLATFORM" | tr '[:upper:]' '[:lower:]')" --version 11.0.100.1 --source https://api.nuget.org/v3/index.json
+          if [[ "$TARGET_PLATFORM" == iOS.Legacy ]]; then
+            bash scripts/ci/setup-ioslegacy.sh "$RUNNER_TEMP/ioslegacy-cli"
+          else
+            dotnet workload install "$(echo "$TARGET_PLATFORM" | tr '[:upper:]' '[:lower:]')" --version 11.0.100.1 --source https://api.nuget.org/v3/index.json
+          fi
 
       - name: Prepare Android SDK
         if: matrix.platform == 'Android'
@@ -183,8 +174,16 @@ jobs:
         shell: pwsh
         run: ./scripts/ci/package-linux.ps1 -RuntimeIdentifier $env:TARGET_RID -OutputDirectory dist
 
+      - name: Package and audit unsigned iOS Legacy IPAs
+        if: matrix.platform == 'iOS.Legacy'
+        shell: bash
+        run: |
+          for rid in ioslegacy-arm ioslegacy-arm64 ioslegacy-universal; do
+            bash scripts/ci/package-ioslegacy.sh "$rid" dist
+          done
+
       - name: Package Apple app
-        if: runner.os == 'macOS'
+        if: matrix.platform == 'iOS' || matrix.platform == 'macOS'
         shell: bash
         run: bash scripts/ci/package-apple.sh "$TARGET_RID" dist
 
@@ -271,8 +270,7 @@ jobs:
     env:
       GH_REPO: ${{ github.repository }}
       GH_TOKEN: ${{ github.token }}
-      RELEASE_TAG: ${{ inputs.tag }}
-      INSTALLERS_ONLY: ${{ inputs.installers_only }}
+      RELEASE_TAG: ${{ github.ref_name }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:

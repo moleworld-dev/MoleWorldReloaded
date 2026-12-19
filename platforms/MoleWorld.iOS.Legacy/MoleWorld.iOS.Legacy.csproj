@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0-ioslegacy</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <WindEngineAppPlatform>ios-legacy</WindEngineAppPlatform>
+    <ApplicationId>org.moleworld.manor.legacy</ApplicationId>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == '' and '$(RuntimeIdentifiers)' == ''">ioslegacy-arm64</RuntimeIdentifier>
+    <EnableCodeSigning Condition="'$(EnableCodeSigning)' == ''">false</EnableCodeSigning>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(ApplicationTitle)' != '摩尔庄园'">
+    <WindEngineAppTitle Update="zh;en" Text="$(ApplicationTitle)" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/MoleWorld.Client/MoleWorld.Client.csproj" />
+    <PackageReference Include="WindEngine.Platforms.iOS.Legacy" Version="$(WindEngineVersion)" />
+    <PackageReference Include="WindEngine.Build" Version="$(WindEngineBuildVersion)" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

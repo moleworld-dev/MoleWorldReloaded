@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory, Position = 0)]
-    [ValidateSet('Windows', 'Linux', 'Android', 'iOS', 'macOS', 'OpenHarmony', 'Web', 'Switch')]
+    [ValidateSet('Windows', 'Linux', 'Android', 'iOS', 'iOS.Legacy', 'macOS', 'OpenHarmony', 'Web', 'Switch')]
     [string]$Platform,
     [string]$RuntimeIdentifier,
     [string[]]$Property = @(),
@@ -16,7 +16,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
-$defaults = @{ Windows='win-x64'; Linux='linux-x64'; Android='android-arm64'; iOS='ios-arm64'; macOS='osx-arm64'; OpenHarmony='linux-musl-arm64' }
+$defaults = @{ Windows='win-x64'; Linux='linux-x64'; Android='android-arm64'; iOS='ios-arm64'; 'iOS.Legacy'='ioslegacy-arm64'; macOS='osx-arm64'; OpenHarmony='linux-musl-arm64' }
 if (!$RuntimeIdentifier) { $RuntimeIdentifier = $defaults[$Platform] }
 if ($RuntimeIdentifier -and $RuntimeIdentifier -notmatch '^[a-zA-Z0-9]+([.-][a-zA-Z0-9]+)*$') { throw "Invalid runtime identifier: $RuntimeIdentifier" }
 if ($Platform -eq 'macOS' -and $RuntimeIdentifier -notin 'osx-arm64','osx-x64') { throw "Unsupported macOS runtime: $RuntimeIdentifier" }

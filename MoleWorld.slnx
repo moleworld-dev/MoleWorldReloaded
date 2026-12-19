@@ -8,6 +8,9 @@
     <Project Path="platforms/MoleWorld.Linux/MoleWorld.Linux.csproj" />
     <Project Path="platforms/MoleWorld.Android/MoleWorld.Android.csproj" />
     <Project Path="platforms/MoleWorld.iOS/MoleWorld.iOS.csproj" />
+    <Project Path="platforms/MoleWorld.iOS.Legacy/MoleWorld.iOS.Legacy.csproj">
+      <Build Project="false" />
+    </Project>
     <Project Path="platforms/MoleWorld.macOS/MoleWorld.macOS.csproj" />
     <Project Path="platforms/MoleWorld.OpenHarmony/MoleWorld.OpenHarmony.csproj" />
     <Project Path="platforms/MoleWorld.Web/MoleWorld.Web.csproj" />
