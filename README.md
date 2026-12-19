@@ -9,7 +9,7 @@
 - **Windows**　运行 `MoleWorld-windows-setup.exe`。安装器会选择 x86、x64 或 ARM64 版本。Windows XP 使用 x86 兼容版本，实际运行情况待验证。
 - **Android 7.0 及以上**　下载 `MoleWorld-android.apk`，按系统提示安装。同一个 APK 支持 ARM32、ARM64 和 x86_64。
 - **iPhone 和 iPad**　下载 `MoleWorld-ios-arm64-unsigned.ipa`，自行签名后安装。
-- **旧款 iPhone 和 iPad**　若该版本提供 `MoleWorld-ioslegacy-*-unsigned.ipa`，可选 `universal` 通用包，或按设备选择 `arm`（ARMv7）或 `arm64`。安装前需要自行签名。
+- **旧款 iPhone 和 iPad**　下载 `MoleWorld-ioslegacy-universal-unsigned.ipa`，支持 ARMv7 和 ARM64，自行签名后安装。
 - **Apple 芯片 Mac**　解压 `MoleWorld-osx-arm64.zip`，打开 `MoleWorld.app`。
 - **Linux**　解压与系统架构和 libc 对应的 `.tar.gz`，在解压目录运行 `./MoleWorld`。 [原生 Linux 后端源码运行说明](platforms/MoleWorld.Linux/README.md)
 - **Nintendo Switch**　把 `.nro` 放进 SD 卡的 `switch/MoleWorld/`，从 Homebrew Menu 启动。
@@ -54,7 +54,7 @@
 
 用 .NET 和 Windows C++ 构建工具。将 [WindEngine](https://github.com/YingFengTingYu/WindEngine) 放在本仓库的同级目录，按发布工作流所用的版本生成 NuGet 包，再运行 `./scripts/publish.ps1 Windows`。各端打包配置见 [GitHub Actions 工作流](.github/workflows/release.yml)。
 
-旧款 iPhone 和 iPad 的 ARMv7、ARM64 和通用包见 [iOS Legacy 构建说明](platforms/MoleWorld.iOS.Legacy/README.md)。推送 `v主版本.次版本.修订号` 标签时，工作流会构建并发布各平台安装包。
+旧款 iPhone 和 iPad 的通用包和本地单架构测试方法见 [iOS Legacy 构建说明](platforms/MoleWorld.iOS.Legacy/README.md)。推送 `v主版本.次版本.修订号` 标签时，工作流会构建并发布各平台安装包。
 
 ## 许可证
 

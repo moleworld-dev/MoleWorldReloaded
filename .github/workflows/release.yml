@@ -68,7 +68,7 @@ jobs:
           - {platform: Linux, rid: linux-musl-loongarch64, runner: windows-2025}
           - {platform: Android, rid: android, runner: ubuntu-24.04}
           - {platform: iOS, rid: ios-arm64, runner: xcode-27}
-          - {platform: iOS.Legacy, rid: ioslegacy, runner: xcode-27}
+          - {platform: iOS.Legacy, rid: ioslegacy-universal, runner: xcode-27}
           - {platform: macOS, rid: osx-arm64, runner: xcode-27}
           - {platform: Switch, rid: switch-arm64, runner: windows-2025}
           - {platform: OpenHarmony, rid: openharmony-arm64, runner: ubuntu-24.04}
@@ -83,7 +83,7 @@ jobs:
         with:
           repository: YingFengTingYu/WindEngine
           ref: >-
-            ${{ (matrix.platform == 'iOS.Legacy' && '45e02e984e9778ae070001c243eb94336306a7ba') ||
+            ${{ (matrix.platform == 'iOS.Legacy' && '9ba1732e13430716a9b18fef44f964425ace35c8') ||
                 (matrix.platform == 'OpenHarmony' && '6cc6e07e1b45a1b1197ea8cc6b6a0d77b036e929') ||
                 (matrix.platform == 'Switch' && (vars.WINDENGINE_SWITCH_REF || '5bc717a415bf59b55e962fb8fa1057a30571e37c')) ||
                 '3c492f4045b14069686b1889a23b05cf87af5a47' }}
@@ -174,13 +174,10 @@ jobs:
         shell: pwsh
         run: ./scripts/ci/package-linux.ps1 -RuntimeIdentifier $env:TARGET_RID -OutputDirectory dist
 
-      - name: Package and audit unsigned iOS Legacy IPAs
+      - name: Package and audit the universal iOS Legacy IPA
         if: matrix.platform == 'iOS.Legacy'
         shell: bash
-        run: |
-          for rid in ioslegacy-arm ioslegacy-arm64 ioslegacy-universal; do
-            bash scripts/ci/package-ioslegacy.sh "$rid" dist
-          done
+        run: bash scripts/ci/package-ioslegacy.sh "$TARGET_RID" dist
 
       - name: Package Apple app
         if: matrix.platform == 'iOS' || matrix.platform == 'macOS'

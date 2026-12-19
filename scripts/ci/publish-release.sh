@@ -14,8 +14,6 @@ files=(
   MoleWorld-linux-musl-loongarch64.tar.gz
   MoleWorld-android.apk
   MoleWorld-ios-arm64-unsigned.ipa
-  MoleWorld-ioslegacy-arm-unsigned.ipa
-  MoleWorld-ioslegacy-arm64-unsigned.ipa
   MoleWorld-ioslegacy-universal-unsigned.ipa
   MoleWorld-osx-arm64.zip
   MoleWorld-switch-arm64.nro
@@ -43,7 +41,7 @@ if draft=$(gh release view "$RELEASE_TAG" --json isDraft --jq '.isDraft'); then
 else
   gh release create "$RELEASE_TAG" --draft --verify-tag \
     --title "MoleWorld Reloaded $RELEASE_TAG" \
-    --notes '本游戏官方安装包免费。标题画面可点击 GitHub 入口。项目自有代码采用 GPL v3，许可证见 LICENSE.txt，对应源码见本页的 Source code 附件。Windows 请运行安装程序，Android 直接安装 APK。iOS 与鸿蒙附件需要自行签名后安装。iOS Legacy 的 arm、arm64、universal 分别对应 ARMv7、ARM64、双架构。'
+    --notes '本游戏官方安装包免费。标题画面可点击 GitHub 入口。项目自有代码采用 GPL v3，许可证见 LICENSE.txt，对应源码见本页的 Source code 附件。Windows 请运行安装程序，Android 直接安装 APK。iOS 与鸿蒙附件需要自行签名后安装。旧款 iPhone 和 iPad 请下载 iOS Legacy 通用 IPA，支持 ARMv7 和 ARM64。'
 fi
 gh release upload "$RELEASE_TAG" "${files[@]}" --clobber
 gh release edit "$RELEASE_TAG" --draft=false
