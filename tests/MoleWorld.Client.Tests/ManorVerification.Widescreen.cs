@@ -17,8 +17,12 @@ internal sealed partial class ManorVerification
     internal static int RunWidescreen(string root, string screenshots)
     {
         Directory.CreateDirectory(screenshots);
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 宽屏验证", Path.Combine(root, "userdata"),
-            Width, Height, GraphicsBackend.Direct3D11));
+        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 宽屏验证", Path.Combine(root, "userdata"))
+        {
+            Width = Width,
+            Height = Height,
+            Backend = GraphicsBackend.Direct3D11
+        });
         host.SetPreferredWindowSize(ClassicWindowWidth, TestWindowHeight);
         ManorVerification? tested = null;
         host.Run(services => tested = new ManorVerification(services, root, screenshots, false)

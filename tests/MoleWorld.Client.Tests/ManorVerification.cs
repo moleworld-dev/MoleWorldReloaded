@@ -1,5 +1,6 @@
 using WindEngine.Input;
 using WindEngine.App;
+using WindEngine.App.Storage;
 using WindEngine.Graphics.Drawing;
 using WindEngine.Graphics.Imaging;
 using Vector2 = System.Numerics.Vector2;
@@ -15,6 +16,9 @@ internal sealed partial class ManorVerification(AppHostServices services, string
     bool whaleArtSession = false, string systemLanguage = "zh-CN")
     : ManorApp(services with { SystemLanguageProvider = () => systemLanguage })
 {
+    private new GameStorage Storage => base.Storage
+        ?? throw new InvalidOperationException("The Windows verification host must provide game storage.");
+
     private IEnumerator<bool>? steps;
     private DateTimeOffset testTime = new(new DateTime(2026, 1, 1, 12, 0, reload ? 3 : 0, DateTimeKind.Local));
     private DateTimeOffset shopTestTime = new(2026,11,26,9,0,0,TimeSpan.Zero);
@@ -30,7 +34,7 @@ internal sealed partial class ManorVerification(AppHostServices services, string
     protected override void OnInitialize()
     {
         // The other island sessions compare unlit source pixels and use independent fixture clocks.
-        if (islandSession != null && islandSession != "island-night" && Storage!.UserData.Read("manor/options.bin") == null)
+        if (islandSession != null && islandSession != "island-night" && Storage.UserData.Read("manor/options.bin") == null)
             Storage.UserData.Write("manor/options.bin", [2, 0, 15]);
         if (WidescreenWindow != 0) PrepareHandoffBookmark(15);
         if (ImportedProgress.HasValue) testTime = DateTimeOffset.Now;
@@ -61,7 +65,7 @@ internal sealed partial class ManorVerification(AppHostServices services, string
         if (FountainLampSession && !reload)
         {
             PrepareHandoffBookmark(21);
-            Storage!.UserData.Write("manor/options.bin", [2, 4, 15]);
+            Storage.UserData.Write("manor/options.bin", [2, 4, 15]);
         }
         if (FestivalFlagSession || YaliGiftSession) PrepareResidentCampaign();
         if (PepperQuestHarvestSession) PrepareHandoffBookmark(16);
@@ -80,8 +84,8 @@ internal sealed partial class ManorVerification(AppHostServices services, string
             UpgradeSession == "building-upgrade")
             PrepareResidentCampaign();
         if (NicknameSession == "nickname") PrepareLegacyProfile();
-        if (TitleSession is "title-legacy" or "notification-settings-legacy") Storage!.UserData.Write("manor/music.bin", [1]);
-        if (TitleSession == "notification-settings-v1") Storage!.UserData.Write("manor/options.bin", [1,1]);
+        if (TitleSession is "title-legacy" or "notification-settings-legacy") Storage.UserData.Write("manor/music.bin", [1]);
+        if (TitleSession == "notification-settings-v1") Storage.UserData.Write("manor/options.bin", [1,1]);
         if (EventSession != null)
         {
             testTime = new(2026, 11, 30, 23, 55, 0, TimeSpan.FromHours(8));
@@ -637,7 +641,7 @@ internal sealed partial class ManorVerification(AppHostServices services, string
                     Require(InCampaign, "The seven-line opening story ended too early.");
                 }
                 Tap(new(128,86)); Tap(new(128,86));
-                byte[]? story = Storage?.UserData.Read("manor/home-story.bin");
+                byte[]? story = Storage.UserData.Read("manor/home-story.bin");
                 Require(story is { Length: 12 } && BitConverter.ToInt32(story, 4) == 2,
                     "The first chapter did not finish and save the next story ID.");
             }

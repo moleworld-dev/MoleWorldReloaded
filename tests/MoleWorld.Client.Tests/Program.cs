@@ -37,8 +37,8 @@ try
         Directory.CreateDirectory(questRunRoot);
         Directory.CreateDirectory(questRunImages);
         bool resume = args[1].EndsWith("-reload", StringComparison.Ordinal);
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 拜访与剧情交接",
-            Path.Combine(questRunRoot, "userdata"), 1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("摩尔庄园 · 拜访与剧情交接",
+            Path.Combine(questRunRoot, "userdata"));
         ManorVerification? tested = null;
         host.Run(services => tested = new(services, questRunRoot, questRunImages, resume) { VisitQuestSession = args[1] });
         return tested?.Completed == true ? 0 : 1;
@@ -48,8 +48,8 @@ try
         Directory.CreateDirectory(lightRoot);
         Directory.CreateDirectory(lightImages);
         bool resume = args[1] == "fountain-lamp-handoff-reload";
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 喷泉与路灯",
-            Path.Combine(lightRoot, "userdata"), 1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("摩尔庄园 · 喷泉与路灯",
+            Path.Combine(lightRoot, "userdata"));
         ManorVerification? tested = null;
         host.Run(services => tested = new(services, lightRoot, lightImages, resume) { FountainLampSession = true });
         return tested?.Completed == true ? 0 : 1;
@@ -65,8 +65,8 @@ try
             "yali-gift" => "摩尔庄园 · 丫丽的食物",
             _ => "摩尔庄园 · 小旗与木椅"
         };
-        using var host = new WindowsHost(new WindowOptions(caption,
-            Path.Combine(sessionRoot, "userdata"), 1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost(caption,
+            Path.Combine(sessionRoot, "userdata"));
         ManorVerification? tested = null;
         host.Run(services => tested = new(services, sessionRoot, sessionImages, false)
             { FestivalFlagSession = args[1] == "festival-flag-handoff", PepperQuestHarvestSession = args[1] == "pepper-quest-harvest",
@@ -77,8 +77,8 @@ try
     {
         Directory.CreateDirectory(cameraRoot);
         Directory.CreateDirectory(cameraImages);
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 庄园相机",
-            Path.Combine(cameraRoot, "userdata"), 1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("摩尔庄园 · 庄园相机",
+            Path.Combine(cameraRoot, "userdata"));
         ManorVerification? tested = null;
         host.Run(services =>
         {
@@ -94,8 +94,8 @@ try
     {
         Directory.CreateDirectory(waterSourceRoot);
         Directory.CreateDirectory(waterSourceImages);
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 水源与第十章",
-            Path.Combine(waterSourceRoot, "userdata"), 1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("摩尔庄园 · 水源与第十章",
+            Path.Combine(waterSourceRoot, "userdata"));
         ManorVerification? tested = null;
         host.Run(services => tested = new(services, waterSourceRoot, waterSourceImages, false) { WaterSourceGateSession = true });
         return tested?.Completed == true ? 0 : 1;
@@ -107,8 +107,8 @@ try
         Directory.CreateDirectory(lumberRoot);
         Directory.CreateDirectory(lumberImages);
         bool resume = args[1] == "lumber-quest-handoff-reload";
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 木料厂主线",
-            Path.Combine(lumberRoot, "userdata"), 1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("摩尔庄园 · 木料厂主线",
+            Path.Combine(lumberRoot, "userdata"));
         ManorVerification? tested = null;
         host.Run(services => tested = new(services, lumberRoot, lumberImages, resume)
             { LumberQuestHandoffSession = true, LumberQuestSourceManor = resume ? null : args[4] });
@@ -123,8 +123,8 @@ try
         bool resume = args[1].EndsWith("-reload", StringComparison.Ordinal);
         bool gourd = args[1].StartsWith("gourd-", StringComparison.Ordinal);
         bool bakery = args[1].StartsWith("bakery-", StringComparison.Ordinal);
-        using var host = new WindowsHost(new WindowOptions(bakery ? "摩尔庄园 · 面包房主线" : gourd ? "摩尔庄园 · 葫芦与小木头主线" : "摩尔庄园 · 小木桥主线",
-            Path.Combine(handoffRoot, "userdata"), 1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost(bakery ? "摩尔庄园 · 面包房主线" : gourd ? "摩尔庄园 · 葫芦与小木头主线" : "摩尔庄园 · 小木桥主线",
+            Path.Combine(handoffRoot, "userdata"));
         ManorVerification? tested = null;
         host.Run(services => tested = new(services, handoffRoot, handoffImages, resume)
             { BridgeQuestHandoffSession = !gourd && !bakery, GourdQuestHandoffSession = gourd, BakeryQuestHandoffSession = bakery });
@@ -134,8 +134,7 @@ try
     {
         Directory.CreateDirectory(shopQuestRoot);
         Directory.CreateDirectory(shopQuestImages);
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 商店主线", Path.Combine(shopQuestRoot, "userdata"),
-            1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("摩尔庄园 · 商店主线", Path.Combine(shopQuestRoot, "userdata"));
         ManorVerification? tested = null;
         host.Run(services => tested = new(services, shopQuestRoot, shopQuestImages, false) { ShopQuestHandoffSession = args[1] });
         return tested?.Completed == true ? 0 : 1;
@@ -144,8 +143,8 @@ try
     {
         Directory.CreateDirectory(guideRoot);
         Directory.CreateDirectory(guideImages);
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 首任务引导",
-            Path.Combine(guideRoot, "userdata"), 1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("摩尔庄园 · 首任务引导",
+            Path.Combine(guideRoot, "userdata"));
         ManorVerification? tested = null;
         host.Run(services => tested = new(services, guideRoot, guideImages, false)
             { QuestGuideSession = args[1] == "quest-guide", LeleHomeSession = args[1] == "lele-home-gift",
@@ -156,8 +155,8 @@ try
     {
         Directory.CreateDirectory(bridgeRoot);
         Directory.CreateDirectory(bridgeImages);
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 小木桥",
-            Path.Combine(bridgeRoot, "userdata"), 1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("摩尔庄园 · 小木桥",
+            Path.Combine(bridgeRoot, "userdata"));
         ManorVerification? tested = null;
         host.Run(services => tested = new(services, bridgeRoot, bridgeImages, false)
             { CrossingWorkerSession = true, HighlandStepsSession = args[1] == "crossing-highland",
@@ -168,8 +167,8 @@ try
     {
         Directory.CreateDirectory(flowerRoot);
         Directory.CreateDirectory(flowerImages);
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 月光花",
-            Path.Combine(flowerRoot, "userdata"), 1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("摩尔庄园 · 月光花",
+            Path.Combine(flowerRoot, "userdata"));
         ManorVerification? tested = null;
         host.Run(services => tested = new(services, flowerRoot, flowerImages, false) { MoonflowerSession = true });
         return tested?.Completed == true ? 0 : 1;
@@ -178,8 +177,8 @@ try
     {
         Directory.CreateDirectory(houseRoot);
         Directory.CreateDirectory(houseImages);
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 建造居民房",
-            Path.Combine(houseRoot, args[1]), 1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("摩尔庄园 · 建造居民房",
+            Path.Combine(houseRoot, args[1]));
         ManorVerification? tested = null;
         host.Run(services => tested = new(services, houseRoot, houseImages, false) { ResidenceConstructionSession = args[1] });
         return tested?.Completed == true ? 0 : 1;
@@ -188,8 +187,8 @@ try
     {
         Directory.CreateDirectory(tillRoot);
         Directory.CreateDirectory(tillImages);
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 新田开垦",
-            Path.Combine(tillRoot, args[1]), 1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("摩尔庄园 · 新田开垦",
+            Path.Combine(tillRoot, args[1]));
         ManorVerification? tested = null;
         host.Run(services => tested = new(services, tillRoot, tillImages, false) { TillingSession = args[1] });
         return tested?.Completed == true ? 0 : 1;
@@ -198,8 +197,8 @@ try
     {
         Directory.CreateDirectory(fieldsRoot);
         Directory.CreateDirectory(fieldsImages);
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 居民照料农田",
-            Path.Combine(fieldsRoot, "userdata"), 1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("摩尔庄园 · 居民照料农田",
+            Path.Combine(fieldsRoot, "userdata"));
         ManorVerification? tested = null;
         host.Run(services => tested = new(services, fieldsRoot, fieldsImages, false) { FieldWorkerSession = args[1] });
         return tested?.Completed == true ? 0 : 1;
@@ -208,8 +207,8 @@ try
     {
         Directory.CreateDirectory(sweetRoot);
         Directory.CreateDirectory(sweetImages);
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 居民变身糖",
-            Path.Combine(sweetRoot, "userdata"), 1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("摩尔庄园 · 居民变身糖",
+            Path.Combine(sweetRoot, "userdata"));
         ManorVerification? tested = null;
         host.Run(services => tested = new(services, sweetRoot, sweetImages, false) { CandyResidentSession = args[1] });
         return tested?.Completed == true ? 0 : 1;
@@ -218,8 +217,8 @@ try
     {
         Directory.CreateDirectory(wiltRoot);
         Directory.CreateDirectory(wiltImages);
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 梅森救活庄稼",
-            Path.Combine(wiltRoot, "userdata"), 1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("摩尔庄园 · 梅森救活庄稼",
+            Path.Combine(wiltRoot, "userdata"));
         ManorVerification? tested = null;
         host.Run(services => tested = new(services, wiltRoot, wiltImages, false) { WiltSession = args[1] });
         return tested?.Completed == true ? 0 : 1;
@@ -228,8 +227,8 @@ try
     {
         Directory.CreateDirectory(animalRoot);
         Directory.CreateDirectory(animalImages);
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 好友动物洗护",
-            Path.Combine(animalRoot, "userdata"), 1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("摩尔庄园 · 好友动物洗护",
+            Path.Combine(animalRoot, "userdata"));
         ManorVerification? tested = null;
         host.Run(services => tested = new(services, animalRoot, animalImages, false) { AnimalCareSession = args[1] });
         return tested?.Completed == true ? 0 : 1;
@@ -238,8 +237,8 @@ try
     {
         Directory.CreateDirectory(accountRoot);
         Directory.CreateDirectory(accountImages);
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 黄金岛账户",
-            Path.Combine(accountRoot, "userdata"), 1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("摩尔庄园 · 黄金岛账户",
+            Path.Combine(accountRoot, "userdata"));
         ManorVerification? tested = null;
         host.Run(services => tested = new(services, accountRoot, accountImages, false) { IslandAccountSession = args[1] });
         return tested?.Completed == true ? 0 : 1;
@@ -249,8 +248,8 @@ try
     {
         Directory.CreateDirectory(constructionRoot);
         Directory.CreateDirectory(constructionImages);
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 建筑工程房施工",
-            Path.Combine(constructionRoot, "userdata"), 1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("摩尔庄园 · 建筑工程房施工",
+            Path.Combine(constructionRoot, "userdata"));
         ManorVerification? tested = null;
         host.Run(services => tested = new(services, constructionRoot, constructionImages, false) { ConstructionSession = args[1] });
         return tested?.Completed == true ? 0 : 1;
@@ -259,8 +258,7 @@ try
     {
         Directory.CreateDirectory(guestRoot);
         Directory.CreateDirectory(guestImages);
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 访友黄金岛", Path.Combine(guestRoot,"userdata"),
-            1024,768,GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("摩尔庄园 · 访友黄金岛", Path.Combine(guestRoot,"userdata"));
         ManorVerification? tested = null;
         host.Run(services => tested = new(services,guestRoot,guestImages,false) { GuestIslandSession=args[1] });
         return tested?.Completed == true ? 0 : 1;
@@ -269,7 +267,7 @@ try
     {
         Directory.CreateDirectory(cardRoot);
         Directory.CreateDirectory(cardImages);
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 收益增值卡", cardRoot, 1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("摩尔庄园 · 收益增值卡", cardRoot);
         ManorVerification? tested = null;
         host.Run(services => tested = new(services, cardRoot, cardImages, false) { YieldCardSession = args[1] });
         return tested?.Completed == true ? 0 : 1;
@@ -278,8 +276,7 @@ try
     {
         Directory.CreateDirectory(recallRoot);
         Directory.CreateDirectory(recallImages);
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 保护水源", Path.Combine(recallRoot, "userdata"),
-            1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("摩尔庄园 · 保护水源", Path.Combine(recallRoot, "userdata"));
         ManorVerification? tested = null;
         host.Run(services => tested = new(services, recallRoot, recallImages, false) { QuestRecallSession = args[1] });
         return tested?.Completed == true ? 0 : 1;
@@ -288,8 +285,7 @@ try
     {
         Directory.CreateDirectory(sweepRoot);
         Directory.CreateDirectory(sweepOutput);
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 好友扫房", Path.Combine(sweepRoot, "userdata"),
-            1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("摩尔庄园 · 好友扫房", Path.Combine(sweepRoot, "userdata"));
         ManorVerification? tested = null;
         host.Run(services => tested = new(services, sweepRoot, sweepOutput, false) { SweepSession = args[1] });
         return tested?.Completed == true ? 0 : 1;
@@ -303,8 +299,7 @@ try
     {
         Directory.CreateDirectory(towerRoot);
         Directory.CreateDirectory(towerImages);
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 水塔", Path.Combine(towerRoot, "userdata"),
-            1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("摩尔庄园 · 水塔", Path.Combine(towerRoot, "userdata"));
         ManorVerification? tested = null;
         host.Run(services => tested = new(services, towerRoot, towerImages, false) { WaterTowerSession = args[1] });
         return tested?.Completed == true ? 0 : 1;
@@ -313,8 +308,8 @@ try
     {
         var recorder = new ReminderRecorder();
         ManorVerification? tested = null;
-        using (var host = new WindowsHost(new WindowOptions("摩尔庄园 · 本地提醒",
-            Path.Combine(reminderRoot, "userdata"), 1024, 768, GraphicsBackend.Direct3D11)))
+        using (var host = CreateTestHost("摩尔庄园 · 本地提醒",
+            Path.Combine(reminderRoot, "userdata")))
             host.Run(services => tested = new(services, reminderRoot, reminderImages, false)
                 { ReminderSink = recorder, NameWindow = host.WindowHandle });
         return tested?.Completed == true && recorder.Deliveries.Count == recorder.ExpectedAfterExit &&
@@ -324,8 +319,7 @@ try
     {
         Directory.CreateDirectory(centerRoot);
         Directory.CreateDirectory(centerImages);
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 活动中心", Path.Combine(centerRoot,"userdata"),
-            1024,768,GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("摩尔庄园 · 活动中心", Path.Combine(centerRoot,"userdata"));
         ManorVerification? tested = null;
         host.Run(services => tested = new(services,centerRoot,centerImages,false)
             { ActivityCenterSession = args[1], NameWindow = host.WindowHandle });
@@ -334,8 +328,7 @@ try
     if (args is ["--session", "seabed" or "seabed-reload" or "seabed-king" or "seabed-king-reload", var seabedRoot, var seabedImages])
     {
         Directory.CreateDirectory(seabedRoot); Directory.CreateDirectory(seabedImages);
-        using var host = new WindowsHost(new WindowOptions("海底探宝", Path.Combine(seabedRoot, "userdata"),
-            1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("海底探宝", Path.Combine(seabedRoot, "userdata"));
         ManorVerification? verification = null;
         host.Run(services => verification = new(services, seabedRoot, seabedImages, false) { SeabedSession = args[1] });
         return verification?.Completed == true ? 0 : 1;
@@ -344,8 +337,7 @@ try
     {
         Directory.CreateDirectory(couponRoot);
         Directory.CreateDirectory(couponShots);
-        using var host = new WindowsHost(new WindowOptions("晶玉兑换中心", Path.Combine(couponRoot, "userdata"),
-            1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("晶玉兑换中心", Path.Combine(couponRoot, "userdata"));
         ManorVerification? verification = null;
         host.Run(services => verification = new(services, couponRoot, couponShots, false) { CouponSession = args[1] });
         return verification?.Completed == true ? 0 : 1;
@@ -385,8 +377,7 @@ try
     {
         Directory.CreateDirectory(upgradeRoot);
         Directory.CreateDirectory(upgradeShots);
-        using var host = new WindowsHost(new WindowOptions("建筑升级", Path.Combine(upgradeRoot, "userdata"),
-            1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("建筑升级", Path.Combine(upgradeRoot, "userdata"));
         ManorVerification? verification = null;
         host.Run(services => verification = new(services, upgradeRoot, upgradeShots, false) { UpgradeSession = args[1] });
         return verification?.Completed == true ? 0 : 1;
@@ -395,8 +386,8 @@ try
     {
         Directory.CreateDirectory(musicRoot);
         Directory.CreateDirectory(musicShots);
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 音乐厅",
-            Path.Combine(musicRoot, "userdata"), 1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("摩尔庄园 · 音乐厅",
+            Path.Combine(musicRoot, "userdata"));
         ManorVerification? verification = null;
         host.Run(services => verification = new(services, musicRoot, musicShots, false) { MusicHallSession = args[1] });
         return verification?.Completed == true ? 0 : 1;
@@ -405,8 +396,7 @@ try
     {
         Directory.CreateDirectory(shortageRoot);
         Directory.CreateDirectory(shortageShots);
-        using var host = new WindowsHost(new WindowOptions("住房货币不足", Path.Combine(shortageRoot, "userdata"),
-            1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("住房货币不足", Path.Combine(shortageRoot, "userdata"));
         ManorVerification? verification = null;
         host.Run(services => verification = new(services, shortageRoot, shortageShots, false) { HousingShortageSession = true });
         return verification?.Completed == true ? 0 : 1;
@@ -415,8 +405,7 @@ try
     {
         Directory.CreateDirectory(ladybugRoot);
         Directory.CreateDirectory(ladybugShots);
-        using var host = new WindowsHost(new WindowOptions("庄园瓢虫", Path.Combine(ladybugRoot, "userdata"),
-            1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("庄园瓢虫", Path.Combine(ladybugRoot, "userdata"));
         ManorVerification? verification = null;
         host.Run(services => verification = new(services, ladybugRoot, ladybugShots, false) { LadybugSession = true });
         return verification?.Completed == true ? 0 : 1;
@@ -425,9 +414,8 @@ try
     {
         Directory.CreateDirectory(decorationRoot);
         Directory.CreateDirectory(decorationShots);
-        using var host = new WindowsHost(new WindowOptions(args[1] == "ambient-decorations" ? "温泉与烧烤特效" : "摆件产出",
-            Path.Combine(decorationRoot, "userdata"),
-            1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost(args[1] == "ambient-decorations" ? "温泉与烧烤特效" : "摆件产出",
+            Path.Combine(decorationRoot, "userdata"));
         ManorVerification? verification = null;
         host.Run(services => verification = new(services, decorationRoot, decorationShots, false)
         {
@@ -442,8 +430,7 @@ try
     {
         Directory.CreateDirectory(housingRoot);
         Directory.CreateDirectory(housingShots);
-        using var host = new WindowsHost(new WindowOptions("住宅改建", Path.Combine(housingRoot, "userdata"),
-            1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("住宅改建", Path.Combine(housingRoot, "userdata"));
         ManorVerification? verification = null;
         host.Run(services => verification = new(services, housingRoot, housingShots, false) { RemodelSession = args[1] });
         return verification?.Completed == true ? 0 : 1;
@@ -452,7 +439,7 @@ try
     {
         Directory.CreateDirectory(roomRoot);
         Directory.CreateDirectory(roomShots);
-        using var host = new WindowsHost(new WindowOptions("小游戏房屋", Path.Combine(roomRoot, "userdata"), 1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("小游戏房屋", Path.Combine(roomRoot, "userdata"));
         ManorVerification? verification = null;
         host.Run(services => verification = new(services, roomRoot, roomShots, false) { ArcadeRoomSession = args[1] });
         return verification?.Completed == true ? 0 : 1;
@@ -462,7 +449,7 @@ try
     {
         Directory.CreateDirectory(padRoot);
         Directory.CreateDirectory(padShots);
-        using var host=new WindowsHost(new WindowOptions("小游戏手柄", Path.Combine(padRoot,"userdata"),1024,768,GraphicsBackend.Direct3D11));
+        using var host=CreateTestHost("小游戏手柄", Path.Combine(padRoot,"userdata"));
         ManorVerification? verification=null;
         host.Run(services =>
         {
@@ -476,7 +463,7 @@ try
     {
         Directory.CreateDirectory(buildingRoot);
         Directory.CreateDirectory(buildingShots);
-        using var host = new WindowsHost(new WindowOptions("建筑详情",Path.Combine(buildingRoot,"userdata"),1024,768,GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("建筑详情",Path.Combine(buildingRoot,"userdata"));
         ManorVerification? verification=null;
         host.Run(services => verification = new(services,buildingRoot,buildingShots,false) { BuildingDetailSession=buildingId });
         return verification?.Completed==true?0:1;
@@ -486,7 +473,7 @@ try
     {
         Directory.CreateDirectory(arcadeRoot);
         Directory.CreateDirectory(arcadeShots);
-        using var host = new WindowsHost(new WindowOptions("小游戏选关与结算",Path.Combine(arcadeRoot,"userdata"),1024,768,GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("小游戏选关与结算",Path.Combine(arcadeRoot,"userdata"));
         ManorVerification? verification=null;
         host.Run(services => verification = new(services,arcadeRoot,arcadeShots,false) { ArcadeUiSession=arcadeId });
         return verification?.Completed==true ? 0 : 1;
@@ -495,8 +482,8 @@ try
     {
         Directory.CreateDirectory(workshopRoot);
         Directory.CreateDirectory(workshopShots);
-        using var host = new WindowsHost(new WindowOptions(args[1] switch { "divine-house" or "divine-preview" => "占卜屋", "washroom" => "左左右右", _ => "矿洞与建筑工程房" },
-            Path.Combine(workshopRoot,"userdata"), 1024,768,GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost(args[1] switch { "divine-house" or "divine-preview" => "占卜屋", "washroom" => "左左右右", _ => "矿洞与建筑工程房" },
+            Path.Combine(workshopRoot,"userdata"));
         ManorVerification? verification = null;
         host.Run(services => verification = new(services,workshopRoot,workshopShots,false)
         {
@@ -514,8 +501,7 @@ try
     {
         Directory.CreateDirectory(birdRoot);
         Directory.CreateDirectory(birdShots);
-        using var host = new WindowsHost(new WindowOptions("占卜小菜鸟", Path.Combine(birdRoot, "userdata"),
-            1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("占卜小菜鸟", Path.Combine(birdRoot, "userdata"));
         ManorVerification? verification = null;
         host.Run(services => verification = new(services, birdRoot, birdShots, false) { DivineSongbirdSession = true });
         return verification?.Completed == true ? 0 : 1;
@@ -524,8 +510,7 @@ try
     {
         Directory.CreateDirectory(trophyRoot);
         Directory.CreateDirectory(trophyShots);
-        using var host = new WindowsHost(new WindowOptions("庄园钓鱼奖杯", Path.Combine(trophyRoot, "userdata"),
-            1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("庄园钓鱼奖杯", Path.Combine(trophyRoot, "userdata"));
         ManorVerification? verification = null;
         host.Run(services => verification = new(services, trophyRoot, trophyShots, false) { FishingTrophySession = true });
         return verification?.Completed == true ? 0 : 1;
@@ -534,8 +519,7 @@ try
     {
         Directory.CreateDirectory(fishRoot);
         Directory.CreateDirectory(fishShots);
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 钓鱼", Path.Combine(fishRoot, "userdata"),
-            1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("摩尔庄园 · 钓鱼", Path.Combine(fishRoot, "userdata"));
         ManorVerification? verification = null;
         host.Run(services =>
         {
@@ -548,7 +532,7 @@ try
     if (args is ["--session","fruit-play" or "arcade-quest-badges",var fruitRoot,var fruitShots])
     {
         Directory.CreateDirectory(fruitRoot); Directory.CreateDirectory(fruitShots);
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 切水果",Path.Combine(fruitRoot,"userdata"),1024,768,GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("摩尔庄园 · 切水果",Path.Combine(fruitRoot,"userdata"));
         ManorVerification? verification = null;
         host.Run(services=>verification=new(services,fruitRoot,fruitShots,false)
             { FruitPlaySession=args[1]=="fruit-play", ArcadeQuestBadgesSession=args[1]=="arcade-quest-badges" });
@@ -560,7 +544,7 @@ try
     {
         Directory.CreateDirectory(editRoot);
         Directory.CreateDirectory(editShots);
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 布置", Path.Combine(editRoot,"userdata"),1024,768,GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("摩尔庄园 · 布置", Path.Combine(editRoot,"userdata"));
         ManorVerification? verification = null;
         host.Run(services => verification = new(services,editRoot,editShots,false) { EditingSession = args[1] });
         return verification?.Completed == true ? 0 : 1;
@@ -569,7 +553,7 @@ try
     {
         Directory.CreateDirectory(workRoot);
         Directory.CreateDirectory(workImages);
-        using var host = new WindowsHost(new WindowOptions("黄金岛派工",Path.Combine(workRoot,"userdata"),1024,768,GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("黄金岛派工",Path.Combine(workRoot,"userdata"));
         ManorVerification? run=null;
         host.Run(services=>run=new(services,workRoot,workImages,false){ IslandDispatchSession=args[1] });
         return run?.Completed==true ? 0 : 1;
@@ -578,14 +562,14 @@ try
     {
         Directory.CreateDirectory(islandMedalRoot);
         Directory.CreateDirectory(islandMedalImages);
-        using var host = new WindowsHost(new WindowOptions("黄金岛成就",Path.Combine(islandMedalRoot,"userdata"),1024,768,GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("黄金岛成就",Path.Combine(islandMedalRoot,"userdata"));
         ManorVerification? verified=null;
         host.Run(services=>verified=new(services,islandMedalRoot,islandMedalImages,false){ IslandMedalSession=args[1] });
         return verified?.Completed==true ? 0 : 1;
     }
     if (args is ["--session", "island-daily" or "island-daily-reload", var dailyRoot, var dailyImages])
     {
-        using var host = new WindowsHost(new WindowOptions("黄金岛每日委托", Path.Combine(dailyRoot, "userdata"), 1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("黄金岛每日委托", Path.Combine(dailyRoot, "userdata"));
         ManorVerification? tested = null;
         host.Run(services => tested = new(services, dailyRoot, dailyImages, false) { IslandDailySession = args[1] });
         if (tested?.Completed != true) throw new InvalidOperationException("Island daily verification closed early.");
@@ -593,16 +577,16 @@ try
     }
     if (args is ["--session", "achievements", var homeMedalRoot, var homeMedalImages])
     {
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 成就",
-            Path.Combine(homeMedalRoot, "userdata"), 1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("摩尔庄园 · 成就",
+            Path.Combine(homeMedalRoot, "userdata"));
         ManorVerification? tested = null;
         host.Run(services => tested = new ManorVerification(services, homeMedalRoot, homeMedalImages, false) { AchievementSession = true });
         return tested?.Completed == true ? 0 : 1;
     }
     if (args is ["--session", "level-up" or "level-up-reload" or "level-up-settled", var lvRoot, var lvImages])
     {
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 庄园升级",
-            Path.Combine(lvRoot, "userdata"), 1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("摩尔庄园 · 庄园升级",
+            Path.Combine(lvRoot, "userdata"));
         ManorVerification? tested = null;
         host.Run(services => tested = new ManorVerification(services, lvRoot, lvImages, false) { LevelSession = args[1] });
         return tested?.Completed == true ? 0 : 1;
@@ -611,8 +595,8 @@ try
         "resident-balls" or "resident-summer" or "resident-blowing" or "resident-copter", var residentRoot, var residentImages])
     {
         Directory.CreateDirectory(residentImages);
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 招募与派遣",
-            Path.Combine(residentRoot, "userdata"), 1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("摩尔庄园 · 招募与派遣",
+            Path.Combine(residentRoot, "userdata"));
         ManorVerification? tested = null;
         host.Run(services => tested = new ManorVerification(services, residentRoot, residentImages, false)
             { ResidentSession = args[1] });
@@ -622,8 +606,8 @@ try
     {
         Directory.CreateDirectory(storeRoot);
         Directory.CreateDirectory(storeImages);
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 原版商店",
-            Path.Combine(storeRoot, "userdata"), 1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("摩尔庄园 · 原版商店",
+            Path.Combine(storeRoot, "userdata"));
         ManorVerification? tested = null;
         host.Run(services => tested = new ManorVerification(services, storeRoot, storeImages, false)
             { StoreSession = true, StoreMotionSession = args[1] is "store-motion" or "store-villa",
@@ -635,8 +619,8 @@ try
     if (args is ["--session", "authored-decoration" or "authored-decoration-reload" or "authored-decoration-returned", var decorRoot, var decorImages])
     {
         Directory.CreateDirectory(decorImages);
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 单机原创装饰",
-            Path.Combine(decorRoot, "userdata"), 1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("摩尔庄园 · 单机原创装饰",
+            Path.Combine(decorRoot, "userdata"));
         ManorVerification? tested = null;
         host.Run(services => tested = new ManorVerification(services, decorRoot, decorImages, false)
             { AuthoredDecorationSession = args[1] });
@@ -644,12 +628,13 @@ try
     }
     if (args is ["--session", "nickname" or "nickname-reload", var nameRoot, var nameImages])
     {
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 昵称编辑",
-            Path.Combine(nameRoot, "userdata"), 1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("摩尔庄园 · 昵称编辑",
+            Path.Combine(nameRoot, "userdata"));
         ManorVerification? tested = null;
         host.Run(services =>
         {
-            var input = new NicknameTestInput(services.TextInput);
+            var input = new NicknameTestInput(services.TextInput
+                ?? throw new InvalidOperationException("Nickname verification requires text input."));
             return tested = new ManorVerification(services with { TextInput = input }, nameRoot, nameImages, false)
             {
                 NicknameSession = args[1], NameWindow = host.WindowHandle, NameProbe = input
@@ -660,8 +645,7 @@ try
     if (args is ["--session", "pet-home" or "pet-home-reload", var petHomeRoot, var petHomeImages])
     {
         Directory.CreateDirectory(petHomeImages);
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 宠物之家", Path.Combine(petHomeRoot, "userdata"),
-            1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("摩尔庄园 · 宠物之家", Path.Combine(petHomeRoot, "userdata"));
         ManorVerification? tested = null;
         host.Run(services => tested = new ManorVerification(services, petHomeRoot, petHomeImages, false) { PetHomeSession = args[1] });
         return tested?.Completed == true ? 0 : 1;
@@ -669,8 +653,7 @@ try
     if (args is ["--session", "cinema" or "cinema-reload", var cinemaRoot, var cinemaImages])
     {
         Directory.CreateDirectory(cinemaImages);
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 露天幕布电影", Path.Combine(cinemaRoot,"userdata"),
-            1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("摩尔庄园 · 露天幕布电影", Path.Combine(cinemaRoot,"userdata"));
         ManorVerification? tested = null;
         host.Run(services => tested = new ManorVerification(services,cinemaRoot,cinemaImages,false) { CinemaSession = args[1] });
         return tested?.Completed == true ? 0 : 1;
@@ -678,8 +661,7 @@ try
     if (args is ["--session", "manor-items" or "placed-motion" or "night-scene" or "night-scene-reload", var motionRoot, var motionImages])
     {
         Directory.CreateDirectory(motionImages);
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 摆件动画", Path.Combine(motionRoot,"userdata"),
-            1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("摩尔庄园 · 摆件动画", Path.Combine(motionRoot,"userdata"));
         ManorVerification? tested = null;
         host.Run(services => tested = new ManorVerification(services,motionRoot,motionImages,false)
             { ManorItemsSession = args[1]=="manor-items", PlacedMotionSession = args[1]=="placed-motion",
@@ -688,8 +670,7 @@ try
     }
     if (args is ["--session", "fields" or "fields-wide", var fieldRoot, var fieldImages])
     {
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 田间操作", Path.Combine(fieldRoot, "userdata"),
-            1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("摩尔庄园 · 田间操作", Path.Combine(fieldRoot, "userdata"));
         ManorVerification? tested = null;
         host.Run(services => tested = new ManorVerification(services, fieldRoot, fieldImages, false)
             { FieldSession = true, ResizeHudWindow = args[1] == "fields-wide" ? host.SetPreferredWindowSize : null });
@@ -697,15 +678,14 @@ try
     }
     if (args is ["--session", "travel", var routeRoot, var routeImages])
     {
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 庄园旅行",Path.Combine(routeRoot,"userdata"),1024,768,GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("摩尔庄园 · 庄园旅行",Path.Combine(routeRoot,"userdata"));
         ManorVerification? tested = null;
         host.Run(services=>tested=new ManorVerification(services,routeRoot,routeImages,false){RouteSession=true});
         return tested?.Completed==true ? 0 : 1;
     }
     if (args is ["--session", "quest-ui" or "calendar-patch", var questRoot, var questImages])
     {
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 任务", Path.Combine(questRoot, "userdata"),
-            1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("摩尔庄园 · 任务", Path.Combine(questRoot, "userdata"));
         ManorVerification? tested = null;
         host.Run(services => tested = new ManorVerification(services, questRoot, questImages, false)
             { QuestAppearanceSession = args[1] == "quest-ui", CalendarPatchSession = args[1] == "calendar-patch" });
@@ -713,7 +693,7 @@ try
     }
     if (args is ["--session", "ranch-animals" or "ranch-duck", var petRoot, var petImages])
     {
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 动物", Path.Combine(petRoot, "userdata"), 1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("摩尔庄园 · 动物", Path.Combine(petRoot, "userdata"));
         ManorVerification? tested = null;
         host.Run(services => tested = new ManorVerification(services, petRoot, petImages, false)
             { RanchAnimalsSession = true, RanchDuckSession = args[1] == "ranch-duck" });
@@ -721,16 +701,15 @@ try
     }
     if (args is ["--session", "stamp-exchange" or "stamp-exchange-reload", var stampRoot, var stampImages])
     {
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 签到兑换", Path.Combine(stampRoot,"userdata"),
-            1024,768,GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("摩尔庄园 · 签到兑换", Path.Combine(stampRoot,"userdata"));
         ManorVerification? tested=null;
         host.Run(services => tested=new ManorVerification(services,stampRoot,stampImages,false){StampSession=args[1]});
         return tested?.Completed==true ? 0 : 1;
     }
     if (args is ["--session", "ui-fonts", var fontRoot, var fontImages])
     {
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 原版字号",
-            Path.Combine(fontRoot, "userdata"), 1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("摩尔庄园 · 原版字号",
+            Path.Combine(fontRoot, "userdata"));
         ManorVerification? tested = null;
         host.Run(services => tested = new ManorVerification(services, fontRoot, fontImages, false) { TypographySession = true });
         return tested?.Completed == true ? 0 : 1;
@@ -738,12 +717,13 @@ try
     if (args is ["--session", "language" or "language-reload" or "title" or "title-reload" or "title-legacy" or "notification-settings" or
         "notification-settings-reload" or "notification-settings-v1" or "notification-settings-legacy", var titleRoot, var titleImages])
     {
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 原版标题",
-            Path.Combine(titleRoot,"userdata"),1024,768,GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("摩尔庄园 · 原版标题",
+            Path.Combine(titleRoot,"userdata"));
         ManorVerification? tested = null;
         host.Run(services =>
         {
-            var interaction = services.Interaction;
+            var interaction = services.Interaction
+                ?? throw new InvalidOperationException("Title link verification requires system interaction.");
             var testInteraction = new SystemInteraction(interaction.PickFileAsync, interaction.SaveFileAsync, url =>
             {
                 tested!.OpenedTitleLinks.Add(url);
@@ -756,8 +736,7 @@ try
     }
     if (args is ["--session","story-native",var storyRoot,var storyImages])
     {
-        using var host=new WindowsHost(new WindowOptions("摩尔庄园 · 剧情构图",Path.Combine(storyRoot,"userdata"),
-            1024,768,GraphicsBackend.Direct3D11));
+        using var host=CreateTestHost("摩尔庄园 · 剧情构图",Path.Combine(storyRoot,"userdata"));
         ManorVerification? tested=null;
         host.Run(services=>tested=new ManorVerification(services,storyRoot,storyImages,false)
         { NativeStorySession=true, ResizeHudWindow=host.SetPreferredWindowSize });
@@ -765,8 +744,8 @@ try
     }
     if (args is ["--session", "caribbean" or "caribbean-reload", var seaRoot, var seaImages])
     {
-        using var host=new WindowsHost(new WindowOptions("摩尔庄园 · 加勒比寻宝",
-            Path.Combine(seaRoot,"userdata"),1024,768,GraphicsBackend.Direct3D11));
+        using var host=CreateTestHost("摩尔庄园 · 加勒比寻宝",
+            Path.Combine(seaRoot,"userdata"));
         ManorVerification? tested=null;
         host.Run(services=>tested=new ManorVerification(services,seaRoot,seaImages,false){CaribbeanSession=args[1]});
         return tested?.Completed==true ? 0 : 1;
@@ -774,32 +753,32 @@ try
     if (args is ["--session", "level-gifts" or "level-gifts-reload" or "level-gifts-839", var giftRoot, var giftImages])
     {
         Directory.CreateDirectory(giftImages);
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 冲级大礼包",
-            Path.Combine(giftRoot, "userdata"), 1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("摩尔庄园 · 冲级大礼包",
+            Path.Combine(giftRoot, "userdata"));
         ManorVerification? tested = null;
         host.Run(services => tested = new ManorVerification(services, giftRoot, giftImages, false) { LevelGiftSession = args[1] });
         return tested?.Completed == true ? 0 : 1;
     }
     if (args is ["--session", "events" or "events-reload", var eventRoot, var eventImages])
     {
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 活动任务",
-            Path.Combine(eventRoot, "userdata"), 1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("摩尔庄园 · 活动任务",
+            Path.Combine(eventRoot, "userdata"));
         ManorVerification? tested = null;
         host.Run(services => tested = new ManorVerification(services, eventRoot, eventImages, false) { EventSession = args[1] });
         return tested?.Completed == true ? 0 : 1;
     }
     if (args is ["--session", "festivals", var festivalRoot, var festivalImages])
     {
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 节日故事",
-            Path.Combine(festivalRoot, "userdata"), 1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("摩尔庄园 · 节日故事",
+            Path.Combine(festivalRoot, "userdata"));
         ManorVerification? tested = null;
         host.Run(services => tested = new ManorVerification(services, festivalRoot, festivalImages, false) { FestivalSession = true });
         return tested?.Completed == true ? 0 : 1;
     }
     if (args is ["--session", "crop-fields" or "crop-fruit", var cropRoot, var cropImages])
     {
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 批量种收",
-            Path.Combine(cropRoot, "userdata"), 1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("摩尔庄园 · 批量种收",
+            Path.Combine(cropRoot, "userdata"));
         ManorVerification? tested = null;
         host.Run(services => tested = new ManorVerification(services, cropRoot, cropImages, false, cropHouseSession: true)
             { CropFamily = args[1] == "crop-fields" ? FarmGame.FieldHouseId : FarmGame.FruitHouseId });
@@ -819,8 +798,7 @@ try
     {
         Directory.CreateDirectory(friendRoot);
         Directory.CreateDirectory(friendImages);
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 好友村庄", Path.Combine(friendRoot,"userdata"),
-            1024,768,GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("摩尔庄园 · 好友村庄", Path.Combine(friendRoot,"userdata"));
         ManorVerification? tested = null;
         host.Run(services => tested = new ManorVerification(services,friendRoot,friendImages,false)
             { FriendsSession = true, FriendsWideSession = args[1] == "friends-wide", NameWindow = host.WindowHandle,
@@ -829,8 +807,8 @@ try
     }
     if (args is ["--session", "home-hud" or "vip-hud", var hudRoot, var hudImages])
     {
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 操作栏",
-            Path.Combine(hudRoot, "userdata"), 1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("摩尔庄园 · 操作栏",
+            Path.Combine(hudRoot, "userdata"));
         ManorVerification? tested = null;
         host.Run(services => tested = new ManorVerification(services, hudRoot, hudImages, false)
             { HomeHudSession = args[1] == "home-hud", VipHudSession = args[1] == "vip-hud", ResizeHudWindow = host.SetPreferredWindowSize });
@@ -839,8 +817,8 @@ try
     }
     if (args is ["--session", "farm-audio" or "farm-no-audio", var soundRoot, var soundImages])
     {
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 种植音效",
-            Path.Combine(soundRoot, "userdata"), 1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("摩尔庄园 · 种植音效",
+            Path.Combine(soundRoot, "userdata"));
         ManorVerification? tested = null;
         host.Run(services => tested = new ManorVerification(args[1] == "farm-no-audio" ? services with { Audio = null } : services,
             soundRoot, soundImages, false) { FarmAudioSession = true });
@@ -849,8 +827,8 @@ try
     }
     if (args is ["--session", "painting" or "painting-reload", var paintingRoot, var paintingImages])
     {
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 涂鸦验证",
-            Path.Combine(paintingRoot,"userdata"),1024,768,GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("摩尔庄园 · 涂鸦验证",
+            Path.Combine(paintingRoot,"userdata"));
         if (args[1] == "painting-reload") host.SetPreferredWindowSize(1248,600);
         PaintingVerification? tested = null;
         host.Run(services => tested = new PaintingVerification(services,paintingImages,args[1] == "painting-reload"));
@@ -860,16 +838,15 @@ try
     if (args is ["--session", "princess" or "princess-reload", var princessRoot, var princessImages])
     {
         Directory.CreateDirectory(princessImages);
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 么么公主", Path.Combine(princessRoot, "userdata"),
-            1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("摩尔庄园 · 么么公主", Path.Combine(princessRoot, "userdata"));
         ManorVerification? tested = null;
         host.Run(services => tested = new ManorVerification(services, princessRoot, princessImages, false) { PrincessSession = args[1] });
         return tested?.Completed == true ? 0 : 1;
     }
     if (args is ["--session", "orchard", var orchardRoot, var orchardImages])
     {
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 果园验证",
-            Path.Combine(orchardRoot, "userdata"), 1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("摩尔庄园 · 果园验证",
+            Path.Combine(orchardRoot, "userdata"));
         OrchardVerification? tested = null;
         host.Run(services => tested = new OrchardVerification(services, orchardImages));
         if (tested?.Completed != true) throw new InvalidOperationException("Orchard test closed early.");
@@ -877,8 +854,8 @@ try
     }
     if (args is ["--session", "snow", var snowRoot, var snowImages])
     {
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 冬日降雪验证",
-            Path.Combine(snowRoot, "userdata"), 1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("摩尔庄园 · 冬日降雪验证",
+            Path.Combine(snowRoot, "userdata"));
         SnowVerification? tested = null;
         host.Run(services => tested = new SnowVerification(services, snowImages));
         if (tested?.Completed != true) throw new InvalidOperationException("Snow verification closed early.");
@@ -889,8 +866,8 @@ try
         or "island-decor-output" or "island-decor-output-reload" or "island-decor-output-warehouse"
         or "island-catalog" or "island-catalog-reload" or "island-level-up" or "island-night", var runRoot, var images])
     {
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 窗口验证",
-            Path.Combine(runRoot, "userdata"), 1024, 768, GraphicsBackend.Direct3D11));
+        using var host = CreateTestHost("摩尔庄园 · 窗口验证",
+            Path.Combine(runRoot, "userdata"));
         ManorVerification? tested = null;
         host.Run(services => tested = new ManorVerification(services, runRoot, images, args[1] == "reload", args[1] == "bridge",
             args[1] == "boards", args[1] == "ranch", args[1].StartsWith("island",StringComparison.Ordinal) ? args[1] : null,
@@ -1042,6 +1019,13 @@ catch (Exception exception)
     Console.Error.WriteLine(exception);
     return 1;
 }
+
+static WindowsHost CreateTestHost(string title, string storage) => new(new WindowOptions(title, storage)
+{
+    Width = 1024,
+    Height = 768,
+    Backend = GraphicsBackend.Direct3D11
+});
 
 static void RunSession(string mode, string root, string images)
 {

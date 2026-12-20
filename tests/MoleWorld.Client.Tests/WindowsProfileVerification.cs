@@ -40,7 +40,12 @@ internal static class WindowsProfileVerification
             throw new InvalidDataException("Reopening replaced the current manor or changed its progress.");
         Directory.CreateDirectory(screenshots);
         string profileRoot = Path.GetDirectoryName(current)!;
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 已有庄园", profileRoot, 1024, 768, GraphicsBackend.Direct3D11));
+        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 已有庄园", profileRoot)
+        {
+            Width = 1024,
+            Height = 768,
+            Backend = GraphicsBackend.Direct3D11
+        });
         ManorVerification? player = null;
         host.Run(services => player = new(services, profileRoot, screenshots, false) { ImportedProgress = (game.Level, game.ActiveQuestId) });
         if (player?.Completed != true) throw new InvalidOperationException("The imported manor window closed before entering the estate.");

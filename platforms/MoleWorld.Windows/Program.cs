@@ -13,8 +13,11 @@ using var instance = ManorDesktopInstance.Open(dataRoot, launch.NotificationUri)
 if (!instance.IsPrimary) return instance.Forwarded ? 0 : 1;
 if (launch.DataRoot == null) WindowsPlayerProfile.ImportPrevious(Path.GetDirectoryName(dataRoot)!);
 var graphicsBackend = OperatingSystem.IsWindowsVersionAtLeast(6, 1) ? GraphicsBackend.Direct3D11 : GraphicsBackend.Direct3D9;
-var options = new WindowOptions(WindEngine.Generated.AppInfo.Title, dataRoot, ManorApp.Width, ManorApp.Height, graphicsBackend)
+var options = new WindowOptions(WindEngine.Generated.AppInfo.Title, dataRoot)
 {
+    Width = ManorApp.Width,
+    Height = ManorApp.Height,
+    Backend = graphicsBackend,
     NotificationLaunchArguments = launch.DataRoot == null ? [] : ["--data-root", dataRoot]
 };
 using var host = new WindowsHost(options);
