@@ -22,4 +22,4 @@ MOLEWORLD_NATIVE_WINDOW_SYSTEM=x11 MOLEWORLD_NATIVE_GRAPHICS=vulkan \
 
 ## 发布
 
-在 Windows x64 上，先将对应的 `WindEngine.Publish.<RID>` 包放入本地包源，再运行 `./scripts/publish.ps1 Linux -RuntimeIdentifier linux-x64`。发行流程为 x64、ARM64、RISC-V64 和 LoongArch64 分别生成 glibc 和 musl 包。
+在 Windows x64 上运行 `./scripts/publish.ps1 Linux -RuntimeIdentifier linux-x64`，发布 SDK 从 NuGet.org 还原。其他架构使用 `./scripts/ci/package-linux.ps1 -RuntimeIdentifier linux-arm64 -OutputDirectory dist`，按需替换 RID。脚本会根据已还原的 Linux 平台包版本下载对应的交叉发布工具。发行流程为 x64、ARM64、RISC-V64 和 LoongArch64 分别生成 glibc 和 musl 包。

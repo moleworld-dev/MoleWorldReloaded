@@ -9,8 +9,7 @@ $project = Join-Path $root 'platforms/MoleWorld.Linux/MoleWorld.Linux.csproj'
 $player = Join-Path $root "outputs/ci-linux/$RuntimeIdentifier"
 $dist = (New-Item -ItemType Directory -Path $OutputDirectory -Force).FullName
 
-& "$env:WINDENGINE_SOURCE/build/prepare-linux-publish-sdk.ps1" -Feed $env:WINDENGINE_FEED -RuntimeIdentifier $RuntimeIdentifier
-& "$env:WINDENGINE_SOURCE/build/publish-nativeaot.ps1" -Project $project -Target $RuntimeIdentifier -PackageFeed $env:WINDENGINE_FEED -OutputDirectory $player
+& "$PSScriptRoot/publish-linux.ps1" -Project $project -RuntimeIdentifier $RuntimeIdentifier -OutputDirectory $player
 if (!(Test-Path -LiteralPath (Join-Path $player 'Game.content') -PathType Leaf)) { throw 'Missing Linux player resources.' }
 
 @'

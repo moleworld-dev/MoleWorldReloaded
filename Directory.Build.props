@@ -8,8 +8,7 @@
     <MoleWorldAppIconBackground>$(MSBuildThisFileDirectory)assets/AppIconBackground.png</MoleWorldAppIconBackground>
     <MoleWorldAppIconDarkBackground>$(MSBuildThisFileDirectory)assets/AppIconBackgroundDark.png</MoleWorldAppIconDarkBackground>
     <MoleWorldAppIconForeground>$(MSBuildThisFileDirectory)assets/AppIconForeground.png</MoleWorldAppIconForeground>
-    <WindEngineVersion Condition="'$(WindEngineVersion)' == ''">0.1.0-preview.1</WindEngineVersion>
-    <RestoreAdditionalProjectSources Condition="'$(RestoreConfigFile)' == '' and Exists('$(MSBuildThisFileDirectory)../WindEngine/artifacts/packages')">$(RestoreAdditionalProjectSources);$(MSBuildThisFileDirectory)../WindEngine/artifacts/packages</RestoreAdditionalProjectSources>
+    <WindEngineVersion Condition="'$(WindEngineVersion)' == ''">*-*</WindEngineVersion>
     <RestoreForceEvaluate Condition="'$(RestoreForceEvaluate)' == '' and $(WindEngineVersion.Contains('*'))">true</RestoreForceEvaluate>
     <WindEngineBuildVersion Condition="'$(WindEngineBuildVersion)' == ''">$(WindEngineVersion)</WindEngineBuildVersion>
   </PropertyGroup>

@@ -28,7 +28,7 @@ download "$runtime_release" Microsoft.NETCore.App.Host.openharmony-arm64.11.0.1.
 download "$runtime_release" Microsoft.NETCore.App.Runtime.openharmony-arm64.11.0.1.nupkg a17283e0dbead4fe5b722a97fc307d2c48133d771d92870c7d4b204ed304e960
 
 sdk="$(dirname "$(readlink -f "$(command -v dotnet)")")/sdk/$(dotnet --version)"
-python3 - "$RestoreConfigFile" "$work" "$sdk" <<'PY'
+python3 - "${RestoreConfigFile:-NuGet.Config}" "$work" "$sdk" <<'PY'
 import json
 import sys
 from pathlib import Path

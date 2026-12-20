@@ -79,26 +79,6 @@ jobs:
           path: MoleWorld
           persist-credentials: false
 
-      - name: Select WindEngine source for cross-publishing
-        if: matrix.platform == 'Linux' || (matrix.platform == 'Switch' && vars.WINDENGINE_SWITCH_REF != '')
-        id: engine
-        shell: pwsh
-        env:
-          SWITCH_REF: ${{ vars.WINDENGINE_SWITCH_REF }}
-        run: |
-          $version = ([xml](Get-Content Directory.Build.props -Raw)).Project.PropertyGroup.WindEngineVersion.InnerText
-          $ref = "refs/tags/v$version"
-          if ($env:TARGET_PLATFORM -eq 'Switch') { $ref = $env:SWITCH_REF }
-          "ref=$ref" >> $env:GITHUB_OUTPUT
-
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        if: steps.engine.outcome == 'success'
-        with:
-          repository: YingFengTingYu/WindEngine
-          ref: ${{ steps.engine.outputs.ref }}
-          path: WindEngine
-          persist-credentials: false
-
       - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
         with:
           dotnet-version: |
@@ -153,14 +133,6 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0" "ndk;27.3.13750724"
           dotnet workload install android --version 11.0.100.1 --source https://api.nuget.org/v3/index.json
 
-      - name: Build WindEngine packages for cross-publishing
-        if: steps.engine.outcome == 'success'
-        shell: pwsh
-        run: |
-          $env:WindEngineVersion = ([xml](Get-Content ../WindEngine/Directory.Build.props -Raw)).Project.PropertyGroup.Version
-          "WindEngineVersion=$env:WindEngineVersion" >> $env:GITHUB_ENV
-          ./scripts/ci/pack-engine.ps1 -EngineDirectory ../WindEngine -Platform $env:TARGET_PLATFORM
-
       - name: Package Windows installer
         if: matrix.platform == 'Windows'
         shell: pwsh
@@ -169,15 +141,6 @@ jobs:
             ./scripts/publish.ps1 Windows -RuntimeIdentifier $rid -Property 'DebugType=None','DebugSymbols=false'
           }
           ./scripts/ci/package-windows.ps1 -PlayerDirectory outputs/player/Windows -OutputDirectory dist -Version $env:RELEASE_VERSION -VerifyInstall
-
-      # Debian rotated the pinned LoongArch package out of its live pool.
-      # Use the archived file and leave WindEngine's SHA-256 check intact.
-      - name: Use Debian snapshot for the pinned LoongArch OpenSSL package
-        if: matrix.rid == 'linux-loongarch64'
-        shell: bash
-        run: |
-          sed -i '/libssl3t64_3\.6\.5-1_loong64\.deb/s|https://deb\.debian\.org/debian/|https://snapshot.debian.org/archive/debian/20261206T000000Z/|' \
-            ../WindEngine/tools/WindEngine.Publish/syslibs.json
 
       - name: Package Linux
         if: matrix.platform == 'Linux'
