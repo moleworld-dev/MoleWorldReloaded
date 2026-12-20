@@ -15,6 +15,6 @@ namespace MoleWorld.Android;
         ConfigChanges.ScreenLayout | ConfigChanges.Density)]
 public sealed class MainActivity : EngineActivity
 {
-    protected override AndroidHostOptions HostOptions => new(1024, 768);
+    protected override AndroidHostOptions HostOptions => new() { Width = 1024, Height = 768 };
     protected override WindEngine.App.Application CreateApp(AppHostServices services) => new ManorApp(services);
 }

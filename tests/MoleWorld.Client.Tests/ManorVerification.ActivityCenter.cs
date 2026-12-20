@@ -44,14 +44,14 @@ internal sealed partial class ManorVerification
         void WriteInvite(string text)
         {
             Touch(510,340);
-            Require(NameWindow != 0 && UI.Services.TextInput.Enabled,"native invitation field is focused");
+            Require(NameWindow != 0 && UI.Services.TextInput is { Enabled: true },"native invitation field is focused");
             ReplaceName(text);
             Touch(433,435);
         }
         void WriteCode(string text)
         {
             Touch(513,482);
-            Require(NameWindow != 0 && UI.Services.TextInput.Enabled,"native event-code field is focused");
+            Require(NameWindow != 0 && UI.Services.TextInput is { Enabled: true },"native event-code field is focused");
             ReplaceName(text);
             Touch(512,557);
         }
@@ -107,7 +107,7 @@ internal sealed partial class ManorVerification
             Touch(744,432); Touch(600,599);
             yield return true;
             Capture("activity-center-reload-invites");
-            Require(!UI.Services.TextInput.Enabled && Game.LocalInviteShells==10,"claimed invitation cannot reopen collection or validation");
+            Require(UI.Services.TextInput is { Enabled: false } && Game.LocalInviteShells==10,"claimed invitation cannot reopen collection or validation");
             Codes();
             WriteCode("MOLE550");
             yield return true;

@@ -34,10 +34,10 @@ internal sealed partial class ManorVerification
 
         CheckWings("friends-wide-roster");
         Tap(new(right - 160, 52));
-        Require(UI.Services.TextInput.Enabled, "The relocated search opens native input in the right wing.");
+        Require(UI.Services.TextInput is { Enabled: true }, "The relocated search opens native input in the right wing.");
         ReplaceName("8095066");
         Tap(new(right - 40, 52));
-        Require(!UI.Services.TextInput.Enabled, "The relocated search button submits the nickname field.");
+        Require(UI.Services.TextInput is { Enabled: false }, "The relocated search button submits the nickname field.");
         Tap(new(341, 148));
         yield return true;
         Require(GuestIslandFlightPoint.HasValue, "The search result enters Silt's real winter estate.");

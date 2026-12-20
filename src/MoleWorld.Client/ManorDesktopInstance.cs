@@ -33,7 +33,7 @@ public sealed class ManorDesktopInstance : IDisposable
     public bool Forwarded => windows?.Forwarded ?? false;
     public static ManorDesktopInstance Open(string directory, string? uri) => new(directory, uri);
 
-    public delegate bool TryDecodeActivation(string directory, string uri, out string payload);
+    public delegate bool TryDecodeActivation(string directory, string uri, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out string? payload);
 
     public void Attach(nint window, SystemNotifications notifications, TryDecodeActivation decode)
     {

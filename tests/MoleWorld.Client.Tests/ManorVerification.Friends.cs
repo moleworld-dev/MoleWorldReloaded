@@ -38,11 +38,11 @@ internal sealed partial class ManorVerification
         yield return true; var panned=Capture("friends-panned");
         Require(Changed(home,panned,new(30,130,930,480))>30000,"drag scrolls the friend village without activating a sign");
         Tap(new(784,48));
-        Require(UI.Services.TextInput.Enabled, "the original search plaque opens native text input");
+        Require(UI.Services.TextInput is { Enabled: true }, "the original search plaque opens native text input");
         ReplaceName("摩乐乐");
         Tap(new(984,52));
         yield return true; var search = Capture("friends-search");
-        Require(!UI.Services.TextInput.Enabled && Changed(home,search,new(60,440,680,167))>12000,"the local nickname search filters the same village");
+        Require(UI.Services.TextInput is { Enabled: false } && Changed(home,search,new(60,440,680,167))>12000,"the local nickname search filters the same village");
         Key(KeyCode.Return);
         yield return true;
         Key(KeyCode.Escape);

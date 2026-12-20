@@ -79,7 +79,7 @@ public partial class ManorApp
                 }
                 break;
             case InputEventKind.Keyboard:
-                keys = e.KeyboardState;
+                keys = e.KeyboardState ?? InputKeyboardState.Empty;
                 break;
             case InputEventKind.CancelMouse when ballMouse:
                 ballMouse = false;

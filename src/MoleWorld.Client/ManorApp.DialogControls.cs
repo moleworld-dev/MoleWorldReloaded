@@ -479,7 +479,7 @@ public partial class ManorApp
         bool action = queuedDialogAction != null;
         if (e.Kind == InputEventKind.Keyboard && action)
         {
-            keys = e.KeyboardState;
+            keys = e.KeyboardState ?? InputKeyboardState.Empty;
             RunDialogAction();
             return true;
         }

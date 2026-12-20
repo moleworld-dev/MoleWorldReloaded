@@ -18,7 +18,7 @@ namespace MoleWorld.iOS
     [Register("GameDelegate")]
     public sealed class GameDelegate : IOSAppDelegate
     {
-        protected override IOSHostOptions HostOptions => new(1024, 768);
+        protected override IOSHostOptions HostOptions => new() { Width = 1024, Height = 768 };
         protected override Application CreateApp(AppHostServices services) => new ManorApp(services);
     }
 }

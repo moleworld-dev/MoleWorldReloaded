@@ -50,7 +50,7 @@ internal sealed partial class ManorVerification
         {
             Capture("profile-nickname-reloaded");
             Key((KeyCode)'N');
-            Require(UI.Services.TextInput.Enabled, "editing reopens after restart");
+            Require(UI.Services.TextInput is { Enabled: true }, "editing reopens after restart");
             Key(KeyCode.Escape);
             yield break;
         }
@@ -62,7 +62,7 @@ internal sealed partial class ManorVerification
         Require(AvatarId == 1, "keyboard can restore the original portrait");
         var original = ReadFrame();
         Tap(new(707, 160)); // alter.png next to the original four-character default name
-        Require(UI.Services.TextInput.Enabled && NameWindow != 0, "original alter image activates native input");
+        Require(UI.Services.TextInput is { Enabled: true } && NameWindow != 0, "original alter image activates native input");
         ReplaceName("新昵称");
         Require(NameProbe.State.Text == "新昵称", "WM_IME_CHAR reaches the focused WindEngine field");
         NameProbe.Compose("lin");
@@ -74,7 +74,7 @@ internal sealed partial class ManorVerification
         Require(Changed(original, Capture("profile-nickname-edit"), new(550, 143, 300, 35)) > 3000,
             "the original nickname field appears at its 300-pixel anchor");
         Tap(new(752, 195));
-        Require(!UI.Services.TextInput.Enabled && Nickname == "我的庄园", "touch cancel preserves the former nickname");
+        Require(UI.Services.TextInput is { Enabled: false } && Nickname == "我的庄园", "touch cancel preserves the former nickname");
         Key((KeyCode)'N');
         ReplaceName("春夏秋冬雪雨");
         Tap(new(820, 195));
@@ -91,7 +91,7 @@ internal sealed partial class ManorVerification
         Require(!NameProbe.Enabled && Nickname == "小花园", "soft keyboard Done with no hardware Return");
         DispatchPadButtons(InputGamePadButtons.X);
         DispatchPadButtons(0);
-        Require(UI.Services.TextInput.Enabled, "controller can open text entry");
+        Require(UI.Services.TextInput is { Enabled: true }, "controller can open text entry");
         ReplaceName("ABCDEFGHIJKLMNOP");
         Key(KeyCode.Return);
         Require(Nickname == "ABCDEFGHIJKLMNO", "exact 15-byte ASCII nickname");
@@ -106,7 +106,7 @@ internal sealed partial class ManorVerification
         Key((KeyCode)'N');
         ReplaceName(TestName + "岛");
         Tap(new(310, 140));
-        Require(!UI.Services.TextInput.Enabled && Nickname == TestName, "blur commits without splitting a UTF-8 character");
+        Require(UI.Services.TextInput is { Enabled: false } && Nickname == TestName, "blur commits without splitting a UTF-8 character");
         byte[] saved = Storage.UserData.Read(ProfilePath)!;
         Require(saved.AsSpan(0, 4).SequenceEqual("MWP2"u8) && saved[4] == 1 &&
             (BinaryPrimitives.ReadUInt64LittleEndian(saved.AsSpan(5)) & (1UL << 52)) != 0 &&

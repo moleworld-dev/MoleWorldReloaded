@@ -100,7 +100,7 @@ public partial class ManorApp
         }
         if (page == Page.Shop && e.Kind == InputEventKind.Keyboard && store.HasActivation)
         {
-            keys = e.KeyboardState;
+            keys = e.KeyboardState ?? InputKeyboardState.Empty;
             ApplyStoreActivation();
             return;
         }
@@ -116,7 +116,7 @@ public partial class ManorApp
         switch (e.Kind)
         {
             case InputEventKind.Keyboard:
-                var next = e.KeyboardState;
+                var next = e.KeyboardState ?? InputKeyboardState.Empty;
                 var previous = keys;
                 keys = next;
                 foreach (KeyCode key in next.PressedKeys)
