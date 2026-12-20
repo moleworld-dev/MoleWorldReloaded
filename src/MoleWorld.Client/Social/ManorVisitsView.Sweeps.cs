@@ -133,10 +133,10 @@ internal sealed partial class ManorVisitsView
         var xp = content.Picture("QuestXp");
         var numbers = content.Picture("HudNumbers");
         g.PushState();
-        g.SetColorizeImages(true);
-        g.SetColor(new Color(255,255,255,alpha));
+        g.ColorizeImages = true;
+        g.Color = new Color(255,255,255,alpha);
         g.DrawImage(xp,x-xp.Width/2,bottom-xp.Height);
-        g.SetColor(new Color(0,255,255,alpha));
+        g.Color = new Color(0,255,255,alpha);
         int left=x+20, w=IpadUi.FontWidth, h=IpadUi.FontHeight, columns=numbers.Width/w;
         foreach (char digit in "+" + amount.ToString(CultureInfo.InvariantCulture))
         {

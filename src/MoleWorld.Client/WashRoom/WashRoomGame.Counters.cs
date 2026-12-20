@@ -13,7 +13,7 @@ public sealed partial class WashRoomGame
         var digits = content.Picture("IslandDispatchDigits");
         var timer = content.Picture("WashRoomTimeLast");
         var visitor = content.Picture("IslandApartmentWorker");
-        g.SetColorizeImages(false);
+        g.ColorizeImages = false;
 
         int right = view.X + view.Width;
         int timerTop = view.Y + 20;

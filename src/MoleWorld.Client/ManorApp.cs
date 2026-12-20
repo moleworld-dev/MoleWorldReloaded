@@ -558,7 +558,7 @@ public partial class ManorApp : Application
             if (fixedBoard)
             {
                 DrawBoardSurround(output, view);
-                output.SetColorizeImages(false);
+                output.ColorizeImages = false;
                 output.DrawImage(FrameImage, 0, 0);
             }
             output.PopState();

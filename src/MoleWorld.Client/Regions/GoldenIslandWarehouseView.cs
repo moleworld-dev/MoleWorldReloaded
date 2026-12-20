@@ -160,7 +160,7 @@ internal sealed partial class GoldenIslandView
         if(warehousePage==IslandWarehousePage.Sale)
         {
             ManorHud.ShadeViewport(g, new Color(20, 20, 20, 200));
-            g.SetColor(new Color(239,170,66));g.FillRect(Viewport.X,441,Viewport.Width,327);
+            g.Color = new Color(239,170,66);g.FillRect(Viewport.X,441,Viewport.Width,327);
             g.DrawImage(content.Picture("BuildingHeader"),0,441,1280,81);
             g.DrawImage(content.Picture("BuildingOscar"),0,145);
             g.DrawImage(content.Picture("BuildingSelectAll"),400,467);

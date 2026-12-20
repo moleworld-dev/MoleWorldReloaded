@@ -24,8 +24,8 @@ internal sealed partial class ManorHud(FontCatalog fonts, ManorContent content) 
     {
         // The scene target's origin is translated to keep the 1024 × 768 panel centered.
         var bounds = CanvasBounds(g);
-        g.SetColorizeImages(false);
-        g.SetColor(tint);
+        g.ColorizeImages = false;
+        g.Color = tint;
         g.FillRect(bounds.X, bounds.Y, bounds.Width, bounds.Height);
     }
 
@@ -45,7 +45,7 @@ internal sealed partial class ManorHud(FontCatalog fonts, ManorContent content) 
     internal void LiteralText(DrawingContext g, string text, float x, float top, int size, Color color)
     {
         var font = Font(size);
-        g.SetFont(font); g.SetColor(color);
+        g.Font = font; g.Color = color;
         g.DrawString(text, (int)x, (int)top + font.GetAscent());
     }
 
@@ -66,8 +66,8 @@ internal sealed partial class ManorHud(FontCatalog fonts, ManorContent content) 
         if (step < font.GetHeight())
         {
             // Some retail panels deliberately pack baselines tighter than the font's line box.
-            g.SetFont(font);
-            g.SetColor(color);
+            g.Font = font;
+            g.Color = color;
             g.WriteWordWrapped(box, text, step, alignment == UiHorizontalAlignment.Center ? 0 : -1);
         }
         else
@@ -93,7 +93,7 @@ internal sealed partial class ManorHud(FontCatalog fonts, ManorContent content) 
 
     private static void Round(DrawingContext g, int x, int y, int w, int h, Color color)
     {
-        g.SetColor(color);
+        g.Color = color;
         g.FillRect(x + 6, y, w - 12, h);
         g.FillRect(x + 3, y + 2, 3, h - 4); g.FillRect(x + w - 6, y + 2, 3, h - 4);
         g.FillRect(x + 1, y + 4, 2, h - 8); g.FillRect(x + w - 3, y + 4, 2, h - 8);

@@ -136,7 +136,7 @@ public partial class ManorApp
         Rect view = MapViewport;
         g.PushState();
         g.Translate(ManorSidePaneOffset, 0);
-        g.SetColor(new Color(239, 170, 66));
+        g.Color = new Color(239, 170, 66);
         g.FillRect(left, view.Y, Width - left, view.Height);
     }
 
@@ -183,7 +183,7 @@ public partial class ManorApp
         if (UsesWesternShoreBackdrop && mapBounds.X < 0)
         {
             // The original coast meets open water at world x=0.
-            g.SetColor(new Color(83, 175, 203));
+            g.Color = new Color(83, 175, 203);
             g.FillRect(mapBounds.X, mapBounds.Y, -mapBounds.X, mapBounds.Height);
         }
         foreach (var item in scene.Background) DrawSprite(g, item);
@@ -294,8 +294,8 @@ public partial class ManorApp
                     bool mirrored = draft ? placementFlipped : Game.IsFlipped(bed.Tile);
                     var screen = StructureBounds(crossing, foot, BuildingAnchor(item), mirrored);
                     g.PushState();
-                    g.SetColorizeImages(appearance == CrossingAppearance.Preview);
-                    if (appearance == CrossingAppearance.Preview) g.SetColor(new Color(255,255,255,100));
+                    g.ColorizeImages = appearance == CrossingAppearance.Preview;
+                    if (appearance == CrossingAppearance.Preview) g.Color = new Color(255,255,255,100);
                     g.DrawImageMirror(content.Picture(crossing.Id),screen,crossing.Source,mirrored);
                     g.PopState();
                 }
@@ -313,8 +313,8 @@ public partial class ManorApp
             {
                 bool mirrored = draft ? placementFlipped : Game.IsFlipped(bed.Tile);
                 g.PushState();
-                g.SetColorizeImages(true);
-                g.SetColor(new Color(255,255,255,100));
+                g.ColorizeImages = true;
+                g.Color = new Color(255,255,255,100);
                 var clock = DrawBuildingPreview(g, item, buildingPreview, foot, mirrored);
                 g.PopState();
                 crowd.DrawResidenceClock(g, bed.Tile, clock.Base, clock.ParentHeight, now);
@@ -361,8 +361,8 @@ public partial class ManorApp
             {
                 // Object.showAffectedEffect colors each affected object while inspecting the mill.
                 g.PushState();
-                g.SetColorizeImages(true);
-                g.SetColor(new Color(0, 128, 0));
+                g.ColorizeImages = true;
+                g.Color = new Color(0, 128, 0);
             }
             int grade = Game.GetUpgradeLevel(bed.Tile);
             DrawPlacedStructure(g, item, building, foot, mirrored, grade, bed.Tile, draft);
@@ -403,8 +403,8 @@ public partial class ManorApp
             int previewId = flowerPictures.TryGetValue(bed.Tile, out var picture) ? picture.DisplayId : plant;
             var preview = content.Catalog.Stage(previewId, "mature") ?? content.Catalog.World(previewId) ?? content.Catalog.Seed;
             g.PushState();
-            g.SetColorizeImages(true);
-            g.SetColor(new Color(255,255,255,100));
+            g.ColorizeImages = true;
+            g.Color = new Color(255,255,255,100);
             DrawAtFoot(g, preview, foot, scale);
             g.PopState();
             return;
@@ -573,7 +573,7 @@ public partial class ManorApp
     {
         Vector2 s = ToScreen(t);
         int x = (int)s.X, y = (int)s.Y, w = scene.TileWidth / 2, h = scene.TileHeight / 2;
-        g.SetColor(color);
+        g.Color = color;
         g.DrawLine(x - w, y, x, y - h); g.DrawLine(x, y - h, x + w, y);
         g.DrawLine(x + w, y, x, y + h); g.DrawLine(x, y + h, x - w, y);
     }

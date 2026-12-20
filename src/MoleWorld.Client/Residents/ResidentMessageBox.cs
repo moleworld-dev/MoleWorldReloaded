@@ -53,7 +53,7 @@ internal sealed class ResidentMessageBox
             body = content.Strings("ResidentMessages")[message].Replace("%d", (product?.CostVipGold ?? 0).ToString(CultureInfo.InvariantCulture))
                 .Replace("%@", product?.Name ?? "");
         }
-        g.SetColorizeImages(false);
+        g.ColorizeImages = false;
         DrawPicture("TravelMessage", 309, 240);
         // The iPad init creates only the body label. Its top anchor is (213, height - 45) in the backing sprite.
         hud.Wrap(g, body, Bounds(new(379, 285, 286, 110)), (int)MathF.Round(20 * scale), new Color(255, 255, 204));
@@ -63,7 +63,7 @@ internal sealed class ResidentMessageBox
         if (keyboard)
         {
             var ring = Bounds(focusCancel ? No : confirm);
-            g.SetColor(ManorHud.Cream); g.DrawRect(ring.X - 2, ring.Y - 2, ring.Width + 4, ring.Height + 4);
+            g.Color = ManorHud.Cream; g.DrawRect(ring.X - 2, ring.Y - 2, ring.Width + 4, ring.Height + 4);
         }
 
         void DrawPicture(string name, int x, int y)

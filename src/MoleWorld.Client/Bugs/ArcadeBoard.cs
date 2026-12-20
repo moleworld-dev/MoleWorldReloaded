@@ -41,15 +41,15 @@ public abstract partial class ArcadeBoard
             float rad = degrees * MathF.PI / 180, c = MathF.Cos(rad) * l.S * scale, s = MathF.Sin(rad) * l.S * scale;
             Transform2D t = Transform2D.Identity;
             t.M00 = flip ? -c : c; t.M01 = -s; t.M10 = flip ? -s : s; t.M11 = c;
-            if (tint is { } color) { g.SetColorizeImages(true); g.SetColor(color); }
+            if (tint is { } color) { g.ColorizeImages = true; g.Color = color; }
             g.DrawImageMatrix(texture, ref t, rects[key], l.X + x * l.S, l.Y + y * l.S);
-            if (tint.HasValue) g.SetColorizeImages(false);
+            if (tint.HasValue) g.ColorizeImages = false;
         }
         public void Text(string value, float x, float y, int size, Color color) =>
             text(value, l.X + x * l.S, l.Y + y * l.S, Math.Max(1, (int)MathF.Round(size * l.S)), color);
         public void Box(float x, float y, float w, float h, Color color)
         {
-            g.SetColor(color);
+            g.Color = color;
             g.FillRect((int)(l.X + x * l.S), (int)(l.Y + y * l.S), (int)(w * l.S), (int)(h * l.S));
         }
         public void Button(float x, float y, float w, float h, string label)
@@ -243,10 +243,10 @@ public abstract partial class ArcadeBoard
         g.PushState();
         try
         {
-            g.SetColor(Canvas.Ink);
+            g.Color = Canvas.Ink;
             g.FillRect(0, 0, width, height);
             g.ClipRect(l.X, l.Y, 1024 * l.S, 768 * l.S);
-            g.SetColorizeImages(false);
+            g.ColorizeImages = false;
             var c = new Canvas(g, atlas, Frames, l, text);
             if (IsChoosing)
             {

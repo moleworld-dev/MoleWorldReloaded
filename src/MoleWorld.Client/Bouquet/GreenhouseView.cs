@@ -111,7 +111,7 @@ internal sealed class GreenhouseView
 
     internal void Draw(DrawingContext g, ManorHud hud, ManorContent art, FarmGame game)
     {
-        g.SetColorizeImages(false);
+        g.ColorizeImages = false;
         g.Clear(new(239, 170, 66));
         Sprite(g, art, "storebottom_2", 207, 576, 211, 1152);
         int[] stock = Stock(game);
@@ -211,7 +211,7 @@ internal sealed class GreenhouseView
     }
     private static void Outline(DrawingContext g, int x, int y, int w, int h)
     {
-        g.SetColor(new(255, 252, 170)); g.DrawRect(x, y, w, h);
+        g.Color = new(255, 252, 170); g.DrawRect(x, y, w, h);
     }
 
     internal ManorListScroll? ListAt(Vector2 point) => dialog == null

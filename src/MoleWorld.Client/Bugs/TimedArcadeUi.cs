@@ -70,8 +70,8 @@ internal sealed partial class TimedArcadeUi
     {
         Rect view = viewport ?? new(0, 0, 1024, 768);
         Rect controls = controlsViewport ?? view;
-        g.SetColorizeImages(false);
-        g.SetColor(FrameColor);
+        g.ColorizeImages = false;
+        g.Color = FrameColor;
         g.FillRect(Destination(w,h,view.X,view.Y,view.Width,view.Height));
         void Native(string name, float x,float y,float width,float height)
         {
@@ -111,7 +111,7 @@ internal sealed partial class TimedArcadeUi
         if (height == 0) return;
         var strip = content.Picture("IpadStoreBottomStrip");
         g.PushState();
-        g.SetColorizeImages(false);
+        g.ColorizeImages = false;
         g.DrawImage(strip, new Rect(viewport.X, (int)MathF.Round(y), viewport.Width, (int)MathF.Round(height)),
             new Rect(0, 0, strip.Width, strip.Height));
         g.PopState();

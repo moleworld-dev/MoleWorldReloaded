@@ -142,7 +142,7 @@ internal sealed partial class GoldenIslandView
             g.DrawImage(content.Picture("ArcadeRoomReward"), WashRoomChallenge.X, WashRoomChallenge.Y);
             if (washRoomChallengeFocused)
             {
-                g.SetColor(ManorHud.Cream);
+                g.Color = ManorHud.Cream;
                 g.DrawRect(WashRoomChallenge.X - 2, WashRoomChallenge.Y - 2, WashRoomChallenge.Width + 4, WashRoomChallenge.Height + 4);
             }
         }

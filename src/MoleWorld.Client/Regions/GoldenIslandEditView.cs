@@ -261,7 +261,7 @@ internal sealed partial class GoldenIslandView
         var right=front+new Vector2(cols*30,-cols*15);
         var left=front+new Vector2(-rows*30,-rows*15);
         var back=right+left-front;
-        g.SetColor(tint);
+        g.Color = tint;
         void Edge(Vector2 a,Vector2 b){for(int d=-2;d<=2;d++)g.DrawLine((int)a.X,(int)a.Y+d,(int)b.X,(int)b.Y+d);}
         Edge(front,right);Edge(right,back);Edge(back,left);Edge(left,front);
     }

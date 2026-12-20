@@ -17,7 +17,7 @@ internal static class QuestBulletin
 
     internal static void Controls(DrawingContext g, ManorContent content, bool previous, bool next, int inset = 0)
     {
-        g.SetColorizeImages(false);
+        g.ColorizeImages = false;
         g.DrawImage(content.Picture("QuestClose"), Back.X, Back.Y);
         var arrow = content.Picture("QuestPageArrow");
         if (previous) g.DrawImage(arrow, Previous.X + inset, Previous.Y);

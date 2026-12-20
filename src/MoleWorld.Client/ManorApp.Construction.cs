@@ -167,7 +167,7 @@ public partial class ManorApp
         if (CurrentConstruction(CurrentTime) is not {} quote) return;
         var item = ManorCatalog.Default.FindItem(quote.ObjectId)!;
         var cream = new Color(255,255,204);
-        g.SetColorizeImages(false);
+        g.ColorizeImages = false;
         BeginManorSidePane(g, 697);
         g.DrawImage(content.Picture("FieldEdge"),FieldLeft,0);
         g.DrawImage(content.Picture("FieldInfo"),721,50);
@@ -210,17 +210,17 @@ public partial class ManorApp
         var numbers = content.Picture("HudNumbers");
         int w = IpadUi.FontWidth, h = IpadUi.FontHeight, columns = numbers.Width/w;
         g.PushState();
-        g.SetColorizeImages(true); g.SetColor(new Color(255,255,255,alpha));
+        g.ColorizeImages = true; g.Color = new Color(255,255,255,alpha);
         g.DrawImage(currency,x-currency.Width/2,y-currency.Height);
         int left = x+20, top = y-(currency.Height+h)/2;
-        g.SetColor((amount, icon) switch
+        g.Color = (amount, icon) switch
         {
             (< 0, "HudMole") => new Color(255,0,0,alpha),
             (< 0, _) => new Color(229,0,0,alpha),
             (_, "FieldXp") => new Color(0,255,255,alpha),
             (_, "HudMole") => new Color(255,127,0,alpha),
             _ => new Color(255,240,0,alpha)
-        });
+        };
         foreach (char digit in amount.ToString("+0;-0;0", CultureInfo.InvariantCulture))
         {
             int index = digit-32;

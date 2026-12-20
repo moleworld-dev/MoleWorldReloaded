@@ -140,15 +140,15 @@ internal sealed class ManorNight : IDisposable
     {
         worldCanvas!.PopState();
         g.PushState();
-        g.SetColorizeImages(true);
+        g.ColorizeImages = true;
         // Original GL_DST_COLOR / GL_SRC_COLOR gives D*C + C*D, including blue > 1 at dusk.
-        g.SetColor(Shades[shade]);
-        g.SetDrawMode(DrawMode.Normal);
+        g.Color = Shades[shade];
+        g.DrawMode = DrawMode.Normal;
         g.DrawImage(world!,view.X,view.Y);
-        g.SetDrawMode(DrawMode.Additive);
+        g.DrawMode = DrawMode.Additive;
         g.DrawImage(world!,view.X,view.Y);
-        g.SetDrawMode(DrawMode.Normal);
-        g.SetColor(Color.White);
+        g.DrawMode = DrawMode.Normal;
+        g.Color = Color.White;
         g.ClipRect(mapBounds);
         foreach (var placement in objects) DrawObjectLights(g, placement);
         if (Elapsed>=1)
@@ -231,12 +231,12 @@ internal sealed class ManorNight : IDisposable
 
     private static void DrawLampFrame(DrawingContext g,Image image,Rect source,Vector2 center,float scale,bool flip,float radians,int opacity)
     {
-        g.SetColor(new Color(255,255,255,opacity));
+        g.Color = new Color(255,255,255,opacity);
         var matrix=Transform2D.Identity;
         matrix.Scale(flip?-scale:scale,scale);
         if (radians!=0) matrix.RotateRad(-radians);
         g.DrawImageMatrix(image,ref matrix,source,center.X,center.Y);
-        g.SetColor(Color.White);
+        g.Color = Color.White;
     }
 
     private void DrawEmitter(DrawingContext g,int key,string name,int slot,Vector2 point,bool enlarged=false)

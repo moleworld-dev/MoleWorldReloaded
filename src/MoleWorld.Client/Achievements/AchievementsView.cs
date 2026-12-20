@@ -76,7 +76,7 @@ internal sealed partial class AchievementsView
         ManorHud.ShadeViewport(g, new(20, 20, 20, 200));
         art.Draw(g, "achievementBackCenter", 3, 111, 1017, 577);
         List.Draw(g, graphics => DrawRows(graphics, hud, unlocked));
-        g.SetColor(new Color(25, 25, 25));
+        g.Color = new Color(25, 25, 25);
         g.FillRect(new Rect(0, 0, 1024, 58));
         art.Draw(g, "achievementBackTop", 3, 0, 1017, 115);
         art.Draw(g, "achievementBackButtom", 3, 684, 1017, 87);
@@ -123,8 +123,8 @@ internal sealed partial class AchievementsView
         if (!unlocked)
         {
             g.PushState();
-            g.SetColorizeImages(true);
-            g.SetColor(new Color(255, 255, 255, 125));
+            g.ColorizeImages = true;
+            g.Color = new Color(255, 255, 255, 125);
             art.Draw(g, "ublockAchievementBack", 101, top);
             g.PopState();
         }

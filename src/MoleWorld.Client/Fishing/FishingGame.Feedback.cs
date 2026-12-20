@@ -49,13 +49,13 @@ public sealed partial class FishingGame
         if (catchStars.Count == 0) return;
         Rect frame = frames["mg_star_1"];
         g.PushState();
-        g.SetColorizeImages(true);
+        g.ColorizeImages = true;
         foreach (var spark in catchStars)
         {
             var particle = spark.GetParticle(0);
             var matrix = Transform2D.Identity;
             matrix.M00 = matrix.M11 = particle.Size * view.Scale;
-            g.SetColor(StarBurst.Tint(particle));
+            g.Color = StarBurst.Tint(particle);
             g.DrawImageMatrix(atlas, ref matrix, frame, view.X + particle.Position.X * view.Scale,
                 view.Y + particle.Position.Y * view.Scale);
         }

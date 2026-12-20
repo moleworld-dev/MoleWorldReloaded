@@ -12,7 +12,7 @@ internal static class ArcadeBackdrop
     internal static void Fill(DrawingContext g, Rect bounds, Color color)
     {
         g.PushState();
-        g.SetColor(color);
+        g.Color = color;
         g.FillRect(bounds);
         g.PopState();
     }
@@ -27,7 +27,7 @@ internal static class ArcadeBackdrop
         g.PushState();
         try
         {
-            g.SetColorizeImages(false);
+            g.ColorizeImages = false;
             if (viewport.X < 0)
                 Column(leftBand ?? (0..Math.Min(128, source.Width)), viewport.X, -viewport.X, reflected: true);
             if (right > Width)

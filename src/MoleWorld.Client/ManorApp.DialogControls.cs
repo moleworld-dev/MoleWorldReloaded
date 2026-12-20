@@ -37,7 +37,7 @@ public partial class ManorApp
             if (TitleFocus) DrawTitleFocus(g, ring);
             else
             {
-                g.SetColor(ManorHud.Cream);
+                g.Color = ManorHud.Cream;
                 g.DrawRect(ring.X - 2, ring.Y - 2, ring.Width + 4, ring.Height + 4);
             }
         }
@@ -56,7 +56,7 @@ public partial class ManorApp
 
     private static void DrawTitleFocus(DrawingContext g, Rect ring)
     {
-        g.SetColor(Color.White);
+        g.Color = Color.White;
         g.DrawRect(ring.X + 1, ring.Y + 1, ring.Width - 2, ring.Height - 2);
     }
 

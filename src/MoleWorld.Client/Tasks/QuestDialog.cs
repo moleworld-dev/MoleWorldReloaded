@@ -33,7 +33,7 @@ internal static class QuestDialog
 
     private static void DrawSpeaker(DrawingContext g, ManorContent content, string face)
     {
-        g.SetColorizeImages(false);
+        g.ColorizeImages = false;
         Image(g, content, "DialogBack", IpadUi.QuestBox);
         Image(g, content, "StoryFace_" + face, IpadUi.QuestNpc);
     }
@@ -66,8 +66,8 @@ internal static class QuestDialog
             g.PushState();
             if (redShellCount)
             {
-                g.SetColorizeImages(true);
-                g.SetColor(new Color(255, 0, 0));
+                g.ColorizeImages = true;
+                g.Color = new Color(255, 0, 0);
             }
             Number(g, content, IpadUi.QuestShellCount, shells);
             g.PopState();
@@ -90,7 +90,7 @@ internal static class QuestDialog
     internal static void MenuLabel(DrawingContext g, ManorHud hud, Rect r, string label, bool selected = false)
     {
         int size = IpadUi.QuestBottomFontSize;
-        g.SetColor(selected ? new Color(111, 62, 33, 232) : new Color(55, 38, 27, 195)); g.FillRect(r);
+        g.Color = selected ? new Color(111, 62, 33, 232) : new Color(55, 38, 27, 195); g.FillRect(r);
         hud.Text(g, label, r.X + (r.Width - hud.TextWidth(label, size)) / 2, r.Y + (r.Height - hud.LineHeight(size)) / 2, size, Color.White);
     }
 }

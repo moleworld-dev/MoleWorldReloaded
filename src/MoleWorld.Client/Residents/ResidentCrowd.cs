@@ -256,8 +256,8 @@ internal sealed partial class ResidentCrowd
                 int alpha = (int)(255 * Math.Clamp(1 - walker.Visit!.Time / .5, 0, 1));
                 if (alpha == 0) continue;
                 g.PushState();
-                g.SetColorizeImages(true);
-                g.SetColor(new Color(255, 255, 255, alpha));
+                g.ColorizeImages = true;
+                g.Color = new Color(255, 255, 255, alpha);
             }
             sprite.Draw(g, pose.Action, pose.Elapsed, at.X, at.Y, flipX: pose.Flip, loop: pose.Loop);
             if (fading) g.PopState();

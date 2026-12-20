@@ -47,7 +47,7 @@ internal sealed class LevelGiftView
                 g.DrawImage(content.Picture("LevelGiftTake"), button.X, button.Y);
                 if (keyboard && selected == column)
                 {
-                    g.SetColor(Color.White);
+                    g.Color = Color.White;
                     g.DrawRect(button);
                 }
             }

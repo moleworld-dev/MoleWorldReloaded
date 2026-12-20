@@ -28,8 +28,8 @@ internal sealed class PortraitBook(PlayerPortraits portraits, ManorContent conte
 
     internal void Draw(DrawingContext g, ManorHud hud, double time, long receivedLikes, bool editingName = false)
     {
-        g.SetColorizeImages(false);
-        g.SetColor(Background);
+        g.ColorizeImages = false;
+        g.Color = Background;
         g.FillRect(0, 0, 1024, 768);
         g.DrawImage(content.Picture("IpadStoreBack"), 0, 0);
         var strip = content.Picture("IpadStoreBottomStrip");
@@ -42,10 +42,10 @@ internal sealed class PortraitBook(PlayerPortraits portraits, ManorContent conte
         {
             var slot = Slot(icon.Id);
             bool locked = !portraits.IsUnlocked(icon.Id);
-            g.SetColorizeImages(locked);
-            if (locked) g.SetColor(new Color(127, 127, 127));
+            g.ColorizeImages = locked;
+            if (locked) g.Color = new Color(127, 127, 127);
             portraits.Draw(g, icon.Id, slot, time);
-            g.SetColorizeImages(false);
+            g.ColorizeImages = false;
             if (locked && icon.Rank > 0)
             {
                 var badge = content.Picture("ProfileRank" + icon.Rank);

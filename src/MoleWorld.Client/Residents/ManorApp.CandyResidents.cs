@@ -90,7 +90,7 @@ public partial class ManorApp
         int percent = (int)Math.Clamp((now - form.StartedAt) * 100 / (form.EndsAt - form.StartedAt), 0, 100);
         int seconds = (int)Math.Max(0, (form.EndsAt - now) / 1000);
 
-        g.SetColorizeImages(false);
+        g.ColorizeImages = false;
         BeginManorSidePane(g, 697);
         g.DrawImage(content.Picture("FieldEdge"), FieldLeft, 0);
         g.DrawImage(content.Picture("FieldInfo"), 721, 50);
@@ -125,9 +125,9 @@ public partial class ManorApp
             var xp = content.Picture("FieldXp");
             var numbers = content.Picture("HudNumbers");
             g.PushState();
-            g.SetColorizeImages(true); g.SetColor(new Color(255,255,255,alpha));
+            g.ColorizeImages = true; g.Color = new Color(255,255,255,alpha);
             g.DrawImage(xp, x-xp.Width, y-xp.Height);
-            g.SetColor(new Color(0,255,255,alpha));
+            g.Color = new Color(0,255,255,alpha);
             const int w = IpadUi.FontWidth, h = IpadUi.FontHeight;
             int left = x+20, top = y-(xp.Height+h)/2, columns = numbers.Width/w;
             foreach (char digit in "+" + amount.ToString(CultureInfo.InvariantCulture))

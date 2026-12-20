@@ -75,7 +75,7 @@ internal sealed partial class ManorVerification
         const int w = 48, h = 54, font = IpadUi.UiFontSize;
         using var target = Render.GraphicsDriver.CreateRenderTarget(w, h);
         var graphics = Render.CreateGraphics(target);
-        graphics.SetColor(Color.Black);
+        graphics.Color = Color.Black;
         graphics.FillRect(0, 0, w, h);
         var ink = new Color(255, 255, 204);
         hud.Text(graphics, "11", 0, 0, font, ink);

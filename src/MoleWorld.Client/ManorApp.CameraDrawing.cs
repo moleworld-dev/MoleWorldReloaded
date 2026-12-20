@@ -69,7 +69,7 @@ public partial class ManorApp
     {
         g.PushState();
         g.ClipRect(new Rect(0, FramePanelTop, Width, Height - FramePanelTop));
-        g.SetColor(new Color(186, 96, 35));
+        g.Color = new Color(186, 96, 35);
         g.FillRect(0, FramePanelTop, Width, Height - FramePanelTop);
         cameraFrameList.Draw(g, DrawCameraFrameRows);
         var top = content.Picture("CameraFramePanelTop");

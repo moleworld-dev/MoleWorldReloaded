@@ -28,7 +28,7 @@ public sealed partial class FishingGame
         }
         void Line(float x1, float y1, float x2, float y2)
         {
-            g.SetColor(Color.White);
+            g.Color = Color.White;
             g.DrawLine((int)(view.X + x1 * view.Scale), (int)(view.Y + y1 * view.Scale),
                 (int)(view.X + x2 * view.Scale), (int)(view.Y + y2 * view.Scale));
         }
@@ -56,9 +56,9 @@ public sealed partial class FishingGame
         g.PushState();
         try
         {
-            g.SetColor(BackdropColor); g.FillRect(0, 0, width, height);
+            g.Color = BackdropColor; g.FillRect(0, 0, width, height);
             g.ClipRect((int)view.X, (int)view.Y, (int)(view.Scale * 1024), (int)(view.Scale * 768));
-            g.SetColorizeImages(false);
+            g.ColorizeImages = false;
             if (phase == Phase.Selection)
             {
                 ArcadeUi?.DrawFrame(g, width, height, 5, false);
@@ -82,9 +82,9 @@ public sealed partial class FishingGame
                 for (int i = 0; i < 4; i++)
                 {
                     Sprite("fish_achieve", 885, 223 + i * 90);
-                    if (i >= degree) { g.SetColorizeImages(true); g.SetColor(new Color(10,10,10,100)); }
+                    if (i >= degree) { g.ColorizeImages = true; g.Color = new Color(10,10,10,100); }
                     Sprite($"fish_trophy_{i + 1}", 895, 213 + i * 90, .8f);
-                    g.SetColorizeImages(false);
+                    g.ColorizeImages = false;
                 }
                 Sprite("menu_back", 880, 628, mirror: true);
                 Sprite("play", 902, 629);
@@ -159,17 +159,17 @@ public sealed partial class FishingGame
             DrawCatchStars(g, view);
             if (finaleBubbles != null)
             {
-                g.SetColorizeImages(true);
-                g.SetDrawMode(DrawMode.Additive);
+                g.ColorizeImages = true;
+                g.DrawMode = DrawMode.Additive;
                 for (int i = 0; i < finaleBubbles.Count; i++)
                 {
                     var particle = finaleBubbles.GetParticle(i);
-                    g.SetColor(new Color(255, 255, 255, (int)(255 * Math.Clamp(particle.Color.W, 0, 1))));
+                    g.Color = new Color(255, 255, 255, (int)(255 * Math.Clamp(particle.Color.W, 0, 1)));
                     Sprite("finale-bubble", particle.Position.X, 768 - particle.Position.Y,
                         particle.Size / frames["finale-bubble"].Width);
                 }
-                g.SetDrawMode(DrawMode.Normal);
-                g.SetColorizeImages(false);
+                g.DrawMode = DrawMode.Normal;
+                g.ColorizeImages = false;
             }
             if (keyboardAim && phase == Phase.Ready)
             {
@@ -195,7 +195,7 @@ public sealed partial class FishingGame
             if (!paused) Sprite("mg_buttonpause", 37.5f, 37.5f);
             else
             {
-                g.SetColor(ArcadeBackdrop.PauseShade);
+                g.Color = ArcadeBackdrop.PauseShade;
                 g.FillRect((int)view.X,(int)view.Y,(int)(1024 * view.Scale),(int)(768 * view.Scale));
                 Sprite("messageboxback", 504, 384);
                 Sprite("pause1", 504, 344);
@@ -219,7 +219,7 @@ public sealed partial class FishingGame
             g.PushState();
             try
             {
-                g.SetColorizeImages(false);
+                g.ColorizeImages = false;
                 var view = new Viewport(1024, 768);
                 for (int layer = IsChoosing ? 3 : 1; layer <= 3; layer++)
                     DrawWaves(g, view, layer, viewport.X, right);

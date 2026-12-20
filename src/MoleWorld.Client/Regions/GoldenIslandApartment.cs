@@ -148,10 +148,10 @@ internal sealed partial class GoldenIslandView
             int shadeHeight = i == 0 ? (int)Math.Round(67 * Math.Clamp((double)remaining / game.Map.Economy.HireSeconds, 0, 1)) : 67;
             if (shadeHeight > 0)
             {
-                g.SetColorizeImages(true);
-                g.SetColor(new Color(101, 101, 101, 100));
+                g.ColorizeImages = true;
+                g.Color = new Color(101, 101, 101, 100);
                 g.DrawImage(slot, x, 366, 67, shadeHeight);
-                g.SetColorizeImages(false);
+                g.ColorizeImages = false;
             }
         }
         g.DrawImage(content.Picture("FieldTimer"), 724, 450);

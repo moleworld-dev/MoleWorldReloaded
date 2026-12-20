@@ -133,9 +133,9 @@ internal sealed class ScreenWipe : IDisposable
         graphics.PushState();
         try
         {
-            graphics.SetDrawMode(DrawMode.Normal);
-            graphics.SetColorizeImages(true);
-            graphics.SetColor(new Color(255, 255, 255, (int)MathF.Round(Math.Min(opacity, 1) * 255)));
+            graphics.DrawMode = DrawMode.Normal;
+            graphics.ColorizeImages = true;
+            graphics.Color = new Color(255, 255, 255, (int)MathF.Round(Math.Min(opacity, 1) * 255));
             graphics.DrawImage(texture, bounds.X, bounds.Y, bounds.Width, bounds.Height);
         }
         finally

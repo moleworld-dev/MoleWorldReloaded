@@ -49,7 +49,7 @@ internal sealed class StoryJournalView(StoryJournal journal, bool campaign = fal
     {
         JournalLine line=journal.Current;
         double elapsed=LineSeconds();
-        g.SetColorizeImages(false);
+        g.ColorizeImages = false;
         void At(string id,IpadUi.Placement p,bool bottom=false,bool mirror=false)
         {
             var image=content.Picture(id);
@@ -84,9 +84,9 @@ internal sealed class StoryJournalView(StoryJournal journal, bool campaign = fal
         double phase=elapsed%.4;
         int w=(int)Math.Round(paw.Width*(1+.5*phase)),h=(int)Math.Round(paw.Height*(1+.5*phase));
         var anchor=IpadUi.StoryTouchHint;
-        g.SetColorizeImages(true);g.SetColor(new Color(255,255,255,255-(int)(127.5*phase)));
+        g.ColorizeImages = true;g.Color = new Color(255,255,255,255-(int)(127.5*phase));
         g.DrawImage(paw,anchor.X-w/2,768-anchor.Y-h/2,w,h);
-        g.SetColorizeImages(false);
+        g.ColorizeImages = false;
 
         // The offline archive keeps explicit touch navigation outside the spoken line.
         if (IsArchive)

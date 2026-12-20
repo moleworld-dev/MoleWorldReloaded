@@ -37,8 +37,8 @@ internal sealed partial class ManorScenery
         var direction = new Vector2(flipped ? -1 : 1, -1);
 
         g.PushState();
-        g.SetColorizeImages(true);
-        g.SetColor(new Color(255, 255, 255, (int)(255 * opacity)));
+        g.ColorizeImages = true;
+        g.Color = new Color(255, 255, 255, (int)(255 * opacity));
         DrawNote("Scenery_songbird_note1", start + new Vector2(flipped ? -12 : -2, -50) + direction * (10 * drift));
         DrawNote("Scenery_songbird_note2", start + new Vector2(flipped ? -12 : 8, -60) + direction * (16 * drift));
         g.PopState();

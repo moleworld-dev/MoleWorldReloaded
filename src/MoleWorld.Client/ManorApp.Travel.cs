@@ -101,7 +101,7 @@ public partial class ManorApp
             DrawScene(g);
         }
         finally { camera = before; }
-        g.SetColorizeImages(false);
+        g.ColorizeImages = false;
         if (travelScreen == TravelScreen.Departure)
         {
             if (flightMessages == null)
@@ -120,7 +120,7 @@ public partial class ManorApp
                 if (travelKeyFocus)
                 {
                     Rect focus=travelFocus==0 ? DepartureYes : DepartureNo;
-                    g.SetColor(ManorHud.Cream); g.DrawRect(focus.X-2,focus.Y-2,focus.Width+4,focus.Height+4);
+                    g.Color = ManorHud.Cream; g.DrawRect(focus.X-2,focus.Y-2,focus.Width+4,focus.Height+4);
                 }
             }
             else g.DrawImage(content.Picture("TravelConfirm"),DepartureOk.X,DepartureOk.Y);

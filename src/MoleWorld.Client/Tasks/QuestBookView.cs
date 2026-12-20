@@ -45,7 +45,7 @@ internal sealed class QuestBookView(StoryJournal journal, WorkRecallView recall)
     {
         shownTime = clock ?? DateTimeOffset.UtcNow;
         if (page == Page.Events && events.Festivals.Reading) { events.Festivals.DrawStory(g, hud, content); return; }
-        g.SetColorizeImages(false);
+        g.ColorizeImages = false;
         if (page == Page.History)
             ManorHud.Panel(g, new Rect(95, 172, 816, 484), ManorHud.Brown, ManorHud.Cream);
         if (page == Page.Events) { events.Draw(g, hud, content, game, shownTime, mainVillage); return; }

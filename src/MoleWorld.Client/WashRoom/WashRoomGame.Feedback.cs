@@ -53,8 +53,8 @@ public sealed partial class WashRoomGame
         float x = feedbackRight ? BeachX(744, view) - distance : BeachX(280, view) + distance;
         int alpha = (int)(100 + 155 * Math.Clamp(feedbackTime / .25f, 0, 1));
         g.PushState();
-        g.SetColorizeImages(true);
-        g.SetColor(new Color(255, 255, 255, alpha));
+        g.ColorizeImages = true;
+        g.Color = new Color(255, 255, 255, alpha);
         Sprite(g, face, x, 338, flip: feedbackRight);
         g.PopState();
     }

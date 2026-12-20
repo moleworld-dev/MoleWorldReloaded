@@ -183,7 +183,7 @@ internal sealed partial class ManorVisitsView(ResourceManager resources, RenderC
 
     internal void Draw(DrawingContext g, ManorHud hud, ManorContent content, FarmGame game, PlayerPortraits portraits, DateTimeOffset now)
     {
-        g.SetColorizeImages(false);
+        g.ColorizeImages = false;
         if (guestIsland != null)
         {
             guestIsland.Draw(g,hud,now);
@@ -209,7 +209,7 @@ internal sealed partial class ManorVisitsView(ResourceManager resources, RenderC
                 if (neighbor == null || visitingNeighborFriend) BeginGuestSweeps(game,now);
                 BeginGuestAnimalCare(game,now);
             }
-            g.SetColor(new Color(147, 183, 103));
+            g.Color = new Color(147, 183, 103);
             g.FillRect(Viewport);
             g.PushState();
             g.ClipRect(EstateViewport);

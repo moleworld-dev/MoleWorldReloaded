@@ -29,7 +29,7 @@ public partial class ManorApp
 
     private void DrawMenu(DrawingContext g)
     {
-        g.SetColor(new Color(240, 181, 89)); g.FillRect(0, 0, Width, Height);
+        g.Color = new Color(240, 181, 89); g.FillRect(0, 0, Width, Height);
         g.DrawImage(content.Picture("IpadStoreBack"), 0, 0);
         g.DrawImage(content.Picture("HomeServiceTitle"), 446, 20);
         g.DrawImage(content.Picture("IpadButtonClose"), ServiceClose.X, ServiceClose.Y);
@@ -50,7 +50,7 @@ public partial class ManorApp
             if (menuKeyboard && i == menuFocus)
             {
                 var rect = helpSection < 0 ? card.Bounds : HelpBounds(i);
-                g.SetColor(ManorHud.Ink); g.FillRect(rect.X + rect.Width / 2 - 13, rect.Y + rect.Height + 4, 26, 3);
+                g.Color = ManorHud.Ink; g.FillRect(rect.X + rect.Width / 2 - 13, rect.Y + rect.Height + 4, 26, 3);
             }
         }
     }

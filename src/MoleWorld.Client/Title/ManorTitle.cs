@@ -164,12 +164,12 @@ internal sealed class ManorTitle(ManorContent content)
 
     internal void Draw(DrawingContext g, double time, ManorOptions options, ManorNotifications notifications, ManorHud hud, string preference)
     {
-        g.SetColorizeImages(false);
+        g.ColorizeImages = false;
         void Picture(string name,int x,int y) => g.DrawImage(content.Picture(name),x,y);
         if (screen is Screen.Help or Screen.Settings or Screen.Notifications)
         {
             bool help = screen == Screen.Help;
-            g.SetColor(help ? new Color(239,170,66) : new Color(240,181,89));
+            g.Color = help ? new Color(239,170,66) : new Color(240,181,89);
             g.FillRect(0,0,1024,768);
             Picture("TitleBar",0,0);
             Picture(help ? "TitleHelpHeading" : "TitleSettingsHeading",447,help ? 29 : 28);
@@ -213,10 +213,10 @@ internal sealed class ManorTitle(ManorContent content)
         }
         g.DrawImage(content.Picture("TitleScreen"), Viewport.X, Viewport.Y, Viewport.Width, Viewport.Height);
         int alpha=(int)Math.Round(255*(1-Math.Abs(time%3-1.5)/1.5));
-        g.SetColor(new Color(255,255,255,alpha));
-        g.SetColorizeImages(true);
+        g.Color = new Color(255,255,255,alpha);
+        g.ColorizeImages = true;
         Picture("TitlePlay",319,581);
-        g.SetColorizeImages(false);
+        g.ColorizeImages = false;
         var project = ProjectLink;
         ManorHud.Panel(g, project, new Color(111, 195, 224), new Color(17, 52, 80, 244));
         hud.Text(g, ProjectLabel, project.X + 14, project.Y + 8, 21, Color.White);

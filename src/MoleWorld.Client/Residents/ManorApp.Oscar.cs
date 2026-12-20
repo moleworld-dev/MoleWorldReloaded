@@ -41,7 +41,7 @@ public partial class ManorApp
     private void DrawOscarDialogue(DrawingContext g)
     {
         DrawScene(g);
-        g.SetColorizeImages(false);
+        g.ColorizeImages = false;
         QuestDialog.Image(g, content, "DialogBack", IpadUi.QuestBox);
         QuestDialog.Image(g, content, "StoryFace_oscar", IpadUi.QuestNpc);
         var text = IpadUi.QuestContent;

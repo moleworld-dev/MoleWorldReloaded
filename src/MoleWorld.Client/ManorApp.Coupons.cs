@@ -70,8 +70,8 @@ public partial class ManorApp
     private void DrawCouponCenter(DrawingContext g)
     {
         DrawScene(g);
-        g.SetColorizeImages(false);
-        g.SetColor(new Color(239, 170, 66));
+        g.ColorizeImages = false;
+        g.Color = new Color(239, 170, 66);
         g.FillRect(0, 53, 1024, 160);
         g.FillRect(36, 213, 952, 546);
         g.DrawImage(content.Picture("IpadStoreBack"), 0, 0);
@@ -163,7 +163,7 @@ public partial class ManorApp
 
     private static void CouponOutline(DrawingContext g, int x, int y)
     {
-        g.SetColor(new Color(252, 249, 184));
+        g.Color = new Color(252, 249, 184);
         g.DrawRect(x - 76, y - 76, 153, 153);
     }
 

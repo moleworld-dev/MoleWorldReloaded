@@ -192,7 +192,7 @@ internal sealed partial class GoldenIslandView
         var r=CafeFlagBounds();
         if (!r.Intersects(view)) return;
         LoadCafe();
-        g.SetColorizeImages(false);
+        g.ColorizeImages = false;
         ShipSprite(g,"finishalarm",r.X+39,r.Y+41);
         string flag=CafeRows.Length>0 ? "cafe_quest_yes" : "cafe_quest_no";
         var f=cafeFrames[flag];
@@ -211,7 +211,7 @@ internal sealed partial class GoldenIslandView
     private void DrawCafe(DrawingContext g, ManorHud hud)
     {
         LoadCafe();
-        g.PushState();g.SetColorizeImages(false);
+        g.PushState();g.ColorizeImages = false;
         if(InCafeRewards)
         {
             var remaining=game.CafeRemainingGifts(cafeQuest);
@@ -285,6 +285,6 @@ internal sealed partial class GoldenIslandView
         string button=phase==1 ? "cafe_takeQuest" : phase==2 ? "cafe_recieveQuest" : "cafe_getReward";
         var rect=CafeRowButton(top,phase==3);
         CafeFrame(g,button,rect.X,rect.Y);
-        if(focused){ g.SetColor(ManorHud.Brown);g.DrawRect(rect.X-2,rect.Y-2,rect.Width+4,rect.Height+4); }
+        if(focused){ g.Color = ManorHud.Brown;g.DrawRect(rect.X-2,rect.Y-2,rect.Width+4,rect.Height+4); }
     }
 }

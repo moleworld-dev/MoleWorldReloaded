@@ -60,7 +60,7 @@ internal sealed partial class DailyQuestView
                 g.DrawImage(content.Picture("StampExchangeDisabled"),cell.X,cell.Y,cell.Width,cell.Height);
             if (stampKeyboard && row == stampRow)
             {
-                g.SetColor(ManorHud.Brown); g.DrawRect(cell.X,cell.Y,cell.Width,cell.Height);
+                g.Color = ManorHud.Brown; g.DrawRect(cell.X,cell.Y,cell.Width,cell.Height);
             }
         }
         CenterLabel(g,hud,"单机货架 · 每日更新，每格限领一次",512,528,18,ManorHud.Brown);

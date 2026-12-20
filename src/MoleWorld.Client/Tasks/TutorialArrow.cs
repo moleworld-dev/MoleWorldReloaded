@@ -36,7 +36,7 @@ internal static class TutorialArrow
         var matrix = Transform2D.CreateScale(scale);
         matrix.RotateRad(angle);
         g.PushState();
-        g.SetColorizeImages(false);
+        g.ColorizeImages = false;
         g.DrawImageMatrix(sprite, ref matrix, new Rect(0, 0, sprite.Width, sprite.Height), center.X, center.Y);
         g.PopState();
     }

@@ -27,7 +27,7 @@ internal sealed partial class GoldenIslandView
         islandOutput.RemoveAll(output => animation - output.Start >= 3);
         if (islandOutput.Count == 0) return;
         g.PushState();
-        g.SetColorizeImages(true);
+        g.ColorizeImages = true;
         foreach (var output in islandOutput)
         {
             double elapsed = animation - output.Start;
@@ -53,9 +53,9 @@ internal sealed partial class GoldenIslandView
         {
             var icon = content.Picture(sprite);
             var src = frame ?? new Rect(0, 0, icon.Width, icon.Height);
-            g.SetColor(new Color(255,255,255,alpha));
+            g.Color = new Color(255,255,255,alpha);
             g.DrawImage(icon, new Rect(x - src.Width / 2, bottom - src.Height, src.Width, src.Height), src);
-            g.SetColor(tint);
+            g.Color = tint;
             int left = x + 20;
             int top = bottom - (src.Height + IpadUi.FontHeight) / 2;
             var atlas = content.Picture("HudNumbers");

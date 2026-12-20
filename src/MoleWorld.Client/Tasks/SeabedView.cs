@@ -74,7 +74,7 @@ internal sealed class SeabedView
     internal void Draw(DrawingContext g, ManorHud hud, FarmGame game, DateTimeOffset now)
     {
         Open(game, now);
-        g.SetColorizeImages(false);
+        g.ColorizeImages = false;
         DrawFrame(g, "board_big", Middle);
         for (int i = 0; i < 5; i++)
         {
@@ -119,7 +119,7 @@ internal sealed class SeabedView
         {
             Rect r = screen == Screen.Exchange ? Bounds("bg_exchange", Card(focus)) : focus < 5 ?
                 Bounds(ShellFrames[game.SeabedShellAt(focus, now).Type], Shell(focus)) : Bounds(Buttons[focus - 5], Button(focus - 5));
-            g.SetColor(Color.White); g.DrawRect(r.X, r.Y, r.Width, r.Height);
+            g.Color = Color.White; g.DrawRect(r.X, r.Y, r.Width, r.Height);
         }
         message?.Draw(g, hud, content);
     }

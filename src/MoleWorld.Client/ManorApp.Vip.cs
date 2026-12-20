@@ -53,17 +53,17 @@ public partial class ManorApp
 
     private void DrawVip(DrawingContext g)
     {
-        g.SetColorizeImages(false);
+        g.ColorizeImages = false;
         if (vipTutorialPage != 0)
         {
-            g.SetColor(new Color(0, 0, 0));
+            g.Color = new Color(0, 0, 0);
             g.FillRect(0, 0, Width, Height);
             g.DrawImage(content.Picture($"HomeVipTutorial{vipTutorialPage}"), 0, 0);
             var close = VipClose(true);
             g.DrawImage(content.Picture("IpadButtonClose"), close.X, close.Y);
             for (int i = 1; i <= LastVipTutorialPage; i++)
             {
-                g.SetColor(i == vipTutorialPage ? ManorHud.Cream : new Color(152, 152, 152));
+                g.Color = i == vipTutorialPage ? ManorHud.Cream : new Color(152, 152, 152);
                 g.FillRect(VipDot(i) - 3, 711, 6, 8);
                 g.FillRect(VipDot(i) - 4, 712, 8, 6);
             }
@@ -74,7 +74,7 @@ public partial class ManorApp
 
         DrawScene(g, showFarmAmounts: true);
         DrawManorHud(g);
-        g.SetColorizeImages(false);
+        g.ColorizeImages = false;
         DrawVipImage(g, "HomeVipBoard", 512, 384);
         DrawVipImage(g, "HomeVipTitle", 512, 256);
         if (vipDetails)
@@ -90,7 +90,7 @@ public partial class ManorApp
                 g.DrawImage(content.Picture(image), bounds.X, bounds.Y);
                 if (vipFocus == i)
                 {
-                    g.SetColor(ManorHud.Cream);
+                    g.Color = ManorHud.Cream;
                     g.DrawRect(bounds.X, bounds.Y, bounds.Width, bounds.Height);
                 }
             }

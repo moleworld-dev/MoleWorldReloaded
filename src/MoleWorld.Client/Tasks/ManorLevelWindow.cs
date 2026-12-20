@@ -56,13 +56,13 @@ internal sealed class ManorLevelWindow
 
     internal void Draw(DrawingContext g, ManorHud hud, ManorContent content, double time, Rect view)
     {
-        g.SetColorizeImages(false);
+        g.ColorizeImages = false;
         g.DrawImage(content.Picture("LevelUpBackground"), view.X, view.Y, view.Width, view.Height);
         double age = time - start;
         if (age is > .29 and < 5.71)
         {
             g.PushState();
-            g.SetColorizeImages(true);
+            g.ColorizeImages = true;
             foreach (var f in flowers)
             {
                 double t = age - f.Birth;
@@ -70,7 +70,7 @@ internal sealed class ManorLevelWindow
                 float fraction = t < .5 ? (float)t : .5f + (float)(t - .5) / 3;
                 var image = content.Picture(FlowerIds[f.Image - 1]);
                 int alpha = t < .5 ? 255 : (int)(255 * (2 - t) / 1.5);
-                g.SetColor(new Color(255, 255, 255, alpha));
+                g.Color = new Color(255, 255, 255, alpha);
                 g.DrawImageRotatedF(image, f.X + f.Dx * fraction - image.Width / 2,
                     f.Y + f.Dy * fraction - image.Height / 2, f.Spin * Math.Tau * 5 * Math.Min(1, t * 2));
             }

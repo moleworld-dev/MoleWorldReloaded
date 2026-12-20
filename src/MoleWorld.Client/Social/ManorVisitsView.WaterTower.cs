@@ -91,7 +91,7 @@ internal sealed partial class ManorVisitsView
                 int width = hud.TextWidth(returnWaterMessage,18);
                 int left = (1024 - width) / 2;
                 g.PushState();
-                g.SetColor(new Color(58,39,24,218));
+                g.Color = new Color(58,39,24,218);
                 g.FillRect(left - 12,696,width + 24,35);
                 g.PopState();
                 hud.Text(g,returnWaterMessage,left,701,18,Color.White);

@@ -58,7 +58,7 @@ public partial class ManorApp
             areaGrade = grade;
             areaSite = site;
         }
-        g.SetColor(new Color(255, 235, 118));
+        g.Color = new Color(255, 235, 118);
         foreach (var (cell, dx, dy) in areaEdges)
         {
             Vector2 p = ToScreen(cell);

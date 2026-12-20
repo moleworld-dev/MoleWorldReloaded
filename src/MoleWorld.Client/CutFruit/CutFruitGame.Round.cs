@@ -39,10 +39,10 @@ public sealed partial class CutFruitGame
         {
             var tint=JuiceColor[mark.Kind];
             int alpha=(int)(255*Math.Clamp(1-(clock-mark.Started)/mark.Duration,0,1));
-            g.SetColorizeImages(true); g.SetColor(new Color(tint.Red,tint.Green,tint.Blue,alpha));
+            g.ColorizeImages = true; g.Color = new Color(tint.Red,tint.Green,tint.Blue,alpha);
             Frame(mark.Frame,mark.Position);
         }
-        g.SetColorizeImages(false);
+        g.ColorizeImages = false;
         foreach(var f in fruit)
         {
             if(f.SliceAge<0)
@@ -64,16 +64,16 @@ public sealed partial class CutFruitGame
         foreach (var flash in flashes)
         {
             float fade=(float)Math.Clamp(1-(clock-flash.Started)/.3,0,1);
-            g.SetColorizeImages(true); g.SetColor(new Color(255,255,255,(int)(255*fade)));
+            g.ColorizeImages = true; g.Color = new Color(255,255,255,(int)(255*fade));
             Frame("light",flash.Position,flash.Scale*fade,flash.Angle);
         }
-        g.SetColorizeImages(false);
+        g.ColorizeImages = false;
         DrawBlade(g,left,top,scale);
         if(keyboard)
         {
             int px=(int)(left+pointer.X*scale), py=(int)(top+pointer.Y*scale);
             int radius=(int)(10*scale);
-            g.SetColor(Color.White);
+            g.Color = Color.White;
             g.DrawLine(px-radius,py,px+radius,py); g.DrawLine(px,py-radius,px,py+radius);
         }
         Frame("sg",new(157+frames["sg"].Width*.5f,36));
@@ -86,19 +86,19 @@ public sealed partial class CutFruitGame
             if(double.IsNaN(earnedStarAt[i])) continue;
             float age=(float)(clock-earnedStarAt[i]), t=Math.Clamp(age,0,1);
             Vector2 start=new(512,-39.5f), end=new(512+(i-1)*100,44.25f);
-            g.SetColorizeImages(true); g.SetColor(new Color(255,255,255,(int)(255*t)));
+            g.ColorizeImages = true; g.Color = new Color(255,255,255,(int)(255*t));
             Frame("mg_star_1",Vector2.Lerp(start,end,t),4-3*t,1080*t);
             if(age is >=1 and <1.6f)
             {
                 float spread=(age-1)/.6f;
-                g.SetColor(new Color(255,255,255,(int)(255*(1-spread))));
+                g.Color = new Color(255,255,255,(int)(255*(1-spread)));
                 for(int j=0;j<20;j++)
                 {
                     float a=j*MathF.Tau/20;
                     Frame("mg_star_1",end+new Vector2(MathF.Cos(a),MathF.Sin(a))*(40+j%15)*spread,.08f*(1-spread));
                 }
             }
-            g.SetColorizeImages(false);
+            g.ColorizeImages = false;
         }
         Label("连击 "+comboCount,comboAt,new Color(254,235,67),comboUntil);
         Label(extraValue<0 ? "时间 -5" : "时间 +2",extraAt,extraValue<0 ? new Color(0,191,243) : new Color(152,254,91),extraUntil);

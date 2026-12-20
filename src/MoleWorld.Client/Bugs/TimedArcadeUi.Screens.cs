@@ -90,7 +90,7 @@ internal sealed partial class TimedArcadeUi
     internal void DrawPause(DrawingContext g,int w,int h,bool paused,int? focused = null, Rect? viewport = null)
     {
         if (!paused) { DrawSprite(g,w,h,"mg_buttonpause",37.5f,37.5f); return; }
-        g.SetColor(ArcadeBackdrop.PauseShade);
+        g.Color = ArcadeBackdrop.PauseShade;
         var view = viewport ?? new Rect(0, 0, 1024, 768);
         g.FillRect(Destination(w,h,view.X,view.Y,view.Width,view.Height));
         DrawSprite(g,w,h,"messageboxback",504,384);
@@ -194,8 +194,8 @@ internal sealed partial class TimedArcadeUi
             _ => 1
         };
         g.PushState();
-        g.SetColorizeImages(true);
-        g.SetColor(new Color(255, 255, 255, (int)Math.Round(Lerp(51, 255, fade))));
+        g.ColorizeImages = true;
+        g.Color = new Color(255, 255, 255, (int)Math.Round(Lerp(51, 255, fade)));
         DrawSprite(g, w, h, badge, 622, 294 - frames[badge].Height / 2f, scale);
         g.PopState();
 

@@ -58,11 +58,11 @@ internal sealed partial class GoldenIslandView
         var dest = Around(x, y, (int)Math.Round(crop.Width * scale), (int)Math.Round(crop.Height * scale));
         if (opacity < 255)
         {
-            g.SetColorizeImages(true);
-            g.SetColor(new Color(255, 255, 255, opacity));
+            g.ColorizeImages = true;
+            g.Color = new Color(255, 255, 255, opacity);
         }
         g.DrawImage(content.Picture("IslandShipAtlas"), dest, crop);
-        if (opacity < 255) g.SetColorizeImages(false);
+        if (opacity < 255) g.ColorizeImages = false;
     }
 
     private bool HasShipFlag => game.State.Expansion == 4 && game.State.ShipReady && game.State.SailReady == 0 &&
@@ -94,7 +94,7 @@ internal sealed partial class GoldenIslandView
         var r = ShipFlagBounds();
         if (!r.Intersects(view)) return;
         LoadShipFrames();
-        g.SetColorizeImages(false);
+        g.ColorizeImages = false;
         ShipSprite(g, "finishalarm", r.X + 39, r.Y + 41);
         string icon = game.HasReturnedCargo ? "discover_treasure" : "discover_sail_tag";
         ShipSprite(g, icon, r.X + 39, r.Y + 29, 41f / shipFrames[icon].Height);

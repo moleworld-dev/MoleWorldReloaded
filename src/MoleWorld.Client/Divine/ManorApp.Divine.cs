@@ -47,7 +47,7 @@ public partial class ManorApp
             Paint?.Invoke(graphics, area);
             if (IsFocusVisible)
             {
-                graphics.SetColor(DivineCream);
+                graphics.Color = DivineCream;
                 graphics.DrawRect(area.X - 2, area.Y - 2, area.Width + 4, area.Height + 4);
             }
         }
@@ -195,8 +195,8 @@ public partial class ManorApp
         int w = (int)Math.Round(skin.Width * scale), h = (int)Math.Round(skin.Height * scale);
         int x = area.X + (area.Width - w) / 2, y = area.Y + (area.Height - h) / 2;
         g.PushState();
-        g.SetColorizeImages(!enabled);
-        if (!enabled) g.SetColor(new Color(170, 170, 170, 230));
+        g.ColorizeImages = !enabled;
+        if (!enabled) g.Color = new Color(170, 170, 170, 230);
         g.DrawImage(skin, x, y, w, h);
         if (background == "DivineStart")
             g.DrawImage(content.Picture(Game.RewardTickets > 0 ? "DivineTicket" : "DivineShell"), x + 178, y + 23, 40, 40);
@@ -301,7 +301,7 @@ public partial class ManorApp
         void Caption(string label)
         {
             int w = hud.TextWidth(label, 26) + 42;
-            g.SetColor(new Color(57, 31, 83, 216));
+            g.Color = new Color(57, 31, 83, 216);
             g.FillRect((1024 - w) / 2, 580, w, 47);
             hud.Text(g, label, (1024 - w) / 2 + 21, 586, 26, DivineCream);
         }

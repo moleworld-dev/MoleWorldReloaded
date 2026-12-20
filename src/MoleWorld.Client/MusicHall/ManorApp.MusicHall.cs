@@ -152,7 +152,7 @@ public partial class ManorApp
     private void DrawMusicHall(DrawingContext g)
     {
         DrawScene(g);
-        g.SetColorizeImages(false);
+        g.ColorizeImages = false;
         BeginManorSidePane(g, Width - 210);
         g.DrawImage(content.Picture("FieldEdge"), 800, 0);
         recordList.Draw(g, DrawMusicRecords);
@@ -182,9 +182,9 @@ public partial class ManorApp
             if (bottom - recordList.Offset <= RecordTop || bottom - RecordHeight - recordList.Offset >= Height) continue;
             bool owns = Game.OwnsRecord(record.Id);
             if (!owns && (record.Coins > Game.Coins || record.Shells > Game.BonusCurrency))
-            { g.SetColorizeImages(true); g.SetColor(new Color(128, 128, 128)); }
+            { g.ColorizeImages = true; g.Color = new Color(128, 128, 128); }
             DrawMusicSprite(g, "FieldItem", RecordLeft + 111, bottom - 90);
-            g.SetColorizeImages(false);
+            g.ColorizeImages = false;
             DrawMusicSprite(g, "MusicHallDisc", RecordLeft + 111, bottom - 102);
             if (!owns) DrawMusicSprite(g, "HudMusicOff", RecordLeft + 132, bottom - 80);
             if (record.Id == Game.CurrentRecord) DrawMusicSprite(g, "HudMusic", RecordLeft + 132, bottom - 80);
@@ -197,7 +197,7 @@ public partial class ManorApp
                 RecordLeft + 48 + icon.Width + 20, priceY - hud.LineHeight(16) / 2, 16, ink);
             if (recordKeyboard && i == recordIndex)
             {
-                g.SetColor(ManorHud.Cream);
+                g.Color = ManorHud.Cream;
                 g.DrawRect(RecordLeft + 30, bottom - 176, 162, 172);
             }
         }

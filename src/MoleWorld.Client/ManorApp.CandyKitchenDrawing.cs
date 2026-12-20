@@ -37,8 +37,8 @@ public partial class ManorApp
 {
     private void DrawCandyKitchen(DrawingContext g)
     {
-        g.SetColorizeImages(false);
-        g.SetColor(new(250, 226, 175));
+        g.ColorizeImages = false;
+        g.Color = new(250, 226, 175);
         g.FillRect(0, 0, Width, Height);
         KitchenPicture(g, "CandyInfoBoard", 512, 203);
         hud.Wrap(g, kitchenArt!.Text(kitchenText), new(337, 203, 360, 160), 20, new(102, 0, 0), 24);
@@ -92,7 +92,7 @@ public partial class ManorApp
         if (candyKeyboard && !candyGiftNotice && pendingSweet == 0)
         {
             var rect = KitchenControlBounds(candyFocus);
-            g.SetColor(ManorHud.Cream);
+            g.Color = ManorHud.Cream;
             g.DrawRect(rect.X + 2, rect.Y + 2, rect.Width - 4, rect.Height - 4);
         }
         if (!candyGiftNotice) return;
@@ -117,8 +117,8 @@ public partial class ManorApp
     private void DrawKitchenFade(DrawingContext g, string id, float x, float y, float scale, float opacity)
     {
         g.PushState();
-        g.SetColorizeImages(true);
-        g.SetColor(new Color(255, 255, 255, (int)(255 * opacity)));
+        g.ColorizeImages = true;
+        g.Color = new Color(255, 255, 255, (int)(255 * opacity));
         KitchenPicture(g, id, x, y, scale);
         g.PopState();
     }
@@ -161,8 +161,8 @@ public partial class ManorApp
             g.PushState();
             if (fruit && pendingSweet == 0 && ingredients.Contains(id))
             {
-                g.SetColorizeImages(true);
-                g.SetColor(new(189, 189, 189));
+                g.ColorizeImages = true;
+                g.Color = new(189, 189, 189);
             }
             KitchenPicture(g, (fruit ? "CandyFruit" : "CandySweet") + id, x + 97, bottom - 75.5f, fruit ? .8f : 1f);
             g.PopState();
@@ -171,7 +171,7 @@ public partial class ManorApp
                 bottom - 140 - 25, 20, new(102, 0, 0));
             int count = KitchenCount(id);
             g.PushState();
-            if (fruit && count < 5) { g.SetColorizeImages(true); g.SetColor(new(255, 0, 0)); }
+            if (fruit && count < 5) { g.ColorizeImages = true; g.Color = new(255, 0, 0); }
             KitchenPicture(g, "CandyShelfMultiply", x + 50, bottom - 15);
             float pen = x + 80;
             foreach (char c in count.ToString(CultureInfo.InvariantCulture))

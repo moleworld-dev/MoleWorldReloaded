@@ -50,7 +50,7 @@ internal sealed class WorkRecallView(ManorContent content, Action<int> onSettled
                     new Rect((digit-'0')*IpadUi.Font1Width,0,IpadUi.Font1Width,IpadUi.Font1Height));
                 x += IpadUi.Font1Width;
             }
-            if (focusButton) { g.SetColor(ManorHud.Cream); g.DrawRect(Button); }
+            if (focusButton) { g.Color = ManorHud.Cream; g.DrawRect(Button); }
         }
     }
 

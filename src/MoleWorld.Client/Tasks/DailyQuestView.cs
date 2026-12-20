@@ -115,7 +115,7 @@ internal sealed partial class DailyQuestView(StoryJournal journal)
     private void DrawCalendar(DrawingContext g, ManorHud hud, ManorContent content, FarmGame game, bool embedded)
     {
         var today = game.DailyDate;
-        g.SetColorizeImages(false);
+        g.ColorizeImages = false;
         if (!embedded) QuestBulletin.CenterLayer(g, content, true, false);
         Center(g, content, "DailyCalendar", 512, 384);
         Center(g, content, "StampExchangeOpen", 803, 369);

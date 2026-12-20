@@ -63,8 +63,8 @@ public partial class ManorApp
             double phase = seconds % DivinePreviewCycle;
             double opacity = Math.Clamp(Math.Min(phase / .5, (DivinePreviewCycle - phase) / .5), 0, 1);
             g.PushState();
-            g.SetColorizeImages(true);
-            g.SetColor(new Color(255, 255, 255, (int)Math.Round(255 * opacity)));
+            g.ColorizeImages = true;
+            g.Color = new Color(255, 255, 255, (int)Math.Round(255 * opacity));
             DrawDivinePrize(g, divinePreview, DivineFocusX, DivineFocusY, 82);
             g.PopState();
         }
@@ -74,8 +74,8 @@ public partial class ManorApp
             double opacity = phase < 1 ? Math.Min(phase * 2, 1) : 2 - phase;
             var glow = content.Picture("DivineGlow");
             g.PushState();
-            g.SetColorizeImages(true);
-            g.SetColor(new Color(255, 255, 255, (int)Math.Round(255 * opacity)));
+            g.ColorizeImages = true;
+            g.Color = new Color(255, 255, 255, (int)Math.Round(255 * opacity));
             g.DrawImageRotatedF(glow, DivineFocusX, DivineFocusY, seconds * Math.PI / 3, glow.Width / 2f, glow.Height / 2f);
             g.PopState();
         }

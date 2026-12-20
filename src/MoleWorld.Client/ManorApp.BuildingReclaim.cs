@@ -92,8 +92,8 @@ public partial class ManorApp
         int x = (int)point.X, y = (int)(point.Y - scene.TileHeight * elapsed - scene.TileHeight);
         byte alpha = (byte)Math.Clamp(255 * (1 - elapsed / 3),0,255);
         g.PushState();
-        g.SetColorizeImages(true);
-        g.SetColor(new Color(255,255,255,alpha));
+        g.ColorizeImages = true;
+        g.Color = new Color(255,255,255,alpha);
         g.DrawImage(art, x - art.Width / 2, y - art.Height / 2);
         g.PopState();
         hud.Text(g,"+" + reclaimAward,x + art.Width / 2,y - hud.LineHeight(22) / 2,22,new Color(255,220,80,alpha));
@@ -102,7 +102,7 @@ public partial class ManorApp
     private void DrawBuildingReclaim(DrawingContext g)
     {
         ManorHud.ShadeViewport(g, new(20, 20, 20, 200));
-        g.SetColor(new Color(239,170,66)); g.FillRect(0,441,Width,327);
+        g.Color = new Color(239,170,66); g.FillRect(0,441,Width,327);
         g.DrawImage(content.Picture("BuildingHeader"),0,441,1280,81);
         g.DrawImage(content.Picture("BuildingOscar"),0,145);
         g.DrawImage(content.Picture("BuildingSelectAll"),400,467);

@@ -413,7 +413,7 @@ public partial class ManorApp
             if (!ToolVisible(i)) continue;
             var rect = EditToolRect(i);
             g.DrawImage(content.Picture(EditTools[i]),rect.X,rect.Y);
-            if (focusedEditTool == i) { g.SetColor(ManorHud.Cream); g.DrawRect(rect.X+1,rect.Y+1,rect.Width-2,rect.Height-2); }
+            if (focusedEditTool == i) { g.Color = ManorHud.Cream; g.DrawRect(rect.X+1,rect.Y+1,rect.Width-2,rect.Height-2); }
         }
         if (movingStructure.HasValue && UpgradePrice() > 0) g.DrawImage(content.Picture("EditUpgrade"),UpgradeButton.X,UpgradeButton.Y);
         if (editDialog == EditDialog.None || editPrompt == null) return;
@@ -446,8 +446,8 @@ public partial class ManorApp
     {
         if (item.Id is not (FarmGame.FirstBridgeId or FarmGame.HighlandStepsId) || content.Catalog.World(item.Id) is not {} art) return;
         g.PushState();
-        g.SetColorizeImages(true);
-        g.SetColor(new Color(0,255,255,192));
+        g.ColorizeImages = true;
+        g.Color = new Color(0,255,255,192);
         void GuideAt(Tile site)
         {
             var bounds = StructureBounds(art, scene.BedFoot(site) - camera, BuildingAnchor(item), false);
@@ -470,8 +470,8 @@ public partial class ManorApp
         if (preview is {} sprite)
         {
             g.PushState();
-            g.SetColorizeImages(true);
-            g.SetColor(PlacementValid(tile,item) ? new Color(0,255,255,192) : new Color(255,0,0,192));
+            g.ColorizeImages = true;
+            g.Color = PlacementValid(tile,item) ? new Color(0,255,255,192) : new Color(255,0,0,192);
             if (candyToDrop != 0) DrawAtFoot(g, sprite, ToScreen(tile), 1, placementFlipped);
             else DrawBuildingPreview(g, item, sprite, foot, placementFlipped);
             g.PopState();
@@ -484,7 +484,7 @@ public partial class ManorApp
 
     private void DrawPlacementOutline(DrawingContext g, Tile[] cells, Color color)
     {
-        g.SetColor(color);
+        g.Color = color;
         foreach (Tile cell in cells)
         {
             Vector2 p = ToScreen(cell);

@@ -254,8 +254,8 @@ internal sealed partial class GoldenIslandView : IDisposable
     {
         g.PushState();
         g.Translate(SidePanelOffset, 0);
-        g.SetColorizeImages(false);
-        g.SetColor(new Color(239, 170, 66));
+        g.ColorizeImages = false;
+        g.Color = new Color(239, 170, 66);
         g.FillRect(backgroundLeft, Viewport.Y, width - backgroundLeft, Viewport.Height);
     }
 
@@ -273,7 +273,7 @@ internal sealed partial class GoldenIslandView : IDisposable
         long now = Now();
         var screen = g;
         g = BeginIslandWorld(screen, view, now);
-        g.SetColor(new Color(83,175,203));
+        g.Color = new Color(83,175,203);
         g.FillRect(view);
         Rect terrain = VisibleTerrain(view);
         g.PushState();

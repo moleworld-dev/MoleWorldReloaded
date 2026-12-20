@@ -39,8 +39,8 @@ internal sealed partial class ResidentCrowd
         g.PushState();
         if (age >= CopterSpinTime)
         {
-            g.SetColorizeImages(true);
-            g.SetColor(new Color(255, 255, 255, (int)(255 * Math.Clamp(1 - (age - CopterSpinTime) / CopterFade, 0, 1))));
+            g.ColorizeImages = true;
+            g.Color = new Color(255, 255, 255, (int)(255 * Math.Clamp(1 - (age - CopterSpinTime) / CopterFade, 0, 1)));
         }
         g.DrawImageMirror(content.Picture(frame.Id), rect, frame.Source, mirrored);
         g.PopState();

@@ -203,7 +203,7 @@ public partial class ManorApp
     private void DrawWaterTowerPage(DrawingContext g)
     {
         DrawScene(g);
-        g.SetColorizeImages(false);
+        g.ColorizeImages = false;
         var status = Game.GetWaterTower(CurrentTime);
         if (towerPage == TowerPage.Status) DrawWaterTowerStatus(g,status);
         else

@@ -10,7 +10,7 @@ internal sealed partial class GoldenIslandView
     {
         LoadShipFrames();
         g.PushState();
-        g.SetColorizeImages(false);
+        g.ColorizeImages = false;
         if (InShipRewards) DrawReturnedCargo(g, hud);
         else if (dockWindow == DockWindow.Details)
         {

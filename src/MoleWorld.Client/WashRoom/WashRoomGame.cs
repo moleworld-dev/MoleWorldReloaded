@@ -243,7 +243,7 @@ public sealed partial class WashRoomGame
     {
         if (screen is Screen.Guide or Screen.Records) { DrawGuide(g, hud, content, view, controlsViewport); return; }
         if (screen == Screen.Result) { DrawResult(g, hud, content, view, controlsViewport); return; }
-        g.SetColorizeImages(false);
+        g.ColorizeImages = false;
         float mistakeAge = ShowingMistake ? FailureDuration - failureTime : 0;
         int shake = (int)MathF.Round(ShakeOffset(mistakeAge));
         g.PushState();

@@ -78,7 +78,7 @@ internal sealed class TitleHandbook
         if (focus >= 0)
         {
             var rect = links[focus].Bounds;
-            graphics.SetColor(ManorHud.Ink);
+            graphics.Color = ManorHud.Ink;
             graphics.DrawRect(Viewport.X + rect.X - 1, Viewport.Y + rect.Y - 1, rect.Width + 2, rect.Height + 2);
         }
     }

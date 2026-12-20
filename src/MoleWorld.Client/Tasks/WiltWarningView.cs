@@ -35,7 +35,7 @@ internal sealed class WiltWarningView
     {
         if (finished) return;
         if (prompt != null) { prompt.Draw(g, hud, content); return; }
-        g.SetColorizeImages(false);
+        g.ColorizeImages = false;
         QuestDialog.Image(g, content, "DialogBack", IpadUi.QuestBox);
         QuestDialog.Image(g, content, "StoryFace_meisen", IpadUi.QuestNpc);
         var heading = IpadUi.QuestTitle;
@@ -48,7 +48,7 @@ internal sealed class WiltWarningView
         int w = IpadUi.Font1Width, h = IpadUi.Font1Height;
         g.DrawImage(content.Picture("IslandDispatchDigits"), new Rect(IpadUi.QuestUseCount.X,
             ManorApp.Height - IpadUi.QuestUseCount.Y - h, w, h), new Rect(w, 0, w, h));
-        if (keyboard) { g.SetColor(ManorHud.Cream); g.DrawRect(focusUse ? Use : QuestDialog.Ok); }
+        if (keyboard) { g.Color = ManorHud.Cream; g.DrawRect(focusUse ? Use : QuestDialog.Ok); }
 
         void Write(string text, IpadUi.Placement p, int size, Color color) =>
             hud.Wrap(g, text, new Rect(p.X, ManorApp.Height - p.Y - p.Height / 2, p.Width, p.Height), size, color);

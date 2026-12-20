@@ -18,13 +18,13 @@ internal sealed partial class ManorVerification
         using var hud = new ManorHud(Fonts, content);
         using var sheet = Render.GraphicsDriver.CreateRenderTarget(420, sizes.Length * 62);
         var g = Render.CreateGraphics(sheet);
-        g.SetColor(Color.White);
+        g.Color = Color.White;
         g.FillRect(0, 0, sheet.Width, sheet.Height);
         for (int i = 0; i < sizes.Length; i++)
         {
             using var direct = Fonts.Create(sizes[i]);
-            g.SetColor(Color.Black);
-            g.SetFont(direct);
+            g.Color = Color.Black;
+            g.Font = direct;
             g.DrawString(sample, 4, i * 62 + direct.GetAscent());
             hud.Text(g, sample, 214, i * 62, sizes[i], Color.Black);
         }

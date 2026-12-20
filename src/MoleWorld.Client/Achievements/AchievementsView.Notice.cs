@@ -55,7 +55,7 @@ internal sealed partial class AchievementsView
         art ??= new(content,islandRows != null);
         Rect panel = NoticeBounds();
         g.PushState();
-        g.SetColorizeImages(false);
+        g.ColorizeImages = false;
         art.Draw(g, "achievementShowBoard", panel.X, panel.Y);
         string badge = BadgeName(activeNotice);
         Rect source = art.Frames[badge];

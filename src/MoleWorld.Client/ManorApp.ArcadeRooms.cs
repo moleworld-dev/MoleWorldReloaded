@@ -182,7 +182,7 @@ public partial class ManorApp
 
     private static void DrawArcadeFocus(DrawingContext g, Rect button)
     {
-        g.SetColor(ManorHud.Cream);
+        g.Color = ManorHud.Cream;
         g.DrawRect(button.X - 2, button.Y - 2, button.Width + 4, button.Height + 4);
     }
 

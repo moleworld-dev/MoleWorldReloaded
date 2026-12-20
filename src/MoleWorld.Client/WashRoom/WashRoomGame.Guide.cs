@@ -44,10 +44,10 @@ public sealed partial class WashRoomGame
         Sprite(g, "achieve_back", 885, 223);
         Sprite(g, "achieve_back", 885, 313);
         g.PushState();
-        g.SetColorizeImages(true);
-        g.SetColor(new Color(255, 255, 255, ShowingRecords ? 100 : 255));
+        g.ColorizeImages = true;
+        g.Color = new Color(255, 255, 255, ShowingRecords ? 100 : 255);
         Sprite(g, "gamePlayIntroduction", 895, 213);
-        g.SetColor(new Color(255, 255, 255, ShowingRecords ? 255 : 100));
+        g.Color = new Color(255, 255, 255, ShowingRecords ? 255 : 100);
         Sprite(g, "medal_1", 895, 303);
         g.PopState();
     }

@@ -118,7 +118,7 @@ internal sealed partial class FriendsVillageView(UiManager ui, FontCatalog fonts
 
     internal void Draw(DrawingContext g, ManorHud hud, ManorContent content, FarmGame game, PlayerPortraits portraits, DateTimeOffset now)
     {
-        g.SetColorizeImages(false);
+        g.ColorizeImages = false;
         LoadProfiles(content);
         const int tileWidth = ManorApp.Width;
         int offset = Offset;
@@ -162,7 +162,7 @@ internal sealed partial class FriendsVillageView(UiManager ui, FontCatalog fonts
             {
                 if (focused)
                 {
-                    g.SetColor(Color.White);
+                    g.Color = Color.White;
                     g.DrawRect(bounds.X + 4, bounds.Y + 4, bounds.Width - 8, bounds.Height - 8);
                 }
                 continue;
@@ -209,7 +209,7 @@ internal sealed partial class FriendsVillageView(UiManager ui, FontCatalog fonts
         if (field != null) field.Draw(g);
         else
         {
-            g.SetColor(Color.White); g.FillRect(SearchBox.X, SearchBox.Y, SearchBox.Width, SearchBox.Height);
+            g.Color = Color.White; g.FillRect(SearchBox.X, SearchBox.Y, SearchBox.Width, SearchBox.Height);
             hud.LiteralText(g, query == "" ? content.Text("米米号或昵称") : query, SearchBox.X + 6, SearchBox.Y + 7, 17, new(95,81,65));
         }
         if (section == Section.Search && signs.Length == 0)

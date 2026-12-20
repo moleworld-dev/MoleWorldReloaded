@@ -322,7 +322,7 @@ public partial class ManorApp
     private void DrawField(DrawingContext g)
     {
         DrawScene(g, showFarmAmounts: true);
-        g.SetColorizeImages(false);
+        g.ColorizeImages = false;
         BeginManorSidePane(g, 697);
         g.DrawImage(content.Picture("FieldEdge"), FieldLeft, 0);
         if (ChoosingSeed) DrawFieldSeeds(g); else DrawGrowingInfo(g);

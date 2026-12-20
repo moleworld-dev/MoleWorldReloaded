@@ -30,7 +30,7 @@ internal sealed class ManorCameraResultView(Image photo)
     {
         g.PushState();
         ManorHud.ShadeViewport(g, new(20, 20, 20, 200));
-        g.SetColor(Color.White);
+        g.Color = Color.White;
         g.FillRect(Preview.X - 3, Preview.Y - 3, Preview.Width + 6, Preview.Height + 6);
         g.DrawImage(photo, Preview.X, Preview.Y, Preview.Width, Preview.Height);
         DrawCentered("CameraResultShare1", 847, 184);
@@ -46,7 +46,7 @@ internal sealed class ManorCameraResultView(Image photo)
         if (focused >= 0 && notice == null)
         {
             var bounds = Controls[focused];
-            g.SetColor(ManorHud.Cream);
+            g.Color = ManorHud.Cream;
             g.DrawRect(bounds.X, bounds.Y, bounds.Width, bounds.Height);
         }
         g.PopState();

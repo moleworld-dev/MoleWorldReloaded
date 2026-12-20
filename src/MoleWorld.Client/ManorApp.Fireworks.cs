@@ -21,9 +21,9 @@ public partial class ManorApp
             if (age < .5f)
             {
                 Vector2 head = Vector2.Lerp(origin, center, age * 2);
-                g.SetColor(new Color(255, 206, 62));
+                g.Color = new Color(255, 206, 62);
                 g.FillRect((int)head.X - 1, (int)head.Y, 3, 19);
-                g.SetColor(Color.White);
+                g.Color = Color.White;
                 g.FillRect((int)head.X - 3, (int)head.Y - 3, 7, 7);
                 continue;
             }
@@ -38,16 +38,16 @@ public partial class ManorApp
                 Vector2 head = center + direction * radius + new Vector2(0, t * t * 103);
                 Vector2 tail = head - direction * (20 * (1 - t)) - new Vector2(0, t * 12);
                 int color = shot.Id == 14952 ? ray % 4 : shot.Id - 14949;
-                g.SetColor(color switch
+                g.Color = color switch
                 {
                     0 => new Color(69, 205, 255, alpha),
                     1 => new Color(255, 75, 157, alpha),
                     2 => new Color(131, 255, 83, alpha),
                     _ => new Color(255, 192, 55, alpha)
-                });
+                };
                 g.DrawLine((int)tail.X, (int)tail.Y, (int)head.X, (int)head.Y);
                 g.FillRect((int)head.X - 3, (int)head.Y - 3, 7, 7);
-                g.SetColor(new Color(255, 255, 234, alpha));
+                g.Color = new Color(255, 255, 234, alpha);
                 g.FillRect((int)head.X - 1, (int)head.Y - 1, 3, 3);
             }
         }

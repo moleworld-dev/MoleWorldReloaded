@@ -188,7 +188,7 @@ internal sealed partial class ManorStore(ManorContent assets, ManorScenery scene
         nightProducts = game.NightEffectsEnabled && FarmGame.ManorNightStage(now) >= 0;
         var guide = ResolveGuide(tutorialObject);
         // CCLayerColor initWithColor: 0xff42aaef, packed RGBA on ARM.
-        g.SetColor(new Color(239, 170, 66)); g.FillRect(viewport);
+        g.Color = new Color(239, 170, 66); g.FillRect(viewport);
         art.Draw(g, "storeBackBoard", 512, 495, 65 * viewport.Width / 1024f);
         if (Menu)
         {
@@ -219,7 +219,7 @@ internal sealed partial class ManorStore(ManorContent assets, ManorScenery scene
         if (storeRoot.InputRouter.FocusedNode is StoreButton { IsFocusVisible: true } button)
         {
             Rect bounds = button.GetAbsoluteBounds().ToRect();
-            g.SetColor(ManorHud.Cream);
+            g.Color = ManorHud.Cream;
             g.DrawRect(bounds.X + viewport.X - 2, bounds.Y + viewport.Y - 2, bounds.Width + 4, bounds.Height + 4);
         }
     }
@@ -249,8 +249,8 @@ internal sealed partial class ManorStore(ManorContent assets, ManorScenery scene
             if (tintFocus)
             {
                 g.PushState();
-                g.SetColorizeImages(true);
-                g.SetColor(new Color(255, 153, 0));
+                g.ColorizeImages = true;
+                g.Color = new Color(255, 153, 0);
             }
             art!.Draw(g, "storeInfoBoard", x, y, front ? .8f : 1);
             if (tintFocus) g.PopState();
@@ -348,9 +348,9 @@ internal sealed partial class ManorStore(ManorContent assets, ManorScenery scene
         if (locked != null || i == focused)
         {
             g.PushState();
-            g.SetColorizeImages(true);
+            g.ColorizeImages = true;
             // updateUnlockInfo and clearSelectedItem pass little-endian ccColor3B 0x00FEFFFF.
-            g.SetColor(i == focused ? new Color(255, 153, 0) : new Color(255, 255, 254));
+            g.Color = i == focused ? new Color(255, 153, 0) : new Color(255, 255, 254);
             art!.Draw(g, "storeMenuBoard", x, y);
             g.PopState();
         }
@@ -373,7 +373,7 @@ internal sealed partial class ManorStore(ManorContent assets, ManorScenery scene
         lockArt ??= new(content);
         g.PushState();
         // The board's RGB tint applies to the parent sprite only. The lock mask keeps its own alpha and tint.
-        g.SetColorizeImages(false);
+        g.ColorizeImages = false;
         lockArt.DrawLock(g, mask);
         int margin = level ? 0 : 10;
         var labelBounds = new Rect(mask.X + margin, y + (3 * fontSize) / 2, mask.Width - 2 * margin, mask.Height / 2 - 30);

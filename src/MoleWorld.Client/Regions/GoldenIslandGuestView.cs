@@ -157,7 +157,7 @@ internal sealed class GoldenIslandGuestView
     internal void Draw(DrawingContext g,ManorHud hud,DateTimeOffset now)
     {
         var view = CoastViewport();
-        g.SetColor(new Color(83, 175, 203));
+        g.Color = new Color(83, 175, 203);
         g.FillRect(viewport);
         g.PushState();
         g.ClipRect(view);
@@ -194,7 +194,7 @@ internal sealed class GoldenIslandGuestView
             int x=(int)foot.X-18, y=(int)(foot.Y-45-30*(age-rewardStart));
             int alpha=(int)Math.Round(255*(1-(age-rewardStart)/3));
             g.PushState();
-            g.SetColorizeImages(true);
+            g.ColorizeImages = true;
             DrawReward(g,"QuestXp","+"+xp,x,y,1,alpha);
             DrawReward(g,"ShellTreeGrowth"," +"+growthAdded,x,y+(int)(1.3f*IpadUi.FontHeight),.4375f,alpha);
             g.PopState();
@@ -233,9 +233,9 @@ internal sealed class GoldenIslandGuestView
     {
         var icon=content.Picture(art);
         int w=(int)Math.Round(icon.Width*scale),h=(int)Math.Round(icon.Height*scale);
-        g.SetColor(new(255,255,255,alpha));
+        g.Color = new(255,255,255,alpha);
         g.DrawImage(icon,x-w/2,bottom-h,w,h);
-        g.SetColor(new(0,255,255,alpha));
+        g.Color = new(0,255,255,alpha);
         int left=x+(int)Math.Round(20*scale), top=bottom-(h+IpadUi.FontHeight)/2;
         var digits=content.Picture("HudNumbers");
         int cols=digits.Width/IpadUi.FontWidth;

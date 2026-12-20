@@ -206,10 +206,10 @@ internal sealed partial class GoldenIslandView
         var digits = content.Picture("HudNumbers");
         int w = IpadUi.FontWidth, h = IpadUi.FontHeight, columns = digits.Width/w;
         g.PushState();
-        g.SetColorizeImages(true);
-        g.SetColor(new Color(255,255,255,alpha));
+        g.ColorizeImages = true;
+        g.Color = new Color(255,255,255,alpha);
         g.DrawImage(shell,x-shell.Width/2,bottom-shell.Height);
-        g.SetColor(new Color(255,240,0,alpha));
+        g.Color = new Color(255,240,0,alpha);
         int left = x+20, top = bottom-(shell.Height+h)/2;
         foreach (char digit in "+"+treeReward.ToString(CultureInfo.InvariantCulture))
         {

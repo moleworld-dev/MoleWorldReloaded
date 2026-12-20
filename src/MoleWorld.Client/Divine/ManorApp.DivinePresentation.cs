@@ -94,7 +94,7 @@ public partial class ManorApp
     {
         if (!DivineGuideOpen) return;
         ManorHud.ShadeViewport(g, new(20, 20, 20, 200));
-        g.SetColorizeImages(false);
+        g.ColorizeImages = false;
         var board = content.Picture("DivineGuideBoard");
         int left = (Width - board.Width) / 2, top = (Height - board.Height) / 2;
         g.DrawImage(board, left, top);

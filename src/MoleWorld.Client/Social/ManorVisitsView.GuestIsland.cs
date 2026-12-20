@@ -39,7 +39,7 @@ internal sealed partial class ManorVisitsView
         hud.Wrap(g,departureText,new(379,285,286,110),20,new Color(255,255,204));
         g.DrawImage(content.Picture("TravelConfirm"),GuestYes.X,GuestYes.Y);
         g.DrawImage(content.Picture("TravelCancel"),GuestNo.X,GuestNo.Y);
-        if (cancelFlight) { g.SetColor(ManorHud.Cream); g.DrawRect(GuestNo.X-2,GuestNo.Y-2,GuestNo.Width+4,GuestNo.Height+4); }
+        if (cancelFlight) { g.Color = ManorHud.Cream; g.DrawRect(GuestNo.X-2,GuestNo.Y-2,GuestNo.Width+4,GuestNo.Height+4); }
     }
 
     private void GuestFlightTap(Vector2 point)

@@ -22,10 +22,10 @@ public sealed partial class CutFruitGame
         g.PushState();
         try
         {
-            g.SetColor(BackdropColor);
+            g.Color = BackdropColor;
             g.FillRect(0, 0, width, height);
             g.ClipRect(left, top, 1024 * s, 768 * s);
-            g.SetColorizeImages(false);
+            g.ColorizeImages = false;
             if (phase == Phase.Select)
             {
                 ArcadeUi?.Choose(g,width,height,1,manorLevel,selected,Requirements,gallery,drawText);

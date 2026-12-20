@@ -261,7 +261,7 @@ internal sealed class PaintingRoom(IGraphicsDriver driver, PaintingBook book, Ma
 
     internal void Draw(DrawingContext g, ManorHud hud, ManorContent content, string? saveError)
     {
-        g.SetColor(new Color(239,228,205)); g.FillRect(0,0,1024,768);
+        g.Color = new Color(239,228,205); g.FillRect(0,0,1024,768);
         g.DrawImage(content.Picture("PaintingTitle"),45,34,153,80);
         hud.Text(g,"单机补绘",222,49,26,ManorHud.Ink);
         hud.Button(g,Back,Editing ? "返回画册" : "返回庄园");
@@ -285,14 +285,14 @@ internal sealed class PaintingRoom(IGraphicsDriver driver, PaintingBook book, Ma
         var plate = Plates[book.Selected];
         g.DrawImage(content.Picture("PaintingGameIcon"), 56, 116, 48, 35);
         hud.Text(g, plate.Name, 116, 123, 25, ManorHud.Ink);
-        g.SetColor(ManorHud.Brown); g.FillRect(Paper.X-3,Paper.Y-3,Paper.Width+6,Paper.Height+6);
+        g.Color = ManorHud.Brown; g.FillRect(Paper.X-3,Paper.Y-3,Paper.Width+6,Paper.Height+6);
         texture ??= driver.CreateImage(Paper.Width,Paper.Height);
         if (upload) { driver.SetImageData(texture,pixels); upload = false; }
         g.DrawImage(texture,Paper.X,Paper.Y);
         g.DrawImage(content.Picture(plate.Asset), Paper.X, Paper.Y);
         if (keyCursor)
         {
-            g.SetColor(ManorHud.Brown); g.DrawRect((int)cursor.X-6,(int)cursor.Y-6,13,13);
+            g.Color = ManorHud.Brown; g.DrawRect((int)cursor.X-6,(int)cursor.Y-6,13,13);
         }
         ManorHud.Panel(g, ReferencePanel, ManorHud.Brown, Color.White);
         hud.Text(g, "彩色对照", 770, 163, 19, ManorHud.Ink);
@@ -307,7 +307,7 @@ internal sealed class PaintingRoom(IGraphicsDriver driver, PaintingBook book, Ma
         {
             Rect r = Swatch(i);
             ManorHud.Panel(g,r,i == book.Color ? ManorHud.Ink : new Color(181,160,135),Palette[i]);
-            if (i == book.Color) { g.SetColor(Color.White); g.DrawRect(r.X+5,r.Y+5,r.Width-10,r.Height-10); }
+            if (i == book.Color) { g.Color = Color.White; g.DrawRect(r.X+5,r.Y+5,r.Width-10,r.Height-10); }
         }
         hud.Button(g,UndoButton,"撤销一笔");
         hud.Text(g,saveError ?? notice ?? content.Format($"本机画册 · {StrokeCount} 笔"),758,606,17,ManorHud.Ink);
