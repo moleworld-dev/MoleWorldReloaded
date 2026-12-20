@@ -52,7 +52,7 @@
 
 ## 从源码构建
 
-用 .NET 和 Windows C++ 构建工具。将 [WindEngine](https://github.com/YingFengTingYu/WindEngine) 放在本仓库的同级目录，按发布工作流所用的版本生成 NuGet 包，再运行 `./scripts/publish.ps1 Windows`。各端打包配置见 [GitHub Actions 工作流](.github/workflows/release.yml)。
+用 .NET 和 Windows C++ 构建工具。默认从 NuGet.org 获取 [WindEngine](https://github.com/YingFengTingYu/WindEngine)，也会自动识别相邻的 `../WindEngine/artifacts/packages` 包源。在仓库根目录运行 `./scripts/publish.ps1 Windows`。各端打包配置见 [GitHub Actions 工作流](.github/workflows/release.yml)。
 
 旧款 iPhone 和 iPad 的通用包和本地单架构测试方法见 [iOS Legacy 构建说明](platforms/MoleWorld.iOS.Legacy/README.md)。推送 `v主版本.次版本.修订号` 标签时，工作流会构建并发布各平台安装包。
 

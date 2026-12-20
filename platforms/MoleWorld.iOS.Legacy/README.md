@@ -2,15 +2,12 @@
 
 在 Apple 芯片 Mac 上使用 .NET 11.0.100 SDK、.NET 10 SDK、Xcode 27.2 和 PowerShell 7。目标为 `net11.0-ioslegacy`，保留 iPhoneOS 9.3 SDK 的接口和 iOS 7.0 部署下限。已验证的设备是 iOS 10.0.2 的 iPad mini 4。现代 iOS 仍使用相邻的 MoleWorld.iOS 项目。
 
-将 [WindEngine 9ba1732e](https://github.com/YingFengTingYu/WindEngine/commit/9ba1732e13430716a9b18fef44f964425ace35c8) 放在本仓库的同级目录。从本仓库根目录运行以下命令。安装脚本会下载并校验 [NativeAOT_Apple 9.3.7 Preview 1](https://github.com/YingFengTingYu/NativeAOT_Apple/releases/tag/ioslegacy-9.3.7-preview.1)，在新目录里安装独立的链接工具和工作负载。此版本包含 9.3.6 的 ARMv7 接口分派远跳修复。已有相同版本的独立 CLI 时，直接激活即可。
+项目从 NuGet.org 还原固定版本的 WindEngine。从本仓库根目录运行以下命令。安装脚本会下载并校验 [NativeAOT_Apple 9.3.7 Preview 1](https://github.com/YingFengTingYu/NativeAOT_Apple/releases/tag/ioslegacy-9.3.7-preview.1)，在新目录里安装独立的链接工具和工作负载。此版本包含 9.3.6 的 ARMv7 接口分派远跳修复。已有相同版本的独立 CLI 时，直接激活即可。
 
 ```sh
 export IOSLEGACY_CLI="$HOME/.dotnet-ioslegacy-9.3.7"
 bash scripts/ci/setup-ioslegacy.sh "$IOSLEGACY_CLI"
 source "$IOSLEGACY_CLI/activate.sh"
-export WindEngineVersion=0.1.0-dev.99
-pwsh -NoProfile -File scripts/ci/pack-engine.ps1 -Platform iOS.Legacy -EngineDirectory ../WindEngine
-export RestoreConfigFile="$PWD/../WindEngine/artifacts/packages/NuGet.Config"
 app=platforms/MoleWorld.iOS.Legacy
 dotnet build "$app"
 dotnet publish "$app"

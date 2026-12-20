@@ -4,19 +4,12 @@
 
 ## 从源码运行
 
-需要 .NET 11 SDK、.NET 10 运行时、PowerShell 7.2+（用于打包引擎依赖），以及有可用图形驱动的 X11 或 Wayland 桌面。把 WindEngine 检出到 MoleWorldReloaded 的同级目录。以下命令从 MoleWorldReloaded 根目录执行：
+需要 .NET 11 SDK、.NET 10 运行时和有可用图形驱动的 X11 或 Wayland 桌面。项目从 NuGet.org 还原固定版本的 WindEngine。在仓库根目录运行以下命令。
 
 ```sh
-git clone https://github.com/YingFengTingYu/WindEngine.git ../WindEngine # 已有目录则跳过
-git -C ../WindEngine fetch origin main
-git -C ../WindEngine checkout --detach 6cc6e07e1b45a1b1197ea8cc6b6a0d77b036e929
-
-export WindEngineVersion=0.1.0-dev.94
-pwsh -NoProfile -File scripts/ci/pack-engine.ps1 -EngineDirectory ../WindEngine -Platform Linux
 dotnet run --project platforms/MoleWorld.Linux
 ```
 
-这里使用本地 NuGet 源，不依赖尚未发布到 NuGet.org 的 Linux 平台包。
 调试时可以用下面的方式指定窗口系统、渲染后端和独立存档目录：
 
 ```sh

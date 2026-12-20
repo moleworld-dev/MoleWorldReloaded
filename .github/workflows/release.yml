@@ -79,14 +79,23 @@ jobs:
           path: MoleWorld
           persist-credentials: false
 
+      - name: Select WindEngine source for cross-publishing
+        if: matrix.platform == 'Linux' || (matrix.platform == 'Switch' && vars.WINDENGINE_SWITCH_REF != '')
+        id: engine
+        shell: pwsh
+        env:
+          SWITCH_REF: ${{ vars.WINDENGINE_SWITCH_REF }}
+        run: |
+          $version = ([xml](Get-Content Directory.Build.props -Raw)).Project.PropertyGroup.WindEngineVersion.InnerText
+          $ref = "refs/tags/v$version"
+          if ($env:TARGET_PLATFORM -eq 'Switch') { $ref = $env:SWITCH_REF }
+          "ref=$ref" >> $env:GITHUB_OUTPUT
+
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        if: steps.engine.outcome == 'success'
         with:
           repository: YingFengTingYu/WindEngine
-          ref: >-
-            ${{ (matrix.platform == 'iOS.Legacy' && '9ba1732e13430716a9b18fef44f964425ace35c8') ||
-                (matrix.platform == 'OpenHarmony' && '6cc6e07e1b45a1b1197ea8cc6b6a0d77b036e929') ||
-                (matrix.platform == 'Switch' && (vars.WINDENGINE_SWITCH_REF || '5bc717a415bf59b55e962fb8fa1057a30571e37c')) ||
-                '3c492f4045b14069686b1889a23b05cf87af5a47' }}
+          ref: ${{ steps.engine.outputs.ref }}
           path: WindEngine
           persist-credentials: false
 
@@ -144,7 +153,8 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0" "ndk;27.3.13750724"
           dotnet workload install android --version 11.0.100.1 --source https://api.nuget.org/v3/index.json
 
-      - name: Build WindEngine packages
+      - name: Build WindEngine packages for cross-publishing
+        if: steps.engine.outcome == 'success'
         shell: pwsh
         run: |
           $env:WindEngineVersion = ([xml](Get-Content ../WindEngine/Directory.Build.props -Raw)).Project.PropertyGroup.Version
