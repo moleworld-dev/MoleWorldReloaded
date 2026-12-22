@@ -6,18 +6,18 @@ namespace MoleWorld.Client;
 
 internal sealed class MiniGameSoundBank : IDisposable
 {
-    private readonly ResourceLease<MusicTrack>? theme;
+    private readonly MusicTrack? theme;
     private readonly ResourceManager resources;
     private readonly Dictionary<int, SoundInstance> effects = [];
     private readonly Dictionary<string, SoundInstance> effectsByResource = new(StringComparer.Ordinal);
-    private readonly List<ResourceLease<SoundClip>> clips = [];
+    private readonly ResourceLeaseGroup leases = new();
     private bool enabled, disposed, themeStopped;
     private int ambience;
 
     internal MiniGameSoundBank(ResourceManager resources, string? musicId, IEnumerable<(int Key, string Id)> ids)
     {
         this.resources = resources;
-        if (musicId != null) theme = resources.Get<MusicTrack>(new("mole", musicId)).Load();
+        if (musicId != null) theme = leases.Load(resources.Get<MusicTrack>(new("mole", musicId)));
         try
         {
             foreach (var (key, id) in ids) effects.Add(key, LoadEffect(id));
@@ -29,8 +29,8 @@ internal sealed class MiniGameSoundBank : IDisposable
     {
         ObjectDisposedException.ThrowIf(disposed, this);
         enabled = true;
-        theme?.Value.SetVolumeLimit(.45);
-        if (!themeStopped) theme?.Value.FadeIn(.02);
+        theme?.SetVolumeLimit(.45);
+        if (!themeStopped) theme?.FadeIn(.02);
         if (ambience != 0) effects[ambience].Play(true);
     }
 
@@ -38,7 +38,7 @@ internal sealed class MiniGameSoundBank : IDisposable
     {
         ObjectDisposedException.ThrowIf(disposed, this);
         enabled = false;
-        if (theme?.Value.IsPlaying == true) theme.Value.Pause();
+        if (theme?.IsPlaying == true) theme.Pause();
         foreach (var effect in effectsByResource.Values) effect.Stop();
     }
 
@@ -46,8 +46,8 @@ internal sealed class MiniGameSoundBank : IDisposable
     {
         ObjectDisposedException.ThrowIf(disposed, this);
         enabled = true;
-        if (!themeStopped && theme?.Value.IsPaused == true) theme.Value.Resume();
-        else if (!themeStopped && theme?.Value.IsPlaying == false) Play();
+        if (!themeStopped && theme?.IsPaused == true) theme.Resume();
+        else if (!themeStopped && theme?.IsPlaying == false) Play();
         if (ambience != 0 && !effects[ambience].IsPlaying()) effects[ambience].Play(true);
     }
 
@@ -61,7 +61,7 @@ internal sealed class MiniGameSoundBank : IDisposable
     internal void StopTheme()
     {
         themeStopped = true;
-        theme?.Value.Stop();
+        theme?.Stop();
     }
 
     internal void Effect(int key)
@@ -80,7 +80,7 @@ internal sealed class MiniGameSoundBank : IDisposable
         var clip = resources.Get<SoundClip>(new("mole", resourceId)).Load();
         try { sound = clip.Value.CreateReusableInstance(); }
         catch { clip.Dispose(); throw; }
-        clips.Add(clip);
+        leases.Own(clip);
         effectsByResource.Add(resourceId, sound);
         return sound;
     }
@@ -89,9 +89,10 @@ internal sealed class MiniGameSoundBank : IDisposable
     {
         if (disposed) return;
         disposed = true;
-        theme?.Value.Stop();
-        foreach (var effect in effectsByResource.Values) effect.Release();
-        foreach (var clip in clips) clip.Dispose();
-        theme?.Dispose();
+        var cleanup = new DisposalBatch();
+        if (theme != null) cleanup.Run(() => theme.Stop());
+        foreach (var effect in effectsByResource.Values) cleanup.Run(() => effect.Release());
+        cleanup.Dispose(leases);
+        cleanup.ThrowIfFailed();
     }
 }

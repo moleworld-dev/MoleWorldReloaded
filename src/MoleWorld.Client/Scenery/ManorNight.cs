@@ -33,7 +33,8 @@ internal sealed class ManorNight : IDisposable
     private readonly Dictionary<string,Rect> frames = [];
     private readonly Dictionary<(int,int),Lamp[]> groups;
     private readonly List<Placement> objects = [];
-    private readonly Dictionary<string,ResourceLease<ParticleAsset>> assets = [];
+    private readonly ResourceLeaseGroup particleLeases = new();
+    private readonly Dictionary<string,ParticleAsset> assets = [];
     private readonly Dictionary<(int Key,string Emitter,int Slot),ParticleSystem> systems = [];
     private readonly HashSet<(int,string,int)> visible = [];
     private readonly List<(int,string,int)> stale = [];
@@ -242,23 +243,24 @@ internal sealed class ManorNight : IDisposable
     private void DrawEmitter(DrawingContext g,int key,string name,int slot,Vector2 point,bool enlarged=false)
     {
         if (!assets.TryGetValue(name,out var asset))
-            assets.Add(name,asset=resources.Get<ParticleAsset>(new("mole","Scenery_night_ps_"+name)).Load());
+            assets.Add(name,asset=particleLeases.Load(resources.Get<ParticleAsset>(new("mole","Scenery_night_ps_"+name))));
         var handle=(key,name,slot);
         visible.Add(handle);
         if (!systems.TryGetValue(handle,out var system))
         {
-            var spec=asset.Value.Definition;
+            var spec=asset.Definition;
             if (name=="firefly") spec=spec with { Position=Vector2.Zero,PositionVariance=new(2*ManorApp.Width,.9f*ManorApp.Height),BlendSource=770,BlendDestination=1 };
             if (enlarged) spec=spec with {StartSize=40,EndSize=300};
             systems.Add(handle,system=new(spec,(uint)Random.Shared.Next(1,int.MaxValue)) { PositionType=ParticlePositionType.Grouped });
         }
         system.Update(delta);
-        renderer.Draw(g,system,asset.Value.Texture,Matrix3x2.CreateScale(1,-1)*Matrix3x2.CreateTranslation(point));
+        renderer.Draw(g,system,asset.Texture,Matrix3x2.CreateScale(1,-1)*Matrix3x2.CreateTranslation(point));
     }
 
     public void Dispose()
     {
-        foreach (var asset in assets.Values) asset.Dispose();
+        particleLeases.Dispose();
+        assets.Clear();
         world?.Dispose();
     }
 }
