@@ -8,8 +8,6 @@ ROOT = Path(__file__).resolve().parents[1] / "assets"
 
 
 def identifier(group, path):
-    if group == "localization":
-        return {"en": "English_", "zh-Hant": "Traditional_"}[path.parent.name] + path.stem
     if group == "particles":
         return {"snow.png": "Snowflake", "snow.plist": "Snow", "snowBig.plist": "SnowBig",
                 "pugongying.plist": "Dandelion", "star_05.png": "DandelionTexture",
@@ -36,6 +34,7 @@ def identifier(group, path):
 def main():
     items = []
     seen = set()
+    localized = []
     for group in ("home_hud", "contacts", "ui", "asprite", "manor", "scenery", "story", "fishing", "cutfruit", "bugs", "mining", "plow", "divine", "washroom", "painting", "profile", "particles", "regions", "orchard", "whale", "farm_audio", "music_hall", "localization"):
         folder = ROOT / group
         for path in sorted(folder.rglob("*")):
@@ -44,6 +43,9 @@ def main():
             if path.suffix == ".plist" and (group == "particles" or path.stem in ("GreenhouseBurst", "SeabedContinuousStar", "DivineStars") or night_emitter):
                 kind = "cocos-particle"
             if not kind or path.name.startswith("."):
+                continue
+            if group == "localization":
+                localized.append((path, "wind." + kind))
                 continue
             name = identifier(group, path.relative_to(folder))
             if name in seen:
@@ -67,16 +69,19 @@ def main():
         if missing:
             raise ValueError("Missing object touch sound resources: " + ", ".join(sorted(missing)))
     # Only the text translation table lacks a Simplified Chinese source file.
-    variants = []
-    for item in items:
-        if item["group"] == "localization":
-            source = Path(item["source"])
-            if source.stem != "Language" and source.stem not in seen:
-                raise ValueError(f"Missing base asset for {source}")
-            variants.append(dict(id=source.stem, resource=item["id"], locale=source.parent.name))
+    by_id = {item["id"]: item for item in items}
+    for path, asset_type in localized:
+        if path.stem == "Language" and path.stem not in by_id:
+            by_id[path.stem] = dict(id=path.stem, group="localization", type="wind.localization")
+            items.append(by_id[path.stem])
+        item = by_id.get(path.stem)
+        if item is None or item["type"] != asset_type:
+            raise ValueError(f"Missing or incompatible base asset for {path}")
+        item.setdefault("variants", []).append(dict(locale=path.parent.name,
+            source=path.relative_to(ROOT).as_posix(), bundle="localization"))
     manifest = dict(package="mole", namespace="MoleWorld.Client", **{"class": "ManorResources"},
                     bundles=dict(startup=sorted({i["group"] for i in items}),
-                                 rules=[dict(match="^(.+)$", name="$1")]), resources=items, variants=variants)
+                                 rules=[dict(match="^(.+)$", name="$1")]), resources=items)
     (ROOT / "main.pack.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"{len(items)} resources")
 

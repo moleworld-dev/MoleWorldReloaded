@@ -22,7 +22,7 @@ internal sealed partial class ManorVerification
             CheckText("zh-Hans", "没有空闲摩尔");
             Tap(new(735,649)); yield return true;
             CheckText("en", "No available Moles");
-            MatchScreenArt(Capture("settings-english", 64), "English_TitleSettingsHeading", 447, 28, 5);
+            MatchScreenArt(Capture("settings-english", 64), "TitleSettingsHeading", 447, 28, 5);
             Require(content.Format($"第 {7} 章") == "Chapter 7", "English format order");
             Require(ManorApp.FormatRemainingTime(3661, content.Strings("FieldStrings")["TIME_LEFT"]) ==
                 "1 h 1 min 1 sec left", "localized crop timer");
@@ -33,7 +33,9 @@ internal sealed partial class ManorVerification
             CheckText("zh-Hant", "沒有空閒摩爾");
         }
         Tap(new(975,39)); yield return true;
-        string titleAsset = resumed ? "Traditional_TitleScreen" : "English_TitleScreen";
+        const string titleAsset = "TitleScreen";
+        Require(Resources.Match(new("mole", titleAsset)).Variant?.Locale == (resumed ? "zh-hant" : "en"),
+            "selected title source");
         int[] title = Capture(resumed ? "title-traditional" : "title-english");
         MatchScreenArt(title, titleAsset, 32, 22, 5, new Rect(32, 22, 568, 254));
         Tap(new(985,574)); yield return true;
