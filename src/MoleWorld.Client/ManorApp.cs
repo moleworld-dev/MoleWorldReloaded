@@ -1,5 +1,6 @@
 using WindEngine.Input;
 using WindEngine.App;
+using WindEngine.App.Storage;
 using WindEngine.App.Services;
 using WindEngine.Audio.Playback;
 using WindEngine.Graphics.Drawing;
@@ -130,22 +131,11 @@ public partial class ManorApp : Application
             scene = ManorScene.Load(content.Data(estate switch { Estate.Home => "Manor_home", Estate.Winter => "Manor_winter_scene", _ => "Manor_scene" }));
             actor = content.Actor("mole");
             var now = CurrentTime;
-            byte[]? saved = Storage?.UserData.Read(SaveKey);
-            if (saved == null)
-                Game = FarmGame.CreateEstate(scene.Map, now, scene.InitialObjects, startTutorial: estate == Estate.Home);
-            else
-            {
-                bool recovered = FarmGame.TryLoad(scene.Map, saved, now, out var restored);
-                Game = restored;
-                if (!recovered)
-                {
-                    // Preserve the original bytes before the new manor can save over them.
-                    Storage?.UserData.Write(SaveKey.Replace(".bin", "-unreadable.bin"), saved);
-                    Game = FarmGame.CreateEstate(scene.Map, now, scene.InitialObjects, startTutorial: estate == Estate.Home);
-                    saved = null;
-                    storageMessage = "存档无法读取，已备份并新建庄园";
-                }
-            }
+            var source = SaveSource.Missing;
+            Game = OpenEstate(now)?.Read(out source) ??
+                FarmGame.CreateEstate(scene.Map, now, scene.InitialObjects, startTutorial: estate == Estate.Home);
+            if (source == SaveSource.Backup) storageMessage = "已从备份恢复庄园";
+            if (source == SaveSource.Corrupt) storageMessage = "存档无法读取，已保留原档并新建庄园";
             Game.FormatMessage = content.Format;
             Game.NightEffectsEnabled = NightEffectsEnabled;
             Game.SceneAssignsPlowWorkers = true;
@@ -158,7 +148,7 @@ public partial class ManorApp : Application
             // VillageLayer.resetPosAndZoom uses the iPad map origin for both new and restored estates.
             ManorZoom = 1;
             ResetManorCamera();
-            savedRevision = saved == null || Game.NeedsSaveAfterLoad ? -1 : Game.Revision;
+            savedRevision = source != SaveSource.Primary || Game.NeedsSaveAfterLoad ? -1 : Game.Revision;
             savedCandyPositionRevision = Game.CandyPositionRevision;
             savedPlaySeconds = Game.AchievementPlaySeconds;
             Game.ActionCompleted += OnFarmAction;
@@ -228,6 +218,13 @@ public partial class ManorApp : Application
 
     private void SaveProgress() => SaveProgress(force: false);
 
+    private GameSave<FarmGame>? OpenEstate(DateTimeOffset now) =>
+        Storage?.UserData.OpenSave<FarmGame>(SaveKey, bytes =>
+        {
+            try { return FarmGame.TryLoad(scene.Map, bytes.Span, now, out var game) ? game : null; }
+            catch (Exception error) when (error is EndOfStreamException or InvalidDataException or FormatException) { return null; }
+        });
+
     private bool SaveProgress(bool force)
     {
         SavePainting();
@@ -241,14 +238,14 @@ public partial class ManorApp : Application
             savedPlaySeconds == Game.AchievementPlaySeconds) return true;
         try
         {
-            Storage.UserData.Write(SaveKey, Game.Save());
+            OpenEstate(CurrentTime)!.Write(Game.Save());
             savedRevision = Game.Revision;
             savedCandyPositionRevision = Game.CandyPositionRevision;
             savedPlaySeconds = Game.AchievementPlaySeconds;
             saveTimer = 0;
             return true;
         }
-        catch (IOException)
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException)
         {
             storageMessage = "存档写入失败，稍后重试";
             saveTimer = 0;

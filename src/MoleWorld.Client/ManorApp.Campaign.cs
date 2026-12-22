@@ -21,13 +21,20 @@ public partial class ManorApp
     internal string? PlayingStoryAsset => storyMusic?.Value.IsPlaying == true ? playingStoryTrack : null;
     internal bool InCampaign => page == Page.Campaign;
 
+    private sealed record CampaignPosition(int Next, int Line);
+
+    private static CampaignPosition? DecodeCampaign(ReadOnlyMemory<byte> bytes)
+    {
+        var data = bytes.Span;
+        if (data.Length != 12 || !data[..4].SequenceEqual("MWS2"u8)) return null;
+        int next = BinaryPrimitives.ReadInt32LittleEndian(data[4..]), line = BinaryPrimitives.ReadInt32LittleEndian(data[8..]);
+        return next is >= 1 and <= 1000 && line is >= -1 and <= 1000 ? new(next, line) : null;
+    }
+
     private void LoadCampaign()
     {
-        var data = Storage?.UserData.Read(CampaignKey);
-        if (data is not { Length: 12 } || !data.AsSpan(0, 4).SequenceEqual("MWS2"u8)) return;
-        int next = BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(4)), line = BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(8));
-        if (next is >= 1 and <= 1000 && line is >= -1 and <= 1000)
-            (nextChapter, resumeLine) = (next, line);
+        if (Storage?.UserData.OpenSave(CampaignKey, DecodeCampaign).Read(out _) is { } position)
+            (nextChapter, resumeLine) = (position.Next, position.Line);
     }
 
     private void SaveCampaign()
@@ -37,8 +44,8 @@ public partial class ManorApp
         "MWS2"u8.CopyTo(data);
         BinaryPrimitives.WriteInt32LittleEndian(data.AsSpan(4), nextChapter);
         BinaryPrimitives.WriteInt32LittleEndian(data.AsSpan(8), resumeLine);
-        try { Storage.UserData.Write(CampaignKey, data); campaignDirty = false; }
-        catch (IOException) { storageMessage = "剧情进度写入失败，稍后重试"; }
+        try { Storage.UserData.OpenSave(CampaignKey, DecodeCampaign).Write(data); campaignDirty = false; }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException) { storageMessage = "剧情进度写入失败，稍后重试"; }
     }
 
     private void ActivateStory()
