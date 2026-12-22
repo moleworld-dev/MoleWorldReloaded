@@ -66,9 +66,17 @@ def main():
         missing = set(json.loads(touch_map.read_text(encoding="utf-8")).values()) - sound_ids
         if missing:
             raise ValueError("Missing object touch sound resources: " + ", ".join(sorted(missing)))
+    # Only the text translation table lacks a Simplified Chinese source file.
+    variants = []
+    for item in items:
+        if item["group"] == "localization":
+            source = Path(item["source"])
+            if source.stem != "Language" and source.stem not in seen:
+                raise ValueError(f"Missing base asset for {source}")
+            variants.append(dict(id=source.stem, resource=item["id"], locale=source.parent.name))
     manifest = dict(package="mole", namespace="MoleWorld.Client", **{"class": "ManorResources"},
                     bundles=dict(startup=sorted({i["group"] for i in items}),
-                                 rules=[dict(match="^(.+)$", name="$1")]), resources=items)
+                                 rules=[dict(match="^(.+)$", name="$1")]), resources=items, variants=variants)
     (ROOT / "main.pack.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"{len(items)} resources")
 

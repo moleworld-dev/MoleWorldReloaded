@@ -161,10 +161,6 @@ def write_pack(ipa, entries, words, source, culture, art):
         if sorted(re.findall(r"\{\d+[^}]*\}", template)) != sorted(re.findall(r"\{\d+[^}]*\}", english)):
             raise ValueError(f"Mismatched format arguments: {template}")
         labels[template.replace("\n", "\\n")] = english if culture == "en" else converter.convert(template)
-    prefix = "English_" if culture == "en" else "Traditional_"
-    for path in sorted(dest.iterdir()):
-        if path.stem != "Language":
-            labels["asset/" + path.stem] = prefix + path.stem
     write_strings(dest / "Language.txt", labels)
 
 

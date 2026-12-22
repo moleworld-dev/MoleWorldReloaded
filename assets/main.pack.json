@@ -14094,5 +14094,1877 @@
       "type": "wind.localization",
       "source": "localization/zh-Hant/WaterTowerText.txt"
     }
+  ],
+  "variants": [
+    {
+      "id": "AchievementsAtlas",
+      "resource": "English_AchievementsAtlas",
+      "locale": "en"
+    },
+    {
+      "id": "ActivityCodeGet",
+      "resource": "English_ActivityCodeGet",
+      "locale": "en"
+    },
+    {
+      "id": "ActivityCodeTip",
+      "resource": "English_ActivityCodeTip",
+      "locale": "en"
+    },
+    {
+      "id": "ActivityCodeTitle",
+      "resource": "English_ActivityCodeTitle",
+      "locale": "en"
+    },
+    {
+      "id": "ActivityForecast",
+      "resource": "English_ActivityForecast",
+      "locale": "en"
+    },
+    {
+      "id": "ArcadeRoomPractice",
+      "resource": "English_ArcadeRoomPractice",
+      "locale": "en"
+    },
+    {
+      "id": "ArcadeRoomReward",
+      "resource": "English_ArcadeRoomReward",
+      "locale": "en"
+    },
+    {
+      "id": "ArcadeRoomStrings",
+      "resource": "English_ArcadeRoomStrings",
+      "locale": "en"
+    },
+    {
+      "id": "ArcadeRoomTitle1",
+      "resource": "English_ArcadeRoomTitle1",
+      "locale": "en"
+    },
+    {
+      "id": "ArcadeRoomTitle2",
+      "resource": "English_ArcadeRoomTitle2",
+      "locale": "en"
+    },
+    {
+      "id": "ArcadeRoomTitle3",
+      "resource": "English_ArcadeRoomTitle3",
+      "locale": "en"
+    },
+    {
+      "id": "ArcadeRoomTitle4",
+      "resource": "English_ArcadeRoomTitle4",
+      "locale": "en"
+    },
+    {
+      "id": "ArcadeRoomTitle5",
+      "resource": "English_ArcadeRoomTitle5",
+      "locale": "en"
+    },
+    {
+      "id": "Bugs_sheet",
+      "resource": "English_Bugs_sheet",
+      "locale": "en"
+    },
+    {
+      "id": "BuildingMusicChange",
+      "resource": "English_BuildingMusicChange",
+      "locale": "en"
+    },
+    {
+      "id": "BuildingMusicReset",
+      "resource": "English_BuildingMusicReset",
+      "locale": "en"
+    },
+    {
+      "id": "BuildingOscarReclaim",
+      "resource": "English_BuildingOscarReclaim",
+      "locale": "en"
+    },
+    {
+      "id": "BuildingPopulation",
+      "resource": "English_BuildingPopulation",
+      "locale": "en"
+    },
+    {
+      "id": "BuildingReclaim",
+      "resource": "English_BuildingReclaim",
+      "locale": "en"
+    },
+    {
+      "id": "BuildingRemodel",
+      "resource": "English_BuildingRemodel",
+      "locale": "en"
+    },
+    {
+      "id": "BuildingSale",
+      "resource": "English_BuildingSale",
+      "locale": "en"
+    },
+    {
+      "id": "BuildingSelectAll",
+      "resource": "English_BuildingSelectAll",
+      "locale": "en"
+    },
+    {
+      "id": "BuildingUpgrade",
+      "resource": "English_BuildingUpgrade",
+      "locale": "en"
+    },
+    {
+      "id": "BuildingWarehouse",
+      "resource": "English_BuildingWarehouse",
+      "locale": "en"
+    },
+    {
+      "id": "CameraBack",
+      "resource": "English_CameraBack",
+      "locale": "en"
+    },
+    {
+      "id": "CameraFramesButton",
+      "resource": "English_CameraFramesButton",
+      "locale": "en"
+    },
+    {
+      "id": "CameraResultShare4",
+      "resource": "English_CameraResultShare4",
+      "locale": "en"
+    },
+    {
+      "id": "CameraResultShare6",
+      "resource": "English_CameraResultShare6",
+      "locale": "en"
+    },
+    {
+      "id": "CandyLayout",
+      "resource": "English_CandyLayout",
+      "locale": "en"
+    },
+    {
+      "id": "CandyTitle",
+      "resource": "English_CandyTitle",
+      "locale": "en"
+    },
+    {
+      "id": "CaribbeanChart",
+      "resource": "English_CaribbeanChart",
+      "locale": "en"
+    },
+    {
+      "id": "CaribbeanDiveTitle",
+      "resource": "English_CaribbeanDiveTitle",
+      "locale": "en"
+    },
+    {
+      "id": "CaribbeanRulesButton",
+      "resource": "English_CaribbeanRulesButton",
+      "locale": "en"
+    },
+    {
+      "id": "CaribbeanRulesTitle",
+      "resource": "English_CaribbeanRulesTitle",
+      "locale": "en"
+    },
+    {
+      "id": "CaribbeanTake",
+      "resource": "English_CaribbeanTake",
+      "locale": "en"
+    },
+    {
+      "id": "CaribbeanTitle",
+      "resource": "English_CaribbeanTitle",
+      "locale": "en"
+    },
+    {
+      "id": "CouponAtlas",
+      "resource": "English_CouponAtlas",
+      "locale": "en"
+    },
+    {
+      "id": "CouponFrameData",
+      "resource": "English_CouponFrameData",
+      "locale": "en"
+    },
+    {
+      "id": "CutFruit_sheet",
+      "resource": "English_CutFruit_sheet",
+      "locale": "en"
+    },
+    {
+      "id": "DailySignTitle",
+      "resource": "English_DailySignTitle",
+      "locale": "en"
+    },
+    {
+      "id": "DivineConfirm",
+      "resource": "English_DivineConfirm",
+      "locale": "en"
+    },
+    {
+      "id": "DivineContinue",
+      "resource": "English_DivineContinue",
+      "locale": "en"
+    },
+    {
+      "id": "DivineFree",
+      "resource": "English_DivineFree",
+      "locale": "en"
+    },
+    {
+      "id": "DivineGrandPrizeLabel",
+      "resource": "English_DivineGrandPrizeLabel",
+      "locale": "en"
+    },
+    {
+      "id": "DivineGuideLeft",
+      "resource": "English_DivineGuideLeft",
+      "locale": "en"
+    },
+    {
+      "id": "DivineGuideRight",
+      "resource": "English_DivineGuideRight",
+      "locale": "en"
+    },
+    {
+      "id": "DivineInstructions",
+      "resource": "English_DivineInstructions",
+      "locale": "en"
+    },
+    {
+      "id": "DivineKeepAll",
+      "resource": "English_DivineKeepAll",
+      "locale": "en"
+    },
+    {
+      "id": "DivineKeepRandom",
+      "resource": "English_DivineKeepRandom",
+      "locale": "en"
+    },
+    {
+      "id": "DivineStart",
+      "resource": "English_DivineStart",
+      "locale": "en"
+    },
+    {
+      "id": "EditBack",
+      "resource": "English_EditBack",
+      "locale": "en"
+    },
+    {
+      "id": "EditHouseStock",
+      "resource": "English_EditHouseStock",
+      "locale": "en"
+    },
+    {
+      "id": "EditStock",
+      "resource": "English_EditStock",
+      "locale": "en"
+    },
+    {
+      "id": "EditStrings",
+      "resource": "English_EditStrings",
+      "locale": "en"
+    },
+    {
+      "id": "EditUpgrade",
+      "resource": "English_EditUpgrade",
+      "locale": "en"
+    },
+    {
+      "id": "FieldCrops",
+      "resource": "English_FieldCrops",
+      "locale": "en"
+    },
+    {
+      "id": "FieldFlowers",
+      "resource": "English_FieldFlowers",
+      "locale": "en"
+    },
+    {
+      "id": "FieldFruit",
+      "resource": "English_FieldFruit",
+      "locale": "en"
+    },
+    {
+      "id": "FieldGatherAll",
+      "resource": "English_FieldGatherAll",
+      "locale": "en"
+    },
+    {
+      "id": "FieldPlantAll",
+      "resource": "English_FieldPlantAll",
+      "locale": "en"
+    },
+    {
+      "id": "FieldQuick",
+      "resource": "English_FieldQuick",
+      "locale": "en"
+    },
+    {
+      "id": "FieldStrings",
+      "resource": "English_FieldStrings",
+      "locale": "en"
+    },
+    {
+      "id": "Fishing_fishing",
+      "resource": "English_Fishing_fishing",
+      "locale": "en"
+    },
+    {
+      "id": "FriendsFeatured",
+      "resource": "English_FriendsFeatured",
+      "locale": "en"
+    },
+    {
+      "id": "FriendsRecommend",
+      "resource": "English_FriendsRecommend",
+      "locale": "en"
+    },
+    {
+      "id": "FriendsResidents",
+      "resource": "English_FriendsResidents",
+      "locale": "en"
+    },
+    {
+      "id": "FriendsReturn",
+      "resource": "English_FriendsReturn",
+      "locale": "en"
+    },
+    {
+      "id": "FriendsVisitors",
+      "resource": "English_FriendsVisitors",
+      "locale": "en"
+    },
+    {
+      "id": "GoldenIslandChart801",
+      "resource": "English_GoldenIslandChart801",
+      "locale": "en"
+    },
+    {
+      "id": "GoldenIslandChart802",
+      "resource": "English_GoldenIslandChart802",
+      "locale": "en"
+    },
+    {
+      "id": "GoldenIslandChart803",
+      "resource": "English_GoldenIslandChart803",
+      "locale": "en"
+    },
+    {
+      "id": "GoldenIslandDecor16308",
+      "resource": "English_GoldenIslandDecor16308",
+      "locale": "en"
+    },
+    {
+      "id": "GoldenIslandDecor16313",
+      "resource": "English_GoldenIslandDecor16313",
+      "locale": "en"
+    },
+    {
+      "id": "GoldenShopArt",
+      "resource": "English_GoldenShopArt",
+      "locale": "en"
+    },
+    {
+      "id": "GoldenShopAtlas",
+      "resource": "English_GoldenShopAtlas",
+      "locale": "en"
+    },
+    {
+      "id": "GreenhouseAtlas",
+      "resource": "English_GreenhouseAtlas",
+      "locale": "en"
+    },
+    {
+      "id": "HomeFeedback",
+      "resource": "English_HomeFeedback",
+      "locale": "en"
+    },
+    {
+      "id": "HomeForum",
+      "resource": "English_HomeForum",
+      "locale": "en"
+    },
+    {
+      "id": "HomeFreeShells",
+      "resource": "English_HomeFreeShells",
+      "locale": "en"
+    },
+    {
+      "id": "HomeHotQuestions",
+      "resource": "English_HomeHotQuestions",
+      "locale": "en"
+    },
+    {
+      "id": "HomeOnlineQuestions",
+      "resource": "English_HomeOnlineQuestions",
+      "locale": "en"
+    },
+    {
+      "id": "HomeServiceTitle",
+      "resource": "English_HomeServiceTitle",
+      "locale": "en"
+    },
+    {
+      "id": "HomeVipTitle",
+      "resource": "English_HomeVipTitle",
+      "locale": "en"
+    },
+    {
+      "id": "HomeVipTutorial1",
+      "resource": "English_HomeVipTutorial1",
+      "locale": "en"
+    },
+    {
+      "id": "HomeVipTutorial2",
+      "resource": "English_HomeVipTutorial2",
+      "locale": "en"
+    },
+    {
+      "id": "HomeVipTutorial3",
+      "resource": "English_HomeVipTutorial3",
+      "locale": "en"
+    },
+    {
+      "id": "HousingMessages",
+      "resource": "English_HousingMessages",
+      "locale": "en"
+    },
+    {
+      "id": "HousingRebuild",
+      "resource": "English_HousingRebuild",
+      "locale": "en"
+    },
+    {
+      "id": "HudBuild",
+      "resource": "English_HudBuild",
+      "locale": "en"
+    },
+    {
+      "id": "HudEdit",
+      "resource": "English_HudEdit",
+      "locale": "en"
+    },
+    {
+      "id": "HudFriends",
+      "resource": "English_HudFriends",
+      "locale": "en"
+    },
+    {
+      "id": "HudMenu",
+      "resource": "English_HudMenu",
+      "locale": "en"
+    },
+    {
+      "id": "HudWorkers",
+      "resource": "English_HudWorkers",
+      "locale": "en"
+    },
+    {
+      "id": "InviteBoard",
+      "resource": "English_InviteBoard",
+      "locale": "en"
+    },
+    {
+      "id": "InviteCancel",
+      "resource": "English_InviteCancel",
+      "locale": "en"
+    },
+    {
+      "id": "InviteCodeTitle",
+      "resource": "English_InviteCodeTitle",
+      "locale": "en"
+    },
+    {
+      "id": "InviteCollect",
+      "resource": "English_InviteCollect",
+      "locale": "en"
+    },
+    {
+      "id": "InviteCollected",
+      "resource": "English_InviteCollected",
+      "locale": "en"
+    },
+    {
+      "id": "InviteOK",
+      "resource": "English_InviteOK",
+      "locale": "en"
+    },
+    {
+      "id": "InviteRulesButton",
+      "resource": "English_InviteRulesButton",
+      "locale": "en"
+    },
+    {
+      "id": "InviteRulesTitle",
+      "resource": "English_InviteRulesTitle",
+      "locale": "en"
+    },
+    {
+      "id": "InviteVerified",
+      "resource": "English_InviteVerified",
+      "locale": "en"
+    },
+    {
+      "id": "InviteVerify",
+      "resource": "English_InviteVerify",
+      "locale": "en"
+    },
+    {
+      "id": "InviteVisit",
+      "resource": "English_InviteVisit",
+      "locale": "en"
+    },
+    {
+      "id": "IslandApartmentShop",
+      "resource": "English_IslandApartmentShop",
+      "locale": "en"
+    },
+    {
+      "id": "IslandApartmentText",
+      "resource": "English_IslandApartmentText",
+      "locale": "en"
+    },
+    {
+      "id": "IslandCafeArt",
+      "resource": "English_IslandCafeArt",
+      "locale": "en"
+    },
+    {
+      "id": "IslandCafeAtlas",
+      "resource": "English_IslandCafeAtlas",
+      "locale": "en"
+    },
+    {
+      "id": "IslandDispatchStrings",
+      "resource": "English_IslandDispatchStrings",
+      "locale": "en"
+    },
+    {
+      "id": "IslandEditText",
+      "resource": "English_IslandEditText",
+      "locale": "en"
+    },
+    {
+      "id": "IslandRestaurantArt",
+      "resource": "English_IslandRestaurantArt",
+      "locale": "en"
+    },
+    {
+      "id": "IslandShipArt",
+      "resource": "English_IslandShipArt",
+      "locale": "en"
+    },
+    {
+      "id": "IslandShipAtlas",
+      "resource": "English_IslandShipAtlas",
+      "locale": "en"
+    },
+    {
+      "id": "IslandStoreCatalog",
+      "resource": "English_IslandStoreCatalog",
+      "locale": "en"
+    },
+    {
+      "id": "Language",
+      "resource": "English_Language",
+      "locale": "en"
+    },
+    {
+      "id": "LevelGiftDone",
+      "resource": "English_LevelGiftDone",
+      "locale": "en"
+    },
+    {
+      "id": "LevelGiftTake",
+      "resource": "English_LevelGiftTake",
+      "locale": "en"
+    },
+    {
+      "id": "LevelGiftTier10",
+      "resource": "English_LevelGiftTier10",
+      "locale": "en"
+    },
+    {
+      "id": "LevelGiftTier15",
+      "resource": "English_LevelGiftTier15",
+      "locale": "en"
+    },
+    {
+      "id": "LevelGiftTier20",
+      "resource": "English_LevelGiftTier20",
+      "locale": "en"
+    },
+    {
+      "id": "LevelGiftTier25",
+      "resource": "English_LevelGiftTier25",
+      "locale": "en"
+    },
+    {
+      "id": "LevelGiftTier30",
+      "resource": "English_LevelGiftTier30",
+      "locale": "en"
+    },
+    {
+      "id": "LevelGiftTier35",
+      "resource": "English_LevelGiftTier35",
+      "locale": "en"
+    },
+    {
+      "id": "LevelGiftTier40",
+      "resource": "English_LevelGiftTier40",
+      "locale": "en"
+    },
+    {
+      "id": "LevelGiftTier5",
+      "resource": "English_LevelGiftTier5",
+      "locale": "en"
+    },
+    {
+      "id": "LevelGiftTitle",
+      "resource": "English_LevelGiftTitle",
+      "locale": "en"
+    },
+    {
+      "id": "Manor_shop_atlas_06",
+      "resource": "English_Manor_shop_atlas_06",
+      "locale": "en"
+    },
+    {
+      "id": "Manor_shop_atlas_07",
+      "resource": "English_Manor_shop_atlas_07",
+      "locale": "en"
+    },
+    {
+      "id": "Manor_shop_atlas_13",
+      "resource": "English_Manor_shop_atlas_13",
+      "locale": "en"
+    },
+    {
+      "id": "Mining_sheet",
+      "resource": "English_Mining_sheet",
+      "locale": "en"
+    },
+    {
+      "id": "MusicHallMessages",
+      "resource": "English_MusicHallMessages",
+      "locale": "en"
+    },
+    {
+      "id": "MusicHallTitle",
+      "resource": "English_MusicHallTitle",
+      "locale": "en"
+    },
+    {
+      "id": "PaintingTitle",
+      "resource": "English_PaintingTitle",
+      "locale": "en"
+    },
+    {
+      "id": "PetHomeTitle",
+      "resource": "English_PetHomeTitle",
+      "locale": "en"
+    },
+    {
+      "id": "Plow_sheet",
+      "resource": "English_Plow_sheet",
+      "locale": "en"
+    },
+    {
+      "id": "ProfileNickname",
+      "resource": "English_ProfileNickname",
+      "locale": "en"
+    },
+    {
+      "id": "QuestConfirm",
+      "resource": "English_QuestConfirm",
+      "locale": "en"
+    },
+    {
+      "id": "QuestDispatch",
+      "resource": "English_QuestDispatch",
+      "locale": "en"
+    },
+    {
+      "id": "QuestJoinActivity",
+      "resource": "English_QuestJoinActivity",
+      "locale": "en"
+    },
+    {
+      "id": "QuestLater",
+      "resource": "English_QuestLater",
+      "locale": "en"
+    },
+    {
+      "id": "QuestMonth",
+      "resource": "English_QuestMonth",
+      "locale": "en"
+    },
+    {
+      "id": "QuestMonthReward",
+      "resource": "English_QuestMonthReward",
+      "locale": "en"
+    },
+    {
+      "id": "QuestMonthRewardUnavailable",
+      "resource": "English_QuestMonthRewardUnavailable",
+      "locale": "en"
+    },
+    {
+      "id": "QuestPatch200",
+      "resource": "English_QuestPatch200",
+      "locale": "en"
+    },
+    {
+      "id": "QuestPatch400",
+      "resource": "English_QuestPatch400",
+      "locale": "en"
+    },
+    {
+      "id": "QuestPatch800",
+      "resource": "English_QuestPatch800",
+      "locale": "en"
+    },
+    {
+      "id": "QuestPatchExhausted",
+      "resource": "English_QuestPatchExhausted",
+      "locale": "en"
+    },
+    {
+      "id": "QuestPatchShell10",
+      "resource": "English_QuestPatchShell10",
+      "locale": "en"
+    },
+    {
+      "id": "QuestPatchShell12",
+      "resource": "English_QuestPatchShell12",
+      "locale": "en"
+    },
+    {
+      "id": "QuestPatchShell2",
+      "resource": "English_QuestPatchShell2",
+      "locale": "en"
+    },
+    {
+      "id": "QuestPatchShell4",
+      "resource": "English_QuestPatchShell4",
+      "locale": "en"
+    },
+    {
+      "id": "QuestPatchShell6",
+      "resource": "English_QuestPatchShell6",
+      "locale": "en"
+    },
+    {
+      "id": "QuestPatchShell8",
+      "resource": "English_QuestPatchShell8",
+      "locale": "en"
+    },
+    {
+      "id": "QuestSignButton",
+      "resource": "English_QuestSignButton",
+      "locale": "en"
+    },
+    {
+      "id": "QuestSigned",
+      "resource": "English_QuestSigned",
+      "locale": "en"
+    },
+    {
+      "id": "QuestSkip",
+      "resource": "English_QuestSkip",
+      "locale": "en"
+    },
+    {
+      "id": "ResidentMessages",
+      "resource": "English_ResidentMessages",
+      "locale": "en"
+    },
+    {
+      "id": "SeabedAtlas",
+      "resource": "English_SeabedAtlas",
+      "locale": "en"
+    },
+    {
+      "id": "SeabedFrames",
+      "resource": "English_SeabedFrames",
+      "locale": "en"
+    },
+    {
+      "id": "ShellTreeHarvest",
+      "resource": "English_ShellTreeHarvest",
+      "locale": "en"
+    },
+    {
+      "id": "ShellTreeText",
+      "resource": "English_ShellTreeText",
+      "locale": "en"
+    },
+    {
+      "id": "SpringPoemBoard",
+      "resource": "English_SpringPoemBoard",
+      "locale": "en"
+    },
+    {
+      "id": "SpringPoemClaimDisabled",
+      "resource": "English_SpringPoemClaimDisabled",
+      "locale": "en"
+    },
+    {
+      "id": "SpringPoemEnded",
+      "resource": "English_SpringPoemEnded",
+      "locale": "en"
+    },
+    {
+      "id": "SpringPoemRuleButton",
+      "resource": "English_SpringPoemRuleButton",
+      "locale": "en"
+    },
+    {
+      "id": "SpringPoemRules",
+      "resource": "English_SpringPoemRules",
+      "locale": "en"
+    },
+    {
+      "id": "SpringPoemTitleAlice",
+      "resource": "English_SpringPoemTitleAlice",
+      "locale": "en"
+    },
+    {
+      "id": "SpringPoemTitleSky",
+      "resource": "English_SpringPoemTitleSky",
+      "locale": "en"
+    },
+    {
+      "id": "SpringPoemTitleSpring",
+      "resource": "English_SpringPoemTitleSpring",
+      "locale": "en"
+    },
+    {
+      "id": "StampExchangeOpen",
+      "resource": "English_StampExchangeOpen",
+      "locale": "en"
+    },
+    {
+      "id": "StoreAtlas",
+      "resource": "English_StoreAtlas",
+      "locale": "en"
+    },
+    {
+      "id": "StoreFrameData",
+      "resource": "English_StoreFrameData",
+      "locale": "en"
+    },
+    {
+      "id": "StoryJournal",
+      "resource": "English_StoryJournal",
+      "locale": "en"
+    },
+    {
+      "id": "StudioTitle",
+      "resource": "English_StudioTitle",
+      "locale": "en"
+    },
+    {
+      "id": "TimedArcadeAtlas",
+      "resource": "English_TimedArcadeAtlas",
+      "locale": "en"
+    },
+    {
+      "id": "TimedArcadeFrames",
+      "resource": "English_TimedArcadeFrames",
+      "locale": "en"
+    },
+    {
+      "id": "TitleDispatch",
+      "resource": "English_TitleDispatch",
+      "locale": "en"
+    },
+    {
+      "id": "TitleHelpHeading",
+      "resource": "English_TitleHelpHeading",
+      "locale": "en"
+    },
+    {
+      "id": "TitleHelpPage0",
+      "resource": "English_TitleHelpPage0",
+      "locale": "en"
+    },
+    {
+      "id": "TitleHelpPage1",
+      "resource": "English_TitleHelpPage1",
+      "locale": "en"
+    },
+    {
+      "id": "TitleHelpPage2",
+      "resource": "English_TitleHelpPage2",
+      "locale": "en"
+    },
+    {
+      "id": "TitleHelpText",
+      "resource": "English_TitleHelpText",
+      "locale": "en"
+    },
+    {
+      "id": "TitleMature",
+      "resource": "English_TitleMature",
+      "locale": "en"
+    },
+    {
+      "id": "TitleMusic",
+      "resource": "English_TitleMusic",
+      "locale": "en"
+    },
+    {
+      "id": "TitleNightLabel",
+      "resource": "English_TitleNightLabel",
+      "locale": "en"
+    },
+    {
+      "id": "TitleNotice",
+      "resource": "English_TitleNotice",
+      "locale": "en"
+    },
+    {
+      "id": "TitlePlay",
+      "resource": "English_TitlePlay",
+      "locale": "en"
+    },
+    {
+      "id": "TitleScreen",
+      "resource": "English_TitleScreen",
+      "locale": "en"
+    },
+    {
+      "id": "TitleSettingsHeading",
+      "resource": "English_TitleSettingsHeading",
+      "locale": "en"
+    },
+    {
+      "id": "TitleSound",
+      "resource": "English_TitleSound",
+      "locale": "en"
+    },
+    {
+      "id": "TitleWither",
+      "resource": "English_TitleWither",
+      "locale": "en"
+    },
+    {
+      "id": "TravelCancel",
+      "resource": "English_TravelCancel",
+      "locale": "en"
+    },
+    {
+      "id": "TravelConfirm",
+      "resource": "English_TravelConfirm",
+      "locale": "en"
+    },
+    {
+      "id": "TutorialGiftSheetMotion",
+      "resource": "English_TutorialGiftSheetMotion",
+      "locale": "en"
+    },
+    {
+      "id": "WashRoomTimeLast",
+      "resource": "English_WashRoomTimeLast",
+      "locale": "en"
+    },
+    {
+      "id": "WashRoomTitle",
+      "resource": "English_WashRoomTitle",
+      "locale": "en"
+    },
+    {
+      "id": "WaterTower_bulletin_get_reward",
+      "resource": "English_WaterTower_bulletin_get_reward",
+      "locale": "en"
+    },
+    {
+      "id": "WaterTower_buttonconfirm1",
+      "resource": "English_WaterTower_buttonconfirm1",
+      "locale": "en"
+    },
+    {
+      "id": "WaterTower_watertower_subtitle",
+      "resource": "English_WaterTower_watertower_subtitle",
+      "locale": "en"
+    },
+    {
+      "id": "WaterTower_watertower_title",
+      "resource": "English_WaterTower_watertower_title",
+      "locale": "en"
+    },
+    {
+      "id": "WaterTowerText",
+      "resource": "English_WaterTowerText",
+      "locale": "en"
+    },
+    {
+      "id": "AchievementsAtlas",
+      "resource": "Traditional_AchievementsAtlas",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "ActivityCodeGet",
+      "resource": "Traditional_ActivityCodeGet",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "ActivityCodeTip",
+      "resource": "Traditional_ActivityCodeTip",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "ActivityCodeTitle",
+      "resource": "Traditional_ActivityCodeTitle",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "ActivityForecast",
+      "resource": "Traditional_ActivityForecast",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "ArcadeRoomPractice",
+      "resource": "Traditional_ArcadeRoomPractice",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "ArcadeRoomReward",
+      "resource": "Traditional_ArcadeRoomReward",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "ArcadeRoomStrings",
+      "resource": "Traditional_ArcadeRoomStrings",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "ArcadeRoomTitle1",
+      "resource": "Traditional_ArcadeRoomTitle1",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "ArcadeRoomTitle2",
+      "resource": "Traditional_ArcadeRoomTitle2",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "ArcadeRoomTitle3",
+      "resource": "Traditional_ArcadeRoomTitle3",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "ArcadeRoomTitle4",
+      "resource": "Traditional_ArcadeRoomTitle4",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "ArcadeRoomTitle5",
+      "resource": "Traditional_ArcadeRoomTitle5",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "Bugs_sheet",
+      "resource": "Traditional_Bugs_sheet",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "BuildingMusicChange",
+      "resource": "Traditional_BuildingMusicChange",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "BuildingMusicReset",
+      "resource": "Traditional_BuildingMusicReset",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "BuildingOscarReclaim",
+      "resource": "Traditional_BuildingOscarReclaim",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "BuildingPopulation",
+      "resource": "Traditional_BuildingPopulation",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "BuildingReclaim",
+      "resource": "Traditional_BuildingReclaim",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "BuildingSale",
+      "resource": "Traditional_BuildingSale",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "BuildingSelectAll",
+      "resource": "Traditional_BuildingSelectAll",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "BuildingUpgrade",
+      "resource": "Traditional_BuildingUpgrade",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "BuildingWarehouse",
+      "resource": "Traditional_BuildingWarehouse",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "CameraBack",
+      "resource": "Traditional_CameraBack",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "CameraResultShare4",
+      "resource": "Traditional_CameraResultShare4",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "CameraResultShare6",
+      "resource": "Traditional_CameraResultShare6",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "CandyLayout",
+      "resource": "Traditional_CandyLayout",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "CaribbeanChart",
+      "resource": "Traditional_CaribbeanChart",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "CaribbeanDiveTitle",
+      "resource": "Traditional_CaribbeanDiveTitle",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "CaribbeanRulesButton",
+      "resource": "Traditional_CaribbeanRulesButton",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "CaribbeanRulesTitle",
+      "resource": "Traditional_CaribbeanRulesTitle",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "CaribbeanTake",
+      "resource": "Traditional_CaribbeanTake",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "CaribbeanTitle",
+      "resource": "Traditional_CaribbeanTitle",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "CouponAtlas",
+      "resource": "Traditional_CouponAtlas",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "CouponFrameData",
+      "resource": "Traditional_CouponFrameData",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "CutFruit_sheet",
+      "resource": "Traditional_CutFruit_sheet",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "DivineConfirm",
+      "resource": "Traditional_DivineConfirm",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "DivineContinue",
+      "resource": "Traditional_DivineContinue",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "DivineFree",
+      "resource": "Traditional_DivineFree",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "DivineGrandPrizeLabel",
+      "resource": "Traditional_DivineGrandPrizeLabel",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "DivineGuideLeft",
+      "resource": "Traditional_DivineGuideLeft",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "DivineGuideRight",
+      "resource": "Traditional_DivineGuideRight",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "DivineInstructions",
+      "resource": "Traditional_DivineInstructions",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "DivineKeepAll",
+      "resource": "Traditional_DivineKeepAll",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "DivineKeepRandom",
+      "resource": "Traditional_DivineKeepRandom",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "EditBack",
+      "resource": "Traditional_EditBack",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "EditHouseStock",
+      "resource": "Traditional_EditHouseStock",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "EditStock",
+      "resource": "Traditional_EditStock",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "EditStrings",
+      "resource": "Traditional_EditStrings",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "EditUpgrade",
+      "resource": "Traditional_EditUpgrade",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "FieldGatherAll",
+      "resource": "Traditional_FieldGatherAll",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "FieldPlantAll",
+      "resource": "Traditional_FieldPlantAll",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "FieldQuick",
+      "resource": "Traditional_FieldQuick",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "FieldStrings",
+      "resource": "Traditional_FieldStrings",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "Fishing_fishing",
+      "resource": "Traditional_Fishing_fishing",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "FriendsFeatured",
+      "resource": "Traditional_FriendsFeatured",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "FriendsRecommend",
+      "resource": "Traditional_FriendsRecommend",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "FriendsResidents",
+      "resource": "Traditional_FriendsResidents",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "FriendsReturn",
+      "resource": "Traditional_FriendsReturn",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "FriendsVisitors",
+      "resource": "Traditional_FriendsVisitors",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "GoldenIslandChart801",
+      "resource": "Traditional_GoldenIslandChart801",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "GoldenIslandDecor16313",
+      "resource": "Traditional_GoldenIslandDecor16313",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "GoldenShopArt",
+      "resource": "Traditional_GoldenShopArt",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "GoldenShopAtlas",
+      "resource": "Traditional_GoldenShopAtlas",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "GreenhouseAtlas",
+      "resource": "Traditional_GreenhouseAtlas",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "HomeFeedback",
+      "resource": "Traditional_HomeFeedback",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "HomeForum",
+      "resource": "Traditional_HomeForum",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "HomeFreeShells",
+      "resource": "Traditional_HomeFreeShells",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "HomeHotQuestions",
+      "resource": "Traditional_HomeHotQuestions",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "HomeOnlineQuestions",
+      "resource": "Traditional_HomeOnlineQuestions",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "HomeVipTutorial1",
+      "resource": "Traditional_HomeVipTutorial1",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "HomeVipTutorial2",
+      "resource": "Traditional_HomeVipTutorial2",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "HomeVipTutorial3",
+      "resource": "Traditional_HomeVipTutorial3",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "HousingMessages",
+      "resource": "Traditional_HousingMessages",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "HudBuild",
+      "resource": "Traditional_HudBuild",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "HudEdit",
+      "resource": "Traditional_HudEdit",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "HudFriends",
+      "resource": "Traditional_HudFriends",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "HudMenu",
+      "resource": "Traditional_HudMenu",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "InviteBoard",
+      "resource": "Traditional_InviteBoard",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "InviteCodeTitle",
+      "resource": "Traditional_InviteCodeTitle",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "InviteCollect",
+      "resource": "Traditional_InviteCollect",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "InviteCollected",
+      "resource": "Traditional_InviteCollected",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "InviteOK",
+      "resource": "Traditional_InviteOK",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "InviteRulesButton",
+      "resource": "Traditional_InviteRulesButton",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "InviteRulesTitle",
+      "resource": "Traditional_InviteRulesTitle",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "InviteVerified",
+      "resource": "Traditional_InviteVerified",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "InviteVerify",
+      "resource": "Traditional_InviteVerify",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "InviteVisit",
+      "resource": "Traditional_InviteVisit",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "IslandApartmentShop",
+      "resource": "Traditional_IslandApartmentShop",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "IslandApartmentText",
+      "resource": "Traditional_IslandApartmentText",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "IslandCafeArt",
+      "resource": "Traditional_IslandCafeArt",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "IslandCafeAtlas",
+      "resource": "Traditional_IslandCafeAtlas",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "IslandDispatchStrings",
+      "resource": "Traditional_IslandDispatchStrings",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "IslandEditText",
+      "resource": "Traditional_IslandEditText",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "IslandRestaurantArt",
+      "resource": "Traditional_IslandRestaurantArt",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "IslandShipArt",
+      "resource": "Traditional_IslandShipArt",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "IslandShipAtlas",
+      "resource": "Traditional_IslandShipAtlas",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "IslandStoreCatalog",
+      "resource": "Traditional_IslandStoreCatalog",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "Language",
+      "resource": "Traditional_Language",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "LevelGiftDone",
+      "resource": "Traditional_LevelGiftDone",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "LevelGiftTake",
+      "resource": "Traditional_LevelGiftTake",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "LevelGiftTier10",
+      "resource": "Traditional_LevelGiftTier10",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "LevelGiftTier15",
+      "resource": "Traditional_LevelGiftTier15",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "LevelGiftTier20",
+      "resource": "Traditional_LevelGiftTier20",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "LevelGiftTier25",
+      "resource": "Traditional_LevelGiftTier25",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "LevelGiftTier30",
+      "resource": "Traditional_LevelGiftTier30",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "LevelGiftTier35",
+      "resource": "Traditional_LevelGiftTier35",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "LevelGiftTier40",
+      "resource": "Traditional_LevelGiftTier40",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "LevelGiftTier5",
+      "resource": "Traditional_LevelGiftTier5",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "LevelGiftTitle",
+      "resource": "Traditional_LevelGiftTitle",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "Manor_shop_atlas_06",
+      "resource": "Traditional_Manor_shop_atlas_06",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "Manor_shop_atlas_07",
+      "resource": "Traditional_Manor_shop_atlas_07",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "Mining_sheet",
+      "resource": "Traditional_Mining_sheet",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "MusicHallMessages",
+      "resource": "Traditional_MusicHallMessages",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "MusicHallTitle",
+      "resource": "Traditional_MusicHallTitle",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "PaintingTitle",
+      "resource": "Traditional_PaintingTitle",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "PetHomeTitle",
+      "resource": "Traditional_PetHomeTitle",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "Plow_sheet",
+      "resource": "Traditional_Plow_sheet",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "ProfileNickname",
+      "resource": "Traditional_ProfileNickname",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "QuestConfirm",
+      "resource": "Traditional_QuestConfirm",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "QuestDispatch",
+      "resource": "Traditional_QuestDispatch",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "QuestJoinActivity",
+      "resource": "Traditional_QuestJoinActivity",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "QuestLater",
+      "resource": "Traditional_QuestLater",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "QuestMonthReward",
+      "resource": "Traditional_QuestMonthReward",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "QuestMonthRewardUnavailable",
+      "resource": "Traditional_QuestMonthRewardUnavailable",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "QuestPatch200",
+      "resource": "Traditional_QuestPatch200",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "QuestPatch400",
+      "resource": "Traditional_QuestPatch400",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "QuestPatch800",
+      "resource": "Traditional_QuestPatch800",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "QuestPatchExhausted",
+      "resource": "Traditional_QuestPatchExhausted",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "QuestPatchShell10",
+      "resource": "Traditional_QuestPatchShell10",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "QuestPatchShell12",
+      "resource": "Traditional_QuestPatchShell12",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "QuestPatchShell2",
+      "resource": "Traditional_QuestPatchShell2",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "QuestPatchShell4",
+      "resource": "Traditional_QuestPatchShell4",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "QuestPatchShell6",
+      "resource": "Traditional_QuestPatchShell6",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "QuestPatchShell8",
+      "resource": "Traditional_QuestPatchShell8",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "QuestSkip",
+      "resource": "Traditional_QuestSkip",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "ResidentMessages",
+      "resource": "Traditional_ResidentMessages",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "SeabedAtlas",
+      "resource": "Traditional_SeabedAtlas",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "SeabedFrames",
+      "resource": "Traditional_SeabedFrames",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "ShellTreeHarvest",
+      "resource": "Traditional_ShellTreeHarvest",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "ShellTreeText",
+      "resource": "Traditional_ShellTreeText",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "SpringPoemBoard",
+      "resource": "Traditional_SpringPoemBoard",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "SpringPoemClaimDisabled",
+      "resource": "Traditional_SpringPoemClaimDisabled",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "SpringPoemEnded",
+      "resource": "Traditional_SpringPoemEnded",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "SpringPoemRuleButton",
+      "resource": "Traditional_SpringPoemRuleButton",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "SpringPoemRules",
+      "resource": "Traditional_SpringPoemRules",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "SpringPoemTitleAlice",
+      "resource": "Traditional_SpringPoemTitleAlice",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "StampExchangeOpen",
+      "resource": "Traditional_StampExchangeOpen",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "StoreAtlas",
+      "resource": "Traditional_StoreAtlas",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "StoreFrameData",
+      "resource": "Traditional_StoreFrameData",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "StoryJournal",
+      "resource": "Traditional_StoryJournal",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "StudioTitle",
+      "resource": "Traditional_StudioTitle",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "TimedArcadeAtlas",
+      "resource": "Traditional_TimedArcadeAtlas",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "TimedArcadeFrames",
+      "resource": "Traditional_TimedArcadeFrames",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "TitleDispatch",
+      "resource": "Traditional_TitleDispatch",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "TitleHelpHeading",
+      "resource": "Traditional_TitleHelpHeading",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "TitleHelpPage0",
+      "resource": "Traditional_TitleHelpPage0",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "TitleHelpPage1",
+      "resource": "Traditional_TitleHelpPage1",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "TitleHelpPage2",
+      "resource": "Traditional_TitleHelpPage2",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "TitleHelpPage3",
+      "resource": "Traditional_TitleHelpPage3",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "TitleHelpText",
+      "resource": "Traditional_TitleHelpText",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "TitleMusic",
+      "resource": "Traditional_TitleMusic",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "TitlePlay",
+      "resource": "Traditional_TitlePlay",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "TitleScreen",
+      "resource": "Traditional_TitleScreen",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "TitleSettingsHeading",
+      "resource": "Traditional_TitleSettingsHeading",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "TravelConfirm",
+      "resource": "Traditional_TravelConfirm",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "TutorialGiftSheetMotion",
+      "resource": "Traditional_TutorialGiftSheetMotion",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "WashRoomTimeLast",
+      "resource": "Traditional_WashRoomTimeLast",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "WaterTower_bulletin_get_reward",
+      "resource": "Traditional_WaterTower_bulletin_get_reward",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "WaterTower_buttonconfirm1",
+      "resource": "Traditional_WaterTower_buttonconfirm1",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "WaterTower_watertower_subtitle",
+      "resource": "Traditional_WaterTower_watertower_subtitle",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "WaterTower_watertower_title",
+      "resource": "Traditional_WaterTower_watertower_title",
+      "locale": "zh-Hant"
+    },
+    {
+      "id": "WaterTowerText",
+      "resource": "Traditional_WaterTowerText",
+      "locale": "zh-Hant"
+    }
   ]
 }

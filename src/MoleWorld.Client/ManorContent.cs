@@ -12,8 +12,8 @@ internal sealed class ManorContent(ResourceManager resources, ManorLanguage? lan
 {
     internal string Text(string text) => language?.Text(text) ?? text;
     internal string Format(FormattableString message) => language?.Format(message) ?? message.ToString();
-    private readonly Dictionary<string, ResourceLease<Image>> pictures = new(StringComparer.Ordinal);
-    private readonly Dictionary<string, ResourceLease<LocalizationTable>> stringTables = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, ResourceHandle<Image>> pictures = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, ResourceHandle<LocalizationTable>> stringTables = new(StringComparer.Ordinal);
     private CatalogArt? catalogArt;
     internal CatalogArt Catalog => catalogArt ??= new(Data("Manor_shop_art"));
     private IslandMap? islandMap;
@@ -40,23 +40,20 @@ internal sealed class ManorContent(ResourceManager resources, ManorLanguage? lan
 
     internal Image Picture(string id)
     {
-        id = language?.Asset(id) ?? id;
         if (!pictures.TryGetValue(id, out var lease))
-            pictures.Add(id, lease = resources.Load<Image>("mole", id));
+            pictures.Add(id, lease = resources.Get<Image>(new("mole", id)).Bind());
         return lease.Value;
     }
 
     internal IReadOnlyDictionary<string, string> Strings(string id)
     {
-        id = language?.Asset(id) ?? id;
         if (!stringTables.TryGetValue(id, out var lease))
-            stringTables.Add(id, lease = resources.Load<LocalizationTable>("mole", id));
+            stringTables.Add(id, lease = resources.Get<LocalizationTable>(new("mole", id)).Bind());
         return lease.Value.Strings;
     }
 
     internal byte[] Data(string id)
     {
-        id = language?.Asset(id) ?? id;
         using var value = resources.Load<BinaryResource>("mole", id);
         return value.Value.Bytes.ToArray();
     }

@@ -8,7 +8,6 @@ internal sealed class ManorLanguage(Localization localization, ResourceManager r
 {
     internal const string Simplified = "zh-Hans", Traditional = "zh-Hant", English = "en";
     private Dictionary<char, string[]> phrases = [];
-    private Dictionary<string, string> assets = [];
     private IReadOnlyDictionary<string, string> labels = new Dictionary<string, string>();
     private readonly Dictionary<string, string> cache = new(StringComparer.Ordinal);
     internal string Culture => localization.Culture;
@@ -28,24 +27,18 @@ internal sealed class ManorLanguage(Localization localization, ResourceManager r
         {
             localization.SetCulture(culture);
             phrases.Clear();
-            assets.Clear();
             labels = new Dictionary<string, string>();
         }
         else
         {
-            ResourceId id = new("mole", culture == English ? "English_Language" : "Traditional_Language");
-            using var table = resources.Get<LocalizationTable>(id).Load();
+            ResourceId id = new("mole", "Language");
             localization.SetCulture(culture, id);
-            labels = table.Value.Strings;
-            assets = labels.Where(kv => kv.Key.StartsWith("asset/", StringComparison.Ordinal))
-                .ToDictionary(kv => kv.Key[6..], kv => kv.Value, StringComparer.Ordinal);
+            labels = resources.Get<LocalizationTable>(id).Value.Strings;
             phrases = labels.Keys.Where(s => s.Length > 0 && HasHan(s) && !s.Contains('{'))
                 .GroupBy(s => s[0]).ToDictionary(g => g.Key, g => g.OrderByDescending(s => s.Length).ToArray());
         }
         cache.Clear();
     }
-
-    internal string Asset(string id) => assets.GetValueOrDefault(id, id);
 
     private static bool HasHan(string text) => text.AsSpan().IndexOfAnyInRange('\u3400', '\u9fff') >= 0;
     private static string Key(string text) => text.Replace("\\", "\\\\").Replace("\n", "\\n");
