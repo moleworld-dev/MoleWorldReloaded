@@ -8,6 +8,9 @@ internal sealed partial class ManorVerification
 {
     internal bool DiagnosticSession { get; init; }
 
+    private bool HoldingPicture(string prefix) => Resources.CaptureResidency("mole").Any(
+        r => r.LeaseCount > 0 && r.Type == "wind.image" && r.Id.Name.StartsWith(prefix, StringComparison.Ordinal));
+
     private IEnumerable<bool> VerifyDiagnostics()
     {
         Console.WriteLine($"Graphics driver: {Render.GraphicsDriver.GetType().Name}");

@@ -289,8 +289,11 @@ internal sealed partial class ManorVerification
             offsets.Add(VerifyReturnPlane(screen));
         }
         Require(offsets.Count>1,"The return plane did not bob on its source animation.");
+        Require(HoldingPicture("GoldenIslandTerrain"), "The owner map holds the visible patches.");
         Tap(new(815,372));
         Require(InManor,"Return flight did not restore the main village.");
+        yield return true;
+        Require(!HoldingPicture("GoldenIslandTerrain"), "The return flight releases the terrain before another visit.");
         Travel();
         yield return true;
         Require(!InManor && ReadIsland().Position == harvest.Position,"Fast travel did not restore the island position.");

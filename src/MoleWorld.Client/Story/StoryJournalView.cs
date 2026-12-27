@@ -52,7 +52,7 @@ internal sealed class StoryJournalView(StoryJournal journal, bool campaign = fal
         g.ColorizeImages = false;
         void At(string id,IpadUi.Placement p,bool bottom=false,bool mirror=false)
         {
-            var image=content.Picture(id);
+            var image=content.Story.Get(id);
             int x=(int)MathF.Round(p.X-image.Width*.5f);
             int y=(int)MathF.Round(768-p.Y-image.Height*(bottom ? 1f : .5f));
             g.DrawImageMirror(image,x,y,mirror);
@@ -61,7 +61,7 @@ internal sealed class StoryJournalView(StoryJournal journal, bool campaign = fal
         if (journal.Chapter.Series == "holiday")
             At(line.Backdrop,IpadUi.StoryBackground);
         else
-            g.DrawImage(content.Picture(line.Backdrop), view.X, view.Y, view.Width, view.Height);
+            g.DrawImage(content.Story.Get(line.Backdrop), view.X, view.Y, view.Width, view.Height);
         if (indexOpen) { DrawIndex(g,hud); return; }
 
         // StoryLayer.nextStep installs each node using its tag as its draw order.
@@ -80,7 +80,7 @@ internal sealed class StoryJournalView(StoryJournal journal, bool campaign = fal
         hud.Wrap(g,words[..length],new(text.X,768-text.Y,text.Width,text.Height),IpadUi.StoryFontSize,
             left ? new Color(0x79,0x27,0x04) : new Color(0x66,0x33,0x66), literal: true);
         At(left ? "StoryTalkLeft" : "StoryTalkRight",left ? IpadUi.StoryLeftArrow : IpadUi.StoryRightArrow);
-        var paw=content.Picture("DialogPaw");
+        var paw=content.Story.Get("DialogPaw");
         double phase=elapsed%.4;
         int w=(int)Math.Round(paw.Width*(1+.5*phase)),h=(int)Math.Round(paw.Height*(1+.5*phase));
         var anchor=IpadUi.StoryTouchHint;

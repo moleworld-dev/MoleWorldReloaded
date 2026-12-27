@@ -25,6 +25,7 @@ internal sealed partial class ManorVerification
         yield return true;
         Require(InCampaign && Line()==0,"The first full-screen release should reveal the current line.");
         int[] first=Capture("story-original-left");
+        Require(HoldingPicture("StoryTheme_"), "The active dialogue binds its scene.");
         VerifyStoryPixels(first,"StoryTheme_1",0,0,false,425);
         VerifyStoryPixels(first,"StoryFace_kula",62,507,false,231);
         VerifyStoryPixels(first,"StoryFace_shaizi",842,586,true,152);
@@ -43,6 +44,8 @@ internal sealed partial class ManorVerification
         foreach(int i in Enumerable.Range(2,5)) { Tap(new(-120,82)); Tap(new(1140,82)); Require(Line()==i,"Skipped an original line"); }
         Tap(new(120,130));
         Require(InManor,"Last full-screen release should return to the manor.");
+        yield return true;
+        Require(!HoldingPicture("StoryTheme_"), "The first chapter releases its scenery on return.");
         foreach (bool frame in ResizeWidescreenClient(ClassicWindowWidth)) yield return frame;
         if (InMainQuestDialog) Key(KeyCode.Escape);
         Key((KeyCode)'J'); yield return true;

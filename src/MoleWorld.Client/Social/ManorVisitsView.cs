@@ -237,7 +237,7 @@ internal sealed partial class ManorVisitsView(ResourceManager resources, RenderC
 
         if (page == Page.Lele)
         {
-            Image backdrop = content.Picture("StoryTheme_2");
+            Image backdrop = content.Contacts.Get("StoryTheme_2");
             int first = (int)Math.Floor(Viewport.X / (double)backdrop.Width);
             int last = (int)Math.Floor((Viewport.X + Viewport.Width - 1) / (double)backdrop.Width);
             for (int i = first; i <= last; i++)

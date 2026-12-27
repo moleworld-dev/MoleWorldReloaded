@@ -126,7 +126,7 @@ internal sealed partial class FriendsVillageView(UiManager ui, FontCatalog fonts
         int last = (int)Math.Floor((ViewRight + offset - 1) / (double)tileWidth);
         for (int i = first; i <= last; i++)
         {
-            var ground = content.Picture($"FriendsGround{Math.Clamp(i, 0, 7)}");
+            var ground = content.Contacts.Get($"FriendsGround{Math.Clamp(i, 0, 7)}");
             DrawBackdropTile(g, ground, viewport, i * tileWidth - offset, flip: i < 0 && (i & 1) != 0);
         }
         for (int i = 0; i < signs.Length; i++)
@@ -203,7 +203,7 @@ internal sealed partial class FriendsVillageView(UiManager ui, FontCatalog fonts
             g.DrawImage(numbers, new Rect(controlsViewport.X + left, controlsViewport.Y + 24, right - left, 20),
                 new Rect(glyph % columns * 16, glyph / columns * 20, 16, 20));
         }
-        g.DrawImage(content.Picture("FriendsSearch"), SearchPlaque.X, SearchPlaque.Y);
+        g.DrawImage(content.Contacts.Get("FriendsSearch"), SearchPlaque.X, SearchPlaque.Y);
         var locate = content.Picture("HudLocate");
         g.DrawImage(locate, 961 + RightOffset, 32 + controlsViewport.Y, (int)Math.Round(locate.Width * .8), (int)Math.Round(locate.Height * .8));
         if (field != null)

@@ -9,6 +9,7 @@ internal sealed partial class ManorVerification
         Tap(new(81,710));
         yield return true;
         var home = Capture("visits");
+        Require(HoldingPicture("FriendsGround"), "The friend directory holds its visible scenery.");
         MatchScreenArt(home, "FriendsRecommend",60,446,3);
         MatchScreenArt(home, "FriendsFeatured",450,434,3);
         MatchScreenArt(home, "FriendsVisitors",605,139,3);
@@ -61,6 +62,8 @@ internal sealed partial class ManorVerification
         MatchScreenArt(foundWinter,"ProfilePortraits",44,38,3,new Rect(47,235,47,47));
         Key(KeyCode.Escape); Key(KeyCode.Escape); Key(KeyCode.Escape);
         Require(InManor, "keyboard returns from a search result to the manor");
+        yield return true;
+        Require(!HoldingPicture("FriendsGround"), "Closing the directory releases all scrolled scenery.");
         Console.WriteLine("D3D11 friends village: native signs, local visits, panning, native input, keyboard and visit credit passed.");
     }
 }

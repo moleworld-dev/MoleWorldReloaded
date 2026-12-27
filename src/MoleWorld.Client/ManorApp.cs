@@ -364,6 +364,10 @@ public partial class ManorApp : Application
         if (board == null && fishing == null && cutFruit == null && washRoom == null)
             content.Arcade.Clear();
         if (page is not (Page.ActivityCenter or Page.Tasks)) content.Activities.Clear();
+        if (page != Page.Visits) content.Contacts.Clear();
+        if (island == null) content.IslandTerrain.Clear();
+        if (page is not (Page.Campaign or Page.Story or Page.ActivityCenter or Page.Tasks) && !InIslandStory)
+            content.Story.Clear();
         DispatchHudCommand();
         if (page == Page.Shop && store.HasActivation)
         {

@@ -431,7 +431,7 @@ internal sealed partial class GoldenIslandView : IDisposable
     {
         Rect bounds = new(patch.X - (int)camera.X, patch.Y - (int)camera.Y, patch.W, patch.H);
         if (!terrain.Intersects(bounds)) return;
-        DrawArt(g,patch.Art,patch.X,patch.Y);
+        g.DrawImage(content.IslandTerrain.Get(patch.Art), bounds.X, bounds.Y);
     }
 
     private void DrawArt(DrawingContext g, string art, int x, int y)

@@ -163,7 +163,7 @@ internal sealed class GoldenIslandGuestView
         g.ClipRect(view);
         foreach (var patch in Map.Terrain)
             if (new Rect(patch.X - (int)camera.X, patch.Y - (int)camera.Y, patch.W, patch.H).Intersects(view))
-                g.DrawImage(content.Picture(patch.Art),patch.X-(int)camera.X,patch.Y-(int)camera.Y);
+                g.DrawImage(content.Contacts.Get(patch.Art),patch.X-(int)camera.X,patch.Y-(int)camera.Y);
         coast.DrawCoast(g,camera,age);
 
         var foot=TreeFoot-camera;
