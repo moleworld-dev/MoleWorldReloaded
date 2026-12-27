@@ -90,6 +90,10 @@ internal sealed partial class ManorVerification
         int Pixel(int[] frame, int cardLeft, int x, int y) => frame[(266 + y) * Width + cardLeft + x];
         int Rgb(int red, int green, int blue) => red | green << 8 | blue << 16;
         var locked = Capture("store-lock-level-and-beans");
+        var assets = Resources.CaptureResidency("mole");
+        Require(assets.Any(a => a.Id.Name == "StoreLockMask" && a.IsLoaded) &&
+            !assets.Any(a => a.Id.Name == "TimedArcadeAtlas" && a.IsLoaded),
+            "The store lock must not pin the entire arcade atlas.");
         Require(IsImageColor(Pixel(locked,558,25,27), Rgb(237,213,186), 4) &&
                 IsImageColor(Pixel(locked,773,25,27), Rgb(237,231,224), 4),
             $"Neutral alpha-204 mask covers both cards over their distinct board tints: {Pixel(locked,558,25,27):X8}, {Pixel(locked,773,25,27):X8}");

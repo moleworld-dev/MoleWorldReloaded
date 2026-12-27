@@ -3544,6 +3544,12 @@
       "source": "ui/store/StoreFreeTitle.png"
     },
     {
+      "id": "StoreLockMask",
+      "group": "ui",
+      "type": "wind.image",
+      "source": "ui/store/StoreLockMask.png"
+    },
+    {
       "id": "StoreShellAtlas",
       "group": "ui",
       "type": "wind.image",

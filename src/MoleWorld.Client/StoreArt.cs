@@ -57,7 +57,6 @@ internal sealed class StoreArt
     internal readonly string[] Names;
     private readonly Dictionary<string, string> lockText;
     internal readonly ASpriteSheet Animation;
-    private TimedArcadeUi? lockArt;
 
     internal StoreArt(ManorContent content)
     {
@@ -251,10 +250,9 @@ internal sealed class StoreArt
             const int maskSize = 202, fontSize = IpadUi.UiFontSize - 2;
             int x = card.X + 103, y = card.Y + 103;
             var mask = new Rect(x - maskSize / 2, y - maskSize / 2, maskSize, maskSize);
-            lockArt ??= new(content);
             g.PushState();
             g.ColorizeImages = false;
-            lockArt.DrawLock(g, mask);
+            g.DrawImage(content.Picture("StoreLockMask"), mask.X, mask.Y, mask.Width, mask.Height);
             int margin = reason is OrderLock.Level or OrderLock.Membership ? 0 : 10;
             var labelBounds = new Rect(mask.X + margin, y + (3 * fontSize) / 2, mask.Width - 2 * margin, mask.Height / 2 - 30);
             hud.Wrap(g, label, labelBounds, fontSize, new Color(153, 51, 0), alignment: UiHorizontalAlignment.Center);

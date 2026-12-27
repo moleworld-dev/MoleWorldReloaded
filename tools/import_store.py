@@ -30,6 +30,7 @@ def main():
     }
     # The original free shortcut uses a localized frame outside commonui.
     standalone = {
+        "commonui": {"storeitemback_2": "StoreLockMask"},
         "zh-Hans.lproj/buttons_localiPad": {"shopitem_8": "StoreFreeShell"},
         "buttonsiPad": {"vipinfoback": "StoreVipCard", "vipinfoback_cover": "StoreVipCover"},
         "ShareUIAddtion": {"title_vip": "StoreVipTitle", "vipinfowing": "StoreVipWing", "vipinfobottom": "StoreVipBottom",

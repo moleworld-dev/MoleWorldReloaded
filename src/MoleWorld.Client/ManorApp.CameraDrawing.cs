@@ -6,8 +6,6 @@ namespace MoleWorld.Client;
 
 public partial class ManorApp
 {
-    private TimedArcadeUi? cameraLockArt;
-
     private void DrawStoreCamera(DrawingContext g)
     {
         if (cameraOrigin == Page.Island) island!.DrawCameraWorld(g, hud);
@@ -101,8 +99,7 @@ public partial class ManorApp
                 icon.Draw(g, content, dest);
                 int level = ManorCatalog.Default.FindItem(id)!.OfflineLevel;
                 if (Game.Level >= level) continue;
-                cameraLockArt ??= new(content);
-                cameraLockArt.DrawLock(g, dest);
+                g.DrawImage(content.Picture("StoreLockMask"), dest.X, dest.Y, dest.Width, dest.Height);
                 string label = content.Format($"需要庄园 {level} 级");
                 int font = IpadUi.UiFontSize;
                 hud.Text(g, label, cx - hud.TextWidth(label, font) * .5f, cy, font, new Color(153, 51, 0));

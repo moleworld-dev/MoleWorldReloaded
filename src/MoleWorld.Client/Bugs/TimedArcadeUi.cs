@@ -52,8 +52,6 @@ internal sealed partial class TimedArcadeUi
         g.DrawImageMirror(sheet, Destination(w,h,cx-r.Width*scale/2,cy-r.Height*scale/2,r.Width*scale,r.Height*scale), r, mirror);
     }
 
-    internal void DrawLock(DrawingContext g, Rect bounds) => g.DrawImage(sheet, bounds, frames["storeitemback_2"]);
-
     private static (float Top, float Height) FrameStrip(int gameId, bool result) => (gameId, result) switch
     {
         (_, false) => (365, 343),
