@@ -5072,6 +5072,8 @@ Jafar the Sorcerer
 I almost forget that you need water to wash clothes. Go and get some water!
 [已从仓库取出]
 Removed from the warehouse
+[已从备份恢复个人资料]
+Profile restored from backup.
 [已从备份恢复画册]
 Sketchbook restored from backup.
 [已到最高等级]

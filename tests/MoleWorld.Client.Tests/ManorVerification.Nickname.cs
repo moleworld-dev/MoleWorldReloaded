@@ -37,6 +37,16 @@ internal sealed partial class ManorVerification
 
     private IEnumerable<bool> VerifyNickname(bool resume)
     {
+        if (NicknameSession == "nickname-recover")
+        {
+            var data = Storage!.UserData;
+            var previous = data.Read(ProfilePath + ".bak")!;
+            Require(data.Read(ProfilePath)!.SequenceEqual(previous) && AvatarId == previous[4] &&
+                Nickname == Encoding.UTF8.GetString(previous.AsSpan(14)), "Recover the saved avatar, unlocks and nickname together.");
+            Require(data.Enumerate("manor").Any(p => p.StartsWith(ProfilePath + ".corrupt-", StringComparison.Ordinal)),
+                "Preserve the bad primary profile.");
+            yield break;
+        }
         Require(AvatarId == 1 && Nickname == (resume ? TestName : "我的庄园"), "profile migration or nickname reload");
         Tap(new(512, 686));
         yield return true;
@@ -113,14 +123,15 @@ internal sealed partial class ManorVerification
             Encoding.UTF8.GetString(saved.AsSpan(14)) == TestName, "save retains the old unlock mask and selected avatar");
         using var content = new ManorContent(Resources);
         var testProfile = new PlayerPortraits(content);
-        testProfile.Restore(saved);
+        testProfile.Restore(testProfile.Decode(saved)!);
+        Require(Storage.UserData.Exists(ProfilePath + ".bak"), "Editing the nickname retains the previous profile.");
         foreach (var corrupt in new[] { saved[..12], saved[..^1], saved.Concat(new byte[] { 0 }).ToArray() })
         {
-            testProfile.Restore(corrupt);
+            Require(testProfile.Decode(corrupt) == null, "Truncated or extended profile rejected.");
             Require(testProfile.Nickname == TestName && testProfile.SelectedId == 1, "bad save mutated the profile");
         }
         saved[^1] = 0xff;
-        testProfile.Restore(saved);
+        Require(testProfile.Decode(saved) == null, "Invalid UTF-8 rejected.");
         Require(testProfile.Nickname == TestName, "invalid UTF-8 was loaded");
     }
 }

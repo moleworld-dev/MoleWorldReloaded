@@ -93,6 +93,7 @@ internal sealed partial class ManorVerification(AppHostServices services, string
             UpgradeSession == "building-upgrade")
             PrepareResidentCampaign();
         if (NicknameSession == "nickname") PrepareLegacyProfile();
+        if (NicknameSession == "nickname-recover") Storage!.UserData.Write(ProfilePath, "MWP2"u8);
         if (TitleSession is "title-legacy" or "notification-settings-legacy") Storage.UserData.Write("manor/music.bin", [1]);
         if (TitleSession == "notification-settings-v1") Storage.UserData.Write("manor/options.bin", [1,1]);
         if (EventSession != null)

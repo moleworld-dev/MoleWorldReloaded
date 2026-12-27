@@ -1,4 +1,5 @@
 using MoleWorld.Client.Profile;
+using WindEngine.App.Storage;
 using MoleWorld.Client.Social;
 using WindEngine;
 
@@ -13,15 +14,26 @@ public partial class ManorApp
     private PortraitBook portraitBook = null!;
     private NicknameEditor? nicknameEditor;
     private bool portraitDirty;
+    private GameSave<PlayerPortraits.SavedProfile>? profileSave;
     internal int AvatarId => portraits.SelectedId;
     internal string Nickname => portraits.Nickname;
 
     private void LoadProfile()
     {
         portraits = new(content);
-        if (Storage?.UserData.Read(ProfileKey) is {} saved) portraits.Restore(saved);
+        profileSave = Storage?.UserData.OpenSave<PlayerPortraits.SavedProfile>(ProfileKey, portraits.Decode);
+        if (profileSave != null && profileSave.Read(out var source) is {} saved)
+        {
+            portraits.Restore(saved);
+            portraitDirty = source == SaveSource.Backup;
+        }
         if (Storage?.UserData.Read(PraisesKey) is {} likes) friends.Restore(likes);
         portraitBook = new(portraits, content, BeginNicknameEdit);
+        if (portraitDirty)
+        {
+            storageMessage = "已从备份恢复个人资料";
+            SaveProfile();
+        }
     }
 
     private void BeginNicknameEdit()
@@ -65,7 +77,7 @@ public partial class ManorApp
         {
             if (portraitDirty)
             {
-                Storage.UserData.Write(ProfileKey, portraits.Save());
+                profileSave!.Write(portraits.Save());
                 portraitDirty = false;
             }
             if (friends.Dirty)
@@ -74,7 +86,10 @@ public partial class ManorApp
                 friends.MarkSaved();
             }
         }
-        catch (IOException) { storageMessage = "个人资料写入失败，稍后重试"; }
+        catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException)
+        {
+            storageMessage = "个人资料写入失败，稍后重试";
+        }
     }
 
     private void PraiseFriend(VisitDestination destination, DateTimeOffset now)

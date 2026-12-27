@@ -651,7 +651,7 @@ try
             { AuthoredDecorationSession = args[1] });
         return tested?.Completed == true ? 0 : 1;
     }
-    if (args is ["--session", "nickname" or "nickname-reload", var nameRoot, var nameImages])
+    if (args is ["--session", "nickname" or "nickname-reload" or "nickname-recover", var nameRoot, var nameImages])
     {
         using var host = CreateTestHost("摩尔庄园 · 昵称编辑",
             Path.Combine(nameRoot, "userdata"));
@@ -948,6 +948,7 @@ try
         RunSession("placed-motion", Path.Combine(scratch, "placed-motion"), Path.Combine(output, "placed-motion"));
         RunSession("nickname", Path.Combine(scratch, "nickname-profile"), output);
         RunSession("nickname-reload", Path.Combine(scratch, "nickname-profile"), output);
+        RunSession("nickname-recover", Path.Combine(scratch, "nickname-profile"), output);
         RunSession("story-native", Path.Combine(scratch, "story-profile"), output);
         RunSession("store", Path.Combine(scratch, "store-profile"), output);
         RunSession("free-shells", Path.Combine(scratch, "free-shells-profile"), output);

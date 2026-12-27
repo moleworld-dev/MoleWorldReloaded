@@ -108,22 +108,31 @@ internal sealed class PlayerPortraits
         return data;
     }
 
-    internal void Restore(ReadOnlySpan<byte> data)
+    internal sealed record SavedProfile(int Selected, ulong Unlocked, string Name);
+
+    // GameSave validates both generations on write. Decoding must never mutate the live profile.
+    internal SavedProfile? Decode(ReadOnlyMemory<byte> bytes)
     {
-        if (data.Length < 13 || data[4] >= Icons.Length) return;
+        var data = bytes.Span;
+        if (data.Length < 13 || data[4] >= Icons.Length) return null;
         string name = DefaultNickname;
         if (data[..4].SequenceEqual("MWP2"u8))
         {
-            if (data.Length < 14 || data[13] is 0 or > NicknameByteLimit || data.Length != 14 + data[13]) return;
+            if (data.Length < 14 || data[13] is 0 or > NicknameByteLimit || data.Length != 14 + data[13]) return null;
             try { name = Utf8.GetString(data[14..]); }
-            catch (DecoderFallbackException) { return; }
-            if (name != name.Trim() || name.Any(char.IsControl)) return;
+            catch (DecoderFallbackException) { return null; }
+            if (name != name.Trim() || name.Any(char.IsControl)) return null;
         }
-        else if (data.Length != 13 || !data[..4].SequenceEqual("MWP1"u8)) return;
+        else if (data.Length != 13 || !data[..4].SequenceEqual("MWP1"u8)) return null;
         ulong stored = BinaryPrimitives.ReadUInt64LittleEndian(data[5..]);
-        if ((stored & (1UL << data[4])) == 0) return;
-        unlocked |= stored;
-        SelectedId = data[4];
-        Nickname = name;
+        if ((stored & (1UL << data[4])) == 0) return null;
+        return new(data[4], stored, name);
+    }
+
+    internal void Restore(SavedProfile state)
+    {
+        unlocked |= state.Unlocked;
+        SelectedId = state.Selected;
+        Nickname = state.Name;
     }
 }
