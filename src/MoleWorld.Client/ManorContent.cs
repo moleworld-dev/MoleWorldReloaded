@@ -25,6 +25,11 @@ internal sealed class ManorContent(ResourceManager resources, ManorLanguage? lan
             return binding.Value;
         }
 
+        internal void Release(string id)
+        {
+            if (bindings.Remove(id, out var binding)) binding.Dispose();
+        }
+
         internal void Clear()
         {
             if (bindings.Count == 0) return;
@@ -39,6 +44,13 @@ internal sealed class ManorContent(ResourceManager resources, ManorLanguage? lan
     internal PictureSet Activities { get; } = new(resources);
     private StoreArt? store;
     internal StoreArt Store => store ??= new(this);
+
+    // The next visible tile will bind the new variant. Do not re-encode or reload every previously visited area.
+    internal void ReleaseBackgrounds()
+    {
+        foreach (var asset in resources.GetAssetCatalog("mole").Resources)
+            if (asset.Variants.Any(v => v.Variant.Quality == "low")) pictures.Release(asset.Id);
+    }
 
     internal void ReleaseStore()
     {

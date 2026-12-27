@@ -2088,6 +2088,8 @@ Toucans
 It will give you 200 XP rewards four times a day.
 [原味、咖喱、辣味，应有尽有哦！快来尝一尝吧~]
 It's original, curry, spicy
+[原始画质]
+Original
 [原木躺椅]
 Deck Chair
 [原来你来找我又是为了好玩的啊……之前我看到有人用大铁网坠入海底捞珊瑚，我们可以自己做网试试哦！]
@@ -3548,6 +3550,8 @@ There's a long queue in front of the library. The librarian was too busy. Send a
 LIBRARY!
 [图书馆每天会提供一次100金币收益，需要24个小时建造。]
 It will give you 100 Gold rewards once a day.
+[图形内存紧张，已降低背景画质。点自动选择可重新判断。]
+Low graphics memory. Using smaller backgrounds. Select Auto to check again.
 [图鉴]
 Collection
 [圆号手]
@@ -10503,6 +10507,8 @@ Huh! We have a general store now! Let's go buy some toys!
 Huh?! So many cucumbers, looks delicious! Do you want me to eat you? Yes, OK, I'll do it! ...Tasty!
 [肉食动物]
 Carnivore
+[背景画质]
+Background quality
 [背着行囊的小小旅人，站在路边等风来。]
 Little travelers with bags on their backs, standing by the side of the road waiting for the wind.
 [胡子烧焦了？可是我刚刚见到他还好好的呀？]
@@ -10525,6 +10531,8 @@ Exchange footprints for gifts! Unused footprints carry over to the next month an
 It's time to celebrate!
 [自制南瓜灯!]
 JACK-O-LANTERNS
+[自动选择]
+Auto
 [自己的事情自己做，小摩尔们要学会自己洗衣服哦！]
 Do things yourself! Little Moles are learning to wash clothes by themselves!
 [自由女神沙雕]
@@ -10603,6 +10611,8 @@ CLEANNING!
 Opens on the holiday
 [节日的气息！]
 FEELING OF FESTIVALS!
+[节省内存]
+Save memory
 [芒果]
 Mango
 [芒果布丁！]

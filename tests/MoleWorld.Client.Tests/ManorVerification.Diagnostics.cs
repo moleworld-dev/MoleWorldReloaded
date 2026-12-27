@@ -57,6 +57,7 @@ internal sealed partial class ManorVerification
         Resources.SetMemoryPressure(GraphicsMemoryPressure.OverBudget);
         base.OnUpdate(TimeSpan.Zero);
         Require(!Bound("StoreAtlas"), "Pressure cancels speculative loads and releases their leases.");
+        Require(Resources.Selection.Quality == "low", "Automatic quality responds to graphics pressure on a live map.");
         Input.Dispatch(new InputEvent { Kind = InputEventKind.CancelMouse });
         Resources.SetMemoryPressure(GraphicsMemoryPressure.Normal);
         Key((KeyCode)'G');

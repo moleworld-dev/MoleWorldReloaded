@@ -12,7 +12,7 @@ internal sealed partial class ManorTitle(ManorContent content)
     private const string ProjectLabel = "本游戏免费 · GitHub";
     internal static readonly Uri ProjectUrl = new("https://" + ProjectAddress);
     private enum Screen { Cover, Menu, Help, Settings, Notifications, Display }
-    internal enum Control { Display, DefaultRate, Fps30, Fps60, Fps120, FollowScreen, PauseBackground, SlowBackground, Enter, Corner, Help, Settings, OpenProject, Close, Music, Sound, Night, Notifications, Wither, Mature, Dispatch, SystemLanguage, Simplified, Traditional, English }
+    internal enum Control { Display, DefaultRate, Fps30, Fps60, Fps120, FollowScreen, PauseBackground, SlowBackground, AutoQuality, LowQuality, FullQuality, Enter, Corner, Help, Settings, OpenProject, Close, Music, Sound, Night, Notifications, Wither, Mature, Dispatch, SystemLanguage, Simplified, Traditional, English }
     private Screen screen;
     internal int PointerPage => (int)screen;
     private Control preferredControl;
@@ -178,7 +178,8 @@ internal sealed partial class ManorTitle(ManorContent content)
                 preferredControl = Array.Find(Rates, r => r.Value == Display.Rate).Button;
                 break;
             case Control.DefaultRate or Control.Fps30 or Control.Fps60 or Control.Fps120 or Control.FollowScreen
-                or Control.PauseBackground or Control.SlowBackground:
+                or Control.PauseBackground or Control.SlowBackground
+            or Control.AutoQuality or Control.LowQuality or Control.FullQuality:
                 return ChangeDisplay(control);
             case Control.Close:
                 if (screen == Screen.Display)

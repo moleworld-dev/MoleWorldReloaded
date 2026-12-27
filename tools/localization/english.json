@@ -1,4 +1,9 @@
 {
+  "背景画质": "Background quality",
+  "自动选择": "Auto",
+  "节省内存": "Save memory",
+  "原始画质": "Original",
+  "图形内存紧张，已降低背景画质。点自动选择可重新判断。": "Low graphics memory. Using smaller backgrounds. Select Auto to check again.",
   "请输入 6 位数字": "Enter six digits",
   "活动编码仅含字母和数字": "Enter a code with letters and numbers only",
   "请移除无效字符": "Remove invalid characters",

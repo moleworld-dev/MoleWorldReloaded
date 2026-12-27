@@ -5,6 +5,7 @@ using WindEngine.App.Services;
 using WindEngine.Audio.Playback;
 using WindEngine.Graphics.Drawing;
 using WindEngine.Graphics.Imaging;
+using WindEngine.Graphics.Rendering;
 using Vector2 = System.Numerics.Vector2;
 using MoleWorld.Client.Animation;
 using MoleWorld.Simulation;
@@ -380,6 +381,9 @@ public partial class ManorApp : Application
             titleTime += elapsed.TotalSeconds;
             title.RateState = Presentation.Status.State;
         }
+        if (title.Display.Quality == BackgroundQuality.Auto && !title.ReducedUnderPressure &&
+            Resources.MemoryPressure != GraphicsMemoryPressure.Normal)
+            ApplyBackgroundQuality();
         PreparePageImages();
         if (Game == null) return;
         if (InManor && !editing && Game.PendingDivineItem != 0) AdvanceDivinePayout();
