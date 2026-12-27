@@ -41,10 +41,19 @@ internal sealed class ActivityCodePages(UiManager ui, FontCatalog fonts, ManorCo
     }
     private void StartTyping(bool invite)
     {
-        if (entry == null) entry = new(ui, fonts, invite ? ValidateInput : RedeemInput, draft,
+        if (entry != null) return;
+        string? ValidateCode(string text)
+        {
+            var code = text.Trim();
+            if (invite)
+                return code.Length == 6 && code.All(char.IsAsciiDigit) ? null : content.Text("请输入 6 位数字");
+            return code.Length > 0 && code.All(char.IsAsciiLetterOrDigit) ? null : content.Text("活动编码仅含字母和数字");
+        }
+        entry = new(ui, fonts, invite ? ValidateInput : RedeemInput, draft,
             invite ? "好友邀请码" : "活动编码", invite ? 22 : 18, transparent: true,
             placeholder: invite ? InvitePlaceholder : RedeemPlaceholder, selectAll: dialog == Dialog.Copy,
-            blocksPointerInput: false, returnKey: TextReturnKeyType.Done);
+            blocksPointerInput: false, returnKey: TextReturnKeyType.Done,
+            keyboard: invite ? TextKeyboardType.Number : TextKeyboardType.Text, validate: ValidateCode);
     }
     public void Dispose() => StopTyping();
 
@@ -73,7 +82,7 @@ internal sealed class ActivityCodePages(UiManager ui, FontCatalog fonts, ManorCo
             Picture(g,"ActivityCodeTip",512,392);
             DrawInput(g,hud,false);
             Picture(g,"ActivityCodeGet",512,557);
-            Label(g,hud,notice.Length > 0 ? notice : "本期活动码可在活动公告中查看",512,649,20,Color.Black);
+            Label(g,hud,entry?.Feedback ?? (notice.Length > 0 ? notice : "本期活动码可在活动公告中查看"),512,649,20,Color.Black);
             return;
         }
         Picture(g,"InviteBoard",512,384);
@@ -126,7 +135,8 @@ internal sealed class ActivityCodePages(UiManager ui, FontCatalog fonts, ManorCo
                 game.FormatMessage($"丝尔特的邀请码：{FarmGame.LocalSilkInvitation}") : "到好友庄园拜访丝尔特，可取得她的邀请码";
             Label(g,hud,hint,512,292,20,Ink);
             DrawInput(g,hud,true);
-            if (notice.Length > 0) Label(g,hud,notice,500,388,20,Ink);
+            if (entry?.Feedback is { } message) Label(g,hud,message,500,388,20,RewardInk);
+            else if (notice.Length > 0) Label(g,hud,notice,500,388,20,Ink);
             Picture(g,"InviteOK",433,435);
             Picture(g,"InviteCancel",573,435);
         }
@@ -161,6 +171,7 @@ internal sealed class ActivityCodePages(UiManager ui, FontCatalog fonts, ManorCo
 
     private void Submit(FarmGame game, bool invite)
     {
+        if (entry != null && dialog != Dialog.Copy && !entry.ValidateSubmission()) return;
         StopTyping();
         if (dialog == Dialog.Copy) { dialog = Dialog.None; notice = ""; return; }
         if (!invite)
@@ -262,7 +273,13 @@ internal sealed class ActivityCodePages(UiManager ui, FontCatalog fonts, ManorCo
 
     internal void Key(KeyCode key, FarmGame game, bool invite)
     {
-        if (entry?.Composing == true) return;
+        if (entry != null)
+        {
+            if (entry.Composing) return;
+            if (key == KeyCode.Escape) CloseDialog();
+            else if (key == KeyCode.Return && entry.Submitted) Submit(game, invite);
+            return;
+        }
         if (dialog == Dialog.None && invite && key is KeyCode.Left or KeyCode.Right)
             listPage = Math.Clamp(listPage + (key == KeyCode.Left ? -1 : 1),0,Math.Max(0,(game.LocalInviteCount-1)/RowsPerPage));
         else if (key is KeyCode.Escape or KeyCode.Back)
@@ -270,7 +287,7 @@ internal sealed class ActivityCodePages(UiManager ui, FontCatalog fonts, ManorCo
         else if (key is KeyCode.Return or KeyCode.Space)
         {
             if (dialog == Dialog.Rules) dialog = Dialog.None;
-            else if (entry != null || dialog == Dialog.Validate) Submit(game,invite);
+            else if (dialog == Dialog.Validate) Submit(game,invite);
             else if (!invite) StartTyping(false);
             else if (!game.UsedSilkInvitation) OpenValidation();
         }

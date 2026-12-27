@@ -18,7 +18,15 @@ internal sealed class FriendSearchField : IDisposable
     private string? rejected;
     internal string Text => this.field.Text;
     internal bool Composing => this.field.IsComposing;
-    internal bool CanSubmit => !Composing && this.field.Validate();
+    internal bool ValidateSubmission()
+    {
+        if (Composing) return false;
+        if (field.Validate()) return true;
+        // The surrounding dialog may have taken focus for its submit button.
+        handle.SetFocused();
+        handle.InputRouter.SetFocus(field);
+        return false;
+    }
     internal string? Feedback => Composing ? null : this.field.ValidationError ?? rejected;
     internal bool Submitted { get; private set; }
 

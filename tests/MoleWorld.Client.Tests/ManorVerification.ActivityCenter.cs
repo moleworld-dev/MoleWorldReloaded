@@ -47,6 +47,9 @@ internal sealed partial class ManorVerification
         {
             Touch(510,340);
             Require(NameWindow != 0 && UI.Services.TextInput is { Enabled: true },"native invitation field is focused");
+            Require(UI.GetInputContext().TextInput is { KeyboardType: TextKeyboardType.Number,
+                ReturnKeyType: TextReturnKeyType.Done, AutoCorrect: false, Suggestions: false },
+                "Invitation entry uses a numeric keyboard and a Done key.");
             ReplaceName(text);
             Touch(433,435);
         }
@@ -54,6 +57,9 @@ internal sealed partial class ManorVerification
         {
             Touch(513,482);
             Require(NameWindow != 0 && UI.Services.TextInput is { Enabled: true },"native event-code field is focused");
+            Require(UI.GetInputContext().TextInput is { KeyboardType: TextKeyboardType.Text,
+                ReturnKeyType: TextReturnKeyType.Done, AutoCapitalize: false, Suggestions: false },
+                "Festival codes allow letters and digits without replacement.");
             ReplaceName(text);
             Touch(512,557);
         }
@@ -212,6 +218,16 @@ internal sealed partial class ManorVerification
         yield return true;
         Art(Capture("activity-center-invite-dialog"),"InviteCodeTitle",512,243);
         int freshWallet=Game.BonusCurrency;
+        WriteInvite("55X");
+        Require(UI.GetInputContext().TextInput?.HasError == true && Game.BonusCurrency == freshWallet,
+            $"Malformed codes remain editable and cannot grant shells. Input {UI.Services.TextInput?.Enabled}, " +
+            $"field {UI.GetInputContext().FocusedNode?.AccessibleName}, error {UI.GetInputContext().TextInput?.HasError}.");
+        Key(KeyCode.Back);
+        Require(UI.GetInputContext().TextInput?.Text == "55", "Backspace only edits the draft.");
+        Key(KeyCode.Space);
+        Require(UI.GetInputContext().TextInput != null, "Space while editing cannot submit the invitation.");
+        yield return true;
+        Capture("activity-invalid-invite");
         WriteInvite("550005");
         Require(Game.BonusCurrency==freshWallet && !Game.UsedSilkInvitation,"new estate cannot collect even with the correct code");
         Touch(573,435);

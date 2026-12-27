@@ -1,4 +1,6 @@
 {
+  "请输入 6 位数字": "Enter six digits",
+  "活动编码仅含字母和数字": "Enter a code with letters and numbers only",
   "请移除无效字符": "Remove invalid characters",
   "不能单独输入空白": "Type more than spaces",
   "不支持换行": "Use one line",

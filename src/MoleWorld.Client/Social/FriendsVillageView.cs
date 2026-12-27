@@ -486,7 +486,7 @@ internal sealed partial class FriendsVillageView(UiManager ui, FontCatalog fonts
     {
         if (field != null)
         {
-            if (!field.CanSubmit) return;
+            if (!field.ValidateSubmission()) return;
             query = field.Text.Trim();
         }
         CloseField();
