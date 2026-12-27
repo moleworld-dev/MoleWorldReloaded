@@ -1,4 +1,5 @@
 using WindEngine.Input;
+using WindEngine.Audio.Playback;
 using MoleWorld.Client;
 using MoleWorld.Simulation;
 using System.Text.Json;
@@ -80,8 +81,23 @@ internal sealed partial class ManorVerification
         if (InMainQuestDialog) { Key(KeyCode.Escape); yield return true; }
         Require(InManor, "Open the manor for the storefront check");
         SetFixtureBalance(Game, coins: 0, experience: 50, shells: 0);
+        base.OnActiveChanged(true);
         Tap(new(946, 711));
+        HashSet<string> LoadedSounds() => Resources.CaptureResidency("mole")
+            .Where(r => r.Type == "wind.sound" && r.IsLoaded).Select(r => r.Id.Name).ToHashSet();
+        var before = LoadedSounds();
         Tap(new(96, 376));
+        var added = LoadedSounds();
+        added.ExceptWith(before);
+        const string click = "LevelUpCloseSound";
+        Require(added.SetEquals(Audio != null && !before.Contains(click) ? [click] : []),
+            $"First category may only acquire sound 37. Added {string.Join(", ", added)}.");
+        if (Audio != null)
+        {
+            Require(FarmAudio?.IsPlaying(37) == true, "The first category sound starts immediately.");
+            using var clip = Resources.Get<SoundClip>(new("mole", click)).Load();
+            Console.WriteLine($"First category: {added.Count} new clip, {clip.Value.Buffer.Samples.Length * sizeof(short)} bytes of PCM.");
+        }
         Tap(new(237, 356));
         Require(ManorStore.Merchandise(Game, 5) is [{ Id: 5001, CostGold: 30 }, { Id: 5002, Level: 5 }, ..] && Game.Level == 2,
             "Red house is bean-locked and the blue house is level-locked in the first row");
