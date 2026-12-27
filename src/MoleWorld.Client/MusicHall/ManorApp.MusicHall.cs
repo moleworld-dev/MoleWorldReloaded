@@ -13,7 +13,7 @@ public partial class ManorApp
 {
     private const int RecordLeft = Width - 216, RecordTop = 100, RecordHeight = 189;
     private int recordIndex;
-    private readonly ManorListScroll recordList = new(new(RecordLeft, RecordTop, 216, Height - RecordTop));
+    private readonly ManorListScroll recordList = ManorListScroll.Rows(new(RecordLeft, RecordTop, 216, Height - RecordTop));
     private bool recordKeyboard, recordShortage;
     private ResidentMessageBox? recordDialog;
     internal bool InMusicHall => page == Page.MusicHall;
@@ -27,7 +27,6 @@ public partial class ManorApp
     {
         if (Game.OwnedCount(FarmGame.MusicHallId) == 0) return;
         recordIndex = 0;
-        recordList.SetContentLength(FarmGame.MusicRecords.Count * RecordHeight);
         recordList.SetRows(FarmGame.MusicRecords.Count, RecordHeight, i => FarmGame.MusicRecords[i].Name, i =>
         {
             recordKeyboard = false;

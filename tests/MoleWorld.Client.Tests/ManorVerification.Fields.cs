@@ -1,4 +1,6 @@
 using WindEngine.Input;
+using WindEngine.UI.Collections;
+using WindEngine.UI.Input;
 using MoleWorld.Client;
 using MoleWorld.Simulation;
 using System.Reflection;
@@ -105,6 +107,30 @@ internal sealed partial class ManorVerification
         Console.WriteLine($"{prefix} seed shortcuts, scroll memory and {cost}-shell acceleration at 499/500 ms passed.");
     }
 
+    private void VerifySeedRowPool()
+    {
+        const BindingFlags hidden = BindingFlags.NonPublic | BindingFlags.Instance;
+        var picker = (ManorListScroll)typeof(ManorApp).GetField("fieldList", hidden)!.GetValue(this)!;
+        var pool = (UiVirtualListNode)typeof(ManorListScroll).GetField("scroll", hidden)!.GetValue(picker)!;
+        Require(pool.Count == 25 && pool.Children.Count is > 0 and <= 7, "25 seed choices use at most seven row nodes.");
+        Console.WriteLine($"Virtual seed picker: {pool.Count} items, {pool.Children.Count} live buttons.");
+
+        var list = ManorListScroll.Rows(picker.Viewport);
+        int result = -1, calls = 0;
+        void Bind(int count) => list.SetRows(count, 179, i => i.ToString(), i => { result = i; calls++; });
+        Bind(25);
+        list.Pointer(UiPointerPhase.Down, new(810, 148), 9);
+        Bind(26);
+        list.Pointer(UiPointerPhase.Up, new(810, 148), 9);
+        Require(calls == 0, "Refreshing a shelf must cancel its outstanding pointer.");
+        list.ScrollToEnd();
+        list.Pointer(UiPointerPhase.Down, new(810, 745), null);
+        list.Pointer(UiPointerPhase.Up, new(810, 745), null);
+        Require(result == 25 && calls == 1, "The last recycled row activates its current index once.");
+        Bind(0);
+        Require(list.Offset == 0, "An empty inventory resets its offset.");
+    }
+
     private IEnumerable<bool> VerifyFields()
     {
         PrepareResidentCampaign();
@@ -129,6 +155,7 @@ internal sealed partial class ManorVerification
         Tap(ToScreen(bed));
         yield return true;
         Require(ChoosingSeed, "an empty field opens its own native picker");
+        VerifySeedRowPool();
         int paneOffset = 0;
         if (ResizeHudWindow is {} resize)
         {

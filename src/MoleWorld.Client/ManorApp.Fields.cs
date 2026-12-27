@@ -20,7 +20,7 @@ public partial class ManorApp
     private CatalogItem[] fieldSeeds = [];
     private int fieldSeedIndex, fieldPlant;
     private readonly Dictionary<int, float> seedListPositions = [];
-    private readonly ManorListScroll fieldList = new(new(ListLeft, ListTop, 325, Height - ListTop));
+    private readonly ManorListScroll fieldList = ManorListScroll.Rows(new(ListLeft, ListTop, 325, Height - ListTop));
     private (int Percent, int Seconds, int Shells) cropInfo;
     private DateTimeOffset nextCropInfoUpdate;
     private int seedBed, seedHouse, batchQuote;
@@ -170,7 +170,6 @@ public partial class ManorApp
         }
         else fieldSeeds = seeds.Where(i => i.HasPrice && !i.Fields.ContainsKey("invalid"))
             .OrderBy(i => i.Level).ThenBy(i => i.Id).ToArray();
-        fieldList.SetContentLength(fieldSeeds.Length * RowHeight);
         fieldList.SetRows(fieldSeeds.Length, RowHeight, i => fieldSeeds[i].Name, i =>
         {
             fieldSeedIndex = i;

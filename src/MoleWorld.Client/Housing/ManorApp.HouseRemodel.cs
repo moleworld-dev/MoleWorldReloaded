@@ -15,7 +15,7 @@ public partial class ManorApp
     private IReadOnlyList<CatalogItem> remodelOptions = [];
     private Tile remodelSite;
     private int remodelIndex;
-    private readonly ManorListScroll remodelList = new(new(RemodelLeft, RemodelTop, Width - RemodelLeft, Height - RemodelTop));
+    private readonly ManorListScroll remodelList = ManorListScroll.Rows(new(RemodelLeft, RemodelTop, Width - RemodelLeft, Height - RemodelTop));
     private bool remodelKeyboard, remodelCancel;
     private RemodelDialog remodelDialog;
     private string remodelBody = "";
@@ -29,7 +29,6 @@ public partial class ManorApp
         remodelSite = site;
         remodelIndex = 0;
         remodelList.PointerScrolled = () => remodelKeyboard = false;
-        remodelList.SetContentLength(remodelOptions.Count * RemodelRowHeight);
         remodelList.SetRows(remodelOptions.Count, RemodelRowHeight, i => remodelOptions[i].Name, i =>
         {
             remodelKeyboard = false;

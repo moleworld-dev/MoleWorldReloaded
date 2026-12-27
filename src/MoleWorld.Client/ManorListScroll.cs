@@ -1,6 +1,7 @@
 using WindEngine.Graphics.Drawing;
 using Vector2 = System.Numerics.Vector2;
 using WindEngine;
+using WindEngine.UI.Collections;
 using WindEngine.UI.Controls;
 using WindEngine.UI.Geometry;
 using WindEngine.UI.Input;
@@ -11,11 +12,13 @@ namespace MoleWorld.Client;
 
 internal readonly record struct ManorListButton(Rect Bounds, string Name, Action<Vector2> Activate);
 
-// The content node keeps the original drawing and click coordinates while WindEngine moves and clips it.
+// Art keeps the game's source rectangles. WindEngine owns the scroll position, gestures and row pool.
 internal sealed class ManorListScroll
 {
     private readonly UiScrollViewNode scroll;
-    private readonly ContentNode content;
+    private readonly ContentNode? content;
+    private int pendingRow = -1;
+    private Action<int>? activateRow;
     private readonly UiInputRouter input;
     private readonly UiOrientation orientation;
     private readonly Rect inputBounds;
@@ -32,33 +35,42 @@ internal sealed class ManorListScroll
     internal float Offset => orientation == UiOrientation.Vertical ? scroll.ScrollY : scroll.ScrollX;
     internal Action? PointerScrolled { get; set; }
 
+    internal static ManorListScroll Rows(Rect viewport) => new(viewport, virtualRows: true);
+
     internal ManorListScroll(Rect viewport, float wheelAmount = 60, Rect? inputBounds = null,
-        UiOrientation orientation = UiOrientation.Vertical, float dragThreshold = 6)
+        UiOrientation orientation = UiOrientation.Vertical, float dragThreshold = 6, bool virtualRows = false)
     {
         Viewport = viewport;
         this.inputBounds = inputBounds ?? viewport;
         this.orientation = orientation;
-        scroll = new()
+        if (virtualRows)
         {
-            InertiaEnabled = false,
-            BounceEnabled = false,
-            WheelScrollAmount = wheelAmount,
-            DragScrollThreshold = dragThreshold,
-            TouchDragScrollThreshold = dragThreshold,
-        };
-        content = new(viewport)
+            var list = new UiVirtualListNode();
+            list.ItemActivated += (_, index) => pendingRow = index;
+            scroll = list;
+        }
+        else
         {
-            Focusable = false,
-            HitTestMode = UiHitTestMode.SelfAndChildren,
-            Activated = _ => { activated = !hasButtons; queuedButton = background; }
-        };
-        scroll.AddChild(content);
+            content = new(viewport)
+            {
+                Focusable = false,
+                HitTestMode = UiHitTestMode.SelfAndChildren,
+                Activated = _ => { activated = !hasButtons; queuedButton = background; }
+            };
+            scroll = new();
+            scroll.AddChild(content);
+        }
+        scroll.InertiaEnabled = scroll.BounceEnabled = false;
+        scroll.WheelScrollAmount = wheelAmount;
+        scroll.DragScrollThreshold = scroll.TouchDragScrollThreshold = dragThreshold;
+
         input = new(scroll);
-        SetContentLength(0);
+        if (content != null) SetContentLength(0);
     }
 
     internal void SetContentLength(float length)
     {
+        if (content == null) throw new InvalidOperationException("The row count determines the length of a virtual list.");
         if (contentLength == length) return;
         contentLength = length;
         content.Layout = UiLayoutSpec.Absolute(0, 0,
@@ -69,8 +81,8 @@ internal sealed class ManorListScroll
 
     internal void SetButtons(IEnumerable<ManorListButton> buttons, Action<Vector2>? onBackground = null)
     {
-        input.CancelAllPointers(UiPointerKind.Mouse);
-        input.CancelAllPointers(UiPointerKind.Touch);
+        if (content == null) throw new InvalidOperationException("Use SetRows for a virtual list.");
+        CancelPress();
         hasButtons = true;
         background = onBackground;
         content.ClearChildren();
@@ -88,9 +100,34 @@ internal sealed class ManorListScroll
         Arrange();
     }
 
-    internal void SetRows(int count, int rowHeight, Func<int, string> name, Action<int> activate, int firstRow = 0) =>
-        SetButtons(Enumerable.Range(0, count).Select(i => new ManorListButton(
-            new(Viewport.X, Viewport.Y + (firstRow + i) * rowHeight, Viewport.Width, rowHeight), name(i), _ => activate(i))));
+    internal void SetRows(int count, int rowHeight, Func<int, string> name, Action<int> activate, int firstRow = 0)
+    {
+        var list = (UiVirtualListNode)scroll;
+        CancelPress();
+        activateRow = index =>
+        {
+            if (index >= firstRow) activate(index - firstRow);
+        };
+        contentLength = (firstRow + count) * rowHeight;
+        list.SelectIndex(-1);
+        list.ItemHeight = rowHeight;
+        list.SetItems(firstRow + count, (button, index) =>
+        {
+            // The recipe book has a non-interactive header at the top of its scrolling content.
+            button.HitTestMode = index < firstRow ? UiHitTestMode.None : UiHitTestMode.Self;
+            button.AccessibleName = index < firstRow ? "" : name(index - firstRow);
+        });
+        Arrange();
+    }
+
+    private void CancelPress()
+    {
+        input.CancelAllPointers(UiPointerKind.Mouse);
+        input.CancelAllPointers(UiPointerKind.Touch);
+        pendingRow = -1;
+        queuedButton = null;
+    }
+
 
     private void Arrange()
     {
@@ -107,8 +144,7 @@ internal sealed class ManorListScroll
     internal void SetInputXOffset(int offset)
     {
         if (inputXOffset == offset) return;
-        input.CancelAllPointers(UiPointerKind.Mouse);
-        input.CancelAllPointers(UiPointerKind.Touch);
+        CancelPress();
         inputXOffset = offset;
     }
 
@@ -134,18 +170,35 @@ internal sealed class ManorListScroll
         float before = Offset;
         activated = false;
         queuedButton = null;
+        pendingRow = -1;
         if (phase == UiPointerPhase.Down) previous = pressedAt = point;
         input.HandlePointer(new(touchId.HasValue ? UiPointerKind.Touch : UiPointerKind.Mouse, touchId ?? 0,
             Point(point), Point(previous), UiPointerButton.Primary, phase, 0, true));
         previous = point;
+        // Activation auto-reveals a partially visible row. Taps must preserve the saved pixel offset.
+        if (pendingRow >= 0 && before != Offset) ScrollTo(before);
         if (before != Offset) PointerScrolled?.Invoke();
         if (!ManorHud.Inside(inputBounds, point) || Vector2.DistanceSquared(pressedAt, point) > 100) return false;
-        queuedButton?.Invoke(point);
+        if (pendingRow >= 0) activateRow?.Invoke(pendingRow);
+        else queuedButton?.Invoke(point);
         return activated;
     }
 
     internal void Draw(DrawingContext graphics, Action<DrawingContext> draw)
     {
+        if (content == null)
+        {
+            // Draw the original cards once, without the engine's default menu button skin or selection stripe.
+            graphics.PushState();
+            try
+            {
+                graphics.ClipRect(Viewport);
+                graphics.Translate(0, -(int)MathF.Round(scroll.ScrollY));
+                draw(graphics);
+            }
+            finally { graphics.PopState(); }
+            return;
+        }
         content.DrawContent = draw;
         try { scroll.DrawTree(graphics); }
         finally { content.DrawContent = null; }

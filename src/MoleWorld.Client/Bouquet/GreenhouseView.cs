@@ -30,7 +30,7 @@ internal sealed class GreenhouseView
     private int[] stockButtons = [];
     private FarmGame? stockButtonsGame;
     private Action<StudioAction> finish = null!;
-    private readonly ManorListScroll inventoryList = new(Inventory), recipeList = new(Recipes);
+    private readonly ManorListScroll inventoryList = ManorListScroll.Rows(Inventory), recipeList = ManorListScroll.Rows(Recipes);
     private double sinceCraft = double.PositiveInfinity;
     private ResidentMessageBox? dialog;
     private ParticleDefinition starDefinition = null!;
@@ -56,7 +56,6 @@ internal sealed class GreenhouseView
         bouquets = giftMode = inventoryFocus = keyboard = false;
         selectedRecipe = selectedInventory = giftId = 0;
         RefreshStockControls(Stock(game), game);
-        recipeList.SetContentLength((FarmGame.BouquetRecipes.Count + 1) * 189);
         recipeList.SetRows(FarmGame.BouquetRecipes.Count, 189, i => Item(FarmGame.BouquetRecipes[i].Id).Name, i =>
         {
             keyboard = false;
@@ -223,7 +222,6 @@ internal sealed class GreenhouseView
         if (ReferenceEquals(stockButtonsGame, game) && stock.AsSpan().SequenceEqual(stockButtons)) return;
         stockButtonsGame = game;
         stockButtons = stock;
-        inventoryList.SetContentLength(stock.Length * 169);
         inventoryList.SetRows(stock.Length, 169, i => Item(stock[i]).Name, i =>
         {
             keyboard = false;

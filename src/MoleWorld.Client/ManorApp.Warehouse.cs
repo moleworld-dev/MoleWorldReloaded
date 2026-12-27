@@ -10,7 +10,7 @@ public partial class ManorApp
 {
     private bool stockOpen, stockNoWorker;
     private int stockBuilding, stockFocus;
-    private readonly ManorListScroll stockList = new(new(ListLeft, ListTop, 325, Height - ListTop));
+    private readonly ManorListScroll stockList = ManorListScroll.Rows(new(ListLeft, ListTop, 325, Height - ListTop));
     private StoredStructure? stockPlacement;
     private StoredStack[] stockRows = [];
     private int StockRowHeight => stockBuilding == 16059 ? RowHeight : 192;
@@ -21,7 +21,6 @@ public partial class ManorApp
         stockBuilding = building;
         stockRows = Game.WarehouseContents(building);
         stockFocus = 0;
-        stockList.SetContentLength(stockRows.Length * StockRowHeight);
         stockList.SetRows(stockRows.Length, StockRowHeight, i => ManorCatalog.Default.FindItem(stockRows[i].Id)!.Name, SelectStockRow);
         stockList.ScrollTo(0);
         stockNoWorker = false;
