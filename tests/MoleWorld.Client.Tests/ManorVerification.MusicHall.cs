@@ -38,7 +38,14 @@ internal sealed partial class ManorVerification
             Require(PlayingVillageAsset == "VillageBgm134" && Game.CurrentRecord == 2, "island day music preserves the manor choice");
             testTime = testTime.AddHours(9); base.OnUpdate(TimeSpan.FromMilliseconds(20));
             Require(PlayingVillageAsset == "VillageBgm136", "island night music");
-            Tap(new(79, 717)); yield return true;
+            // The lower-left HUD icon opens Friends. Pan northeast to the return plane itself.
+            void Mouse(int x, int y, InputButtonState button) => Input.Dispatch(InputEvent.Mouse(new(
+                new InputPoint(Viewport.Transform.LogicalToPixels(x, y)), button, InputButtonState.Released, 0)));
+            Mouse(850, 240, InputButtonState.Pressed);
+            Mouse(120, 620, InputButtonState.Pressed);
+            Mouse(120, 620, InputButtonState.Released);
+            yield return true;
+            Tap(new(815, 372)); yield return true;
             Require(InManor && PlayingVillageAsset == "MusicHall_BGM_002", "return from the plane restores the chosen record");
             testTime = testTime.AddHours(-9);
             Tap(ToScreen(hall)); yield return true;
