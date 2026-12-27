@@ -39,6 +39,9 @@ internal sealed partial class ManorVerification
         Require(Changed(home,panned,new(30,130,930,480))>30000,"drag scrolls the friend village without activating a sign");
         Tap(new(784,48));
         Require(UI.Services.TextInput is { Enabled: true }, "the original search plaque opens native text input");
+        Require(UI.GetInputContext().TextInput is
+            { ReturnKeyType: TextReturnKeyType.Search, KeyboardType: TextKeyboardType.Text, AutoCorrect: false },
+            "Search opens the native mixed ID and nickname keyboard.");
         ReplaceName("摩乐乐");
         Tap(new(984,52));
         yield return true; var search = Capture("friends-search");
@@ -47,8 +50,10 @@ internal sealed partial class ManorVerification
         yield return true;
         Key(KeyCode.Escape);
         Tap(new(784,52));
+        Require(UI.GetInputContext().TextInput != null, "The search result can reopen its native input.");
         ReplaceName("8095066");
-        Tap(new(984,52));
+        Require(UI.GetInputContext().TextInput?.Text == "8095066", "Numeric search replaces the complete previous name.");
+        Key(KeyCode.Return);
         yield return true; Capture("friends-search-by-id");
         Tap(new(341,148));
         yield return true;

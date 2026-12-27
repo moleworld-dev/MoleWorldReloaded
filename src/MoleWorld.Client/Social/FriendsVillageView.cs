@@ -206,7 +206,16 @@ internal sealed partial class FriendsVillageView(UiManager ui, FontCatalog fonts
         g.DrawImage(content.Picture("FriendsSearch"), SearchPlaque.X, SearchPlaque.Y);
         var locate = content.Picture("HudLocate");
         g.DrawImage(locate, 961 + RightOffset, 32 + controlsViewport.Y, (int)Math.Round(locate.Width * .8), (int)Math.Round(locate.Height * .8));
-        if (field != null) field.Draw(g);
+        if (field != null)
+        {
+            field.Draw(g);
+            if (field.Feedback is { } message)
+            {
+                var hint = new Rect(SearchBox.X, SearchBox.Y + SearchBox.Height + 9, SearchBox.Width, 32);
+                ManorHud.Panel(g, hint, ManorHud.Brown, ManorHud.Cream);
+                hud.Text(g, message, hint.X + 8, hint.Y + 4, 15, ManorHud.Ink);
+            }
+        }
         else
         {
             g.Color = Color.White; g.FillRect(SearchBox.X, SearchBox.Y, SearchBox.Width, SearchBox.Height);
@@ -453,7 +462,7 @@ internal sealed partial class FriendsVillageView(UiManager ui, FontCatalog fonts
         if (Editing)
         {
             if (key == KeyCode.Escape) CloseField();
-            else if (key == KeyCode.Return && !field!.Composing) SubmitSearch();
+            else if (key == KeyCode.Return && field!.Submitted) SubmitSearch();
             return VisitDestination.None;
         }
         if (key is KeyCode.Escape or KeyCode.Back) return GoBack();
@@ -475,7 +484,11 @@ internal sealed partial class FriendsVillageView(UiManager ui, FontCatalog fonts
     }
     private void SubmitSearch()
     {
-        if (field != null) query = field.Text.Trim();
+        if (field != null)
+        {
+            if (!field.CanSubmit) return;
+            query = field.Text.Trim();
+        }
         CloseField();
         Show(query.Length == 0 ? Section.Friends : Section.Search);
     }

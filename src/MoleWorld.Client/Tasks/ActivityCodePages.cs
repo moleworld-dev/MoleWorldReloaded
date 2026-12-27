@@ -44,7 +44,7 @@ internal sealed class ActivityCodePages(UiManager ui, FontCatalog fonts, ManorCo
         if (entry == null) entry = new(ui, fonts, invite ? ValidateInput : RedeemInput, draft,
             invite ? "好友邀请码" : "活动编码", invite ? 22 : 18, transparent: true,
             placeholder: invite ? InvitePlaceholder : RedeemPlaceholder, selectAll: dialog == Dialog.Copy,
-            blocksPointerInput: false);
+            blocksPointerInput: false, returnKey: TextReturnKeyType.Done);
     }
     public void Dispose() => StopTyping();
 

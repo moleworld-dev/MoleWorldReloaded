@@ -11173,6 +11173,8 @@ Select a building in the village
 Keep entrances and arrival points clear. Choose a different patch of sand.
 [请确认你的设备时间设置正确，否则无法参与本次活动哦！]
 Make sure your device's time settings are correct, otherwise it can not participate in the event, oh!
+[请移除无效字符]
+Remove invalid characters
 [请输入‘MoleWorld’确认开启游戏重新开始的功能，重新开始后，所有游戏数据全部清零。]
 Please enter 'MoleWorld' to open the re-start function in the game, after re-starting, all the game data wiil be cleared.
 [请输入密码!]

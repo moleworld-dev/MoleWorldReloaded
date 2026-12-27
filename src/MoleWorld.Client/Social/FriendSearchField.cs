@@ -15,18 +15,25 @@ internal sealed class FriendSearchField : IDisposable
     private readonly UiTextInputNode field;
     private readonly UiRootHandle handle;
     private readonly TrueTypeFont font;
-    private readonly ITextInputHandler? input;
+    private string? rejected;
     internal string Text => this.field.Text;
-    internal bool Composing { get; private set; }
+    internal bool Composing => this.field.IsComposing;
+    internal bool CanSubmit => !Composing && this.field.Validate();
+    internal string? Feedback => Composing ? null : this.field.ValidationError ?? rejected;
     internal bool Submitted { get; private set; }
 
     internal FriendSearchField(UiManager ui, FontCatalog fonts, Rect rect, string query, string accessibleName = "米米号或昵称",
-        int fontSize = 17, bool transparent = false, string placeholder = "", bool selectAll = false, bool blocksPointerInput = true)
+        int fontSize = 17, bool transparent = false, string placeholder = "", bool selectAll = false, bool blocksPointerInput = true,
+        TextReturnKeyType returnKey = TextReturnKeyType.Search, TextKeyboardType keyboard = TextKeyboardType.Text,
+        Func<string, string?>? validate = null)
     {
         font = fonts.Create(Math.Max(1, fontSize));
         field = new()
         {
             Font = font, Text = query, MaxLength = 40, AccessibleName = ui.Services.Localization.Translate(accessibleName), Placeholder = ui.Services.Localization.Translate(placeholder),
+            KeyboardType = keyboard, ReturnKeyType = returnKey, SubmitOnEnter = true,
+            AutoCorrect = false, AutoCapitalize = false, Suggestions = returnKey == TextReturnKeyType.Search ? null : false,
+            Validator = text => text.Any(char.IsControl) ? ui.Services.Localization.Translate("请移除无效字符") : validate?.Invoke(text),
             TextColor = new(48,36,24), FillColor = Color.White, CursorColor = new(72,45,30),
             Layout = UiLayoutSpec.Absolute(rect.X,rect.Y,rect.Width,rect.Height), Padding = new UiThickness(6,2)
         };
@@ -43,21 +50,20 @@ internal sealed class FriendSearchField : IDisposable
         handle = ui.AddRoot(root);
         root.UpdateViewport(ManorApp.Width, ManorApp.Height);
         field.Submitted += OnSubmitted;
-        input = ui.Services.TextInput;
-        if (input != null) { input.TextComposition += OnComposition; input.TextInput += OnText; }
+        field.TextRejected += OnRejected;
+        field.TextChanged += OnChanged;
+
         handle.SetFocused();
         handle.InputRouter.SetFocus(field);
         if (selectAll) field.SetSelection(0, query.Length);
         else field.SetCursorIndex(query.Length);
     }
 
-    private void OnSubmitted(UiTextInputNode _, string text) => Submitted = !Composing;
-    private void OnComposition(object? _, TextCompositionEventArgs args) => Composing = args.Text.Length > 0;
-    private void OnText(object? _, TextInputReceivedEventArgs args)
-    {
-        if (args.Text is "\r" or "\n" or "\r\n") Submitted = !Composing;
-        else Composing = false;
-    }
+    private void OnSubmitted(UiTextInputNode _, string text) => Submitted = true;
+    private void OnChanged(UiTextInputNode _, string text) => rejected = null;
+    private void OnRejected(UiTextInputNode _, TextRejection reason) =>
+        rejected = reason == TextRejection.LineBreak ? "不支持换行" : "已达到输入上限";
+
 
     internal void SetViewport(Rect viewport, Rect bounds)
     {
@@ -68,7 +74,8 @@ internal sealed class FriendSearchField : IDisposable
     internal void Draw(DrawingContext graphics) => handle.Root.Draw(graphics);
     public void Dispose()
     {
-        if (input != null) { input.TextComposition -= OnComposition; input.TextInput -= OnText; }
+        field.TextChanged -= OnChanged;
+        field.TextRejected -= OnRejected;
         field.Submitted -= OnSubmitted;
         handle.Dispose();
         font.Dispose();
