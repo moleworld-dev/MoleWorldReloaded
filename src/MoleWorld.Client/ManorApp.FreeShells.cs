@@ -1,4 +1,5 @@
 using WindEngine;
+using WindEngine.Animation;
 using WindEngine.Graphics.Drawing;
 
 namespace MoleWorld.Client;
@@ -10,18 +11,21 @@ public partial class ManorApp
     private Page freeShellOrigin;
     private string? shellReceipt;
     private int lastShellCard;
-    private double shellClaimedAt;
+    private TweenSequence? shellFeedback;
+    private int shellLift;
+    internal bool ShowingShellReceipt => shellReceipt != null;
     internal bool InFreeShells => page == Page.FreeShells;
 
     private void OpenFreeShells()
     {
         freeShellOrigin = page == Page.Island ? Page.Island : Page.Manor;
-        shellReceipt = null;
         page = Page.FreeShells;
     }
 
     private void CloseFreeShells()
     {
+        shellFeedback?.Cancel();
+        ClearShellFeedback();
         PlayFarmSound(38);
         page = freeShellOrigin;
     }
@@ -31,10 +35,24 @@ public partial class ManorApp
         if (!InFreeShells) return;
         int credited = Game.ClaimFreeShells(store.Art.FreeChoices[index].Count);
         lastShellCard = index;
-        shellClaimedAt = animationTime;
+        shellFeedback?.Cancel();
+        shellLift = 0;
         shellReceipt = store.Art.ShellReceipt(credited, Game.BonusCurrency, singleLine: true);
+        // Sampling or cancelling this sequence only changes the card and its receipt.
+        const double bounce = 1d / 3;
+        shellFeedback = Tweens.Play(Tween.Sequence()
+            .Append(Tween.To(0f, 1f, phase => shellLift = (int)(10 * Math.Sin(phase * Math.PI)), bounce))
+            .AppendInterval(2.5 - bounce)
+            .OnComplete(ClearShellFeedback));
         PlayFarmSound(37);
         if (credited != 0) SaveProgress();
+    }
+
+    private void ClearShellFeedback()
+    {
+        shellFeedback = null;
+        shellReceipt = null;
+        shellLift = 0;
     }
 
     private Rect FreeShellBack => new(ScreenControlsViewport.X + ScreenControlsViewport.Width - 117,
@@ -105,8 +123,7 @@ public partial class ManorApp
         g.PopState();
         var back = FreeShellBack;
         art.Draw(g, "buttonStoreReturn", back.X + back.Width / 2, back.Y + back.Height / 2);
-        bool received = shellReceipt != null && animationTime - shellClaimedAt < 2.5;
-        string hint = received ? shellReceipt! : content.Text("点击贝壳即可免费领取，次数不限。");
+        string hint = shellReceipt ?? content.Text("点击贝壳即可免费领取，次数不限。");
         int font = 24;
         while (font > 12 && hud.TextWidth(hint, font) > safe.Width - 300) font--;
         hud.LiteralText(g, hint, (Width - hud.TextWidth(hint, font)) / 2, top - 44 - hud.LineHeight(font) / 2, font, ManorHud.Ink);
@@ -116,8 +133,8 @@ public partial class ManorApp
             var offer = art.FreeChoices[i];
             var card = FreeShellCard(i);
             int x = card.X + card.Width / 2, y = card.Y + 104;
-            bool active = received && i == lastShellCard;
-            int lift = active ? (int)(10 * Math.Sin(Math.Min(1, (animationTime - shellClaimedAt) * 3) * Math.PI)) : 0;
+            bool active = ShowingShellReceipt && i == lastShellCard;
+            int lift = active ? shellLift : 0;
             art.DrawCardBoard(g, x, y, active, false);
             art.DrawShellIcon(g, offer, x, y - lift);
             art.DrawShellAmount(g, hud, offer.Count, x, y + 123);

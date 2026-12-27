@@ -66,6 +66,10 @@ internal sealed partial class ManorVerification
         }
         for (int i = 0; i < 4; ++i) Tap(new(884, 594));
         CheckWallet(wallet += 4 * 3500);
+        Require(ShowingShellReceipt, "The final reward replaces the previous feedback.");
+        Tweens.Update(2.5);
+        Require(!ShowingShellReceipt, "The latest receipt expires without replaying a payment.");
+        CheckWallet(wallet);
         Tap(new(956, 114));
         Require(InManor, "Return to the map without visiting another screen.");
 
@@ -76,7 +80,9 @@ internal sealed partial class ManorVerification
         Key(KeyCode.Right); Key(KeyCode.Down); Key(KeyCode.Return);
         CheckWallet(wallet += 1000);
         Key(KeyCode.Escape);
-        Require(InManor, "Back closes the free page.");
+        Require(InManor && !ShowingShellReceipt, "Back cancels in-flight feedback.");
+        Tweens.Update(3);
+        CheckWallet(wallet);
         Tap(new(946, 711)); Tap(new(783, 142)); Tap(new(800, 145));
         yield return true;
         Require(InShellStore && Game.BonusCurrency == wallet, "Recharge goes to the first pack without payment.");
