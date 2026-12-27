@@ -1,6 +1,4 @@
 using WindEngine;
-using WindEngine.Graphics.Drawing;
-using WindEngine.Graphics.Imaging;
 using WindEngine.Input;
 using Vector2 = System.Numerics.Vector2;
 
@@ -10,8 +8,6 @@ public partial class ManorApp
 {
     private static readonly Vector2 ZoomCenter = new(Width / 2, Height / 2);
     internal float ManorZoom { get; private set; } = 1;
-    private DeviceImage? zoomFrame;
-    private DrawingContext? zoomCanvas;
     private int? secondFinger;
     private Vector2 primaryPoint, secondaryPoint;
 
@@ -76,19 +72,5 @@ public partial class ManorApp
         float next = Vector2.Distance(primaryPoint, secondaryPoint);
         if (distance >= 8 && next >= 8) ZoomManor(center, (primaryPoint + secondaryPoint) / 2, next / distance);
         return true;
-    }
-
-    private DrawingContext BeginZoomFrame(Rect view)
-    {
-        if (zoomFrame == null || zoomFrame.Width < view.Width || zoomFrame.Height < view.Height)
-        {
-            zoomFrame?.Dispose();
-            zoomFrame = Render.GraphicsDriver.CreateRenderTarget((view.Width + 127) & ~127, (view.Height + 127) & ~127);
-            zoomCanvas = Render.CreateGraphics(zoomFrame);
-        }
-        zoomCanvas!.PushState();
-        zoomCanvas.Translate(-view.X, -view.Y);
-        zoomCanvas.ClipRect(view);
-        return zoomCanvas;
     }
 }

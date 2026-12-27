@@ -117,7 +117,9 @@ internal sealed partial class ManorVerification
         Require(!InManor && Game.BonusCurrency == shells && Game.OwnedCount(FarmGame.BirdsId) == 0, "birds require shell confirmation");
         Tap(new(447, 464));
         Require(InManor && !EditingObject && Game.OwnedCount(FarmGame.BirdsId) == 1 && Game.BonusCurrency == shells - 15 &&
-            Game.Experience == xp && Game.LayoutRevision == layout, "wildlife does not place objects or award building XP");
+            Game.Experience == xp && Game.LayoutRevision == layout,
+            $"Birds must not place or award XP. Manor={InManor}, draft={EditingObject}, owned={Game.OwnedCount(FarmGame.BirdsId)}, " +
+            $"shells {shells}->{Game.BonusCurrency}, XP {xp}->{Game.Experience}, layout {layout}->{Game.LayoutRevision}; {Game.Status}");
         yield return true;
         base.OnUpdate(TimeSpan.FromSeconds(4));
         yield return true;
@@ -170,6 +172,7 @@ internal sealed partial class ManorVerification
         yield return true;
         Require(ManorZoom is > .68f and < .8f, "wheel zooms out to expanded map");
         Capture("expanded");
+        Require(Render.RenderTargets.Statistics is { InUse: 0, Idle: > 0 }, "Zoom releases its target after drawing.");
         Touch(11, 430, InputTouchState.Pressed);
         Touch(12, 580, InputTouchState.Pressed);
         Touch(12, 690, InputTouchState.Moved);
@@ -178,6 +181,7 @@ internal sealed partial class ManorVerification
         yield return true;
         Require(ManorZoom > 1 && InManor, "pinch zoom without a stray tap");
         Capture("pinched");
+        Require(Render.RenderTargets.Statistics.InUse == 0, "Pinch does not retain an active pool lease.");
         Require(Game.SelectConstruction(firework) && Game.PlaceConstruction(site, CurrentTime), "place while zoomed");
         base.OnUpdate(TimeSpan.FromSeconds(10));
         yield return true;

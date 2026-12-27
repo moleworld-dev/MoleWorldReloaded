@@ -1,4 +1,6 @@
 using WindEngine.Graphics.Drawing;
+using WindEngine.Graphics.Imaging;
+using WindEngine.Graphics.Rendering;
 using MoleWorld.Client.Scenery;
 using WindEngine;
 
@@ -10,16 +12,16 @@ internal sealed partial class GoldenIslandView
     internal Func<bool>? IsNightEffectsEnabled { get; init; }
     internal Func<ManorNight>? CreateIslandNight { get; init; }
 
-    private DrawingContext BeginIslandWorld(DrawingContext graphics, Rect view, long now)
+    private RenderTargetLease? BeginIslandWorld(Rect view, long now)
     {
         // HolidayVillageLayer.showNightVillage uses the shared NightLayer and local-time option.
         int stage = IsNightEffectsEnabled?.Invoke() == true ? ManorNight.Stage(DateTimeOffset.FromUnixTimeSeconds(now)) : -1;
         if (stage >= 0) islandNight ??= CreateIslandNight?.Invoke();
         islandNight?.Begin(stage, animation);
-        return islandNight?.Active == true ? islandNight.BeginWorld(view) : graphics;
+        return islandNight?.Active == true ? islandNight.BorrowWorld(view) : null;
     }
 
-    private void FinishIslandWorld(DrawingContext graphics, Rect view, Rect terrain, IEnumerable<SceneProp> props)
+    private void FinishIslandWorld(DrawingContext graphics, Image world, Rect view, Rect terrain, IEnumerable<SceneProp> props)
     {
         if (islandNight?.Active != true) return;
         foreach (var prop in props)
@@ -33,7 +35,7 @@ internal sealed partial class GoldenIslandView
             int objectKey = (site.Y * game.Map.Width + site.X) * 2 + (item.Road ? 1 : 0);
             islandNight.RegisterObjectLight(item.Target.Id, 0, bounds, item.Flipped, anchor, objectKey);
         }
-        islandNight.Finish(graphics, camera, game.Map.Height, view, terrain);
+        islandNight.Finish(graphics, world, camera, game.Map.Height, view, terrain);
     }
 
     public void Dispose()

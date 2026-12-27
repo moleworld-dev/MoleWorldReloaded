@@ -294,45 +294,19 @@ internal sealed partial class GoldenIslandView : IDisposable
             return;
         }
         if (!cameraOnly && InIslandStore) { DrawIslandStore(g, hud); return; }
-        var map = game.Map;
         long now = Now();
-        var screen = g;
-        g = BeginIslandWorld(screen, view, now);
-        g.Color = new Color(83,175,203);
-        g.FillRect(view);
         Rect terrain = VisibleTerrain(view);
-        g.PushState();
-        g.ClipRect(terrain);
-        foreach (var patch in map.Terrain) Patch(g,patch,terrain);
-        motion.DrawCoast(g, camera, animation);
-        if (game.State.Expansion==4) DrawShip(g, terrain);
-
-        var props = new List<SceneProp> { new(game.Position.Y) };
-        foreach (var resident in motion.Residents) props.Add(new(resident.Position.Y, Resident:resident));
-        if (!editMode || cameraOnly)
+        using (var target = BeginIslandWorld(view, now))
         {
-            foreach (var worker in islandWorkers) props.Add(new(IslandWorkerDepth(worker), Worker: worker));
-            foreach (var pet in islandPets) props.Add(new(pet.Value.Walker.Position.Y, Pet: (pet.Key, pet.Value)));
-        }
-        foreach (var e in MapEditImages())
-            if (editSource != IslandEditSource.Map || editImage?.Target != e.Target) props.Add(new(e.Depth, Edit:e));
-        foreach (var prop in props.OrderBy(p => p.Depth))
-        {
-            if (prop.Resident != null)
+            List<SceneProp> props;
+            using (var layer = target == null ? default : islandNight!.BorrowGraphics(target))
             {
-                var pose = motion.ResidentPose(prop.Resident, animation);
-                pose.Draw(g, prop.Resident.Position - camera);
-                if (!editMode && !game.Planting && game.PendingBuild == null && game.PendingDecor == null)
-                    DrawIslandNpcPrompt(g, prop.Resident, pose);
+                var world = target == null ? g : layer.Graphics;
+                if (target != null) world.Translate(-view.X, -view.Y);
+                props = DrawIslandScene(world, view, terrain, cameraOnly);
             }
-            else if (prop.Worker is {} worker) DrawIslandWorker(g, worker);
-            else if (prop.Pet is {} pet) DrawIslandPet(g, pet.Target, pet.Pet);
-            else if (prop.Edit is {} e) DrawEditObject(g,e,e.Target.Site,e.Flipped, cameraOnly);
-            else DrawActor(g);
+            if (target != null) FinishIslandWorld(g, target.Image, view, terrain, props);
         }
-        g.PopState();
-        FinishIslandWorld(screen, view, terrain, props);
-        g = screen;
         g.PushState();
         g.ClipRect(terrain);
         if (!editMode || cameraOnly)
@@ -405,6 +379,44 @@ internal sealed partial class GoldenIslandView : IDisposable
         if (InShipWindow) DrawShipWindow(g,hud);
         if (InOnlineRewards) DrawOnlineRewards(g,hud);
         if (InShellTreeNotice) DrawShellTreeNotice(g,hud);
+    }
+
+    private List<SceneProp> DrawIslandScene(DrawingContext g, Rect view, Rect terrain, bool cameraOnly)
+    {
+        var map = game.Map;
+        g.Color = new Color(83,175,203);
+        g.FillRect(view);
+        g.PushState();
+        g.ClipRect(terrain);
+        foreach (var patch in map.Terrain) Patch(g,patch,terrain);
+        motion.DrawCoast(g, camera, animation);
+        if (game.State.Expansion==4) DrawShip(g, terrain);
+
+        var props = new List<SceneProp> { new(game.Position.Y) };
+        foreach (var resident in motion.Residents) props.Add(new(resident.Position.Y, Resident:resident));
+        if (!editMode || cameraOnly)
+        {
+            foreach (var worker in islandWorkers) props.Add(new(IslandWorkerDepth(worker), Worker: worker));
+            foreach (var pet in islandPets) props.Add(new(pet.Value.Walker.Position.Y, Pet: (pet.Key, pet.Value)));
+        }
+        foreach (var e in MapEditImages())
+            if (editSource != IslandEditSource.Map || editImage?.Target != e.Target) props.Add(new(e.Depth, Edit:e));
+        foreach (var prop in props.OrderBy(p => p.Depth))
+        {
+            if (prop.Resident != null)
+            {
+                var pose = motion.ResidentPose(prop.Resident, animation);
+                pose.Draw(g, prop.Resident.Position - camera);
+                if (!editMode && !game.Planting && game.PendingBuild == null && game.PendingDecor == null)
+                    DrawIslandNpcPrompt(g, prop.Resident, pose);
+            }
+            else if (prop.Worker is {} worker) DrawIslandWorker(g, worker);
+            else if (prop.Pet is {} pet) DrawIslandPet(g, pet.Target, pet.Pet);
+            else if (prop.Edit is {} e) DrawEditObject(g,e,e.Target.Site,e.Flipped, cameraOnly);
+            else DrawActor(g);
+        }
+        g.PopState();
+        return props;
     }
 
     private void DrawActor(DrawingContext g)

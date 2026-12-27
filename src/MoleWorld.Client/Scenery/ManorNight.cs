@@ -41,8 +41,6 @@ internal sealed class ManorNight : IDisposable
     private readonly ResourceManager resources;
     private readonly ParticleRenderer renderer;
     private readonly RenderContext render;
-    private DeviceImage? world;
-    private DrawingContext? worldCanvas;
     private readonly Image atlas;
     private readonly ASpriteSheet flame;
     private double started, time;
@@ -88,18 +86,8 @@ internal sealed class ManorNight : IDisposable
         return bindings;
     }
 
-    internal DrawingContext BeginWorld(Rect view)
-    {
-        if (world == null || world.Width != view.Width || world.Height != view.Height)
-        {
-            world?.Dispose();
-            world = render.GraphicsDriver.CreateRenderTarget(view.Width, view.Height);
-            worldCanvas = render.CreateGraphics(world);
-        }
-        worldCanvas!.PushState();
-        worldCanvas.Translate(-view.X, -view.Y);
-        return worldCanvas;
-    }
+    internal RenderTargetLease BorrowWorld(Rect view) => render.BorrowRenderTarget(view.Width, view.Height);
+    internal GraphicsScope BorrowGraphics(RenderTargetLease target) => render.BorrowGraphics(target.Image);
 
     internal static int Stage(DateTimeOffset now) => FarmGame.ManorNightStage(now);
 
@@ -137,17 +125,16 @@ internal sealed class ManorNight : IDisposable
             objects.Add(new(family, grade, bounds, flip, anchor, key));
     }
 
-    internal void Finish(DrawingContext g,Vector2 camera,float mapHeight,Rect view,Rect mapBounds)
+    internal void Finish(DrawingContext g, Image world, Vector2 camera, float mapHeight, Rect view, Rect mapBounds)
     {
-        worldCanvas!.PopState();
         g.PushState();
         g.ColorizeImages = true;
         // Original GL_DST_COLOR / GL_SRC_COLOR gives D*C + C*D, including blue > 1 at dusk.
         g.Color = Shades[shade];
         g.DrawMode = DrawMode.Normal;
-        g.DrawImage(world!,view.X,view.Y);
+        g.DrawImage(world,view.X,view.Y);
         g.DrawMode = DrawMode.Additive;
-        g.DrawImage(world!,view.X,view.Y);
+        g.DrawImage(world,view.X,view.Y);
         g.DrawMode = DrawMode.Normal;
         g.Color = Color.White;
         g.ClipRect(mapBounds);
@@ -261,6 +248,5 @@ internal sealed class ManorNight : IDisposable
     {
         particleLeases.Dispose();
         assets.Clear();
-        world?.Dispose();
     }
 }

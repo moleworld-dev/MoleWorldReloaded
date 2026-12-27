@@ -148,32 +148,57 @@ public partial class ManorApp
         if (stage >= 0) night ??= new(content, Resources, Render);
         night?.Begin(stage,animationTime);
         Rect view = WorldViewport;
-        var output = g;
-        if (ManorZoom != 1) g = BeginZoomFrame(view);
+        if (ManorZoom == 1)
+        {
+            DrawSceneLayers(g, view, showFarmAmounts);
+            return;
+        }
+
+        // Round to the same allocation buckets used before, without retaining the largest zoom.
+        using var zoom = Render.BorrowRenderTarget((view.Width + 127) & ~127, (view.Height + 127) & ~127);
+        using (var layer = Render.BorrowGraphics(zoom.Image))
+        {
+            var canvas = layer.Graphics;
+            canvas.Clear(Color.Transparent);
+            canvas.Translate(-view.X, -view.Y);
+            canvas.ClipRect(view);
+            DrawSceneLayers(canvas, view, showFarmAmounts);
+        }
+        g.DrawImage(zoom.Image, MapViewport, new(0, 0, view.Width, view.Height));
+    }
+
+    private void DrawSceneLayers(DrawingContext g, Rect view, bool showFarmAmounts)
+    {
         Rect mapBounds = UsesWesternShoreBackdrop ? view : VisibleMapBounds();
-        var world = NightScene ? night!.BeginWorld(view) : g;
-        world.PushState();
-        // curVisibleArea constrains panning and placement. The initial iPad origin
-        // still shows 62 pixels of scenery past the eastern limit (0x338b8, 0x35058).
-        world.ClipRect(view);
-        DrawWorld(world, mapBounds);
-        if (showFarmAmounts) DrawFarmAmounts(world);
-        if (editing && placing && !stockOpen && PlacementItem() is {} draftItem && FarmGame.IsCrossing(draftItem.Id))
-            DrawCrossingGuides(world, draftItem);
-        if (NightScene && editing && placing && !stockOpen && selected is {} tile && PlacementItem() is {} item)
-            DrawEditDraft(world,tile,item);
-        world.PopState();
-        if (NightScene) night!.Finish(g,camera,scene.PixelHeight,view,view);
+        using (var target = NightScene ? night!.BorrowWorld(view) : null)
+        {
+            using (var layer = target == null ? default : Render.BorrowGraphics(target.Image))
+            {
+                var world = target == null ? g : layer.Graphics;
+                if (target != null)
+                {
+                    world.Clear(Color.Transparent);
+                    world.Translate(-view.X, -view.Y);
+                }
+                world.PushState();
+                // curVisibleArea constrains panning and placement. The initial iPad origin
+                // still shows 62 pixels of scenery past the eastern limit (0x338b8, 0x35058).
+                world.ClipRect(view);
+                DrawWorld(world, mapBounds);
+                if (showFarmAmounts) DrawFarmAmounts(world);
+                if (editing && placing && !stockOpen && PlacementItem() is {} draftItem && FarmGame.IsCrossing(draftItem.Id))
+                    DrawCrossingGuides(world, draftItem);
+                if (NightScene && editing && placing && !stockOpen && selected is {} tile && PlacementItem() is {} item)
+                    DrawEditDraft(world,tile,item);
+                world.PopState();
+            }
+            if (target != null) night!.Finish(g, target.Image, camera, scene.PixelHeight, view, view);
+        }
         if (page == Page.Manor)
         {
             DrawMapKeyboardFocus(g);
             if (editing && placing && !stockOpen && selected is {} front && PlacementItem() is {} placement)
                 DrawPlacementPreview(g, front, placement);
-        }
-        if (ManorZoom != 1)
-        {
-            g.PopState();
-            output.DrawImage(zoomFrame!, MapViewport, new(0, 0, view.Width, view.Height));
         }
     }
 

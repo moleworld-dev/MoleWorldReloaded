@@ -96,10 +96,14 @@ internal sealed partial class ManorVerification
         testTime=At(19,0);
         yield return true;
         var dusk=Capture("dusk-190000");
+        var pool = Render.RenderTargets;
+        long firstHits = pool.Statistics.Hits;
+        Require(pool.Statistics.InUse == 0 && pool.Statistics.Idle > 0, "Night composite returned its target.");
         VerifyTerrainShade(day,dusk,(114,121,133));
         testTime=At(21,30);
         yield return true;
         var deep=Capture("night-2130");
+        Require(pool.Statistics.InUse == 0 && pool.Statistics.Hits > firstHits, "Same-size night frame reuses its target.");
         VerifyTerrainShade(day,deep,(21,36,64));
         int sameHud=0;
         for (int y=10;y<120;y+=2)
@@ -157,6 +161,8 @@ internal sealed partial class ManorVerification
         testTime=At(7,0).AddDays(1);
         yield return true;
         VerifyTerrainShade(day,Capture("day-070000"),(128,128,128));
+        pool.Trim();
+        Require(pool.Statistics.IdleBytes == 0 && pool.Statistics.InUseBytes == 0, "No stale night targets after sunrise and trim.");
         File.WriteAllLines(Path.Combine(images,"anchors.txt"),[
             $"house {lamp.X} {lamp.Y}",$"house-preview-flipped {turned.X} {turned.Y}",$"moved-flipped {movedLamp.X} {movedLamp.Y}",
             $"owl-foot {owlFoot.X} {owlFoot.Y}",$"phoenix-foot {phoenixFoot.X} {phoenixFoot.Y}"]);

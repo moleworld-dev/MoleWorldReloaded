@@ -123,8 +123,6 @@ public partial class ManorApp : Application
             buildingAnimationStarts.Clear();
             houseSmoke?.Clear();
             snow?.Dispose();
-            zoomFrame?.Dispose();
-            zoomFrame = null;
             night?.Dispose();
             island?.Dispose();
             island = null;
@@ -602,8 +600,6 @@ public partial class ManorApp : Application
         finally
         {
             snow?.Dispose();
-            zoomFrame?.Dispose();
-            zoomFrame = null;
             night?.Dispose();
             island?.Dispose();
             visits?.Dispose();
