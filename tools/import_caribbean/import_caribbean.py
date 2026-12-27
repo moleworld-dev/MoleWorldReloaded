@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 from import_story.table_reader import read_table
 from legacy_textures import atlas_frame, decode_texture
+from wind_strings import write_strings
 import imageio_ffmpeg
 
 ARCHIVE_FRAMES = {
@@ -22,6 +23,15 @@ ARCHIVE_FRAMES = {
     "voyage_icon_radarround": "CaribbeanRadarDot", "voyage_icon_box1": "CaribbeanBox1",
     "voyage_icon_box2": "CaribbeanBox2", "voyage_icon_box3": "CaribbeanBox3",
     "voyage_button_take": "CaribbeanTake",
+    "voyage_button_find": "CaribbeanFind", "voyage_button_greyfind": "CaribbeanFindLocked",
+    "voyage_board_small1": "CaribbeanPaper", "voyage_board_small2": "CaribbeanNote",
+    "voyage_board_rule": "CaribbeanRuler", "voyage_board_icon": "CaribbeanFrame",
+    "voyage_board_word": "CaribbeanDepth",
+    "voyage_button_back0": "CaribbeanButton", "voyage_button_grey": "CaribbeanDisabled",
+    "voyage_button_word2": "CaribbeanAdvance", "voyage_button_word3": "CaribbeanWord3",
+    "voyage_button_word4": "CaribbeanFive", "voyage_button_word5": "CaribbeanTen",
+    "voyage_button_word6": "CaribbeanShallow", "voyage_button_word7": "CaribbeanMiddle",
+    "voyage_button_word8": "CaribbeanDeep", "voyage_title_go": "CaribbeanAdvanceTitle",
 }
 
 
@@ -36,7 +46,10 @@ def export_activity_art(ipa, target):
         sheet = decode_texture(archive.read(prefix + atlas["metadata"]["textureFileName"]))
         for frame, resource in ARCHIVE_FRAMES.items():
             atlas_frame(sheet, atlas["frames"][frame + ".png"]).save(target / (resource + ".png"), optimize=True)
-    print(f"{len(ARCHIVE_FRAMES)} Caribbean UI frames from iOS {version}")
+        shared = plistlib.loads(archive.read(prefix + "ShareUIAddtion.plist"))
+        sheet = decode_texture(archive.read(prefix + shared["metadata"]["textureFileName"]))
+        atlas_frame(sheet, shared["frames"]["activity_object_712.png"]).save(target / "CaribbeanSoul.png", optimize=True)
+    print(f"{len(ARCHIVE_FRAMES)} Caribbean UI frames and sea soul from iOS {version}")
 
 
 def main():
@@ -53,6 +66,10 @@ def main():
     with ZipFile(args.ipa) as archive:
         source=read_table(archive,"330_0.dat")
         strings=plistlib.loads(archive.read(prefix+"zh-Hans.lproj/Localizable.strings"))
+        keys = ("TREASURE_HUNT_START", "TREASURE_HUNT_SURFACE", "TREASURE_HUNT_MODERATE", "TREASURE_HUNT_DEEP",
+                "USE_VIP_GOLD_TO_HUNT", "TREASURE_HUNT_GIFT", "TREASURE_HUNT_EXPLANATION", "SEA_SOUL_USED_FEEDBACK",
+                "DESTINATION_ARRIVALED", "SEA_SOUL_EXPLANATION", "NEXT_SITE_DISTANCE", "TIME_COUNT_DOWN")
+        write_strings(assets / "CaribbeanStrings.txt", {"CARIBBEAN_" + k: strings["CARIBBEAN_" + k] for k in keys})
         ids=[(16008,16007),(16013,16005),(16012,16004),(16016,16006),(16014,16003)]
         sites=[]
         for i,featured in enumerate(ids,1):

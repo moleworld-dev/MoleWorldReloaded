@@ -120,86 +120,104 @@
       217,
       68
     ],
-    "storeitemback_new": [
+    "100025": [
       721,
+      298,
+      76,
+      61
+    ],
+    "storeitemback_new": [
+      799,
       298,
       61,
       56
     ],
-    "title_exchangeFunction": [
-      784,
+    "100024": [
+      862,
       298,
+      50,
+      53
+    ],
+    "100026": [
+      914,
+      298,
+      62,
+      50
+    ],
+    "title_exchangeFunction": [
+      1,
+      372,
       124,
       47
     ],
     "title_illustrations": [
-      1,
+      127,
       372,
       124,
       46
     ],
     "exchange_arrow": [
-      127,
+      253,
       372,
       49,
       45
     ],
     "coupon_msgArrowLeftTop": [
-      178,
+      304,
       372,
       25,
       26
     ],
     "coupon_msgArrowRightTop": [
-      205,
+      331,
       372,
       25,
       26
     ],
     "coupon_msgArrowLeftBottom": [
-      232,
+      358,
       372,
       25,
       26
     ],
     "coupon_msgArrowRightBottom": [
-      259,
+      385,
       372,
       25,
       26
     ],
     "coupon_mask": [
-      286,
+      412,
       372,
       55,
       19
     ],
     "table_back_lefttop": [
-      343,
+      469,
       372,
       12,
       12
     ],
     "table_back_top": [
-      357,
+      483,
       372,
       7,
       12
     ],
     "table_back_righttop": [
-      366,
+      492,
       372,
       12,
       12
     ],
     "table_back_left": [
-      380,
+      506,
       372,
       12,
       7
     ],
     "table_back_right": [
-      394,
+      520,
       372,
       12,
       7

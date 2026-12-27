@@ -19,6 +19,7 @@ public partial class ManorApp
         page = Page.Manor;
         PrepareMasonCommission(CurrentTime);
         Game.RestoreLivePetQuest();
+        Game.RestoreDisplayedBouquets();
         // Farm.createCropForMapData requests the window. Withering in a live map only marks Mason.
         pendingLoadedWilt = Game.WitheredCropCount(CurrentTime) > 0;
     }
@@ -72,8 +73,7 @@ public partial class ManorApp
         if (action == WiltWarningAction.None) return;
         wiltWarning = null;
         page = Page.Manor;
-        // The original went to paid top-up. Manor quests supply the same currency offline.
-        if (action == WiltWarningAction.OpenShellStore) OpenTasks();
+        if (action == WiltWarningAction.OpenShellStore) OpenShellStore();
         else if (action == WiltWarningAction.Revive && Game.ReviveWiltedCrops(CurrentTime) > 0)
         {
             // A GoldSprite without a target starts two tile heights above screen centre.

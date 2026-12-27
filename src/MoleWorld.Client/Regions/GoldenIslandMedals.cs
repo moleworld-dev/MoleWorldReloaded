@@ -13,7 +13,7 @@ internal sealed partial class GoldenIslandView
     internal bool InMedalBook { get; private set; }
     internal int SelectedMedal => medalBook.SelectedId;
 
-    private bool CanShowMedals => !HasIslandEditor && !InIslandStore && !InShellTreeWindow && !InShellTreeNotice && !boardFolded && !IsReadingStory && !InBranQuest && !ledgerOpen && !dailyOpen && !InApartment && !InRestaurant && openShop == null &&
+    private bool CanShowMedals => !HasIslandEditor && !InOnlineRewards && !InIslandStore && !InShellTreeWindow && !InShellTreeNotice && !boardFolded && !IsReadingStory && !InBranQuest && !ledgerOpen && !dailyOpen && !InApartment && !InRestaurant && openShop == null &&
         !game.Planting && game.PendingBuild == null && game.PendingDecor == null;
 
     private void UpdateMedalNotices(double dt)

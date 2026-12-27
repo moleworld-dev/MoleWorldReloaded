@@ -36,6 +36,7 @@ public partial class ManorApp : Application
     private ManorContent content = null!;
     private ManorScene scene = null!;
     private Scenery.ManorScenery scenery = null!;
+    internal virtual int? WildlifeSeed => null;
     private Scenery.WinterSnow? snow;
     internal int SnowflakeCount => page == Page.Visits ? visits.SnowflakeCount : snow?.Count ?? 0;
     private ASpriteSheet actor = null!;
@@ -80,7 +81,7 @@ public partial class ManorApp : Application
         if (languagePreference is not ("en" or "zh-Hans" or "zh-Hant")) languagePreference = "";
         language.Select(ManorLanguage.Match(languagePreference.Length == 0 ? GetSystemLanguage() : languagePreference));
         content = new(Resources, language);
-        scenery = new(content);
+        scenery = new(content, WildlifeSeed);
         store = new(content, scenery, PlayFarmSound, () => CurrentTime);
         title = new(content);
         title.Viewport = ScreenViewport;
@@ -152,7 +153,7 @@ public partial class ManorApp : Application
             savedCandyPositionRevision = Game.CandyPositionRevision;
             savedPlaySeconds = Game.AchievementPlaySeconds;
             Game.ActionCompleted += OnFarmAction;
-            Game.MainQuestWorkersChanged += OnMainQuestWorkforceChanged;
+            Game.QuestWorkersChanged += OnQuestWorkforceChanged;
             Game.CandyEaten += OnCandyEaten;
             Game.SeedBedPurchased += OnPropertyPurchased;
             Game.SeedBedCompleted += OnSeedBedCompleted;
@@ -178,6 +179,7 @@ public partial class ManorApp : Application
             ReadLevelBookmark();
         }
         ReturnToManorMap();
+        if (Game.PendingDivineItem != 0 && !editing) AdvanceDivinePayout();
         PlayVillageMusic();
         SaveProgress();
         ActivateStory();
@@ -192,7 +194,7 @@ public partial class ManorApp : Application
         estate = destination;
         Storage?.UserData.Write("manor/estate.bin", [(byte)estate]);
         Game.ActionCompleted -= OnFarmAction;
-        Game.MainQuestWorkersChanged -= OnMainQuestWorkforceChanged;
+        Game.QuestWorkersChanged -= OnQuestWorkforceChanged;
         Game.CandyEaten -= OnCandyEaten;
         Game.SeedBedPurchased -= OnPropertyPurchased;
         Game.SeedBedCompleted -= OnSeedBedCompleted;
@@ -348,10 +350,13 @@ public partial class ManorApp : Application
         }
         else if (ballWipe != null || RunDialogAction()) lastPad = Input.Controller.ActiveGamepad.Buttons;
         else PadButtons();
+        if (playingScore != null && (playingScore != ActiveSpring || !playingScore.Playing ||
+            storyMusic?.Value is not { IsPlaying: true } and not { IsPaused: true })) EndStoryMusic();
         SynchronizeDialogControls();
         if (nicknameEditor?.Submitted == true) FinishNicknameEdit(true);
         if (page == Page.Title) titleTime += elapsed.TotalSeconds;
         if (Game == null) return;
+        if (InManor && !editing && Game.PendingDivineItem != 0) AdvanceDivinePayout();
         double dt = elapsed.TotalSeconds;
         if (InActivityCenter)
         {
@@ -392,8 +397,11 @@ public partial class ManorApp : Application
         if (page != Page.Title && !farmAudioSuspended) Game.UpdateAchievements(dt);
         if (page == Page.Manor && !editing && !farmAudioSuspended && achievements.UpdateNotices(dt) is > 0 and var shownMedal)
             Game.ReadAchievement(shownMedal);
-        if (ReadingCrop && Game.GetPlot(fieldTile, now) is CropStage.Mature or CropStage.Withered or CropStage.Empty)
-            page = Page.Manor;
+        if (ReadingCrop)
+        {
+            if (Game.GetPlot(fieldTile, now) is CropStage.Mature or CropStage.Withered or CropStage.Empty) CloseCropInfo();
+            else if (now >= nextCropInfoUpdate) UpdateCropInfo(now);
+        }
         ActivateStory();
         TryOpenLevelUp();
         TryPresentMainQuest();
@@ -600,7 +608,7 @@ public partial class ManorApp : Application
             if (Game != null)
             {
                 Game.ActionCompleted -= OnFarmAction;
-                Game.MainQuestWorkersChanged -= OnMainQuestWorkforceChanged;
+                Game.QuestWorkersChanged -= OnQuestWorkforceChanged;
                 Game.CouponHarvested -= OnCouponHarvested;
                 Game.SeedBedPurchased -= OnPropertyPurchased;
                 Game.SeedBedCompleted -= OnSeedBedCompleted;

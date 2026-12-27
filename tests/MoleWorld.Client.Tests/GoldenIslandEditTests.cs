@@ -22,14 +22,14 @@ internal static class GoldenIslandEditTests
             "872 save upgrades the starter shop once without rewriting active cafe commission");
         int availableIdle = game.AvailableStaff;
         starter.Level = 3;
-        starter.SaleReady = now + 900;
+        starter.SaleReady = now + 250;
         game.State.MelonReady = starter.SaleReady;
         var dest = candidates.First(t => t.X < 82 && game.CanMoveEdit(from, t, true));
         Check(!game.CanStoreEdit(from) && game.CanDeleteEdit(from) && game.MoveEdit(from, dest, true), "selling shop moves and mirrors but cannot enter storage");
         var moved = new IslandEditTarget(30101, dest);
         game = Load(game.ExportSave());
         starter = game.State.Shops.Single();
-        Check(starter.Starter && starter.Site == dest && starter.Flipped && starter.Level == 3 && starter.SaleReady == now + 900 &&
+        Check(starter.Starter && starter.Site == dest && starter.Flipped && starter.Level == 3 && starter.SaleReady == now + 250 &&
             starter.Product == 30204 && game.AvailableStaff == availableIdle - 1, "reload preserves the single stall, its product, grade, ongoing sale and worker");
         Check(!game.IsEditTarget(from) && game.Buildings.Single(b => b.Id == 30101).X == dest.X,
             "old site and entrance are cleared, and the moved shop owns the new entrance");

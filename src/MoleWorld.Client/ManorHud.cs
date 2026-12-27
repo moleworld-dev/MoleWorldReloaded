@@ -54,6 +54,20 @@ internal sealed partial class ManorHud(FontCatalog fonts, ManorContent content) 
         Wrapping = UiTextWrapping.Wrap, VerticalAlignment = UiVerticalAlignment.Top
     };
 
+    internal int FitWrappedText(string localized, Rect box, int preferredSize)
+    {
+        // Shape the full paragraph at the width used by Wrap, before the UI applies its line cap.
+        for (int size = preferredSize; size > 12; --size)
+        {
+            var font = Font(size);
+            int step = Math.Max(font.GetLineSpacing(), font.GetHeight());
+            var layout = font.LayoutText(localized, box.Width, wrap: true, lineSpacing: step);
+            if (layout.Height <= box.Height && layout.Lines.Count * step <= box.Height) return size;
+        }
+
+        return Math.Min(12, preferredSize);
+    }
+
     internal void Wrap(DrawingContext g, string text, Rect box, int size, Color color, int? lineSpacing = null,
         UiHorizontalAlignment alignment = UiHorizontalAlignment.Left, bool literal = false)
     {

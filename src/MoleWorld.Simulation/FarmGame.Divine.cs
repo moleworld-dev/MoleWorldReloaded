@@ -69,7 +69,7 @@ public sealed partial class FarmGame
 
     public bool IsDailyDivineFree(DateTimeOffset now) => lastDivineEntry is not long previous ||
         ManorDay(Math.Max(lastTime, now.ToUnixTimeMilliseconds())) > ManorDay(previous);
-    public bool CanBeginDivine(DateTimeOffset now) => DivineRound == 0 &&
+    public bool CanBeginDivine(DateTimeOffset now) => DivineRound == 0 && PendingDivineItem == 0 &&
         (IsDailyDivineFree(now) || RewardTickets > 0 || BonusCurrency > 0);
 
     public bool BeginDivine(DateTimeOffset now, Random? random = null)
@@ -129,23 +129,23 @@ public sealed partial class FarmGame
 
     public bool ClaimDivine()
     {
-        if (DivineRound == 0) return false;
+        if (DivineRound == 0 || PendingDivineItem != 0 || HasActivityPlacement) return false;
         if (DivineBlocked)
         {
             if (DivineConsolation is not { } prize) return false;
-            DeliverDivinePrize(prize);
+            divinePayout.Add(prize);
         }
-        else
-        {
-            foreach (var prize in divineRewards) DeliverDivinePrize(prize);
-        }
+        else divinePayout.AddRange(divineRewards);
+        DeliverDivineBalances();
         EarnSeaSouls();
+        EarnSpringSpirit(friendGift: false);
+        EarnAliceDie();
         EndDivine();
         RecordClearedStage(7, 1);
         return true;
     }
 
-    private void DeliverDivinePrize(DivinePrize prize)
+    private void DeliverDivineBalance(DivinePrize prize)
     {
         switch (prize.Id)
         {
@@ -157,10 +157,7 @@ public sealed partial class FarmGame
                 int slot = DivineCoupon(prize.Id) - ManorCoupons.FirstId;
                 couponAmounts[slot] = AddReward(couponAmounts[slot], prize.Count);
                 break;
-            default:
-                var item = Item(prize.Id);
-                storedStructures.Add(new(item.Id, 0, false, IsTimedProducer(item) && !IsSpacialProducer(item) ? lastTime : null));
-                break;
+            default: throw new InvalidOperationException("Unknown divination balance.");
         }
     }
 
@@ -191,8 +188,10 @@ public sealed partial class FarmGame
         writer.Write(DivineRewardId);
         writer.Write(lastDivineEntry ?? long.MinValue);
         writer.Write((sbyte)divineConsolationIndex);
-        writer.Write((byte)divineRewards.Count);
-        foreach (var prize in divineRewards)
+        // v47: the high bit distinguishes the remaining map gifts from an unclaimed draw.
+        var rewards = divinePayout.Count > 0 ? divinePayout : divineRewards;
+        writer.Write((byte)(rewards.Count | (divinePayout.Count > 0 ? 0x80 : 0)));
+        foreach (var prize in rewards)
         {
             writer.Write(prize.Id);
             writer.Write(prize.Count);
@@ -205,8 +204,9 @@ public sealed partial class FarmGame
         (LegacyDivineCount(prize.Id) == prize.Count ||
          divinePools.Any(pool => pool.Any(entry => entry.Id == prize.Id && entry.Count == prize.Count)));
 
-    private bool ReadDivineState(BinaryReader reader, long timestamp, bool previousSave)
+    private bool ReadDivineState(BinaryReader reader, long timestamp, byte version)
     {
+        bool previousSave = version == LegacyDivineVersion;
         int headerBytes = previousSave ? 21 : 22;
         if (reader.BaseStream.Length - reader.BaseStream.Position < headerBytes + sizeof(uint)) return false;
         RewardTickets = reader.ReadInt32();
@@ -214,9 +214,12 @@ public sealed partial class FarmGame
         DivineRewardId = reader.ReadInt32();
         long start = reader.ReadInt64();
         if (!previousSave) divineConsolationIndex = reader.ReadSByte();
-        int count = reader.ReadByte();
+        int tag = reader.ReadByte(), count = tag & 0x7f;
+        bool paying = (tag & 0x80) != 0;
+        if (paying && (version < 47 || count is 0 or > DivineMaxRounds || DivineRound != 0 ||
+            start == long.MinValue || divineConsolationIndex != -1)) return false;
         long remaining = reader.BaseStream.Length - reader.BaseStream.Position - sizeof(uint);
-        if (RewardTickets < 0 || DivineRound is < 0 or > DivineMaxRounds || count > DivineRound ||
+        if (RewardTickets < 0 || DivineRound is < 0 or > DivineMaxRounds || !paying && count > DivineRound ||
             remaining < count * (previousSave ? 4L : 8L) ||
             (start != long.MinValue && (!ValidTime(start) || start > timestamp)) ||
             (DivineRound == 0 ? DivineRewardId != 0 : count == 0 || start == long.MinValue) ||
@@ -230,8 +233,10 @@ public sealed partial class FarmGame
             int quantity = previousSave ? LegacyDivineCount(id) : reader.ReadInt32();
             var prize = new DivinePrize(id, quantity);
             if (!IsDivinePrize(prize) || id == 704 && (DivineRound != DivineMaxRounds || i != count - 1)) return false;
-            divineRewards.Add(prize);
+            if (paying) divinePayout.Add(prize);
+            else divineRewards.Add(prize);
         }
+        if (paying) return IsDivineDecoration(PendingDivineItem);
         return count == 0 || DivineBlocked || divineRewards[^1].Id == DivineRewardId;
     }
 }

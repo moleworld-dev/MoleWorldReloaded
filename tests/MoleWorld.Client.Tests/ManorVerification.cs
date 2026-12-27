@@ -24,7 +24,9 @@ internal sealed partial class ManorVerification(AppHostServices services, string
     private DateTimeOffset shopTestTime = new(2026,11,26,9,0,0,TimeSpan.Zero);
     protected override DateTimeOffset CurrentTime => islandSession is "island" or "island-shops" or "island-shops-reload"
         or "island-restaurant" or "island-restaurant-reload" or "island-restaurant-max" or "island-ship" or "island-ship-reload" or "island-cafe" or "island-cafe-reload" or "island-cafe-legacy" or "island-edit" or "island-edit-reload"
-        or "island-shell-tree" or "island-shell-tree-reload"
+        or "island-shell-tree" or "island-shell-tree-reload" or "island-shop-shortages" or "island-daily-work"
+        or "island-bran" or "island-bran-reload" or "island-staff-low" or "island-staff-five"
+        or "island-online" or "island-online-reload" or "island-online-locked" or "island-online-en" or "island-online-hant"
         or "island-decor-output" or "island-decor-output-reload" or "island-decor-output-warehouse"
         or "island-catalog" or "island-catalog-reload" or "island-night"
         or "island-balloon-arch" or "island-balloon-arch-reload" or "island-balloon-arch-finished" ? shopTestTime :
@@ -38,7 +40,12 @@ internal sealed partial class ManorVerification(AppHostServices services, string
             Storage.UserData.Write("manor/options.bin", [2, 0, 15]);
         if (WidescreenWindow != 0) PrepareHandoffBookmark(15);
         if (ImportedProgress.HasValue) testTime = DateTimeOffset.Now;
+        if (ActivityCenterSession?.StartsWith("kite", StringComparison.Ordinal) == true)
+            testTime = ActivityCenterSession == "kite-reload"
+                ? new(2026, 1, 2, 0, 0, 0, TimeSpan.FromHours(8))
+                : new(2026, 1, 1, 12, 0, 0, TimeSpan.FromHours(8));
         if (islandSession == "island") shopTestTime = DateTimeOffset.UtcNow.AddDays(-5).AddSeconds(-20);
+        if (islandSession == "island-shops-reload") shopTestTime = shopTestTime.AddSeconds(1800 + 43200);
         if (islandSession is "island-viewport" or "island-edit" or "island-balloon-arch" or "island-decor-output" or "island-catalog")
             PrepareResidentCampaign();
         if (islandSession == "island-decor-output-reload") shopTestTime = shopTestTime.AddSeconds(IslandPetHousePeriod - 1);
@@ -57,7 +64,7 @@ internal sealed partial class ManorVerification(AppHostServices services, string
         if (AuthoredDecorationSession == "authored-decoration") PrepareResidentCampaign();
         if (FishingTrophySession) PrepareResidentCampaign();
         if (DivineSongbirdSession) PrepareResidentCampaign();
-        if (AmbientDecorationSession)
+        if (AmbientDecorationSession || RewardBoxSession)
         {
             PrepareResidentCampaign();
             frameClockPaused = true;
@@ -68,6 +75,8 @@ internal sealed partial class ManorVerification(AppHostServices services, string
             Storage.UserData.Write("manor/options.bin", [2, 4, 15]);
         }
         if (FestivalFlagSession || YaliGiftSession) PrepareResidentCampaign();
+        // The gift cooldown crosses midnight. Compare the unlit prompt against the source atlas.
+        if (YaliGiftSession) Storage.UserData.Write("manor/options.bin", [2, 0, 15]);
         if (PepperQuestHarvestSession) PrepareHandoffBookmark(16);
         if (CleanupDispatchSession) PrepareHandoffBookmark(17);
         if (RanchDuckSession) PrepareHandoffBookmark(27);
@@ -138,6 +147,11 @@ internal sealed partial class ManorVerification(AppHostServices services, string
         if (DecorationOutputSession)
         {
             foreach (bool frame in VerifyDecorationOutput()) yield return frame;
+            yield break;
+        }
+        if (RewardBoxSession)
+        {
+            foreach (bool frame in VerifyRewardBoxes()) yield return frame;
             yield break;
         }
         if (AmbientDecorationSession)
@@ -322,7 +336,8 @@ internal sealed partial class ManorVerification(AppHostServices services, string
         }
         if (SeabedSession != null)
         {
-            foreach (bool frame in VerifySeabed(SeabedSession.EndsWith("-reload", StringComparison.Ordinal))) yield return frame;
+            foreach (bool frame in VerifySeabed(SeabedSession.EndsWith("-reload", StringComparison.Ordinal) ||
+                SeabedSession == "seabed-king-abandon")) yield return frame;
             yield break;
         }
         if (CouponSession != null)
@@ -485,7 +500,7 @@ internal sealed partial class ManorVerification(AppHostServices services, string
         }
         if (FieldSession)
         {
-            foreach (bool frame in VerifyFields()) yield return frame;
+            foreach (bool frame in ShortcutBed == 0 ? VerifyFields() : VerifyFieldShortcuts()) yield return frame;
             yield break;
         }
         if (ResidentSession != null)
@@ -569,6 +584,11 @@ internal sealed partial class ManorVerification(AppHostServices services, string
         if (CaribbeanSession!=null)
         {
             foreach(bool frame in VerifyCaribbean(CaribbeanSession=="caribbean-reload")) yield return frame;
+            yield break;
+        }
+        if (DailyWorkSession)
+        {
+            foreach (bool frame in VerifyDailyWork()) yield return frame;
             yield break;
         }
         if (CalendarPatchSession)
@@ -779,6 +799,8 @@ internal sealed partial class ManorVerification(AppHostServices services, string
         yield return true;
         Require(Game.Footprints == footprints + 1 && Game.IsDateSigned(Game.DailyDate.Day),
             "The daily calendar did not keep exactly one stamp.");
+        Key(KeyCode.Return);
+        yield return true;
         Capture("daily-calendar");
         Key(KeyCode.Escape);
         Key(KeyCode.Escape);
@@ -895,10 +917,9 @@ internal sealed partial class ManorVerification(AppHostServices services, string
         int mountainCoins = Game.Coins;
         BuyAtBuildingCounter(FarmGame.ClearSnowfieldId);
         yield return true;
-        Require(Game.SnowfieldOpen && !Game.IsWalkBlocked(snow) &&
+        Require(InManor && !EditingObject && Game.SnowfieldOpen && !Game.IsWalkBlocked(snow) &&
             Game.Coins == mountainCoins - ManorCatalog.Default.FindItem(FarmGame.ClearSnowfieldId)!.CostGold, "clear pass to snowfield from shop");
         Capture("snowfield-unlocked");
-        Key(KeyCode.Escape);
         var snowfield = new Tile(174, 11);
         Require(Game.PetRoute(new(163, 11), snowfield).LastOrDefault() == snowfield,
             "resident-style pathfinding reaches the far side of the cleared barrier");

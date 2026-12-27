@@ -1,4 +1,5 @@
 using WindEngine.Input;
+using MoleWorld.Client.Residents;
 using WindEngine.Graphics.Drawing;
 using MoleWorld.Simulation;
 using WindEngine;
@@ -11,10 +12,8 @@ namespace MoleWorld.Client;
 public partial class ManorApp
 {
     private MiniGameSoundBank? divineAudio;
-    private bool divineRevealed, divineClaimed, divineExitOpen;
-    private readonly List<DivinePrize> lastDivinePrizes = [];
-    private readonly Stack<int> divinePlacementQueue = [];
-    private bool HasDivineDecorations => divineClaimed && lastDivinePrizes.Any(prize => prize.Id > 1000);
+    private bool divineRevealed;
+    private ResidentMessageBox? divinePrompt;
     private Rect DivineBack
     {
         get { Rect view = ScreenControlsViewport; return new(view.X + view.Width - 157, 24, 126, 53); }
@@ -53,18 +52,18 @@ public partial class ManorApp
         }
     }
 
-    private int DivineControlsVariant => HashCode.Combine(Game.DivineRound, divineRevealed, divineClaimed, divineExitOpen,
+    private int DivineControlsVariant => HashCode.Combine(Game.DivineRound, divineRevealed, divinePrompt,
         HashCode.Combine(DivineIsAnimating, DivineGuideOpen),
-        HashCode.Combine(Game.DivineRewardId, Game.DivineConsolation.HasValue), HasDivineDecorations,
+        HashCode.Combine(Game.DivineRewardId, Game.DivineConsolation.HasValue),
         Game.DivineRound == 0 ? Game.CanBeginDivine(CurrentTime) : Game.CanRetryDivine);
-    private bool DivineInputBlocked => DivineIsAnimating || DivineGuideOpen;
+    private bool DivineInputBlocked => DivineIsAnimating || DivineGuideOpen || divinePrompt != null;
+
+    private Page? returnAfterFestivalDivine;
 
     private void OpenDivine()
     {
-        divineClaimed = divineExitOpen = false;
+        divinePrompt = null;
         DivineIsAnimating = false;
-        lastDivinePrizes.Clear();
-        divinePlacementQueue.Clear();
         // An already-paid draw is recovered from the manor save without consuming a second entry.
         divineRevealed = Game.DivineRound != 0;
         if (Audio != null && (!MusicMuted || !SoundMuted))
@@ -80,106 +79,76 @@ public partial class ManorApp
     private void BackDivine()
     {
         if (DivineInputBlocked) return;
-        if (Game.DivineRound == 0) { CloseDivine(); return; }
-        divineExitOpen = !divineExitOpen;
+        if (Game.DivineRewards.Count == 0) { CloseDivine(); return; }
+        divinePrompt = ResidentMessageBox.Confirm(EditText("DIVINE_OBJECT_DELETE"));
     }
 
-    private void ConfirmDivine()
+    private void AnswerDivinePrompt(bool accepted)
     {
-        if (DivineInputBlocked) return;
-        if (divineExitOpen) CloseDivine();
-        else DivineAction();
-    }
-
-    private void MoreDivine()
-    {
-        if (DivineInputBlocked) return;
-        if (divineExitOpen)
-        {
-            if (Game.AbandonDivine()) SaveProgress();
-            CloseDivine();
-        }
-        else if (divineClaimed) PlaceDivinePrize();
-        else DivineAction(true);
-    }
-
-    private void PlaceDivinePrize()
-    {
-        if (!HasDivineDecorations) return;
-        // VillageMenuLayer.onAddAllDivineGifts starts at the last reward drawn.
-        foreach (var prize in lastDivinePrizes)
-            if (prize.Id > 1000)
-                for (int copy = 0; copy < prize.Count; copy++) divinePlacementQueue.Push(prize.Id);
-        divineFromCaribbean = false;
+        var prompt = divinePrompt;
+        divinePrompt = null;
+        if (!accepted || prompt is not { IsNotice: false } || !Game.AbandonDivine()) return;
+        SaveProgress();
         CloseDivine();
-        BeginNextDivinePlacement();
     }
 
-    private bool BeginNextDivinePlacement()
-    {
-        while (divinePlacementQueue.TryPop(out int id))
-        {
-            var stock = Game.GetStoredStacks().FirstOrDefault(row => row.Id == id && row.Grade == 0);
-            if (stock.Id == 0) continue;
-            BeginStockPlacement(stock);
-            editHint = content.Format($"摆放{ManorCatalog.Default.FindItem(id)!.Name}，点绿勾确认。返回可将余下礼物留在仓库。");
-            return true;
-        }
-        return false;
-    }
     private void CloseDivine()
     {
         divineAudio?.Dispose();
         divineAudio = null;
-        page = divineFromCaribbean ? Page.Caribbean : Page.Manor;
-        divineFromCaribbean=false;
         if (!MusicMuted) music?.Value.Resume();
+        AdvanceDivinePayout();
+    }
+
+    private void AdvanceDivinePayout()
+    {
+        if (Game.BeginDivinePlacement())
+        {
+            page = Page.Manor;
+            BeginEdit(true);
+            return;
+        }
+        if (editing) ToggleEdit();
+        page = returnAfterFestivalDivine ?? (divineFromCaribbean ? Page.Caribbean : Page.Manor);
+        returnAfterFestivalDivine = null;
+        divineFromCaribbean=false;
     }
 
     private void BuildDivineControls()
     {
         if (DivineInputBlocked) return;
         int round = Game.DivineRound;
-        bool keeping = !divineClaimed && round > 0 && divineRevealed;
+        bool keeping = round > 0 && divineRevealed;
         bool blocked = keeping && Game.DivineBlocked;
         bool recovering = blocked && Game.DivineConsolation == null;
-        bool placement = HasDivineDecorations;
-        string label = divineExitOpen ? "稍后继续" : divineClaimed ? "完成" : recovering ? "随机保留一件" :
+        string label = recovering ? "随机保留一件" :
             blocked ? "领取保底礼物" : keeping ? "保留全部礼物" :
             round > 0 ? content.Format($"触碰水晶球 · {round}/{FarmGame.DivineMaxRounds}") : "开始占卜";
-        bool enabled = divineClaimed || round > 0 || Game.CanBeginDivine(CurrentTime);
-        bool crystal = !divineExitOpen && !divineClaimed && round > 0 && !divineRevealed;
+        bool crystal = round > 0 && !divineRevealed;
         Rect primaryArea = crystal ? new(DivineFocusX - 128, DivineFocusY - 128, 256, 256) :
-            keeping || placement || divineExitOpen ? DivineKeep : DivineStart;
-        string? primaryArt = divineExitOpen ? null : divineClaimed || blocked && !recovering ? "DivineConfirm" :
+            keeping ? DivineKeep : DivineStart;
+        string? primaryArt = blocked && !recovering ? "DivineConfirm" :
             recovering ? "DivineKeepRandom" : keeping ? "DivineKeepAll" : null;
-        bool entry = !divineClaimed && round == 0 && !divineExitOpen;
         string entryArt = Game.IsDailyDivineFree(CurrentTime) ? "DivineFree" : "DivineStart";
-        var primary = Add(primaryArea, label, ConfirmDivine, enabled, crystal, entry ? entryArt : null, primaryArt);
-        Add(DivineBack, divineExitOpen ? "取消" : "返回", BackDivine, background: "DivineClose");
-        if (divineExitOpen || placement || recovering || keeping && !blocked && round < FarmGame.DivineMaxRounds)
+        var primary = Add(primaryArea, label, () => DivineAction(), crystal, round == 0 ? entryArt : null, primaryArt);
+        Add(DivineBack, "返回", BackDivine, background: "DivineClose");
+        if (recovering || keeping && !blocked && round < FarmGame.DivineMaxRounds)
         {
-            string extra = divineExitOpen ? "放弃奖励" : placement ? "摆放装饰" :
-                recovering ? content.Format($"花 {Game.DivineRetryCost} 个贝壳重试") : "继续占卜";
-            var more = Add(DivineNext, extra, MoreDivine, divineExitOpen || !recovering || Game.CanRetryDivine,
-                captionArt: keeping && !recovering && !divineExitOpen ? "DivineContinue" : null);
-            if (more.Enabled)
-            {
-                primary.Navigation.Right = more;
-                more.Navigation.Left = primary;
-            }
+            string extra = recovering ? content.Format($"花 {Game.DivineRetryCost} 个贝壳重试") : "继续占卜";
+            var more = Add(DivineNext, extra, () => DivineAction(true), captionArt: recovering ? null : "DivineContinue");
+            primary.Navigation.Right = more;
+            more.Navigation.Left = primary;
         }
-        dialogButtons.Navigation.DefaultFocus = enabled ? primary : null;
+        dialogButtons.Navigation.DefaultFocus = primary;
 
-        UiButtonNode Add(Rect bounds, string name, Action action, bool available = true, bool crystal = false,
+        UiButtonNode Add(Rect bounds, string name, Action action, bool crystal = false,
             string? background = null, string? captionArt = null)
         {
             var button = new DivineButton(OwnsDialogPointer, crystal)
             {
                 Layout = UiLayoutSpec.Absolute(bounds.X - dialogViewport.X, bounds.Y - dialogViewport.Y, bounds.Width, bounds.Height),
                 AccessibleName = content.Text(name),
-                Paint = crystal ? null : (g, area) => DrawDivineButton(g, area, name, available, background, captionArt),
-                Enabled = available,
+                Paint = crystal ? null : (g, area) => DrawDivineButton(g, area, name, background, captionArt),
                 Focusable = true,
                 Activated = _ => queuedDialogAction = action
             };
@@ -188,15 +157,14 @@ public partial class ManorApp
         }
     }
 
-    private void DrawDivineButton(DrawingContext g, Rect area, string label, bool enabled, string? background, string? captionArt)
+    private void DrawDivineButton(DrawingContext g, Rect area, string label, string? background, string? captionArt)
     {
         var skin = content.Picture(background ?? "DivineActionBoard");
         float scale = Math.Min(1f, Math.Min((float)area.Width / skin.Width, (float)area.Height / skin.Height));
         int w = (int)Math.Round(skin.Width * scale), h = (int)Math.Round(skin.Height * scale);
         int x = area.X + (area.Width - w) / 2, y = area.Y + (area.Height - h) / 2;
         g.PushState();
-        g.ColorizeImages = !enabled;
-        if (!enabled) g.Color = new Color(170, 170, 170, 230);
+        g.ColorizeImages = false;
         g.DrawImage(skin, x, y, w, h);
         if (background == "DivineStart")
             g.DrawImage(content.Picture(Game.RewardTickets > 0 ? "DivineTicket" : "DivineShell"), x + 178, y + 23, 40, 40);
@@ -207,7 +175,7 @@ public partial class ManorApp
         }
         else if (background == null)
             hud.Text(g, label, area.X + (area.Width - hud.TextWidth(label, 21)) / 2, area.Y + (area.Height - 24) / 2,
-                21, enabled ? new Color(96, 39, 15) : new Color(95, 81, 65));
+                21, new Color(96, 39, 15));
         g.PopState();
     }
 
@@ -247,10 +215,14 @@ public partial class ManorApp
 
     private void DivineAction(bool next = false)
     {
-        if (divineClaimed) { CloseDivine(); return; }
+        if (DivineInputBlocked) return;
         if (Game.DivineRound == 0)
         {
-            if (!Game.BeginDivine(CurrentTime)) return;
+            if (!Game.BeginDivine(CurrentTime))
+            {
+                divinePrompt = ResidentMessageBox.Notice(EditText("DIVINE_LACK_VIP_GOLD"));
+                return;
+            }
             divineAudio?.Effect(37);
             AwaitDivineTouch();
         }
@@ -265,7 +237,11 @@ public partial class ManorApp
         {
             if (next)
             {
-                if (!Game.RetryDivine()) return;
+                if (!Game.RetryDivine())
+                {
+                    divinePrompt = ResidentMessageBox.Notice(EditText("DIVINE_LACK_VIP_GOLD"));
+                    return;
+                }
                 AwaitDivineTouch();
             }
             else
@@ -282,11 +258,9 @@ public partial class ManorApp
         }
         else
         {
-            if (Game.DivineConsolation is { } consolation) lastDivinePrizes.Add(consolation);
-            else lastDivinePrizes.AddRange(Game.DivineRewards);
-            if (!Game.ClaimDivine()) { lastDivinePrizes.Clear(); return; }
+            if (!Game.ClaimDivine()) return;
             divineAudio?.Effect(37);
-            divineClaimed = true;
+            CloseDivine();
         }
         SaveProgress();
     }
@@ -305,13 +279,8 @@ public partial class ManorApp
             g.FillRect((1024 - w) / 2, 580, w, 47);
             hud.Text(g, label, (1024 - w) / 2 + 21, 586, 26, DivineCream);
         }
-        var prizes = divineClaimed ? (IReadOnlyList<DivinePrize>)lastDivinePrizes : Game.DivineRewards;
-        DrawDivineStage(g, prizes);
-        if (divineClaimed)
-        {
-            Caption(HasDivineDecorations ? content.Format($"已领取 {prizes.Count} 份礼物，装饰已入仓") : content.Format($"已领取 {prizes.Count} 份礼物"));
-        }
-        else if (Game.DivineRound == 0)
+        DrawDivineStage(g, Game.DivineRewards);
+        if (Game.DivineRound == 0)
         {
             bool free = Game.IsDailyDivineFree(CurrentTime);
             string entry = free ? "今日首次免费" : Game.RewardTickets > 0 ? "本次使用 1 张占卜券"
@@ -350,10 +319,10 @@ public partial class ManorApp
                 }
             }
         }
-        if (divineExitOpen)
+        if (divinePrompt != null)
         {
-            ManorHud.ShadeViewport(g, new(24, 12, 42, 196));
-            Caption("离开后可以继续本轮，也可以放弃已抽到的奖励。");
+            ManorHud.ShadeViewport(g, new(0, 0, 0, 115));
+            divinePrompt.Draw(g, hud, content);
         }
         DrawDivineGuide(g);
     }

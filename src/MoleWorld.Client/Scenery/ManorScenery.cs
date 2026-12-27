@@ -27,9 +27,10 @@ internal sealed partial class ManorScenery
     private ASpriteSheet? storePrincess;
     private ManorHouseSmoke? snapshotSmoke;
 
-    internal ManorScenery(ManorContent content)
+    internal ManorScenery(ManorContent content, int? wildlifeSeed = null)
     {
         this.content = content;
+        wildlifeRandom = wildlifeSeed.HasValue ? new Random(wildlifeSeed.Value) : Random.Shared;
         using var doc = JsonDocument.Parse(content.Data("Scenery_presentation"));
         var root = doc.RootElement;
         static Binding ReadBinding(JsonElement e) => new(e.GetProperty("sheet").GetString()!, e.GetProperty("action").GetInt32(),

@@ -73,7 +73,11 @@ internal sealed partial class GoldenIslandGame
         State.Decor ??= [];
         State.GuestShellTrees ??= [];
         State.ShellTreeWateringExperience ??= [];
-        if (visitorEstate == null) InitializeEconomy(manorExperience);
+        if (visitorEstate == null)
+        {
+            InitializeEconomy(manorExperience);
+            RestoreOnlineReward();
+        }
         current = State.Position is { } saved && walkable.Contains(saved) ? saved : IslandTile.Read(map.Spawn);
         if (!walkable.Contains(current)) current = walkable.MinBy(tile => Vector2.DistanceSquared(tile.Center,current.Center));
         Position = current.Center;
@@ -89,7 +93,7 @@ internal sealed partial class GoldenIslandGame
     internal bool Planting { get; private set; }
     internal string Status { get; private set; } = "点击岛上的建筑，或点击沙地步行。";
     internal string Task => !State.HasCollected ? "点击布兰的家，获得1次收益！" :
-        !State.CactusQuestDone ? FormatMessage($"购买4个仙人球！　{State.Cacti.Count} / {rules.CactusQuestCount}") :
+        !State.CactusQuestDone ? FormatMessage($"购买4个仙人球！　{State.TaskProgress} / {rules.CactusQuestCount}") :
         CurrentQuest?.Tip ?? "布兰交给你的 91 项任务已完成";
 
     internal string ExportSave()
@@ -135,11 +139,12 @@ internal sealed partial class GoldenIslandGame
         });
     }
 
-    internal void TogglePlanting()
+    internal void TogglePlanting(bool fromStore = false)
     {
         bool wasPlanting = Planting;
         CancelPlacement();
-        bool affordable = Stock(32020)>0 || State.Coins >= rules.CactusCost;
+        pendingSouvenir = !fromStore && Stock(32020) > 0;
+        bool affordable = pendingSouvenir || State.Coins >= rules.CactusCost;
         Planting = !wasPlanting && affordable;
         Status = Planting ? "点一块空沙地摆放仙人球。" :
             affordable ? "已取消摆放。" : FormatMessage($"一个仙人球需要 {rules.CactusCost} 摩尔豆。");
@@ -147,51 +152,40 @@ internal sealed partial class GoldenIslandGame
 
     internal void ToPoint(Vector2 point)
     {
-        if (PendingDecor!=null) { PlaceDecor(point); return; }
-        var choices = Planting ? BaseIslandLand() : walkable;
-        var chosen = choices.MinBy(t => Vector2.DistanceSquared(point,t.Center));
-        if (Vector2.DistanceSquared(chosen.Center,point) > 32 * 32)
+        var choices = PendingDecor?.Kind == 36 ? aquatic : PendingPlacementId != 0 ? BaseIslandLand() : walkable;
+        if (choices.Count == 0) return;
+        var chosen = choices.MinBy(t => Vector2.DistanceSquared(point, t.Center));
+        if (Vector2.DistanceSquared(chosen.Center, point) > 32 * 32)
         {
             Status = "这块区域暂时无法通行。";
             return;
         }
-        if (PendingBuild != null)
-        {
-            PlaceShop(chosen);
-            return;
-        }
-        if (!Planting)
-        {
-            Route([chosen], null);
-            return;
-        }
-        if (Buildings.Any(o => o.Approach.Select(IslandTile.Read).Contains(chosen)) ||
-            chosen == IslandTile.Read(Map.Spawn))
-        {
-            Status = "请留出门口和抵达地点，换一块空沙地。";
-            return;
-        }
-        if (!CanPutEdit(32020, chosen, false, null))
-        {
-            Status = "这里需要留作通道。";
-            return;
-        }
-        Route(chosen.Neighbors(), () =>
-        {
-            bool gift = PendingShipGift == 32020;
-            bool stored=Stock(32020)>0;
-            if ((gift && !State.Cargo.Contains(32020)) || (!gift && !stored && State.Coins < rules.CactusCost) ||
-                !walkable.Remove(chosen)) return;
-            if (gift) { State.Cargo.Remove(32020); PendingShipGift = 0; }
-            else if (stored) State.Souvenirs[32020]--;
+        if (PendingPlacementId != 0) ConfirmPlacement(chosen, false);
+        else Route([chosen], null);
+    }
 
-            State.Cacti.Add(chosen);
-            State.Popularity = AddSaturated(State.Popularity, rules.CactusValue);
-            ChangeBalance(coins: gift || stored ? 0 : -rules.CactusCost, experience: rules.CactusXp);
-            Planting = false;
-            Status = FormatMessage($"仙人球已种下，人气 +{rules.CactusValue}。");
-            CheckCactusQuest();
-        });
+    private bool ConfirmCactus(IslandTile site, bool flip)
+    {
+        if (PendingShipGift == 32020)
+        {
+            if (!State.Cargo.Remove(32020)) return false;
+        }
+        else if (pendingSouvenir)
+        {
+            if (Stock(32020) == 0) return false;
+            State.Souvenirs[32020]--;
+        }
+        else if (State.Coins < rules.CactusCost) return false;
+
+        State.Cacti.Add(site);
+        if (flip) State.FlippedCacti.Add(site);
+        if (PendingShipGift != 32020 && !pendingSouvenir) ChangeBalance(coins: -rules.CactusCost);
+        var decor = Decor(32020);
+        Status = FormatMessage($"已放置{decor.Name}。");
+        Credit("building", decor.Id);
+        RecordDaily("building", decor.Id, clock());
+        CreditCompletedDecor(decor, clock(), pendingSouvenir);
+        return true;
     }
 
     internal void Cancel()
@@ -231,15 +225,6 @@ internal sealed partial class GoldenIslandGame
                 if (allowed.Contains(neighbor) && seen.TryAdd(neighbor,tile)) open.Enqueue(neighbor);
         }
         return seen;
-    }
-
-    private void CheckCactusQuest()
-    {
-        if (!State.HasCollected || State.CactusQuestDone || State.Cacti.Count < rules.CactusQuestCount) return;
-        State.CactusQuestDone = true;
-        ChangeBalance(shells: rules.CactusQuestPotato, experience: rules.CactusQuestXp);
-        State.Popularity = AddSaturated(State.Popularity, rules.CactusQuestValue);
-        Status = FormatMessage($"完成布兰的任务，获得 {rules.CactusQuestXp} 经验、{rules.CactusQuestValue} 人气、{rules.CactusQuestPotato} 超级贝壳。");
     }
 
     internal string Remaining(long seconds) => seconds >= 3600 ?

@@ -5,8 +5,8 @@ namespace MoleWorld.Simulation;
 public sealed partial class FarmGame
 {
     private const uint SaveMagic = 0x464C4F4D; // MOLF, little endian.
-    public const byte SaveVersion = 45;
-    private const byte PreviousSaveVersion = 44;
+    public const byte SaveVersion = 49;
+    private const byte LegacyDivineVersion = 44;
     private const int SaveHeaderBytes = 29;
     private const int SaveCropBytes = 21;
     public bool NeedsSaveAfterLoad { get; private set; }
@@ -63,7 +63,7 @@ public sealed partial class FarmGame
         writer.Write(TotalFish);
         writer.Write(FishingPending);
         // Activity editor reservations end with this session.
-        writer.Write(placingSeabed || PendingYaliGift.HasValue ? LandId : SelectedConstructionId);
+        writer.Write(HasActivityPlacement ? LandId : SelectedConstructionId);
         writer.Write(structureKinds.Count);
         foreach (var (tile, id) in structureKinds.OrderBy(pair => pair.Key.Y).ThenBy(pair => pair.Key.X))
         {
@@ -150,6 +150,7 @@ public sealed partial class FarmGame
         writer.Write((byte)(AwaitingQuestAcceptance ? 2 : explicitQuestAcceptance ? 1 : 0));
         writer.Write(giftPreviewId);
         WriteGoldenIsland(writer);
+        WriteSeasonalActivities(writer);
         uint checksum = Checksum(stream.GetBuffer().AsSpan(0, (int)stream.Length));
         writer.Write(checksum);
         return stream.ToArray();
@@ -159,7 +160,7 @@ public sealed partial class FarmGame
     {
         game = new FarmGame(map, now);
         if (data.Length < SaveHeaderBytes + sizeof(uint) || BinaryPrimitives.ReadUInt32LittleEndian(data) != SaveMagic ||
-            data[4] is not (SaveVersion or PreviousSaveVersion) ||
+            data[4] is < LegacyDivineVersion or > SaveVersion ||
             Checksum(data[..^4]) != BinaryPrimitives.ReadUInt32LittleEndian(data[^4..]))
             return false;
 
@@ -192,8 +193,7 @@ public sealed partial class FarmGame
         restored.Seeds = seeds;
         restored.Coins = coins;
         restored.Harvested = harvested;
-        bool previousSave = data[4] == PreviousSaveVersion;
-        if (!restored.ReadProgress(reader, timestamp, previousSave)) return false;
+        if (!restored.ReadProgress(reader, timestamp, data[4])) return false;
         foreach (Tile site in restored.land.Concat(restored.building.Keys))
             restored.Occupy(site, restored.GetStructureId(site));
         restored.nextCandyTransition = long.MinValue;
@@ -203,18 +203,19 @@ public sealed partial class FarmGame
 
         long revisionBeforeRecovery = restored.Revision;
         restored.RestoreWildlife();
+        restored.CollectVisitCoupons();
         if (!restored.RestorePlows() || !restored.RestoreResidences() || !restored.RestoreCrossings()) return false;
         restored.CheckObjectQuest();
         restored.CheckUniqueUpgradeQuest();
         restored.Observe(DateTimeOffset.FromUnixTimeMilliseconds(restored.lastTime));
         restored.RestoreFieldAttendants();
         restored.RestoreLivePetQuest();
-        restored.NeedsSaveAfterLoad = previousSave || restored.Revision != revisionBeforeRecovery;
+        restored.NeedsSaveAfterLoad = data[4] < SaveVersion || restored.Revision != revisionBeforeRecovery;
         game = restored;
         return true;
     }
 
-    private bool ReadProgress(BinaryReader reader, long timestamp, bool previousSave)
+    private bool ReadProgress(BinaryReader reader, long timestamp, byte version)
     {
         experience = reader.ReadInt32();
         BonusCurrency = reader.ReadInt32();
@@ -269,7 +270,7 @@ public sealed partial class FarmGame
         BugsPending = bugs == 1;
         MiningPending = mining == 1;
 
-        if (!ReadEditing(reader, timestamp, seen) || !ReadWorkshopState(reader, timestamp, previousSave) || !ReadDailyState(reader) ||
+        if (!ReadEditing(reader, timestamp, seen) || !ReadWorkshopState(reader, timestamp, version) || !ReadDailyState(reader) ||
             !ReadWashRoom(reader) || !ReadOrchard(reader, timestamp) || !ReadBouquetState(reader) ||
             reader.BaseStream.Length - reader.BaseStream.Position < 6) return false;
         byte snow = reader.ReadByte(), south = reader.ReadByte();
@@ -295,7 +296,7 @@ public sealed partial class FarmGame
         AwaitingQuestAcceptance = stage == 2;
         giftPreviewId = reader.ReadInt32();
         if (giftPreviewId != 0 && ManorCatalog.Default.FindItem(giftPreviewId) is not { IsLeleGift: true }) return false;
-        if (!ReadGoldenIsland(reader)) return false;
+        if (!ReadGoldenIsland(reader) || !ReadSeasonalActivities(reader, version, timestamp)) return false;
         // Field bookings refer to the saved crop and land, so remove obsolete sites only after reading both.
         foreach (Tile removed in seen.Where(tile => !Map.IsPlot(tile) && !freeSites.Contains(tile)))
         {
@@ -333,13 +334,15 @@ public sealed partial class FarmGame
 
         if (Remaining() < 4) return false;
         SelectedConstructionId = reader.ReadInt32();
-        if (ManorCatalog.Default.FindItem(SelectedConstructionId) is not { IsStructure: true, IsResidentFood: false }) return false;
+        // RestoreWildlife converts old placement selections and sites after the complete map has loaded.
+        if (!IsWildlife(SelectedConstructionId) &&
+            ManorCatalog.Default.FindItem(SelectedConstructionId) is not { IsStructure: true, IsResidentFood: false }) return false;
         if (!Count(12, out int kinds)) return false;
         for (int i = 0; i < kinds; i++)
         {
             var tile = new Tile(reader.ReadInt32(), reader.ReadInt32());
             int id = reader.ReadInt32();
-            if (!savedSites.Contains(tile) || id == LandId || ManorCatalog.Default.FindItem(id) is not { IsStructure: true } ||
+            if (!savedSites.Contains(tile) || id == LandId || !IsWildlife(id) && ManorCatalog.Default.FindItem(id) is not { IsStructure: true } ||
                 !structureKinds.TryAdd(tile, id)) return false;
         }
         if (!Count(8, out int inventory)) return false;
@@ -416,6 +419,7 @@ public sealed partial class FarmGame
         {
             int id = reader.ReadInt32(), quantity = reader.ReadInt32();
             if (quantity <= 0 || id != WhiteWhaleId && !IsWaterTowerPrize(id) && !IsBouquet(id) && !caribbeanObjects.Contains(id) &&
+                !IsRewardBox(id) && !KiteFestival.Offers.Any(offer => offer.RewardId == id) &&
                 !ManorCoupons.Offers.Any(offer => offer.RewardId == id && id != 701) && ManorCatalog.Default.FindItem(id) is not { IsLeleGift: true } ||
                 !gifts.TryAdd(id, quantity)) return false;
         }

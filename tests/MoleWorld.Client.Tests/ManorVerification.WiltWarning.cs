@@ -172,13 +172,13 @@ internal sealed partial class ManorVerification
         Capture("wilt-no-shells");
         Tap(new(447, 464));
         yield return true;
-        Require(!InManor && !InWiltWarning && Game.BonusCurrency == 0 &&
-            Game.GetPlot(site, CurrentTime) == CropStage.Withered, "the offline earning route leaves the withered crop and wallet untouched");
-        MatchScreenArt(Capture("wilt-offline-quest"), "QuestConfirm", 832, 677, 8);
-        Tap(new(893, 703));
+        Require(InShellStore && !InWiltWarning && Game.BonusCurrency == 0 &&
+            Game.GetPlot(site, CurrentTime) == CropStage.Withered, "the shop leaves the withered crop and wallet untouched");
+        Capture("wilt-shell-store");
+        Key(KeyCode.Escape);
         Require(InManor && Game.ActiveQuestId == 1 && !Game.CanClaimQuest,
-            "the displayed first manor quest dismisses normally without a reward");
-        Console.WriteLine("With zero shells the paid action opened the offline quest book. The crop stayed wilted and no currency was taken.");
+            "the shop dismisses normally without a quest reward");
+        Console.WriteLine("With zero shells, Mason opens the shell store. The crop stayed wilted and no currency was taken.");
     }
 
     private Vector2 RevealMason(ManorScene scene)

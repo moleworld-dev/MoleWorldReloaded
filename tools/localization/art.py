@@ -63,6 +63,19 @@ def apply_frame(sheet, frame, bounds, name):
     sheet.paste(frame, (x, y))
 
 
+def apply_overrides(sheet, source, culture, overrides):
+    regions = None
+    for key, bounds in overrides:
+        # Named regions track the layout when the importer repacks an atlas.
+        if isinstance(bounds, str):
+            if regions is None:
+                regions = dict(packed_regions(source))
+            x, y, w, h = regions[bounds]
+            bounds = (x, y, x + w, y + h)
+        with Image.open(ARTWORK / culture / (key + ".png")) as frame:
+            apply_frame(sheet, frame.convert("RGBA"), bounds, key)
+
+
 def export_art(archive, entries, culture, dest):
     artwork = json.loads((ARTWORK / "frames.json").read_bytes())[culture]
     original = retail_frames(archive, "zh-Hans")
@@ -126,10 +139,10 @@ def export_art(archive, entries, culture, dest):
                 if translated is not None:
                     apply_frame(sheet, translated, bounds, key)
                     changed = True
-            for key, bounds in overrides:
-                with Image.open(ARTWORK / culture / (key + ".png")) as frame:
-                    apply_frame(sheet, frame.convert("RGBA"), bounds, key)
+            if overrides:
+                apply_overrides(sheet, source, culture, overrides)
                 changed = True
+
             if changed:
                 sheet.save(output)
 

@@ -1,5 +1,17 @@
 [TIME_LEFT]
 剩余%d小时%d分%d秒
+[HOUR]
+%.*f小时
+[HOURS]
+%.*f小时
+[MINUTE]
+%.*f分钟
+[MINUTES]
+%.*f分钟
+[SECOND]
+%d秒
+[SECONDS]
+%d秒
 [VIPGOLD_QUICK_WORK]
 超级贝壳可以让你立刻搞定！
 [REQUIRES_LEVEL]
@@ -14,6 +26,14 @@
 超级贝壳不足
 [REQUIRES_ANOTHER_OBJECT]
 需要%@
+[NO_IDLE_FARMER_MESSAGE]
+暂时没有空闲摩尔哦！需要用超级贝壳招募额外的摩尔吗？
+[NO_GOLD_CONTENT]
+摩尔豆不足哦！需要现在去用超级贝壳兑换一些摩尔豆吗？
+[NO_VIPGOLD_MESSAGE]
+哎呀，想要买%@吗？你的超级贝壳暂时还不够，不如现在补充一些？
+[NO_REQUIRE_MESSAGE]
+需要%@来解锁此物品哦！现在就去购买%@吗？
 [REMOVE_CROP_CONTENT]
 你确定要抛弃%@目前的种植成果吗?这样会浪费掉你的种子哦！
 [REMOVE_FLOWER_CONTENT]
@@ -24,6 +44,26 @@
 你确定要花费%d个超级贝壳购买%@的种子吗？
 [NO_MATURE_CROPS_MESSAGE]
 咦，貌似现在没有成熟的作物能收呀！先种一点吧，成熟的作物上会飘起小标签哦！
+[NO_MATURE_FLOWERS_MESSAGE]
+咦，貌似现在没有盛开的花朵能收获呀！先种一点吧，已经盛开的花朵上会飘起小标签哦！
+[NO_MATURE_FRUIT_MESSAGE]
+咦，貌似现在没有成熟的水果能收获呀！先种一点吧，已经成熟的水果上会飘起小标签哦！
+[NO_IMMATURE_CROPS_MESSAGE]
+咦，貌似现在没有需要收获的作物呀！
+[NO_IMMATURE_FLOWERS_MESSAGE]
+咦，貌似现在没有需要收获的花朵呀！
+[NO_UNFINISHED_BUILDINGS_MESSAGE]
+咦，貌似现在没有未完成的建筑物呀！
+[NO_OUTPUT_MESSAGE]
+咦，貌似现在没有装饰物的产出要收获呀！先等一会吧，有产出的装饰物上会飘起小星星哦！
+[ONE_KEY_PLANT_FLOWERS_MESSAGE]
+你想用 %d 个超级贝壳加速种植所有未盛开的花朵吗？
+[ONE_KEY_PLANT_CROPS_MESSAGE]
+你想用 %d 个超级贝壳加速种植所有未成熟的作物吗？
+[ONE_KEY_ACCELERATE_BUILDING_MESSAGE]
+你想用 %d 个超级贝壳加速建造所有未完成的建筑物吗？
+[NEED_VIP_LEVEL_TIPS]
+VIP 等级达到 %d 级才能使用该功能哦！现在去提升自己的VIP等级吗？
 [WILT_WARN_TITLE]
 作物枯萎了
 [WILT_WARN_CONTENT]

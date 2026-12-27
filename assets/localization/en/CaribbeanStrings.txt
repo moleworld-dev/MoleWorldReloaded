@@ -1,0 +1,28 @@
+[CARIBBEAN_TREASURE_HUNT_START]
+Diving to %d leagues. Searching for treasure…
+[CARIBBEAN_TREASURE_HUNT_SURFACE]
+%d left today
+500 Mole Gold
+[CARIBBEAN_TREASURE_HUNT_MODERATE]
+%d left today
+5 Supershells
+[CARIBBEAN_TREASURE_HUNT_DEEP]
+%d left today
+10 Supershells
+[CARIBBEAN_USE_VIP_GOLD_TO_HUNT]
+Spend %d Supershells to hunt for treasure?
+[CARIBBEAN_TREASURE_HUNT_GIFT]
+You found treasure!
+[CARIBBEAN_TREASURE_HUNT_EXPLANATION]
+Go deeper for better odds of rare treasure!
+You can find these prizes here.
+[CARIBBEAN_SEA_SOUL_USED_FEEDBACK]
+You spent %d Sea Souls to sail %d nautical miles. You earned %d Mole Gold and %d XP!
+[CARIBBEAN_DESTINATION_ARRIVALED]
+You reached Treasure Bay! You can hunt for treasure at all five ports.
+[CARIBBEAN_SEA_SOUL_EXPLANATION]
+Each Sea Soul takes you 100 nautical miles. Earn them from Divination, Lahm Garden or friends’ gifts. You need %d more to reach the next port.
+[CARIBBEAN_NEXT_SITE_DISTANCE]
+%d nautical miles to the next port
+[CARIBBEAN_TIME_COUNT_DOWN]
+The Red Maple needs %@ of rest. Spend %d Supershells to sail now?

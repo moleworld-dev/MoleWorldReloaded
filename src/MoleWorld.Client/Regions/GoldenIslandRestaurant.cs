@@ -11,7 +11,7 @@ internal sealed partial class GoldenIslandView
 {
     private readonly Dictionary<string,Rect> restaurantFrames=[];
     private readonly Dictionary<string,string> restaurantStrings=[];
-    private enum HousePrompt { Upgrade, Speed, Exchange, NeedCurrency }
+    private enum HousePrompt { Upgrade, Speed, NeedCoins, NeedShells }
     private HousePrompt housePrompt;
     private ResidentMessageBox? houseDialog;
     private long houseQuoteDeadline;
@@ -122,8 +122,7 @@ internal sealed partial class GoldenIslandView
         if(busy)
         {
             ShopPicture(g,"FieldTimer",854,484);
-            string time=restaurantStrings["TIME_LEFT"].Replace("%d小时",content.Format($"{remaining/3600}小时"))
-                .Replace("%d分",content.Format($"{remaining%3600/60}分")).Replace("%d秒",content.Format($"{remaining%60}秒"));
+            string time = ManorApp.FormatRemainingTime((int)Math.Clamp(remaining, 0, int.MaxValue), restaurantStrings["TIME_LEFT"]);
             ShopLabel(g,hud,time,854,484,ShopCream,20);
             ShopSprite(g,"buttonusemoney1",776,699);ShopSprite(g,"buttonshop1",938,699);
             ShopLabel(g,hud,game.HouseSpeedupCost(now).ToString(),755,716,new Color(255,0,0),22);
@@ -150,19 +149,11 @@ internal sealed partial class GoldenIslandView
         bool speed=action==HousePrompt.Speed;
         int price=speed?game.HouseSpeedupCost(now):game.NextHouse?.Coins??0;
         bool enough=(speed?game.State.Potatoes:game.State.Coins)>=price;
-        housePrompt=enough?action:HousePrompt.NeedCurrency;
+        housePrompt=enough?action:speed ? HousePrompt.NeedShells : HousePrompt.NeedCoins;
         string key=speed ? (enough?"USE_VIPGOLD_CONTENT":"NO_VIPGOLD_CONTENT")
                          : (enough?"USE_GOLD_UPGRADE_RESTAURANT":"NO_GOLD_CONTENT");
         houseDialog=ResidentMessageBox.Confirm(restaurantStrings[key].Replace("%d",price.ToString()));
         playUi(37);
-    }
-
-    private void RestaurantExchange()
-    {
-        housePrompt=HousePrompt.Exchange;
-        int price=game.Map.Rules.HouseGold;
-        houseDialog=game.State.Coins>=price?ResidentMessageBox.Confirm(content.Format($"用 {price} 摩尔豆兑换一枚超级贝壳？"))
-            :ResidentMessageBox.Notice(content.Format($"兑换一枚超级贝壳需要 {price} 摩尔豆。"));
     }
 
     private void AnswerRestaurant(bool? accepted)
@@ -179,9 +170,14 @@ internal sealed partial class GoldenIslandView
             case HousePrompt.Speed:
                 game.SpeedUpHouse(now,houseQuoteDeadline);
                 break;
-            case HousePrompt.Exchange: game.ExchangeShell();break;
-            case HousePrompt.NeedCurrency:
-                InRestaurant=false;ledgerPage=LedgerPage.Village;ledgerOpen=true;break;
+            case HousePrompt.NeedCoins:
+                InRestaurant=false;
+                OpenIslandStore(4);
+                break;
+            case HousePrompt.NeedShells:
+                InRestaurant=false;
+                OpenIslandShellStore();
+                break;
         }
     }
 
@@ -193,7 +189,7 @@ internal sealed partial class GoldenIslandView
         if (HouseCanUpgrade) add(HouseUpgradeButton, "升级", () => OpenHouseQuote(HousePrompt.Upgrade));
         if (game.State.HouseUpgradeReady <= Now()) return;
         add(HouseSpeedButton, "加速升级", () => OpenHouseQuote(HousePrompt.Speed));
-        add(HouseShopButton, "兑换贝壳", RestaurantExchange);
+        add(HouseShopButton, "贝壳商店", ShowIslandShellStore);
     }
 
     internal bool RestaurantKey(KeyCode key)

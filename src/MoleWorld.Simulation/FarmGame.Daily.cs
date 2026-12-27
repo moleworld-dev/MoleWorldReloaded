@@ -9,6 +9,20 @@ public sealed record DailyManorQuest(int Id, int Category, int Level, string Act
     public int Goal => Action is "work" or "game" ? 1 : Quantity;
 }
 
+public readonly record struct DailyWorkQuote(int Day, int QuestId, long ReadyAtMilliseconds, int Shells)
+{
+    // DailyQuest.shellsNeeded adds one block even at exactly 12 hours.
+    public static int Price(int residents, int remainingSeconds) =>
+        remainingSeconds > 0 ? (remainingSeconds / 43_200 + 1) * residents : 0;
+
+    // The standalone daily lists use the same UTC+8 deadline in both villages.
+    public static int SecondsLeft(long unixSeconds) =>
+        86_400 - (int)((unixSeconds + 62_135_596_800L + 28_800L) % 86_400L);
+
+    public bool Covers(DailyWorkQuote current) => current.Day == Day && current.QuestId == QuestId &&
+        current.ReadyAtMilliseconds == ReadyAtMilliseconds && current.Shells > 0 && current.Shells <= Shells;
+}
+
 public sealed partial class FarmGame
 {
     private static readonly IReadOnlyDictionary<int, DailyManorQuest> dailyRules = LoadDailyRules();
@@ -33,9 +47,11 @@ public sealed partial class FarmGame
     public int DailyWorkingResidents => dailyWorkStart != NoDailyWork && CurrentDailyQuest is { Action: "work" } job ? job.Objects[0] : 0;
     public int DailyWorkRemaining => dailyWorkStart != NoDailyWork && CurrentDailyQuest is { Action: "work" } job
         ? (int)Math.Max(0, (dailyWorkStart + job.Quantity * 1000L - lastTime + 999) / 1000) : 0;
+    public int DailyTimeLeft => DailyWorkQuote.SecondsLeft(DateTimeOffset.FromUnixTimeMilliseconds(lastTime).ToUnixTimeSeconds());
+    public DailyWorkQuote? DailyWork => DailyWorkRemaining is > 0 and var seconds && CurrentDailyQuest is { } job
+        ? new(dailyDay, job.Id, dailyWorkStart + job.Quantity * 1000L, DailyWorkQuote.Price(job.Objects[0], seconds)) : null;
     public bool CanClaimDailyQuest => dailyAccepted && CurrentDailyQuest is { } job && dailyProgress >= job.Goal;
     public int Footprints { get; private set; }
-    public const int DailySignShells = 1000;
     public int PatchCost => patchedThisMonth switch { 0 => 200, 1 => 400, 2 => 800, _ => 0 };
     // DailySignLayer.updatePatchSignMenu compares the raw account tier with 3 and 4.
     public int MonthlyPatchLimit => (Level / 5) switch { 3 => 6, 4 => 9, _ => 3 };
@@ -66,12 +82,13 @@ public sealed partial class FarmGame
         int today = LocalDayNumber(timestamp);
         if (today > dailyDay)
         {
+            RollLahmDay();
             dailyDay = today;
             exchangedStampRows = 0;
+            ResetDailyAction();
             dailyQueue.Clear();
             dailyCursor = 0;
             dailyCompletedMask = 0;
-            ResetDailyAction();
             int month = DailyDate.Year * 100 + DailyDate.Month;
             if (signMonth != month)
             {
@@ -83,11 +100,7 @@ public sealed partial class FarmGame
             Revision++;
         }
         else if (dailyWorkStart != NoDailyWork && DailyWorkRemaining == 0)
-        {
-            dailyWorkStart = NoDailyWork;
-            dailyProgress = 1;
-            Revision++;
-        }
+            FinishDailyWork();
     }
 
     public void OpenDaily(DateTimeOffset now)
@@ -133,12 +146,31 @@ public sealed partial class FarmGame
         if (CurrentDailyQuest is not {} job || job.Id != id || dailyAccepted) return false;
         if (job.Action == "work")
         {
-            if (job.Objects[0] > AvailableResidentCount) return false;
+            if (job.Quantity >= DailyTimeLeft || job.Objects[0] > AvailableResidentCount) return false;
             dailyWorkStart = lastTime;
         }
         dailyAccepted = true;
         Revision++;
+        if (job.Action == "work") QuestWorkersChanged?.Invoke(-job.Objects[0]);
         return true;
+    }
+
+    public bool SpeedDailyWork(DailyWorkQuote quote, DateTimeOffset now)
+    {
+        OpenDaily(now);
+        if (DailyWork is not { } current || !quote.Covers(current) || BonusCurrency < current.Shells) return false;
+        BonusCurrency -= current.Shells;
+        FinishDailyWork();
+        return true;
+    }
+
+    private void FinishDailyWork()
+    {
+        int returning = DailyWorkingResidents;
+        dailyWorkStart = NoDailyWork;
+        dailyProgress = 1;
+        Revision++;
+        QuestWorkersChanged?.Invoke(returning);
     }
 
     private void RecordDailyAction(string action, int item, int gameLevel = 0)
@@ -191,17 +223,19 @@ public sealed partial class FarmGame
 
     private void AdvanceDaily()
     {
-        dailyCursor++;
         ResetDailyAction();
+        dailyCursor++;
         Revision++;
     }
 
     private void ResetDailyAction()
     {
+        int returning = DailyWorkingResidents;
         dailyVisitedNeighbors = 0;
         dailyAccepted = false;
         dailyProgress = 0;
         dailyWorkStart = NoDailyWork;
+        if (returning > 0) QuestWorkersChanged?.Invoke(returning);
     }
 
     public bool SignDaily(DateTimeOffset now) => SignDate(now, 0);
@@ -222,7 +256,7 @@ public sealed partial class FarmGame
             BonusCurrency -= shells;
             patchedThisMonth++;
         }
-        else BonusCurrency = AddReward(BonusCurrency, DailySignShells);
+        // DailySignLayer.saveFoodPrintsNum credits one footprint for both normal and patched days.
         signedDates |= 1 << (day - 1);
         Footprints = AddReward(Footprints, 1);
         Revision++;

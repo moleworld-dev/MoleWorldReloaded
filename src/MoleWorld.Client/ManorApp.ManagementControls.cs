@@ -9,7 +9,7 @@ namespace MoleWorld.Client;
 
 public partial class ManorApp
 {
-    private enum ManagementModal { None, Field, Remodel, CandyGift, StockNotice, Photo }
+    private enum ManagementModal { None, Remodel, CandyGift, StockNotice, Photo }
     private bool managementMousePressed;
     private int? managementTouchPressed;
 
@@ -24,7 +24,6 @@ public partial class ManorApp
 
     private ManagementModal ActiveManagementModal => page switch
     {
-        Page.FieldSeeds or Page.FieldInfo when fieldDialog is not (FieldDialog.None or FieldDialog.BuyBatch) => ManagementModal.Field,
         Page.HouseRemodel when remodelDialog != RemodelDialog.None => ManagementModal.Remodel,
         Page.Candy when candyGiftNotice => ManagementModal.CandyGift,
         Page.Manor when stockOpen && stockNoWorker => ManagementModal.StockNotice,
@@ -46,7 +45,7 @@ public partial class ManorApp
 
     private ResidentMessageBox? ManagementPrompt => page switch
     {
-        Page.FieldSeeds when fieldDialog == FieldDialog.BuyBatch => batchConfirmation,
+        Page.FieldSeeds or Page.FieldInfo => fieldPrompt,
         Page.MusicHall => recordDialog,
         Page.Coupons => couponDialog,
         Page.Studio => studio.Prompt,
@@ -58,7 +57,7 @@ public partial class ManorApp
     {
         switch (page)
         {
-            case Page.FieldSeeds: ConfirmField(accepted); break;
+            case Page.FieldSeeds or Page.FieldInfo: ConfirmField(accepted); break;
             case Page.MusicHall: SettleRecordDialog(accepted); break;
             case Page.Coupons: DismissCouponDialog(); break;
             case Page.Studio: studio.AnswerDialog(accepted, Game); break;
@@ -83,11 +82,11 @@ public partial class ManorApp
         {
             case Page.FieldSeeds: Dismiss(CloseFieldSeeds, FieldLeft, FieldClose); break;
             case Page.FieldInfo:
-                Dismiss(() => page = Page.Manor, FieldLeft, FieldClose);
+                Dismiss(CloseCropInfo, FieldLeft, FieldClose);
                 if (ManorCatalog.Default.FindItem(fieldPlant) is {} seed)
                 {
                     if (seed.Field("destroyable") != 0) AddPane(new(696, 323, 62, 62), "铲除", () => ActOnGrowingCrop(true));
-                    if (FieldCost(seed) > 0) AddPane(new(710, 627, 132, 104), "加速", () => ActOnGrowingCrop(false));
+                    if (cropInfo.Shells > 0) AddPane(new(710, 627, 132, 104), "加速", () => ActOnGrowingCrop(false));
                 }
                 break;
             case Page.HouseRemodel: Dismiss(CloseRemodel, 800, RemodelClose); break;
@@ -143,14 +142,6 @@ public partial class ManorApp
         void Add(Rect bounds, string name, Action action) => AddManagementButton(dialog, bounds, name, action);
         switch (ActiveManagementModal)
         {
-            case ManagementModal.Field:
-                if (fieldDialog == FieldDialog.Locked) Add(DepartureOk, "确定", () => ConfirmField(false));
-                else
-                {
-                    Add(DepartureYes, "确定", () => ConfirmField(true));
-                    Add(DepartureNo, "取消", () => ConfirmField(false));
-                }
-                return () => ConfirmField(false);
             case ManagementModal.Remodel:
                 if (remodelDialog == RemodelDialog.Level) Add(DepartureOk, "确定", () => AnswerRemodel(true));
                 else

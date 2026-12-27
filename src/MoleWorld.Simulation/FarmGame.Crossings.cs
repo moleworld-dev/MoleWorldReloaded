@@ -9,6 +9,7 @@ public sealed partial class FarmGame
     public const int ExpandSouthId = 20001;
     public bool SnowfieldOpen { get; private set; }
     public bool SouthExpanded { get; private set; }
+    public bool WestBankOpen => ((Map.NativePlacementRegions | unlockedCrossings) & 2) != 0;
     public int? VisibleHeightLimit => !SouthExpanded ? Map.SouthExpansion?.InitialVisibleHeight : null;
     private bool LockedSouthFront(Tile front) => !SouthExpanded && Map.SouthExpansion is {} edge &&
         edge.CenterY(front) > edge.InitialVisibleHeight;
@@ -53,10 +54,10 @@ public sealed partial class FarmGame
         Map.Footprint(site, item, flipped).All(t => Map.Contains(t) && !IsCrossingGuideOccupied(t) &&
             !CandyBlocks(t) && (t == site || !IsReservedSlot(t)));
 
-    private bool PlaceCrossing(Tile site, bool flipped)
+    private bool PlaceCrossing(Tile site, bool flipped, bool fromStore)
     {
         var item = Item(SelectedConstructionId);
-        return FitsNewCrossing(site, item, flipped) && StartConstruction(site, item, flipped);
+        return FitsNewCrossing(site, item, flipped) && StartConstruction(site, item, flipped, fromStore);
     }
 
     private bool RestoreCrossings()
@@ -120,6 +121,7 @@ public sealed partial class FarmGame
     {
         if (SnowfieldOpen || Map.ClearableSnow.Count == 0 || !Pay(Item(ClearSnowfieldId))) return false;
         SnowfieldOpen = true;
+        RecordQuestAction("req_building", ClearSnowfieldId);
         RecordQuestAction("req_own", ClearSnowfieldId);
         Status = "通往雪原的道路已经打开";
         LayoutRevision++;

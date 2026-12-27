@@ -53,7 +53,7 @@ internal sealed class ResortSceneMotion
 
     internal void DrawShop(DrawingContext g, IslandShop shop, int left, int top, Vector2 camera, double elapsed, long now, bool flip=false, int width=0)
     {
-        int busy = shop.SaleReady > now ? 1 : 0;
+        int busy = shop.SaleReady > now && !shop.SaleFinished ? 1 : 0;
         var clip = clips[$"{shop.Id}_{Math.Clamp(shop.Level,1,4)}_{busy}"];
         var origin=shopOrigins[shop.Id];
         Draw(g,clip,elapsed,new Vector2(flip ? left+width+origin.X : left-origin.X,top-origin.Y)-camera,flip);

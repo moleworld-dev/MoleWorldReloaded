@@ -15,7 +15,7 @@ internal sealed class ActivityCenterView(StoryJournal journal, ManorContent cont
     internal enum Leaf { Forecast = 1, Seabed, Invitations, Calendar, Bulletin, Codes, Gifts }
     internal Leaf Current { get; private set; } = Leaf.Forecast;
     private readonly DailyQuestView calendar = new(journal);
-    private readonly EventQuestView bulletin = new(journal);
+    private readonly EventQuestView bulletin = new(journal, content);
     private readonly LevelGiftView gifts = new();
     private readonly ActivityCodePages codes = new(ui, fonts, content);
     private SeabedView? seabed;
@@ -23,11 +23,13 @@ internal sealed class ActivityCenterView(StoryJournal journal, ManorContent cont
     internal int StampGiftId => calendar.StampGiftId;
     internal ManorLevelGift? LastLevelGift => gifts.LastClaimed;
     internal StoryJournal? FestivalReader => Current == Leaf.Bulletin ? bulletin.Festivals.ActiveReader : null;
+    internal SpringPoemView? ActiveSpring => Current == Leaf.Bulletin ? bulletin.Festivals.ActiveSpring : null;
     internal bool UsesLegacyPointer => Current == Leaf.Seabed && seabed?.CanDig == true ||
         (Current is Leaf.Codes or Leaf.Invitations) && codes.Typing;
     internal ResidentMessageBox? Prompt => Current switch
     {
         Leaf.Calendar => calendar.Prompt,
+        Leaf.Bulletin => bulletin.Prompt,
         Leaf.Seabed => seabed?.Prompt,
         _ => null
     };
@@ -61,7 +63,7 @@ internal sealed class ActivityCenterView(StoryJournal journal, ManorContent cont
 
     internal void Draw(DrawingContext g, ManorHud hud, FarmGame game, DateTimeOffset now)
     {
-        if (Current == Leaf.Bulletin && bulletin.Festivals.Reading) { bulletin.Festivals.DrawStory(g,hud,content); return; }
+        if (Current == Leaf.Bulletin && bulletin.Festivals.Reading) { bulletin.Festivals.DrawStory(g,hud,content,game,now); return; }
         QuestBulletin.Shade(g);
         switch (Current)
         {
@@ -144,6 +146,7 @@ internal sealed class ActivityCenterView(StoryJournal journal, ManorContent cont
     internal QuestBookAction AnswerPrompt(bool accepted, FarmGame game, DateTimeOffset now)
     {
         if (Current == Leaf.Calendar) return calendar.AnswerPrompt(accepted, game, now);
+        if (Current == Leaf.Bulletin) return bulletin.AnswerPrompt(accepted, game, now);
         seabed!.AnswerPrompt(accepted, game, now);
         return QuestBookAction.None;
     }
@@ -176,7 +179,7 @@ internal sealed class ActivityCenterView(StoryJournal journal, ManorContent cont
                 calendar.Key(key,game,now);
                 break;
             case Leaf.Bulletin:
-                if (bulletin.Festivals.Reading) bulletin.Festivals.StoryKey(key);
+                if (bulletin.Festivals.Reading) return bulletin.Festivals.StoryKey(key, game, now);
                 else if (key is KeyCode.Escape or KeyCode.Back) bulletin.Open(false);
                 else return AfterBulletin(bulletin.Key(key,game,now,true),game,now);
                 break;

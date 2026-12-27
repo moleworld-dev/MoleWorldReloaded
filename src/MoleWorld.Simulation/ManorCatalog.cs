@@ -17,10 +17,12 @@ public sealed record CatalogItem(int Id, string Name, string Description, int Ty
     public int ClubTier => Math.Max(Field("vip_only") > 0 ? 1 : 0, Field("vip_level"));
     public static int ClubLevelRequirement(int tier) => tier * 5;
     public int OfflineLevel => Math.Max(Level, ClubLevelRequirement(ClubTier));
+    // Activity rewards can retain a recycling value after leaving the shop.
+    private bool ActivityOnly => Id == 16288 || FarmGame.IsRewardBox(Id);
     // The fruit game house is supplied by createDefaultMapData and has no shop shelf.
     public bool IsStructure => Type == 5 || IsResidentFood || FarmGame.IsResidentToy(Id) || FarmGame.IsResidentDecoration(Id) || FirstOrderQuest > 0 || Id is 6001 or 22001 or FarmGame.WhiteWhaleId or FarmGame.WaterTowerId || FarmGame.IsWaterTowerPrize(Id) || FarmGame.IsCropHouse(Id) || FarmGame.IsCrossing(Id) || FarmGame.IsBouquet(Id) || FarmGame.IsCaribbeanObject(Id) || FarmGame.IsDivineDecoration(Id) ||
-        ShopType is 1 or 2 && Type is 1 or 2 or 4 or 5 or 6 or 7 or 8 or 9 or 10 or 12 or 13 or 14 or 29;
-    public bool HasPrice => Id != FarmGame.WhiteWhaleId && !FarmGame.IsWaterTowerPrize(Id) &&
+        ActivityOnly || ShopType is 1 or 2 && !FarmGame.IsWildlife(Id) && Type is 1 or 2 or 4 or 5 or 6 or 7 or 8 or 9 or 10 or 12 or 13 or 14 or 29;
+    public bool HasPrice => !ActivityOnly && Id != FarmGame.WhiteWhaleId && !FarmGame.IsWaterTowerPrize(Id) &&
         (!(FarmGame.IsCaribbeanObject(Id) || FarmGame.IsDivineDecoration(Id)) || ShopType != 0 || FirstOrderQuest > 0) &&
         (Id == FarmGame.SpinachId || CostGold > 0 || CostVipGold > 0);
     public bool IsLeleGift => !IsOfflineDecoration && Type is 14 or 8 or 7 or 10 && BuildSeconds == 0 && CostVipGold <= 0 && CostGold <= 1000 &&

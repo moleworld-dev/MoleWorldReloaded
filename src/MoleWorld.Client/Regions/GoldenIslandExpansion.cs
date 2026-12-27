@@ -26,6 +26,27 @@ internal sealed partial class IslandSave
 
 internal sealed partial class GoldenIslandGame
 {
+    internal const int GrillRestaurantLevel = 5;
+    private bool NeedsRestaurantUpgrade(int id) => id == 30105 && State.HouseLevel < GrillRestaurantLevel;
+
+    // NewSceneData.getLockType4Object: is consulted both for drawing the card and accepting the order.
+    internal OrderLock OfferLock(IslandStoreOffer offer, long now)
+    {
+        int id = offer.Id;
+        if (id is >= 31001 and <= 31004 && id - 31000 > State.Expansion + 1) return OrderLock.RequiredObject;
+        if (NeedsRestaurantUpgrade(id)) return OrderLock.RestaurantLevel;
+        if (offer.Kind == 28 && CardActive(offer, now)) return OrderLock.ActiveBoost;
+        decorTypes.TryGetValue(id, out var decor);
+        if (decor != null && AtDecorLimit(decor, includeWarehouse: true) ||
+            id is >= 31001 and <= 31004 && id - 31000 <= State.Expansion ||
+            id is >= 31005 and <= 31012 && State.Fragments.Contains(id)) return OrderLock.Owned;
+        if (Level < offer.Level) return OrderLock.Level;
+        if (ClubLevel < offer.VipOnly) return OrderLock.Membership;
+        if ((IsShopId(id) || decor?.NeedsWorker == true) && AvailableStaff < 1) return OrderLock.Worker;
+        if (State.Coins < offer.Coins) return OrderLock.Beans;
+        return State.Potatoes < offer.Shells ? OrderLock.Shells : OrderLock.None;
+    }
+
     internal int CardYield(int value, bool xp, long now)
     {
         int percent = xp ? State.XpCardPercent : State.GoldCardPercent;
@@ -58,51 +79,126 @@ internal sealed partial class GoldenIslandGame
 internal sealed partial class GoldenIslandView
 {
     private static readonly int[] StoreFront = [1, 2, 3, 4, 17], StoreBuildings = [5, 6, 7, 8, 9, 10], StoreDecor = [11, 12, 13, 14, 15, 16];
-    private static readonly Rect StoreList = new(550, 258, 439, 460);
+    private StoreLayout RetailLayout => new(Viewport, controlsViewport);
+    private Rect StoreList => RetailLayout.ShelfArea;
     private StoreArt? islandStoreArt;
     private IslandStoreCatalog storeCatalog = null!;
     private int storeGroup = -1, storeChoice, categoryFocus;
-    private readonly ManorListScroll islandOffers = new(StoreList, 90);
+    private ManorListScroll islandOffers = new(StoreLayout.Table, 90);
+    private readonly HashSet<int> newStoreCategories = [];
     private bool keyFocused;
     internal Action? RequestStoreCamera { get; init; }
+    internal Action? RequestStoreVip { get; init; }
+    internal Func<long> StoreMilliseconds { get; init; } = () => Environment.TickCount64;
+    private (int Index, long Time)? lastStoreTap;
+    private IslandStoreOffer? recommendedOffer;
+    private IslandStoreOffer[] featuredOffers = [];
+    internal int RecommendedOfferId => recommendedOffer?.Id ?? 0;
     private IslandStoreOffer[] stock = [];
     private ResidentMessageBox? storeMessage;
     private Action? storeConfirmed;
     internal bool InIslandStore => storeGroup >= 0;
-    internal int SelectedStoreId => stock.ElementAtOrDefault(storeChoice)?.Id ?? 0;
+    private int OfferCount => stock.Length + (storeGroup == 4 ? islandStoreArt!.Shells.Length : 0);
+    internal StoreArt.ShellOffer? SelectedIslandShell => storeGroup == 4 && storeChoice >= stock.Length
+        ? islandStoreArt!.Shells[storeChoice - stock.Length] : null;
+    internal int SelectedStoreId => SelectedIslandShell?.Id ?? stock.ElementAtOrDefault(storeChoice)?.Id ?? 0;
     private bool CategoryPage => storeGroup <= 2;
     private int[] CategoryIds => storeGroup switch { 0 => StoreFront, 1 => StoreBuildings, _ => StoreDecor };
     private ManorListScroll? ActiveOfferList => InIslandStore && !CategoryPage && storeMessage == null ? islandOffers : null;
 
-    private void OpenIslandStore(int group = 0, int focus = 0)
+    private void ResizeIslandOffers()
+    {
+        if (islandOffers.Viewport == StoreList) return;
+        int oldColumns = 2 + (islandOffers.Viewport.Width - StoreLayout.Table.Width) / StoreLayout.ColumnWidth;
+        int first = (int)(islandOffers.Offset / StoreLayout.RowHeight) * oldColumns;
+        float remainder = islandOffers.Offset % StoreLayout.RowHeight;
+        islandOffers = new(StoreList, 90);
+        ResetOfferScroll(first / RetailLayout.Columns * StoreLayout.RowHeight + remainder);
+        lastStoreTap = null;
+    }
+
+    private void ResetOfferScroll(float offset)
+    {
+        int columns = RetailLayout.Columns;
+        islandOffers.SetContentLength((OfferCount + columns - 1) / columns * StoreLayout.RowHeight);
+        islandOffers.ScrollTo(offset);
+        islandOffers.PointerScrolled = () => lastStoreTap = null;
+    }
+
+    private void EnsureIslandStore()
+
     {
         if (islandStoreArt == null)
         {
             islandStoreArt = new(content);
             storeCatalog = JsonSerializer.Deserialize(content.Data("IslandStoreCatalog"), IslandStoreJson.Default.IslandStoreCatalog)!;
+            featuredOffers = storeCatalog.Offers.Where(o => o.Featured).ToArray();
+            foreach (var offer in featuredOffers)
+            {
+                newStoreCategories.Add(3);
+                newStoreCategories.Add(offer.Group);
+                newStoreCategories.Add(offer.Group <= 10 ? 1 : 2);
+            }
         }
+    }
+
+    private void OpenIslandStoreItem(int id)
+    {
+        EnsureIslandStore();
+        var offer = storeCatalog.Offers.FirstOrDefault(o => o.Id == id);
+        OpenIslandStore(offer?.Group ?? 0, id);
+    }
+
+    private void OpenIslandStore(int group = 0, int focus = 0)
+    {
+        EnsureIslandStore();
         ledgerOpen = false;
         storeMessage = null;
         storeConfirmed = null;
         storeGroup = group;
+        lastStoreTap = null;
         categoryFocus = storeChoice = 0;
         keyFocused = false;
-        stock = storeCatalog.Offers.Where(o => group == 3 ? o.Featured : o.Group == group).ToArray();
-        islandOffers.SetContentLength((stock.Length + 1) / 2 * 219);
-        islandOffers.ScrollTo(0);
+        if (group == 0 && featuredOffers.Length != 0) recommendedOffer = featuredOffers[Random.Shared.Next(featuredOffers.Length)];
+        stock = group == 3 ? featuredOffers : storeCatalog.Offers.Where(o => o.Group == group).ToArray();
+        ResetOfferScroll(0);
         if (focus != 0) FocusOffer(Array.FindIndex(stock, item => item.Id == focus));
+    }
+
+    // The shop shortcut overlays its side panel. A shortage callback detaches the panel first.
+    private void ShowIslandShellStore()
+    {
+        playUi(37);
+        OpenIslandShellStore();
+    }
+
+    internal void OpenIslandShellStore()
+    {
+        OpenIslandStore(4);
+        FocusOffer(stock.Length);
+        islandOffers.ScrollTo((storeChoice / RetailLayout.Columns + 2) * StoreLayout.RowHeight - StoreList.Height);
     }
 
     private void FocusOffer(int index)
     {
-        if (stock.Length == 0) return;
-        storeChoice = Math.Clamp(index, 0, stock.Length - 1);
-        int top = storeChoice / 2 * 219;
-        islandOffers.Reveal(top, top + 219);
+        lastStoreTap = null;
+        if (OfferCount == 0) return;
+        storeChoice = Math.Clamp(index, 0, OfferCount - 1);
+        int top = storeChoice / RetailLayout.Columns * StoreLayout.RowHeight;
+        islandOffers.Reveal(top, top + StoreLayout.RowHeight);
+    }
+
+    private void DismissStoreOrigin()
+    {
+        DismissConstruction();
+        InRestaurant = InApartment = false;
+        openShop = null;
+        shopProducts = false;
     }
 
     private void OpenIslandLedger()
     {
+        DismissStoreOrigin();
         storeGroup = -1;
         storeMessage = null;
         storeConfirmed = null;
@@ -119,17 +215,12 @@ internal sealed partial class GoldenIslandView
 
     private void EnterCategory(int group)
     {
-        playUi(32);
+        playUi(37);
         if (group == 17) { OpenIslandLedger(); return; }
         OpenIslandStore(group);
     }
 
-    private static Vector2 CategoryPosition(int index, bool front) => front
-        ? new(96 + index * 208, 376) : new(237 + index % 3 * 275, index < 3 ? 356 : 621);
-
     private string CategoryTitle(int group) => group == 6 ? storeCatalog.Strings["STORE_MENU_NAME_NEWISLAND_6"] : islandStoreArt!.Names[group];
-
-    private static Rect OfferCard(int i) => new(558 + i % 2 * 215, StoreList.Y + 8 + i / 2 * 219, 207, 207);
 
     private void DrawOfferImage(DrawingContext g, IslandStoreOffer offer, Rect box)
     {
@@ -155,14 +246,14 @@ internal sealed partial class GoldenIslandView
     {
         var art = islandStoreArt!;
         ManorHud.ShadeViewport(g, new Color(239, 170, 66, 255));
-        art.Draw(g, "storeBackBoard", 512, 495, 65);
+        art.Draw(g, "storeBackBoard", 512, 495, 65 * Viewport.Width / 1024f);
         if (CategoryPage)
         {
             bool front = storeGroup == 0;
             for (int i=0; i<CategoryIds.Length; i++)
             {
                 int id = CategoryIds[i];
-                var pos = CategoryPosition(i, front); int x=(int)pos.X, y=(int)pos.Y;
+                var pos = RetailLayout.Center(i, front); int x=(int)pos.X, y=(int)pos.Y;
                 art.Draw(g, "storeInfoBoard", x,y, front ? .8f : 1);
                 if (id == 17)
                 {
@@ -180,21 +271,23 @@ internal sealed partial class GoldenIslandView
                     if (id==3) art.Animation.Draw(g,1,animation,x,y+60);
                 }
                 ShopLabel(g,hud,CategoryTitle(id),x,y+132,Color.White,IpadUi.UiFontSize+4);
+                if (newStoreCategories.Contains(id)) art.Draw(g, "storeitemback_new", x + (front ? 94 : 117) - 30, y - 117 + 28);
                 if (keyFocused && categoryFocus == i) art.Draw(g,"arrowdown",x,y-108);
             }
-            if (front && storeCatalog.Offers.FirstOrDefault(o=>o.Featured) is {} featured)
+            if (front && recommendedOffer is {} featured)
             {
-                art.Draw(g,"storeRecommendedObjectBoard",512,648);
-                DrawOfferImage(g,featured,new(32,551,214,192));
-                hud.Wrap(g,featured.Name+"　"+featured.Description,new(292,557,590,91),22,Color.Black);
-                art.Draw(g,"buttonStoreBuyNow",512,703);
+                var area = art.DrawRecommendation(g, hud, featured.Description);
+                DrawOfferImage(g, featured, area);
             }
         }
         else
         {
-            art.Draw(g,"storeObjectInfoBoard",266,492);
-            art.Draw(g,"storeObjectInfoBoard",768,492,.95f);
-            if (stock.Length == 0) ShopLabel(g,hud,"暂无商品",266,457,Color.White);
+            art.DrawShelfBoard(g, RetailLayout);
+            g.PushState();
+            g.Translate(RetailLayout.DetailsX, 0);
+            var details = art.Draw(g,"storeObjectInfoBoard",266,492);
+            if (OfferCount == 0) ShopLabel(g,hud,"暂无商品",266,457,Color.White);
+            else if (SelectedIslandShell is { } shell) art.DrawShellDetails(g, hud, details, shell);
             else
             {
                 var offer = stock[storeChoice];
@@ -203,42 +296,57 @@ internal sealed partial class GoldenIslandView
                 art.Draw(g,"storeInfoBoard",157,453);
                 DrawOfferImage(g,offer,new(54,350,207,207));
                 hud.Wrap(g,offer.Description,new(285,353,200,200),20,Color.White);
-                art.Draw(g,offer.Shells>0 ? "vipgold" : "gold",232,612);
-                hud.Text(g,(offer.Shells>0 ? offer.Shells : offer.Coins).ToString(),259,599,22,Color.White);
+                art.DrawUnitPrice(g, hud, details, offer.Coins, offer.Shells);
                 art.Draw(g,"buttonStoreBuyNow",266,683);
-                islandOffers.Draw(g, DrawIslandOfferRows);
-                art.Draw(g,"storeTableMask1",765,238,1.01f);art.Draw(g,"storeTableMask2",512,224,104);
-                art.Draw(g,"storeTableMask3",765,744,1.01f);art.Draw(g,"storeTableMask4",768,763,46);
             }
+            g.PopState();
+            islandOffers.Draw(g, graphics => DrawIslandOfferRows(graphics, hud));
+            art.DrawShelfMasks(g, RetailLayout);
         }
-        g.DrawImage(content.Picture("IpadStoreBack"),0,0);
-        string title="storeTitle_"+storeGroup;
-        art.Draw(g,title,IpadUi.StoreTitle.X,768-IpadUi.StoreTitle.Y-art.Height(title)/2);
-        art.Draw(g,"buttonmainmenu1",292,44);
-        foreach (var (x, frame) in new[] { (701,"buttonStoreEdit"), (783,"buttonStoreVIP"), (865,"buttonStoreCamera") })
-        {
-            var box=art.Draw(g,"storeButtonBack",x,131);
-            art.Draw(g,frame,x,131+box.Height/5);
-        }
-        art.Draw(g,"buttonStoreReturn",963,108);
+        art.DrawToolbar(g, content, RetailLayout, storeGroup);
         int xp=game.TotalExperience;
+        g.PushState();
+        g.Translate(controlsViewport.X, controlsViewport.Y);
         hud.DrawUserBoard(g,portraits.DisplayNickname,0,game.Level,xp,game.State.Coins,game.State.Potatoes,game.AvailableStaff,game.State.Staff,true);
         portraits.Draw(g,portraits.SelectedId,ManorHud.BoardPortrait,animation);
+        g.PopState();
         storeMessage?.Draw(g,hud,content);
     }
 
-    private void DrawIslandOfferRows(DrawingContext g)
+    private string OfferLockText(IslandStoreOffer offer, OrderLock reason, bool message)
+    {
+        string subject = reason == OrderLock.RequiredObject
+            ? storeCatalog.Offers.First(o => o.Id == offer.Required).Name : offer.Name;
+        int level = reason switch
+        {
+            OrderLock.RestaurantLevel => GoldenIslandGame.GrillRestaurantLevel,
+            OrderLock.Membership => offer.VipOnly,
+            _ => offer.Level
+        };
+        return islandStoreArt!.LockLabel(reason, subject, level, message);
+    }
+
+    private void DrawIslandOfferRows(DrawingContext g, ManorHud hud)
     {
         var art = islandStoreArt!;
+        long now = Now();
         float offset = islandOffers.Offset;
-        for (int i = (int)(offset / 219) * 2; i < stock.Length; i++)
+        for (int i = (int)(offset / StoreLayout.RowHeight) * RetailLayout.Columns; i < OfferCount; i++)
         {
-            var box = OfferCard(i);
+            var box = RetailLayout.Card(i);
             if (box.Y - offset >= StoreList.Y + StoreList.Height) break;
             int x = box.X + 103, y = box.Y + 103;
-            art.Draw(g, "storeMenuBoard", x, y);
-            DrawOfferImage(g, stock[i], new(x - 87, y - 87, 175, 175));
-            if (i == storeChoice) art.Draw(g, "arrowdown", x, box.Y + 18);
+            if (i >= stock.Length)
+            {
+                art.DrawShellCard(g, art.Shells[i - stock.Length], x, y, i == storeChoice);
+                continue;
+            }
+            var offer = stock[i];
+            var reason = game.OfferLock(offer, now);
+            string? locked = reason == OrderLock.None ? null : OfferLockText(offer, reason, message: false);
+            art.DrawCardBoard(g, x, y, i == storeChoice, locked != null);
+            DrawOfferImage(g, offer, new(x - 87, y - 87, 175, 175));
+            art.DrawCardOverlay(g, hud, content, box, locked, reason, offer.Featured);
         }
     }
 
@@ -256,90 +364,95 @@ internal sealed partial class GoldenIslandView
         if (accepted) callback?.Invoke();
     }
 
+    private void BuySelectedOffer()
+    {
+        lastStoreTap = null;
+        if (SelectedIslandShell != null) StorePrompt(islandStoreArt!.ShellPurchaseNotice);
+        else if (storeChoice < stock.Length) BuyOffer(stock[storeChoice]);
+    }
+
     private void BuyOffer(IslandStoreOffer offer, bool confirmed = false)
     {
-        string Text(string key) => storeCatalog.Strings[key].Replace("%d", offer.Level.ToString()).Replace("%@",offer.Name);
-        var state=game.State;
-        bool isLand = offer.Id is >=31001 and <=31004;
-        bool isFragment = offer.Id is >=31005 and <=31012;
-        if (isLand)
+        lastStoreTap = null;
+        var reason = game.OfferLock(offer, Now());
+        if (reason != OrderLock.None)
         {
-            int step=offer.Id-31000;
-            if (step>state.Expansion+1)
+            Action? resolve = reason switch
             {
-                var parent=storeCatalog.Offers.Single(o=>o.Id==offer.Required);
-                StorePrompt(storeCatalog.Strings["NO_REQUIRE_MESSAGE"].Replace("%@",parent.Name),()=>OpenIslandStore(10,parent.Id));
-                return;
-            }
-            if (step<=state.Expansion) { StorePrompt(Text("ALREADY_PLACED_MESSAGE")); return; }
-        }
-        if (isFragment && state.Fragments.Contains(offer.Id))
-        {
-            StorePrompt("已经拥有这块地图碎片。");
+                OrderLock.RequiredObject => () => OpenIslandStore(10, offer.Required),
+                OrderLock.Beans => () => OpenIslandStore(4),
+                OrderLock.Membership or OrderLock.Shells => OpenIslandShellStore,
+                OrderLock.Worker => () => { DismissStoreOrigin(); storeGroup = -1; OpenApartment(); },
+                _ => null
+            };
+            StorePrompt(OfferLockText(offer, reason, message: true), resolve);
             return;
         }
-        if (offer.Id == ShellTreeId && game.GetShellTree(Now()) != null)
-        {
-            StorePrompt(Text("ALREADY_PLACED_MESSAGE"));
-            return;
-        }
-        if (game.Level<offer.Level) {StorePrompt(Text("REQUIRES_LEVEL_CROP"));return;}
-        if (game.ClubLevel < offer.VipOnly) { StorePrompt(content.Format($"需要会员等级 {offer.VipOnly}。")); return; }
-        if (state.Coins<offer.Coins)
-        {
-            StorePrompt(Text("NO_GOLD_CONTENT"),()=>OpenIslandStore(4));return;
-        }
-        if (state.Potatoes<offer.Shells) { StorePrompt(Text("NO_VIPGOLD_MESSAGE")); return; }
-        if (offer.Kind==28 && game.CardActive(offer,Now())) { StorePrompt(Text("ALREADY_BUY_SAME_TYPE_DESCRIPTION"));return; }
-        if (offer.Shells>0 && !confirmed && (offer.Kind is 25 or 28 || isFragment))
+        bool isLand = offer.Id is >= 31001 and <= 31004;
+        bool isFragment = offer.Id is >= 31005 and <= 31012;
+        bool animal = game.IsIslandAnimal(offer.Id);
+        if (offer.Shells>0 && !confirmed && (offer.Kind is 25 or 28 || isFragment || animal))
         {
             StorePrompt(storeCatalog.Strings["USE_VIPGOLD_BUY"].Replace("%d",offer.Shells.ToString()).Replace("%@",offer.Name),
                 ()=>BuyOffer(offer,true));
             return;
         }
+        IslandShopYield reward = default;
         if (isLand) { game.Expand(); ClampCamera(); }
         else if (offer.Kind is 25 or 28)
         {
             if (!game.BuyStoreConsumable(offer, Now())) { StorePrompt(game.Status); return; }
+            if (offer.Kind == 25) reward = new(offer.Gold, 0, 0);
         }
         else if (isFragment)
         {
             if (!game.BuyFragment(offer.Id)) { StorePrompt(game.Status); return; }
         }
+        else if (animal)
+        {
+            var pet = game.Decor(offer.Id);
+            if (!game.BuyAnimal(pet, camera + ViewportCenter)) { StorePrompt(game.Status); return; }
+            if (pet.Roaming) reward = new(0, pet.Xp, game.State.HouseUpgradeReady > Now() ? 0 : pet.Popularity);
+            UpdateIslandPets(0);
+        }
         else if (offer.Id is >=30101 and <=30105) { game.ToggleBlueprint(game.Blueprint(offer.Id)); if (game.PendingBuild==null) { StorePrompt(game.Status);return; } }
         else
         {
-            game.ChooseDecor(game.Decor(offer.Id));
+            game.ChooseDecor(game.Decor(offer.Id), fromStore: true);
             if(game.PendingDecor==null && !game.Planting){StorePrompt(game.Status);return;}
         }
-        playUi(32);
+        playUi(37);
         storeGroup=-1;
+        DismissStoreOrigin();
+        if (game.PendingPlacementId == offer.Id) BeginIslandPlacement(offer.Id, IslandEditSource.Store);
+        else PlayIslandOutput(camera + ViewportCenter, reward, offer.Coins, offer.Shells);
     }
 
     private void AddStoreControls(Action<Rect, string, Action> add)
     {
         if (AddPromptControls(storeMessage, EndStorePrompt, add)) return;
-        Add(new(228, 0, 123, 90), "岛屿菜单", OpenIslandLedger);
-        Add(new(665, 80, 72, 110), "布置岛屿", BeginIslandEdit);
-        Add(new(747, 80, 74, 110), "兑换", () => OpenIslandStore(4));
-        Add(new(828, 80, 75, 110), "拍照", () => RequestStoreCamera?.Invoke());
-        Add(new(911, 38, 113, 153), "返回", StoreBack);
+        int right = RetailLayout.ToolbarRight, top = RetailLayout.ToolbarTop;
+        Add(new(228 + controlsViewport.X, top, 123, 90), "岛屿菜单", OpenIslandLedger);
+        Add(new(665 + right, 80 + top, 72, 110), "布置岛屿", BeginIslandEdit);
+        Add(new(747 + right, 80 + top, 74, 110), "会员特权", () => { playUi(37); RequestStoreVip?.Invoke(); });
+        Add(new(828 + right, 80 + top, 75, 110), "拍照", () => RequestStoreCamera?.Invoke());
+        Add(new(911 + right, 38 + top, 113, 153), "返回", StoreBack);
         if (CategoryPage)
         {
             for (int i = 0; i < CategoryIds.Length; i++)
             {
                 int group = CategoryIds[i];
-                var center = CategoryPosition(i, storeGroup == 0);
+                var center = RetailLayout.Center(i, storeGroup == 0);
                 int half = storeGroup == 0 ? 96 : 118;
                 Add(new((int)center.X - half, (int)center.Y - 118, 2 * half + 1, 237), CategoryTitle(group), () => EnterCategory(group));
             }
-            if (storeGroup == 0 && storeCatalog.Offers.FirstOrDefault(o => o.Featured) is {} featured)
-                Add(new(401, 661, 222, 83), "购买推荐商品", () => OpenIslandStore(3, featured.Id));
+            if (storeGroup == 0 && recommendedOffer is {} featured)
+                Add(new(401, 661, 222, 83), "查看推荐商品", () => { playUi(37); OpenIslandStore(3, featured.Id); });
         }
-        else if (stock.Length > 0)
-            Add(new(178, 652, 175, 63), "购买", () => BuyOffer(stock[storeChoice]));
+        else if (OfferCount > 0)
+            Add(RetailLayout.Buy, "购买", BuySelectedOffer);
 
-        void Add(Rect bounds, string label, Action action) => add(bounds, label, () => { keyFocused = false; action(); });
+        void Add(Rect bounds, string label, Action action) => add(bounds, label, () => { keyFocused = false; lastStoreTap = null; action(); });
     }
 
     private void TapIslandStore(Vector2 p)
@@ -349,7 +462,17 @@ internal sealed partial class GoldenIslandView
         if(ManorHud.Inside(StoreList,p))
         {
             p.Y += islandOffers.Offset;
-            for(int i=0;i<stock.Length;i++) if (ManorHud.Inside(OfferCard(i),p)) { storeChoice=i;playUi(32);break; }
+            for (int i = 0; i < OfferCount; i++)
+            {
+                if (!ManorHud.Inside(RetailLayout.Card(i), p)) continue;
+                long ms = StoreMilliseconds();
+                bool buy = storeChoice == i && lastStoreTap is {} last && last.Index == i && ms - last.Time is >= 0 and < 300;
+                if (storeChoice != i) playUi(37);
+                storeChoice = i;
+                if (buy) BuySelectedOffer();
+                else lastStoreTap = (i, ms);
+                break;
+            }
         }
     }
 
@@ -368,11 +491,12 @@ internal sealed partial class GoldenIslandView
             if(delta!=0) keyFocused=true;
             if (enter) EnterCategory(CategoryIds[categoryFocus]);
         }
-        else if(stock.Length>0)
+        else if(OfferCount>0)
         {
-            int delta=k switch {KeyCode.Left=>-1,KeyCode.Right=>1,KeyCode.Up=>-2,KeyCode.Down=>2,KeyCode.Next=>4,KeyCode.Prior=>-4,_=>0};
+            int cols = RetailLayout.Columns;
+            int delta=k switch {KeyCode.Left=>-1,KeyCode.Right=>1,KeyCode.Up=>-cols,KeyCode.Down=>cols,KeyCode.Next=>2*cols,KeyCode.Prior=>-2*cols,_=>0};
             if(delta!=0) FocusOffer(storeChoice+delta);
-            if(enter) BuyOffer(stock[storeChoice]);
+            if(enter) BuySelectedOffer();
         }
         return true;
     }

@@ -59,8 +59,10 @@ internal sealed partial class ManorVerification
             Key(KeyCode.Tab);
             Key((KeyCode)'J');
             Tap(new(892, 714));
-            Tap(new(892, 698));
-            Require(Game.CurrentDailyQuest?.Id == jobId && !Game.DailyQuestAccepted, "cancel skip preserves the offered job");
+            Tap(new(612, 464));
+            Require(InManor && Game.CurrentDailyQuest?.Id == jobId && !Game.DailyQuestAccepted, "cancel skip preserves the offered job");
+            Key(KeyCode.Tab);
+            Key((KeyCode)'J');
         }
         Key((KeyCode)'A');
         Tap(new(986, 384));
@@ -71,6 +73,7 @@ internal sealed partial class ManorVerification
         Tap(new(271, 525));
         yield return true;
         Require(Game.Footprints == stamps + 1 && Game.IsDateSigned(Game.DailyDate.Day), "original sign button stamps exactly once");
+        Tap(new(521,480));
         Tap(new(35, 384));
         yield return true;
         Capture("quest-activity-ipad");

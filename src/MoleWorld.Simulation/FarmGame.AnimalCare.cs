@@ -35,7 +35,7 @@ public sealed partial class FarmGame
         return flags;
     }
 
-    public int CareFriendAnimal(string owner, int instanceId, DateTimeOffset now)
+    public int CareFriendAnimal(string owner, int instanceId, DateTimeOffset now, Random? random = null)
     {
         if (animalVisitFriend == 0 || animalVisitFriend != NeighborBit(owner) ||
             animalVisitDay != LocalDayNumber(Math.Max(lastTime, now.ToUnixTimeMilliseconds())) ||
@@ -47,6 +47,7 @@ public sealed partial class FarmGame
         caredFriendMask |= animalVisitFriend;
         // The native soap flag grants its fixed XP at touch, before the bath animation.
         Experience = AddReward(Experience, xp);
+        TryEarnMugwort(random);
         Revision++;
         return xp;
     }

@@ -66,11 +66,11 @@ public sealed partial class FarmGame
         return true;
     }
 
-    private void StartQuickConstruction(ConstructionQuote current)
+    private void StartQuickConstruction(ConstructionQuote current, long delayMs = 0)
     {
         if (residenceWorkers.TryGetValue(current.Site, out var residence))
         {
-            residenceWorkers[current.Site] = residence with { Quick = true, EndsAt = lastTime + 500, RestoreAt = NoFieldTime,
+            residenceWorkers[current.Site] = residence with { Quick = true, EndsAt = lastTime + delayMs + 500, RestoreAt = NoFieldTime,
                 QuickWorksiteProgress = current.ProgressPercent,
                 QuickKeepsResidentClock = residence.StartedAt == NoFieldTime && lastTime - residence.OrderedAt >= 100 };
             Revision++;
@@ -79,7 +79,7 @@ public sealed partial class FarmGame
         {
             crossing.Quick = true;
             crossing.Restoring = false;
-            crossing.NextTick = lastTime + 500;
+            crossing.NextTick = lastTime + delayMs + 500;
             Revision++;
         }
         else CompleteBuilding(current.Site, lastTime);

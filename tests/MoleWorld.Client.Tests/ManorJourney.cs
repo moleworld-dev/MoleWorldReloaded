@@ -130,6 +130,8 @@ internal sealed partial class ManorJourney
             break;
         }
         Check(game.ClaimDivine(), "accept actual randomly drawn rewards");
+        while (game.PendingDivineItem != 0)
+            Check(game.BeginDivinePlacement() && game.AbandonDivinePlacement(), "decline the optional map gift");
         fortunes++;
     }
     private Tile Build(int id, bool finish = true, IEnumerable<Tile>? preferred = null, bool optional = false)

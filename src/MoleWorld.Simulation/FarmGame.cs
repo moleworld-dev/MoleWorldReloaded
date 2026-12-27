@@ -44,19 +44,28 @@ public sealed partial class FarmGame
     }
 
     // Free placement uses the southern front tile as its origin, as in the map archive.
-    public bool PlaceConstruction(Tile front, DateTimeOffset now, bool flipped = false)
+    public bool PlaceConstruction(Tile front, DateTimeOffset now, bool flipped = false, bool fromStore = false)
     {
         if (PendingYaliGift.HasValue) return PlaceYaliGift(front, now, flipped);
         Observe(now);
-        return PlaceConstructionCore(front, flipped);
+        return PlaceConstructionCore(front, flipped, fromStore);
     }
 
-    private bool PlaceConstructionCore(Tile front, bool flipped)
+    private bool HasActivityPlacement => placingSeabed || aliceDraft != null || PlacingCaribbeanPrize ||
+        springDraft >= 0 || PendingYaliGift.HasValue || ActivityDecorationId != 0;
+    private int ActivityDecorationId => PlacingDivinePrize ? PendingDivineItem :
+        WaterTowerDraftId != 0 ? WaterTowerDraftId : GreenRicePendingItem != 0 ? GreenRicePendingItem : LahmPendingItem;
+
+    private bool PlaceConstructionCore(Tile front, bool flipped, bool fromStore = false)
     {
         if (placingSeabed) return PlaceSeabedItem(front, flipped);
-        if (IsCrossing(SelectedConstructionId)) return PlaceCrossing(front, flipped);
+        if (aliceDraft != null) return PlaceAliceItem(front, flipped);
+        if (PlacingCaribbeanPrize) return PlaceCaribbeanItem(front, flipped);
+        if (springDraft >= 0) return PlaceSpringItem(front, flipped);
+        if (ActivityDecorationId != 0) return PlaceActivityDecoration(front, flipped);
+        if (IsCrossing(SelectedConstructionId)) return PlaceCrossing(front, flipped, fromStore);
         if (ReachedHouseLimit(Item(SelectedConstructionId))) { Status = HouseLimitMessage; return false; }
-        return PlaceOnFootprint(front, flipped);
+        return PlaceOnFootprint(front, flipped, fromStore);
     }
 
     public bool ClickNearestPlot(Tile tile, DateTimeOffset now) => NearestPlot(tile) is {} selected && Click(selected, now);
@@ -107,6 +116,7 @@ public sealed partial class FarmGame
     {
         LayoutRevision++;
         if (IsCrossing(id) && land.Contains(site)) RecordCrossing(site, id);
+        if (IsBouquet(id)) displayedBouquets.Add(id);
         var item = Item(id);
         foreach (Tile cell in Map.Footprint(site, item, flippedSites.Contains(site)))
         {
@@ -137,12 +147,14 @@ public sealed partial class FarmGame
     {
         lastTime = Math.Max(lastTime, now.ToUnixTimeMilliseconds());
         RefreshDaily(lastTime);
+        AdvanceAlice(lastTime);
         ReturnEventWorkers();
         AdvanceResidences();
         ReturnMainQuestWorkers();
         CompleteConstruction();
         AdvancePlows();
         AdvanceFieldWorkers();
+        AdvanceVipTools();
         UpdateCandyDrops();
     }
 

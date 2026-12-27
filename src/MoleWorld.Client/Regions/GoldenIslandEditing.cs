@@ -15,6 +15,33 @@ internal sealed partial class IslandSave
 
 internal sealed partial class GoldenIslandGame
 {
+    private bool pendingSouvenir;
+    internal int PendingPlacementId => Planting ? 32020 : PendingBuild?.Id ?? PendingDecor?.Id ?? 0;
+
+    // NewSceneVillageMenuLayer.canBuyMultiple: checks the remaining balance after each purchase.
+    internal bool CanBuyAnother(int id) => decorTypes.TryGetValue(id, out var item) && item.Store && !item.IsAnimal &&
+        State.Coins >= item.Coins && (id is >= 17101 and <= 17104 ||
+            item.BuildSeconds == 0 && !item.NeedsWorker && item.Limit == 0 && item.Shells <= 0);
+
+    internal bool CanPlacePending(IslandTile site, bool flip) => PendingPlacementId != 0 &&
+        (!Planting || !Buildings.Any(b => b.Approach.Select(IslandTile.Read).Contains(site))) &&
+        CanPutEdit(PendingPlacementId, site, flip, null);
+
+    internal bool ConfirmPlacement(IslandTile site, bool flip)
+    {
+        if (!CanPlacePending(site, flip))
+        {
+            Status = PendingDecor?.Kind == 36 ? "请选择已开放水域内完整的空位。" : "请留出门口和通道，换一块空地。";
+            return false;
+        }
+        bool placed = Planting ? ConfirmCactus(site, flip) :
+            PendingBuild is {} plan ? ConfirmShop(plan, site, flip) :
+            PendingDecor is {} decor && ConfirmDecor(decor, site, flip);
+        if (!placed) return false;
+        ApplyIslandEdit();
+        return true;
+    }
+
     internal bool HasIslandWarehouse => State.Decor.Any(d => d.Id == 32021);
     internal IReadOnlyDictionary<int, int> WarehouseStock => State.IslandGoods;
     internal IslandTile CurrentCafeSite => State.FacilityEdits.TryGetValue(32031, out var edit) ? edit.Site : CafeSite;
@@ -27,12 +54,13 @@ internal sealed partial class GoldenIslandGame
         foreach (var obj in Map.Objects.Where(o => o.Id is 30001 or 30002))
             yield return (new(obj.Id, FacilitySite(obj)), State.FacilityEdits.GetValueOrDefault(obj.Id)?.Flipped == true);
         foreach (var shop in State.Shops) yield return (new(shop.Id, shop.Site), shop.Flipped);
-        foreach (var decor in State.Decor) yield return (new(decor.Id, decor.Site), decor.Flipped);
+        foreach (var decor in State.Decor)
+            if (!IsIslandAnimal(decor.Id)) yield return (new(decor.Id, decor.Site), decor.Flipped);
         foreach (var site in State.Cacti) yield return (new(32020, site), State.FlippedCacti.Contains(site));
         if (State.Expansion >= 3) yield return (new(32031, CurrentCafeSite), State.FacilityEdits.GetValueOrDefault(32031)?.Flipped == true);
     }
 
-    internal bool IsEditTarget(IslandEditTarget target) => EditObjects().Any(o => o.Target == target);
+    internal bool IsEditTarget(IslandEditTarget target) => !IsFinishingConstruction(target) && EditObjects().Any(o => o.Target == target);
     internal bool EditFlip(IslandEditTarget target)
     {
         if (target.Id is 30001 or 30002 or 32031) return State.FacilityEdits.GetValueOrDefault(target.Id)?.Flipped == true;
@@ -56,7 +84,7 @@ internal sealed partial class GoldenIslandGame
         return (d.Width, d.Height);
     }
 
-    private IEnumerable<IslandTile> EditCells(IslandEditTarget target, bool flip)
+    internal IEnumerable<IslandTile> EditCells(IslandEditTarget target, bool flip)
     {
         var (w, h) = EditSize(target.Id);
         return flip ? IslandCells(target.Site, h, w) : IslandCells(target.Site, w, h);
@@ -174,7 +202,8 @@ internal sealed partial class GoldenIslandGame
 
     private void ApplyIslandEdit()
     {
-        CancelPlacement();
+        Cancel();
+        ClearPendingPlacement();
         RebuildIslandOccupancy();
         if (!walkable.Contains(current))
             current = walkable.MinBy(t => Vector2.DistanceSquared(t.Center, current.Center));

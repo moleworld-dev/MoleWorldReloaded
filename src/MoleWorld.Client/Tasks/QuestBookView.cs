@@ -7,16 +7,21 @@ using WindEngine;
 
 namespace MoleWorld.Client.Tasks;
 
-internal enum QuestBookAction { None, Close, Accept, Claim, OpenStory, SelectSpinach, SelectPotato, DispatchResidents, PlaceGift, OpenCaribbean, OpenSign, OpenEvents, PlaceStampGift, SaveGift, OpenResidents, OpenLocalCode }
+internal enum QuestBookAction
+{
+    None, Close, Accept, Claim, OpenStory, SelectSpinach, SelectPotato, DispatchResidents, PlaceGift,
+    OpenCaribbean, OpenFestivalDivine, OpenSpringExchange, OpenGreenRiceExchange, OpenKiteExchange, PlaySpring, OpenSign, OpenEvents, PlaceStampGift, SaveGift, OpenResidents, OpenLocalCode,
+    ResidentShortage, OpenDailyStore, OpenShellStore
+}
 
-internal sealed class QuestBookView(StoryJournal journal, WorkRecallView recall)
+internal sealed class QuestBookView(StoryJournal journal, WorkRecallView recall, ManorContent art)
 {
     private enum Page { Active, History, Review, Daily, Events }
     private static readonly Rect PrevPage = new(176, 599, 120, 42), NextPage = new(730, 599, 120, 42);
     private const int Rows = 5;
     private readonly StoryQuest[] farm = journal.Quests.Where(q => q.Series == "farm").ToArray();
     private readonly DailyQuestView daily = new(journal);
-    private readonly EventQuestView events = new(journal);
+    private readonly EventQuestView events = new(journal, art);
     private DateTimeOffset shownTime = DateTimeOffset.UtcNow;
     private Page page;
     private int viewedId, row, lastActiveId = -1;
@@ -26,9 +31,10 @@ internal sealed class QuestBookView(StoryJournal journal, WorkRecallView recall)
     internal int StampGiftId => daily.StampGiftId;
     internal ManorLevelGift? LastLevelGift => events.LastLevelGift;
     internal StoryJournal? FestivalReader => page == Page.Events ? events.Festivals.ActiveReader : null;
+    internal SpringPoemView? ActiveSpring => page == Page.Events ? events.Festivals.ActiveSpring : null;
     internal bool RecallPromptOpen => page == Page.Active && recall.IsOpen;
     internal bool ShowingMainQuest => page == Page.Active;
-    internal ResidentMessageBox? Prompt => page == Page.Daily ? daily.Prompt : null;
+    internal ResidentMessageBox? Prompt => page == Page.Daily ? daily.Prompt : page == Page.Events ? events.Prompt : null;
     internal bool OffersDispatch(FarmGame game) => ShowingMainQuest && CanDispatch(game);
 
     internal QuestBookAction ActivateMainControl(FarmGame game, DateTimeOffset now)
@@ -39,12 +45,11 @@ internal sealed class QuestBookView(StoryJournal journal, WorkRecallView recall)
 
     internal void Open() { recall.Reset(); page = Page.Active; }
     internal void OpenEvents(bool club, bool showAssignment = false) { events.Open(club, showAssignment); page = Page.Events; }
-    internal void ShowLevelGifts() { OpenEvents(false); events.OpenGifts(); }
 
     internal void Draw(DrawingContext g, ManorHud hud, ManorContent content, FarmGame game, DateTimeOffset? clock = null, bool mainVillage = true)
     {
         shownTime = clock ?? DateTimeOffset.UtcNow;
-        if (page == Page.Events && events.Festivals.Reading) { events.Festivals.DrawStory(g, hud, content); return; }
+        if (page == Page.Events && events.Festivals.Reading) { events.Festivals.DrawStory(g, hud, content, game, shownTime); return; }
         g.ColorizeImages = false;
         if (page == Page.History)
             ManorHud.Panel(g, new Rect(95, 172, 816, 484), ManorHud.Brown, ManorHud.Cream);
@@ -129,7 +134,7 @@ internal sealed class QuestBookView(StoryJournal journal, WorkRecallView recall)
     }
 
     internal QuestBookAction AnswerPrompt(bool accepted, FarmGame game, DateTimeOffset now) =>
-        daily.AnswerPrompt(accepted, game, now);
+        page == Page.Events ? events.AnswerPrompt(accepted, game, now) : daily.AnswerPrompt(accepted, game, now);
 
     internal object ControlState(FarmGame game) => page switch
     {
@@ -200,14 +205,14 @@ internal sealed class QuestBookView(StoryJournal journal, WorkRecallView recall)
         shownTime = now ?? shownTime;
         if (page == Page.Active && recall.Key(key,game,shownTime))
             return recall.ReturnToManor ? QuestBookAction.Close : QuestBookAction.None;
-        if (page == Page.Events && events.Festivals.Reading) { events.Festivals.StoryKey(key); return QuestBookAction.None; }
+        if (page == Page.Events && events.Festivals.Reading) return events.Festivals.StoryKey(key, game, shownTime);
         if (page == Page.Events && events.GiftsOpen) return events.Key(key, game, shownTime, mainVillage);
         if (page == Page.Daily && daily.StampShelfOpen) return daily.KeyStampShelf(key, game, shownTime);
-        if (page == Page.Daily && daily.CalendarPromptOpen) { daily.Key(key, game, shownTime); return QuestBookAction.None; }
+        if (page == Page.Daily && daily.Prompt != null) return QuestBookAction.None;
         if (key == (KeyCode)'A') { OpenEvents(false); return QuestBookAction.None; }
         if (page == Page.Events && key is not (KeyCode.Escape or KeyCode.Back or KeyCode.Tab))
             return events.Key(key, game, shownTime, mainVillage);
-        if (page == Page.Daily && daily.Key(key, game, shownTime)) return QuestBookAction.None;
+        if (page == Page.Daily && daily.Key(key, game, shownTime) is { } result) return result;
         if (key is KeyCode.Escape or KeyCode.Back)
         {
             if (page == Page.Review) { ShowHistory(game); return QuestBookAction.None; }

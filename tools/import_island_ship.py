@@ -20,7 +20,8 @@ SHEETS = {
 }
 KEYS = ("NO_VIPGOLD_CONTENT USE_VIPGOLD_RELEASE_SHIP TIME_LEFT USE_VIPGOLD_UPGRADE_CONTENT "
         "MOLE_SHORTAGE_HINT LOCK_SEARCH_MAP NOT_HAVE_SEARCH_MAP DISCOVER_SEACH_WARNING "
-        "USE_VIPGOLD_SAIL_CONTENT NO_GOLD_CONTENT").split()
+        "USE_VIPGOLD_SAIL_CONTENT NO_GOLD_CONTENT NO_VIP_LEVEL_ONLINE ONLINE_TIME_LEFT "
+        "ONLINE_INFO NO_ONLINE_TIME_WARNING").split()
 
 
 def export(ipa):
@@ -33,6 +34,8 @@ def export(ipa):
             path = package / name
             doc = plistlib.loads(z.read(str(path.with_suffix(".plist"))))
             sheet = decode_texture(z.read(str(path.parent / doc["metadata"]["textureFileName"])))
+            if name == "hv_ui1iPad":
+                atlas_frame(sheet, doc["frames"]["online_gift.png"]).save(out / "IslandOnlineGift.png")
             for frame in keys.split():
                 images[frame] = atlas_frame(sheet, doc["frames"][frame + ".png"])
         images["progressbariPad"] = Image.open(BytesIO(z.read(str(package / "progressbariPad.png")))).convert("RGBA")

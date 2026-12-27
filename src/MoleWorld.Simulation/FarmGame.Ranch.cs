@@ -30,15 +30,18 @@ public sealed partial class FarmGame
     public static bool IsTimedProducer(CatalogItem item) =>
         (item.Id is RanchId or LumberMillId or MineId || item.Type == 14 && item.Field("rest_place") != 2) &&
         item.Field("use_cool_down") > 0 &&
-        (IsResidentDecoration(item.Id) || item.Field("update_out_exp") > 0 || item.Field("update_out_gold") > 0);
+        (IsRewardBox(item.Id) || IsResidentDecoration(item.Id) || item.Field("update_out_exp") > 0 || item.Field("update_out_gold") > 0);
 
-    public static bool IsSpacialProducer(CatalogItem item) =>
+    private static bool RestartsOutputOnPlacement(CatalogItem item) =>
         item is { Type: 14, BuildSeconds: 0 } && IsTimedProducer(item);
+
+    // RewardBox has its own touch handler. VIP one-key output only targets SpacialObject.
+    public static bool IsSpacialProducer(CatalogItem item) => !IsRewardBox(item.Id) && RestartsOutputOnPlacement(item);
 
     private static long InitialProductionTime(CatalogItem item, long completedAt, bool fromStockReward)
     {
-        // SpacialObject uses now for stock modes and now - cooldown - 10 seconds for a fresh placement.
-        if (IsSpacialProducer(item))
+        // SpacialObject and RewardBox (0x39DB6C) share the stock mode mask 0x3E080.
+        if (RestartsOutputOnPlacement(item))
             return fromStockReward ? completedAt : Math.Max(DateTimeOffset.MinValue.ToUnixTimeMilliseconds(),
                 completedAt - item.Field("use_cool_down") * 1000L - 10_000);
         // Building.onFinishHandler starts fixed output ready, while GameRoomState starts a facility timer.
@@ -78,7 +81,7 @@ public sealed partial class FarmGame
         long observed = Math.Max(lastTime, now.ToUnixTimeMilliseconds());
         long remaining = Math.Max(0, previous + interval * 1000L - observed);
         int seconds = (int)((remaining + 999) / 1000);
-        if (IsResidentDecoration(item.Id))
+        if (IsRewardBox(item.Id) || IsResidentDecoration(item.Id))
             return new(item.Id, interval, seconds, 0, 0, []) { RemainingMilliseconds = remaining };
         List<ProductionContributor> contributions = [];
         int experience = BoostedAmount(item.Field("update_out_exp"), true, observed);
@@ -158,6 +161,8 @@ public sealed partial class FarmGame
         var output = GetProduction(site, DateTimeOffset.FromUnixTimeMilliseconds(lastTime));
         if (output == null) return false;
         CatalogItem item = Item(output.ItemId);
+        if (IsRewardBox(item.Id))
+            return output.RemainingSeconds == 0 && CollectRewardBox(site, item.Id);
         if (output.RemainingSeconds > 0)
         {
             int minutes = (output.RemainingSeconds + 59) / 60;

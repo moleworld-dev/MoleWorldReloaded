@@ -9,7 +9,7 @@ using Vector2 = System.Numerics.Vector2;
 namespace MoleWorld.Client.Tasks;
 
 /// <summary>The timed main-quest controls shared by the quest window and the resident roster.</summary>
-internal sealed class WorkRecallView(ManorContent content, Action<int> onSettled, Action<int> playSound, Action openLevelGifts)
+internal sealed class WorkRecallView(ManorContent content, Action<int> onSettled, Action<int> playSound, Action openShellStore)
 {
     internal static readonly Rect Button = QuestDialog.At(IpadUi.QuestUseVipButton,132,104);
     private ResidentMessageBox? prompt;
@@ -40,18 +40,30 @@ internal sealed class WorkRecallView(ManorContent content, Action<int> onSettled
         if (prompt != null) { prompt.Draw(g,hud,content); return; }
         if (game.QuoteWorkRecall(now) is {} current)
         {
-            QuestDialog.Image(g,content,"FieldQuick",IpadUi.QuestUseVipButton);
-            var digits = content.Picture("IslandDispatchDigits");
-            int x = IpadUi.QuestUseCount.X - (current.Shells >= 10 ? 12 : 0);
-            int y = ManorApp.Height - IpadUi.QuestUseCount.Y - IpadUi.Font1Height;
-            foreach (char digit in current.Shells.ToString(CultureInfo.InvariantCulture))
-            {
-                g.DrawImage(digits,new Rect(x,y,IpadUi.Font1Width,IpadUi.Font1Height),
-                    new Rect((digit-'0')*IpadUi.Font1Width,0,IpadUi.Font1Width,IpadUi.Font1Height));
-                x += IpadUi.Font1Width;
-            }
+            DrawPrice(g, content, current.Shells, IpadUi.QuestUseVipButton);
+
             if (focusButton) { g.Color = ManorHud.Cream; g.DrawRect(Button); }
         }
+    }
+
+    internal static void DrawPrice(DrawingContext g, ManorContent content, int shells, IpadUi.Placement button, int countOffset = 0)
+    {
+        QuestDialog.Image(g, content, "FieldQuick", button);
+        var digits = content.Picture("IslandDispatchDigits");
+        int x = IpadUi.QuestUseCount.X - (shells >= 10 ? 12 : 0);
+        int y = ManorApp.Height - IpadUi.QuestUseCount.Y - countOffset - IpadUi.Font1Height;
+        foreach (char digit in shells.ToString(CultureInfo.InvariantCulture))
+        {
+            g.DrawImage(digits, new Rect(x, y, IpadUi.Font1Width, IpadUi.Font1Height),
+                new Rect((digit - '0') * IpadUi.Font1Width, 0, IpadUi.Font1Width, IpadUi.Font1Height));
+            x += IpadUi.Font1Width;
+        }
+    }
+
+    internal static ResidentMessageBox Confirmation(ManorContent content, int shells, bool shortage)
+    {
+        string body = content.Strings("IslandDispatchStrings")[shortage ? "NO_VIPGOLD_CONTENT" : "USE_VIPGOLD_CONTENT"];
+        return ResidentMessageBox.Confirm(body.Replace("%d", shells.ToString(CultureInfo.InvariantCulture)));
     }
 
     internal bool Tap(Vector2 point, FarmGame game, DateTimeOffset now)
@@ -83,8 +95,7 @@ internal sealed class WorkRecallView(ManorContent content, Action<int> onSettled
         ReturnToManor = false;
         quoted = quote;
         needShells = game.BonusCurrency < quote.Shells;
-        string body = content.Strings("IslandDispatchStrings")[needShells ? "NO_VIPGOLD_CONTENT" : "USE_VIPGOLD_CONTENT"];
-        prompt = ResidentMessageBox.Confirm(body.Replace("%d",quote.Shells.ToString(CultureInfo.InvariantCulture)));
+        prompt = Confirmation(content, quote.Shells, needShells);
     }
 
     internal void Answer(bool accepted,FarmGame game,DateTimeOffset now)
@@ -101,7 +112,7 @@ internal sealed class WorkRecallView(ManorContent content, Action<int> onSettled
         if (shortage)
         {
             if (game.QuoteWorkRecall(now) != null)
-                openLevelGifts();
+                openShellStore();
             return;
         }
         long revision = game.Revision;

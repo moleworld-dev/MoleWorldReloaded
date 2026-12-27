@@ -161,8 +161,7 @@ public partial class ManorApp
             candyToDrop = control;
             BeginEdit(false);
             placing = true;
-            selected = scene.Pick(camera + new Vector2(Width/2, Height/2));
-            newDraftAwaitingTap = true;
+            FocusPlacementAtViewCenter();
             page = Page.Manor;
         }
     }

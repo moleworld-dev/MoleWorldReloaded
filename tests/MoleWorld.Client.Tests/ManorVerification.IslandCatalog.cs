@@ -24,7 +24,7 @@ internal sealed partial class ManorVerification
             int xp = IslandStoryLevelXp(52);
             var seed = new GoldenIslandGame(map, null, xp, Now);
             seed.State.Coins = 50_000;
-            seed.State.Potatoes = 100;
+            seed.State.Potatoes = 250;
             seed.State.Staff = 1;
             seed.State.HasCollected = true;
             seed.State.Story = new() { LastQuestChapter = 2, ReadLevelChapter = true };
@@ -40,10 +40,25 @@ internal sealed partial class ManorVerification
             var cold = ReadAccountIsland();
             Require(Find(gymId) is { ConstructionReady: 0 } && Find(washroomId) is { ConstructionReady: 0 } &&
                 Find(dogId)?.ProductionReady > Now() && cold.WashRoomReady > Now() && cold.Fragments.Contains(fragmentId) &&
-                cold.XpCardUntil > Now() && cold.XpCardPercent == 120,
+                cold.XpCardUntil > Now() && cold.XpCardPercent == 120 && cold.HasBirds && Find(14182) == null,
                 "Reload preserves the purchases, fragment and their independent deadlines.");
             Require(view.BeachWashRoomFlagBounds == null, "Reload does not restore a spent reward flag.");
-            Capture("catalog-restored");
+            var restored = Capture("catalog-restored");
+            MatchScreenArt(restored, "HudMultiplierGold", 10, 404, 5);
+            MatchScreenArt(restored, "HudMultiplierXp", 10, 534, 5);
+            shopTestTime = DateTimeOffset.FromUnixTimeSeconds(cold.XpCardUntil);
+            Tick(.25);
+            yield return true;
+            var onlyGold = Capture("island-card-gold");
+            var rates = ReadIslandModel(map, Now);
+            Require(rates.CardYield(100, true, Now()) == 100 && rates.CardYield(100, false, Now()) == 150 &&
+                Changed(restored, onlyGold, new(10,534,81,85)) > 1600, "The XP icon and multiplier expire at the same second");
+            MatchScreenArt(onlyGold, "HudMultiplierGold", 10, 404, 5);
+            shopTestTime = DateTimeOffset.FromUnixTimeSeconds(cold.GoldCardUntil);
+            Tick(.25);
+            yield return true;
+            Require(Changed(onlyGold, Capture("island-card-ended"), new(10,404,81,85)) > 1600 &&
+                rates.CardYield(100, false, Now()) == 100, "The income icon expires independently");
             yield break;
         }
 
@@ -54,8 +69,9 @@ internal sealed partial class ManorVerification
             if (offer.Group == 4) Tap(new(720, 376));
             else
             {
-                int sub = offer.Group - 5;
-                Tap(new(96, 376));
+                bool decor = offer.Group >= 11;
+                int sub = offer.Group - (decor ? 11 : 5);
+                Tap(new(decor ? 304 : 96, 376));
                 Tap(new(237 + sub % 3 * 275, sub < 3 ? 356 : 621));
             }
             for (int i = 0; i < catalog.Offers.Count(item => item.Group == offer.Group) && view.SelectedStoreId != id; i++)
@@ -69,7 +85,7 @@ internal sealed partial class ManorVerification
             var type = map.Economy.Decor.Single(item => item.Id == id);
             var before = ReadAccountIsland();
             Tap(new(266, 683));
-            Require(view.ShowingMap && Find(id) == null && ReadAccountIsland().Potatoes == before.Potatoes &&
+            Require(view.InIslandEdit && Find(id) == null && ReadAccountIsland().Potatoes == before.Potatoes &&
                 ReadAccountIsland().Coins == before.Coins, $"Selecting {id} leaves its purchase pending until placement.");
             var probe = ReadIslandModel(map, Now);
             probe.ChooseDecor(type);
@@ -81,8 +97,8 @@ internal sealed partial class ManorVerification
                 probe.ToPoint(site.Center);
                 while (probe.Walking) probe.Step(1);
                 if (probe.PendingDecor != null) continue;
-                Tap(view.IslandTileScreen(site));
-                for (int i = 0; i < 140 && Find(id) == null; i++) Tick(.25);
+                ConfirmIslandDraft(view, site);
+                Require(view.ShowingMap, "Limited and staffed purchases end placement after one item.");
                 if (Find(id) is not {} placed) throw new InvalidDataException($"Purchase {id} did not commit at {site}.");
                 var after = ReadAccountIsland();
                 Require(placed.Site == site && after.Potatoes == before.Potatoes - offer.Shells &&
@@ -91,6 +107,61 @@ internal sealed partial class ManorVerification
             }
             throw new InvalidDataException($"No valid visible location for {id}.");
         }
+
+        var initial = ReadAccountIsland();
+        Tap(new(945, 718));
+        int recommended = view.RecommendedOfferId;
+        Require(catalog.Offers.Any(o => o.Id == recommended && o.Featured), "Recommend a product from the island's featured shelf.");
+        Tap(new(512, 702));
+        Require(view.InIslandStore && view.SelectedStoreId == recommended && ReadAccountIsland().Coins == initial.Coins &&
+            ReadAccountIsland().Potatoes == initial.Potatoes, "The recommendation selects its product at no charge.");
+        Tap(new(783, 142));
+        yield return true;
+        Require(InVipDetails, "The island store diamond opens VIP details.");
+        Key(KeyCode.Escape);
+        Require(!InVipDetails && !InManor && view.SelectedStoreId == recommended, "Closing VIP restores the island product.");
+        Key(KeyCode.Escape);
+        Key(KeyCode.Escape);
+        Require(view.ShowingMap, "The restored recommendation shelf closes to the island.");
+        Select(30105);
+        Tap(new(266, 683));
+        yield return true;
+        Require(view.InIslandStore && ReadAccountIsland().Coins == initial.Coins,
+            "The grill requires a level-five restaurant even when the buyer has enough beans, staff and levels.");
+        Capture("catalog-restaurant-required");
+        Key(KeyCode.Escape);
+        Tap(new(783, 142));
+        Tap(new(855, 148));
+        yield return true;
+        Capture("catalog-vip-shells");
+        Require(view.SelectedIslandShell is { Id: 1, Count: 20 }, "VIP opens the island shell store after the five bean packs.");
+        for (int i = 0; i < 6; i++) Key(KeyCode.Right);
+        Require(view.SelectedIslandShell is { Id: 7, Count: 3500 }, "All seven island shell packs are selectable.");
+        Tap(new(266, 683)); yield return true;
+        Capture("catalog-shell-notice");
+        Tap(new(520, 464));
+        Require(view.InIslandStore && ReadAccountIsland().Coins == initial.Coins &&
+            ReadAccountIsland().Potatoes == initial.Potatoes, "Viewing a shell pack cannot spend or credit island funds.");
+        Key(KeyCode.Escape);
+        Key(KeyCode.Escape);
+        Require(view.ShowingMap, "Return to the island map.");
+        Select(30105);
+        Key(KeyCode.Left);
+        Require(view.InIslandStore && view.SelectedStoreId == 30104, "The island merchandise shelf remains usable.");
+        for (int i = 0; i < 3; i++) Key(KeyCode.Left);
+        Tap(new(661, 369));
+        shopTestTime = shopTestTime.AddMilliseconds(300);
+        Tap(new(661, 369));
+        Require(view.InIslandStore && view.SelectedStoreId == 30101, "Exactly 300 ms is too late for a double purchase tap.");
+        shopTestTime = shopTestTime.AddMilliseconds(299);
+        Tap(new(661, 369));
+        Require(view.InIslandEdit && view.IslandEditSite.HasValue && ReadAccountIsland().Coins == initial.Coins,
+            "A second tap within 300 ms starts an unpaid shop preview.");
+        yield return true;
+        Capture("catalog-shop-preview");
+        Key(KeyCode.Escape);
+        Require(view.ShowingMap && ReadAccountIsland().Shops.Count == initial.Shops.Count &&
+            ReadAccountIsland().Coins == initial.Coins, "Canceling a shop leaves buildings and funds intact.");
 
         Select(gymId);
         yield return true;
@@ -159,7 +230,12 @@ internal sealed partial class ManorVerification
         Select(dogId);
         yield return true;
         Capture("catalog-dog-shelf");
-        var dog = BuyAndPlace(dogId, new(530, 570));
+        var beforePet = ReadAccountIsland();
+        Tap(new(266, 683));
+        yield return true;
+        var dog = Find(dogId) ?? throw new InvalidDataException("Buying the dog did not add it directly.");
+        Require(view.ShowingMap && !view.InIslandEdit && ReadAccountIsland().Coins == beforePet.Coins - 10_000 &&
+            ReadAccountIsland().Experience == beforePet.Experience + 1_000, "The dog appears immediately for its unit price.");
         var dogTarget = new IslandEditTarget(dogId, dog.Site);
         var startingPetPosition = view.IslandPetPosition(dogTarget) ??
             throw new InvalidDataException("The original dog is missing its roaming actor.");
@@ -229,7 +305,57 @@ internal sealed partial class ManorVerification
         Require(card.XpCardPercent == 120 && card.XpCardUntil == Now() + 10_800, "The original growth card sets its multiplier and deadline.");
         Require(BuyPack(exchangeId).Coins == card.Coins + 500, "The premium shelf exchange credits the original 500 beans.");
         yield return true;
-        Capture("catalog-pack-purchases");
-        Console.WriteLine("D3D11 Golden Island: 472 original offers, paid gym/WC/dog placement, gym-halved construction, dog production, ranked WC round, map fragment, growth card and currency pack passed.");
+        MatchScreenArt(Capture("catalog-pack-purchases"), "HudMultiplierXp", 10, 534, 5);
+        var secondCard = BuyPack(20204);
+        Require(secondCard.GoldCardUntil == Now() + 86400 && secondCard.XpCardUntil == card.XpCardUntil,
+            "Income and growth cards run on independent clocks");
+        yield return true;
+        var clocks = Capture("island-card-clocks");
+        MatchScreenArt(clocks, "HudMultiplierXp", 10, 534, 5);
+        MatchScreenArt(clocks, "HudMultiplierGold", 10, 404, 5);
+        var beforeBirds = ReadAccountIsland();
+        Select(14182);
+        Tap(new(266, 683));
+        Key(KeyCode.Escape);
+        Require(view.InIslandStore && !ReadAccountIsland().HasBirds && ReadAccountIsland().Potatoes == beforeBirds.Potatoes,
+            "Canceling a flock purchase leaves shells and ownership unchanged.");
+        Tap(new(266, 683));
+        Tap(new(444, 466));
+        var birds = ReadAccountIsland();
+        Require(view.ShowingMap && birds.HasBirds && Find(14182) == null && birds.Potatoes == beforeBirds.Potatoes - 15 &&
+            birds.Experience == beforeBirds.Experience && birds.Popularity == beforeBirds.Popularity,
+            "Island birds only cost shells, with no placement, building XP or popularity.");
+        yield return true;
+        for (int i = 0; i < 13; i++) Tick(.25);
+        yield return true;
+        Capture("catalog-birds");
+        var sea = new IslandTile(111, 19);
+        Select(33003);
+        Tap(new(266, 683));
+        Require(view.InIslandEdit && view.IslandEditSite != sea, "Ordinary water decorations start at the current camera.");
+        Key(KeyCode.Escape);
+        Select(33002);
+        Tap(new(266, 683));
+        Require(view.IslandEditSite == sea && ReadAccountIsland().Potatoes == birds.Potatoes,
+            "The holiday ship starts at the original sea tile without charging during its preview.");
+        yield return true;
+        Capture("catalog-ship-preview");
+        Key(KeyCode.Escape);
+        Require(view.ShowingMap && Find(33002) == null && ReadAccountIsland().Potatoes == birds.Potatoes,
+            "Canceling the ship keeps its full price.");
+        Select(33001);
+        Tap(new(266, 683));
+        Require(view.IslandEditSite == sea, "The whale uses the same original sea tile.");
+        ConfirmIslandDraft(view, sea);
+        Require(Find(33001)?.Site == sea && view.IslandEditSite == sea && ReadAccountIsland().Coins == birds.Coins - 10_000,
+            "The next whale preview returns to the fixed position and charges only for the placed whale.");
+        ConfirmIslandDraft(view, sea);
+        Require(Find(33001)?.Site == sea && ReadAccountIsland().Coins == birds.Coins - 10_000,
+            "An occupied water tile cannot charge for another whale.");
+        Key(KeyCode.Escape);
+        Require(view.ShowingMap, "Cancel the additional whale and return to the map.");
+        yield return true;
+        Capture("catalog-whale");
+        Console.WriteLine("D3D11 Golden Island: 472 offers, gym, WC, water placement, dogs, birds, production, WC round, map fragment and cards passed.");
     }
 }

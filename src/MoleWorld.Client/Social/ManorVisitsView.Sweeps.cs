@@ -16,6 +16,7 @@ internal sealed partial class ManorVisitsView
         internal Rect? Bounds;
         internal double Elapsed;
         internal int Experience;
+        internal bool Herb;
         internal Vector2 BroomBase;
     }
 
@@ -74,7 +75,9 @@ internal sealed partial class ManorVisitsView
         {
             var flag = sweepFlags[i];
             if (flag.Bounds is not {} bounds || !ManorHud.Inside(bounds,point)) continue;
+            int before = game.PendingMugwort;
             flag.Experience = game.SweepNpcHouse(GuestKey,flag.House.Room.Id,now);
+            flag.Herb = game.PendingMugwort > before;
             flag.Bounds = null;
             visibleSweepFlags.RemoveAll(row => row.Room == flag.House.Room.Id);
             if (flag.Experience <= 0) { sweepFlags.RemoveAt(i); return true; }
@@ -107,7 +110,7 @@ internal sealed partial class ManorVisitsView
                     int frame = (int)(flag.Elapsed*24)%8;
                     g.DrawImage(content.Picture("FriendSweepFrames"),new Rect((int)p.X-78,(int)p.Y-125,157,125),new Rect(frame*157,0,157,125));
                 }
-                else DrawVisitExperience(g,content,flag.House.ExperienceBase,flag.Experience,flag.Elapsed-BroomSeconds);
+                else DrawVisitExperience(g,content,flag.House.ExperienceBase,flag.Experience,flag.Elapsed-BroomSeconds,flag.Herb);
                 continue;
             }
             var xy = flag.House.FlagBase - camera;
@@ -125,7 +128,7 @@ internal sealed partial class ManorVisitsView
         }
     }
 
-    private void DrawVisitExperience(DrawingContext g, ManorContent content, Vector2 world, int amount, double elapsed)
+    private void DrawVisitExperience(DrawingContext g, ManorContent content, Vector2 world, int amount, double elapsed, bool herb = false)
     {
         var origin = world - camera;
         int x = (int)Math.Round(origin.X), bottom = (int)Math.Round(origin.Y - 30 * elapsed);
@@ -135,6 +138,7 @@ internal sealed partial class ManorVisitsView
         g.PushState();
         g.ColorizeImages = true;
         g.Color = new Color(255,255,255,alpha);
+        if (herb) content.DrawCoupon(g, GreenRice.Mugwort, new(x - 76, bottom - 40, 51, 40));
         g.DrawImage(xp,x-xp.Width/2,bottom-xp.Height);
         g.Color = new Color(0,255,255,alpha);
         int left=x+20, w=IpadUi.FontWidth, h=IpadUi.FontHeight, columns=numbers.Width/w;

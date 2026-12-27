@@ -12,3 +12,11 @@
 需要先去商店購買房屋倉庫后才能存放房屋哦！
 [REMOVE_BUILDING_CONTENT]
 你確定要刪除%@嗎？用掉的摩爾豆和摩爾們花費的心血精力都不會回來的哦！
+[CANCEL_EXCHANGE_HINT]
+小摩爾，您確認放棄得到的物品嗎？消耗的物品無法返還的哦~
+[CANCEL_ACTIVITY_GIFT_WARNING]
+確定要放棄獎勵嗎？小摩爾們所付出的血和汗水都將付之東流啦！
+[DIVINE_OBJECT_DELETE]
+你確定要放棄你辛苦占卜出來的獎勵麼？
+[DIVINE_LACK_VIP_GOLD]
+你的貝殼不夠哦，這樣子水晶球是不能起動它的玄力的！

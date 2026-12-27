@@ -98,13 +98,13 @@ public sealed partial class FarmGame
         WriteDivineState(writer);
     }
 
-    private bool ReadWorkshopState(BinaryReader reader, long timestamp, bool previousSave)
+    private bool ReadWorkshopState(BinaryReader reader, long timestamp, byte version)
     {
         if (reader.BaseStream.Length - reader.BaseStream.Position < 5 + sizeof(uint)) return false;
         TotalPlow = reader.ReadInt32();
         byte pending = reader.ReadByte();
         if (TotalPlow < 0 || pending > 1) return false;
         PlowPending = pending == 1;
-        return ReadDivineState(reader, timestamp, previousSave);
+        return ReadDivineState(reader, timestamp, version);
     }
 }

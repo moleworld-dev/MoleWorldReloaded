@@ -63,7 +63,8 @@ public sealed partial class CutFruitGame
     private readonly List<(Vector2 Pos, double Time)> trail = [];
     private Phase phase;
     private int selected, pendingFruits;
-    private double clock, secondsLeft, untilThrow, messageTime;
+    private double clock, untilThrow, messageTime;
+    private ArcadeCountdown countdown;
     private double resultStartedAt;
     private string message = "";
     private Vector2 pointer = new(512, 350);
@@ -90,7 +91,7 @@ public sealed partial class CutFruitGame
     public int MissCount { get; private set; }
     public int StageNumber => selected + 1;
     public int ClearedStage { get; private set; }
-    public double SecondsLeft => secondsLeft;
+    public double SecondsLeft => countdown.SecondsLeft;
     internal IEnumerable<(int Kind,Vector2 At)> Targets => fruit.Where(f=>f.SliceAge<0).Select(f=>(f.Kind,f.Position));
     public event Action<int>? Sound;
 
@@ -117,7 +118,7 @@ public sealed partial class CutFruitGame
         Sound?.Invoke(36);
         phase = Phase.Playing;
         started = true;
-        secondsLeft = stage.Seconds;
+        countdown = new(stage.Seconds);
         messageTime = 0;
         NewWave();
     }
@@ -170,7 +171,7 @@ public sealed partial class CutFruitGame
         double remaining = Math.Min(1, seconds);
         while (remaining > 0)
         {
-            float dt = (float)Math.Min(remaining, 1.0 / 60);
+            double dt = Math.Min(remaining, 1.0 / 60);
             remaining -= dt;
             clock += dt;
             messageTime -= dt;
@@ -178,12 +179,8 @@ public sealed partial class CutFruitGame
             splashes.RemoveAll(p => clock-p.Started >= p.Duration);
             flashes.RemoveAll(p => clock-p.Started >= .3);
             if (phase != Phase.Playing) continue;
-            int before = (int)Math.Ceiling(secondsLeft);
-            secondsLeft = Math.Max(0, secondsLeft - dt);
-            int after = (int)Math.Ceiling(secondsLeft);
-            if (after < before && after <= 6) Sound?.Invoke(after == 0 ? 65 : 64);
-            if (secondsLeft <= 0) { Finish(completedRound: true); continue; }
-            UpdateFlight(dt);
+            if (countdown.Advance(dt, Sound)) { Finish(completedRound: true); continue; }
+            UpdateFlight((float)dt);
         }
     }
 
@@ -350,11 +347,10 @@ public sealed partial class CutFruitGame
             flashes.Add(new(f.Position,random.NextSingle()*360,2+random.NextSingle(),clock));
             if (f.Kind == 8)
             {
-                secondsLeft = Math.Max(0,secondsLeft - 5);
+                countdown.Adjust(-5);
                 streak = 0;
                 ShowExtra(-5,f.Position);
                 Sound?.Invoke(50);
-                if (secondsLeft <= 0) { Sound?.Invoke(65); Finish(completedRound:true); break; }
                 continue;
             }
             HitCount++;
@@ -376,7 +372,7 @@ public sealed partial class CutFruitGame
             }
             if (streak % 5 == 0)
             {
-                secondsLeft += 2;
+                countdown.Adjust(2);
                 ShowExtra(2,f.Position-new Vector2(0,60));
                 Sound?.Invoke(streak < 10 ? random.Next(53,55) : 55);
             }

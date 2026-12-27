@@ -9,8 +9,6 @@ internal sealed partial class IslandSave
 
 internal sealed partial class GoldenIslandGame
 {
-    internal int BranQuestId => !State.HasCollected ? 1 : !State.CactusQuestDone ? 2 : State.NextQuest;
-
     private void RefreshDispatchedWorkers(long now)
     {
         if (State.ReturnedDispatchQuest != 0 && State.ReturnedDispatchQuest != CurrentQuest?.Id)
@@ -33,6 +31,7 @@ internal sealed partial class GoldenIslandGame
         AdvanceTimers(now);
         if (CurrentQuest is not { Kind: "work" } job || job.Id != id || State.DispatchReady != 0 ||
             State.ReturnedDispatchQuest != 0 || AvailableStaff < job.Targets[0]) return false;
+        State.AcceptedBranQuest = job.Id;
         State.DispatchStaff = job.Targets[0];
         State.DispatchSeconds = job.Count;
         State.DispatchQuest = job.Id;
@@ -59,13 +58,8 @@ internal sealed partial class GoldenIslandGame
         return true;
     }
 
-    internal bool ClaimBranWork(int id)
-    {
-        if (id <= 0 || State.ReturnedDispatchQuest != id || CurrentQuest?.Id != id) return false;
-        State.ReturnedDispatchQuest = 0;
-        AwardQuest(id);
-        return true;
-    }
+    internal bool ClaimBranWork(int id) => State.ReturnedDispatchQuest == id && ClaimBranQuest(id);
+
 
     internal void Dispatch(long now)
     {

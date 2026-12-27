@@ -18,6 +18,17 @@ public partial class ManorApp
     private void OnFarmAction(FarmAction action, int item)
     {
         if (action == FarmAction.Sow && confirmedSowSoundPlayed) return;
+        if (action == FarmAction.TendLahm)
+        {
+            PlayNamedFarmSound((LahmCare)item switch
+            {
+                LahmCare.Water => "LahmWater",
+                LahmCare.CatchWorm => "LahmCatchWorm",
+                LahmCare.Fertilize => "LahmFertilize",
+                _ => throw new ArgumentOutOfRangeException(nameof(item))
+            });
+            return;
+        }
         int key = action switch
         {
             FarmAction.Sow => 60,
@@ -58,7 +69,12 @@ public partial class ManorApp
             using var data = JsonDocument.Parse(content.Data("FarmObjectTouchSounds"));
             objectTouchSounds = data.RootElement.EnumerateObject().ToDictionary(p => p.Name, p => p.Value.GetString()!, StringComparer.Ordinal);
         }
-        if (!objectTouchSounds.TryGetValue(name, out var resource)) return;
+        if (objectTouchSounds.TryGetValue(name, out var resource)) PlayNamedFarmSound(resource);
+    }
+
+    private void PlayNamedFarmSound(string resource)
+    {
+        if (!CanPlayFarmSound) return;
         var bank = FarmSoundBank();
         bank.Play();
         bank.Effect(resource);

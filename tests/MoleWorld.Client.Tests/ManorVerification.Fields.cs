@@ -1,11 +1,109 @@
 using WindEngine.Input;
 using MoleWorld.Client;
 using MoleWorld.Simulation;
+using System.Reflection;
 using WindEngine;
 
 internal sealed partial class ManorVerification
 {
     internal bool FieldSession { get; init; }
+    internal int ShortcutBed { get; init; }
+
+    private IEnumerable<bool> VerifyFieldShortcuts()
+    {
+        PrepareResidentCampaign();
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        typeof(ManorApp).GetMethod("LoadCampaign", flags)!.Invoke(this, null);
+        using var art = new ManorContent(Resources);
+        var scene = ManorScene.Load(art.Data("Manor_home"));
+        var objects = scene.InitialObjects.Select(o => o.Id == FarmGame.LandId
+            ? o with { Id = ShortcutBed, Crop = 0, AgeSeconds = 0 } : o).ToArray();
+        Tile site = objects.Single(o => o.Id == ShortcutBed).Site;
+        var farm = FarmGame.CreateEstate(scene.Map, CurrentTime, objects);
+        SetFixtureBalance(farm, experience: 10_000_000);
+        farm.UpdateAchievements(0);
+        foreach (var medal in ManorAchievements.All) farm.ReadAchievement(medal.Id);
+        SetFixtureBalance(farm, coins: 0, shells: 0);
+        Storage.UserData.Write("manor/home.bin", farm.Save());
+        Storage.UserData.Write("manor/home-level.bin", BitConverter.GetBytes(farm.Level));
+        EnterWithPrimaryTouch();
+        if (InCampaign) Key(KeyCode.Escape);
+        yield return true;
+
+        object? Read(string field) => typeof(ManorApp).GetField(field, flags)!.GetValue(this);
+        void ReturnToMap()
+        {
+            for (int i = 0; i < 3 && !InManor; i++) Key(KeyCode.Escape);
+            Require(InManor && Read("selected") == null, "leaving a field panel or redirected offer clears object selection");
+        }
+        string prefix = ShortcutBed == 2001 ? "flowers" : "fruit";
+        int regular = ShortcutBed == 2001 ? 3102 : 1101, premium = ShortcutBed == 2001 ? 3101 : 1104;
+        Tap(ToScreen(site));
+        Require(ChoosingSeed && FocusedFieldSeedId == regular, "open the first available bean-priced seed");
+        Key(KeyCode.Return);
+        yield return true;
+        Capture(prefix + "-missing-beans");
+        Tap(new(603, 462));
+        Require(ChoosingSeed && Game.GetPlantId(site) == 0, "declining the exchange does not dismiss the picker");
+        Key(KeyCode.Return);
+        Tap(new(441, 462));
+        yield return true;
+        Require(Read("page")!.ToString() == "Shop" && Read("store") is ManorStore shelf &&
+            (int)typeof(ManorStore).GetField("group", flags)!.GetValue(shelf)! == 4, "open the bean exchange shelf directly");
+        Capture(prefix + "-bean-exchange");
+        ReturnToMap();
+
+        Tap(ToScreen(site));
+        ChooseHouseSeed(premium);
+        yield return true;
+        var list = (ManorListScroll)Read("fieldList")!;
+        float offset = list.Offset;
+        Capture(prefix + "-missing-shells");
+        Tap(new(441, 462));
+        yield return true;
+        Require(InShellStore && Game.GetPlantId(site) == 0, "shell-priced seeds select the first shell pack");
+        ReturnToMap();
+        Tap(ToScreen(site));
+        Require(ChoosingSeed && offset > 0 && list.Offset == offset, "the same seed list resumes at its previous scroll offset");
+        SetFixtureBalance(Game, coins: 10_000);
+        for (int i = 0; i < 6 && FocusedFieldSeedId != regular; i++) Key(KeyCode.Up);
+        Key(KeyCode.Return);
+        Require(InManor && Game.GetPlantId(site) == regular && Game.Coins == 10_000 - ManorCatalog.Default.FindItem(regular)!.CostGold,
+            "the planted seed charges once");
+        testTime = DateTimeOffset.FromUnixTimeMilliseconds(Game.FieldWorkers[site].GrowsAt + 1530);
+        yield return true;
+        Tap(ToScreen(site));
+        Tap(new(774, 674));
+        yield return true;
+        Capture(prefix + "-quick-missing-shells");
+        Tap(new(441, 462));
+        Require(InShellStore && Game.GetPlantId(site) == regular && !Game.IsFinishingCrop(site, CurrentTime),
+            "shortage during acceleration offers shells and leaves the worker alone");
+        ReturnToMap();
+
+        SetFixtureBalance(Game, shells: 20);
+        int cost = Game.GetCropProgress(site, CurrentTime).Shells, idle = Game.AvailableResidentCount;
+        Tap(ToScreen(site));
+        Tap(new(774, 674));
+        yield return true;
+        Capture(prefix + "-quick-confirm");
+        Tap(new(441, 462));
+        Tap(ToScreen(site));
+        Require(InManor && cost > 0 && Game.IsFinishingCrop(site, CurrentTime) && Game.BonusCurrency == 20 - cost &&
+            Game.AvailableResidentCount == idle, "one payment, no repeat interaction or early release");
+        testTime = testTime.AddMilliseconds(499);
+        yield return true;
+        Require(Game.GetPlot(site, CurrentTime) == CropStage.Watered && Game.AvailableResidentCount == idle,
+            "paid crop still has its old frame and worker at 499 ms");
+        testTime = testTime.AddMilliseconds(1);
+        yield return true;
+        Require(Game.GetPlot(site, CurrentTime) == CropStage.Mature && Game.AvailableResidentCount == idle + 1 &&
+            Game.BonusCurrency == 20 - cost, "matures and releases one worker at 500 ms");
+        Capture(prefix + "-quick-ripe");
+        Tap(ToScreen(site));
+        Require(Game.GetPlantId(site) == 0, "one tap collects the newly ripened crop");
+        Console.WriteLine($"{prefix} seed shortcuts, scroll memory and {cost}-shell acceleration at 499/500 ms passed.");
+    }
 
     private IEnumerable<bool> VerifyFields()
     {

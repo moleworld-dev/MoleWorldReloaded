@@ -29,7 +29,8 @@ def export(path):
                 atlas_frame(source, table["frames"][key + ".png"]).save(out / f"Edit{name}.png")
         strings = plistlib.loads(ipa.read(str(root / "zh-Hans.lproj/Localizable.strings")))
         keys = ["MOVE_GOODS_WARNING", "MOVE_HOUSE_WARNING", "ONE_KEY_MOVE_GOODS_WARNING",
-                "ONE_KEY_MOVE_HOUSE_WARNING", "NO_STORAGE", "NO_HOUSE_STORAGE", "REMOVE_BUILDING_CONTENT"]
+                "ONE_KEY_MOVE_HOUSE_WARNING", "NO_STORAGE", "NO_HOUSE_STORAGE", "REMOVE_BUILDING_CONTENT",
+                "CANCEL_EXCHANGE_HINT", "CANCEL_ACTIVITY_GIFT_WARNING", "DIVINE_OBJECT_DELETE", "DIVINE_LACK_VIP_GOLD"]
         write_strings(out / "EditStrings.txt", {k: strings[k] for k in keys})
         files = {name.rsplit("/", 1)[-1]: name for name in ipa.namelist()}
         sounds = {int(row["ID"]): row["Name"] for row in plistlib.loads(ipa.read(files["sound.plist"]))}

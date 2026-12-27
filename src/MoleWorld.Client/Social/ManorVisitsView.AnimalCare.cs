@@ -13,6 +13,7 @@ internal sealed partial class ManorVisitsView
     {
         internal GuestAnimal Target { get; } = target;
         internal int Experience;
+        internal bool Herb;
         internal double Elapsed;
         internal Vector2 SoapBase;
     }
@@ -101,7 +102,9 @@ internal sealed partial class ManorVisitsView
         if (!visitingNeighborFriend || flag == null) return false;
         // The original targeted delegate continues swallowing touches during the bath.
         if (flag.Experience > 0) return true;
+        int before = game.PendingMugwort;
         int xp = game.CareFriendAnimal(GuestKey, flag.Target.Animal.InstanceId, now);
+        flag.Herb = game.PendingMugwort > before;
         if (xp <= 0) { animalFlags.Remove(flag); return true; }
         var r = AnimalFlagBounds(flag);
         flag.Experience = xp;
@@ -132,7 +135,7 @@ internal sealed partial class ManorVisitsView
                 g.DrawImage(content.Picture("FriendSoapFrames"), SoapBounds(flag),
                     new Rect(frame * 80, 0, 80, 57));
             }
-            else DrawVisitExperience(g, content, flag.Target.ExperienceBase, flag.Experience, flag.Elapsed - SoapSeconds);
+            else DrawVisitExperience(g, content, flag.Target.ExperienceBase, flag.Experience, flag.Elapsed - SoapSeconds, flag.Herb);
         }
     }
 }

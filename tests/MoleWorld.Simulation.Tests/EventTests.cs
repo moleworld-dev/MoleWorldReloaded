@@ -59,12 +59,32 @@ internal static class EventTests
 
         Check(!game.CanSelectConstruction(FarmGame.WhiteWhaleId) && !game.StartEventQuest(whale, now), "reward and monthly registration");
         byte[] beforeEnrollment = game.Save();
+        List<int> changes = [];
+        game.QuestWorkersChanged += changes.Add;
         Start(whale, 1);
         CheckSaveVersions(map, now, beforeEnrollment, game.Save());
+        var whaleQuote = game.QuoteEventWorkRecall(whale, now)!.Value;
+        Check(whaleQuote.Shells == 2 && !game.RecallEventWorkers(whaleQuote with { Series = club }, now) &&
+            !game.RecallEventWorkers(whaleQuote with { QuestId = 4 }, now) &&
+            !game.RecallEventWorkers(whaleQuote with { ReadyAtMilliseconds = now.ToUnixTimeMilliseconds() }, now) &&
+            !game.RecallEventWorkers(whaleQuote with { Shells = 1 }, now), "only the quoted dispatch can be recalled");
+        Check(FarmGame.TryLoad(map, game.Save(), now, out var early) && early.RecallEventWorkers(whaleQuote, now) &&
+            early.AvailableResidentCount == 3 && early.BonusCurrency == game.BonusCurrency - 2 &&
+            early.Experience == game.Experience && early.EventProgress(whale) == 1 &&
+            !early.RecallEventWorkers(whaleQuote, now) && early.ClaimEventQuest(whale, now) &&
+            !early.ClaimEventQuest(whale, now), "recall unlocks a single unclaimed reward");
+        var shortFunds = game.Save();
+        BinaryPrimitives.WriteInt32LittleEndian(shortFunds.AsSpan(33), 1);
+        Seal(shortFunds);
+        Check(FarmGame.TryLoad(map, shortFunds, now, out var poor) && !poor.RecallEventWorkers(whaleQuote, now) &&
+            poor.BonusCurrency == 1 && poor.EventWorkRemaining(whale) == 600, "shortage preserves dispatch");
         Check(game.AvailableResidentCount == 1 && !game.StartEventQuest(whale, now), "dispatch two actual residents once");
         Wait(599); Reload();
-        Check(!game.EventOpen(whale) && !game.ClaimEventQuest(whale, now) && game.EventWorkRemaining(whale) == 1, "month rollover preserves work");
+        game.QuestWorkersChanged += changes.Add;
+        Check(!game.RecallEventWorkers(whaleQuote, now) && game.QuoteEventWorkRecall(whale, now) == null &&
+            !game.EventOpen(whale) && !game.ClaimEventQuest(whale, now) && game.EventWorkRemaining(whale) == 1, "month rollover preserves work");
         Wait(1); Reload();
+        Check(changes.SequenceEqual([-2, 2]), "One departure and one return across a month boundary.");
         Check(game.AvailableResidentCount == 3 && game.EventProgress(whale) == 1 && !game.ClaimEventQuest(whale, now), "off-duty across months");
         Check(game.EnrollWhaleEvent(now) && !game.EnrollWhaleEvent(now.AddMonths(-1)), "clock rollback cannot renew twice");
         Claim(whale);
@@ -86,13 +106,32 @@ internal static class EventTests
         Start(club, 1);
         foreach (var part in FarmGame.BouquetRecipes.Single(b => b.Id == 3211).Materials) Harvest(part.Id, part.Count);
         Check(game.ComposeBouquet(3211), "Latin Kiss bouquet"); Build(3211); Claim(club);
-        Start(club, 2); Wait(36000); Claim(club);
+        Start(club, 2);
+        var expires = game.QuoteEventWorkRecall(club, now)!.Value;
+        int wallet = game.BonusCurrency;
+        Wait(36000);
+        Check(!game.RecallEventWorkers(expires, now) && game.BonusCurrency == wallet, "natural expiry cancels a pending payment");
+        Claim(club);
         Start(club, 3);
         Check(game.BeginCutFruit() && game.CompleteCutFruit(20, 0, 0, 1) && !game.ClaimEventQuest(club, now) &&
             game.BeginCutFruit() && game.CompleteCutFruit(20, 0, 0, 2), "matching fruit stage"); Claim(club);
         Start(club, 4); Harvest(3109, 50); Claim(club);
         Start(club, 5); Harvest(3013, 80); Claim(club);
-        Start(club, 6); Wait(43200); Claim(club);
+        Start(club, 6);
+        var fullShift = game.QuoteEventWorkRecall(club, now)!.Value;
+        wallet = game.BonusCurrency;
+        Check(fullShift.Shells == 4 && !game.RecallEventWorkers(expires, now) &&
+            FarmGame.TryLoad(map, game.Save(), now, out var exact) && exact.RecallEventWorkers(fullShift, now) &&
+            exact.BonusCurrency == wallet - 4, "exact twelve hours is two blocks per worker");
+        now = now.AddMilliseconds(1);
+        Reload();
+        changes.Clear();
+        game.QuestWorkersChanged += changes.Add;
+        Check(game.QuoteEventWorkRecall(club, now) is { Shells: 2 } && game.RecallEventWorkers(fullShift, now) &&
+            game.BonusCurrency == wallet - 2 && game.EventProgress(club) == 1 && game.EventWorkRemaining(club) == 0 &&
+            !game.RecallEventWorkers(fullShift, now), "confirmation uses the lower quote even before a whole second passes");
+        Check(changes.SequenceEqual([2]), "A repeated recall cannot duplicate the returning actors.");
+        Claim(club);
         Start(club, 7); Build(22031); Build(22031); Claim(club);
         Start(club, 8);
         Check(game.EnterCandyHouse() && game.MixCandy([1101, 1102]) == 1201, "mix penguin candy");

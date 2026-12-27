@@ -2,6 +2,7 @@ using WindEngine.Input;
 using MoleWorld.Client;
 using MoleWorld.Simulation;
 using System.Text.Json;
+using System.Reflection;
 using WindEngine;
 
 internal sealed partial class ManorVerification
@@ -11,8 +12,68 @@ internal sealed partial class ManorVerification
     internal string? StoreStockSession { get; init; }
     internal Action<int, int>? ResizeStoreWindow { get; init; }
 
+    private static void VerifyRetailPlacementRules(DateTimeOffset now)
+    {
+        // Supply the original prerequisites for the flower beds, candy, fireworks and mining pick.
+        InitialEstateObject[] initial = [new(new(10,15), 6013, 0, 0, 0), new(new(30,15), 6010, 0, 0, 0),
+            new(new(50,15), 14973, 0, 0, 0), new(new(70,15), 6004, 0, 0, 0)];
+        var map = new FarmMap(110, 65, new(1, 1), initial.Select(o => o.Site));
+        FarmGame NewEstate()
+        {
+            var farm = FarmGame.CreateEstate(map, now, initial);
+            typeof(FarmGame).GetProperty(nameof(FarmGame.ActiveQuestId))!.SetValue(farm, 386);
+            SetFixtureBalance(farm, experience: 151_689_441);
+            farm.UpdateAchievements(0);
+            SetFixtureBalance(farm, coins: 300_000_000, shells: 100_000);
+            return farm;
+        }
+
+        var full = NewEstate();
+        var items = Enumerable.Range(5, 12).SelectMany(group => ManorStore.Merchandise(full, group)).ToArray();
+        Require(items.Select(item => item.Id).Distinct().Count() == items.Length, "No duplicate products across the twelve retail shelves");
+        Tile first = new(38, 40), second = new(65, 40);
+        int immediate = 0, repeated = 0;
+        foreach (var item in items)
+        {
+            int id = item.Id, price = item.CostGold;
+            if (item.Type is 19 or 20 or 27 or 28 || id is 14172 or 14182 || item.Field("rest_place") == 2)
+            {
+                immediate++;
+                Require(!full.CanSelectConstruction(id) && !full.CanBuyAnother(id), $"{id} bypasses map placement");
+                continue;
+            }
+
+            // VillageMenuLayer.canBuyMultiple: with a funded account and three idle residents.
+            bool repeat = id switch
+            {
+                1001 or 2001 or 1010 or >= 17101 and <= 17104 => true,
+                17110 or >= 14953 and <= 14955 => false,
+                _ => item.BuildSeconds <= 1 && item.Field("need_farmer_to_build") == 0 &&
+                    item.Field("limit_count") == 0 && item.CostVipGold == 0
+            };
+            Require(full.CanSelectConstruction(id) && full.CanBuyAnother(id) == repeat, $"Check repeat rule for {id}");
+            if (!repeat) continue;
+
+            var game = NewEstate();
+            SetFixtureBalance(game, coins: price - 1);
+            Require(price > 0 && !game.CanBuyAnother(id), $"{id} stops one bean short");
+            SetFixtureBalance(game, coins: 2 * price);
+            Require(game.SelectConstruction(id) && game.PlaceConstruction(first, now, fromStore: true) &&
+                game.Coins == price && game.CanBuyAnother(id), $"{id} allows a second unit at the exact price");
+            Require(game.PlaceConstruction(second, now, fromStore: true) && game.Coins == 0 && !game.CanBuyAnother(id),
+                $"{id} stops when the second placement spends the remaining beans");
+            Require(FarmGame.TryLoad(map, game.Save(), now, out var saved) && saved.Coins == 0 &&
+                saved.GetStructureId(first) == id && saved.GetStructureId(second) == id && !saved.CanBuyAnother(id),
+                $"Both {id} placements and the final balance survive reload");
+            repeated++;
+        }
+        Console.WriteLine($"Manor shop: {items.Length} products, {immediate} immediate, {items.Length - immediate - repeated} " +
+            $"single placements, {repeated} repeatable products placed twice and reloaded.");
+    }
+
     private IEnumerable<bool> VerifyStoreLocks()
     {
+        VerifyRetailPlacementRules(CurrentTime);
         EnterWithPrimaryTouch();
         if (InCampaign) Key(KeyCode.Escape);
         yield return true;
@@ -39,6 +100,12 @@ internal sealed partial class ManorVerification
                 IsImageColor(Pixel(switched,773,25,27), Rgb(237,213,186), 4),
             "Selecting the blue house switches the amber base tint and restores the red house's near-white tint");
         Tap(new(661, 369));
+        Require(!InManor && !EditingObject, "two different cards never trigger a double purchase");
+        testTime = testTime.AddMilliseconds(100);
+        Tap(new(661, 369)); yield return true;
+        MatchScreenArt(Capture("store-double-tap-no-beans"), "TravelCancel", 551, 438, 8);
+        Require(Game.Coins == 0 && !EditingObject, "double tapping still observes the normal purchase gates");
+        Tap(new(612, 464));
         SetFixtureBalance(Game, coins: 200);
         yield return true;
         var ready = Capture("store-lock-beans-restored");
@@ -54,6 +121,34 @@ internal sealed partial class ManorVerification
         Capture("store-lock-membership");
         Require(ManorCatalog.Default.FindItem(14286) is { Level: 1, ClubTier: 2 } && Game.Level == 2 && Game.BonusCurrency == 0,
             "The weeping willow lacks membership and shells, so membership is the card's first lock");
+        Key(KeyCode.Escape);
+        SetFixtureBalance(Game, coins: 200, shells: 100);
+        Tap(new(946, 711));
+        SelectStoreItem(FarmGame.MermaidId);
+        Tap(new(266, 683));
+        yield return true;
+        Require(!Game.WestBankOpen && !InManor && !EditingObject && Game.BonusCurrency == 100,
+            "the mermaid requires the west crossing even with enough shells");
+        Capture("store-mermaid-bridge");
+        Key(KeyCode.Escape);
+        Key(KeyCode.Escape);
+
+        Tap(new(946, 711));
+        SelectStoreItem(FarmGame.LandId);
+        Tap(new(266, 683));
+        var first = new Tile(95, 18);
+        PlaceOnMap(first, keepPlacing: true);
+        Require(Game.Coins == 190 && PreviewTile is {} next && next != first &&
+            Game.CanPreviewPlacement(null, next, FarmGame.LandId, false, false), "the second field is ready to confirm");
+        TapEditTool(0);
+        Require(!EditingObject && Game.Coins == 180 && Game.PlowWorkers.Count == 2 && Game.AtSeedBedLimit,
+            "the second check buys one more field and the three-resident limit ends placement");
+        Tap(new(946, 711));
+        SelectStoreItem(FarmGame.LandId);
+        Tap(new(266, 683));
+        yield return true;
+        Require(!InManor && !EditingObject && Game.Coins == 180, "the full estate cannot buy another field");
+        MatchScreenArt(Capture("store-bed-limit"), "TravelCancel", 551, 438, 8);
         Console.WriteLine("Store locks passed: both cards use 202px neutral alpha 204 over amber or near-white board tint, focus swaps tint, the red house alone clears when funded, and willow 14286 is membership-gated.");
     }
 
@@ -130,14 +225,34 @@ internal sealed partial class ManorVerification
             {
                 Require(!Masked(ReadFrame(), card), $"{id} initially available");
                 int coins = Game.Coins, shells = Game.BonusCurrency;
+                var lockedMedals = ManorAchievements.All.Where(m => !Game.AchievementUnlocked(m.Id)).ToArray();
                 var item = ManorCatalog.Default.FindItem(id)!;
                 Tap(new(266, 683));
-                Require(Game.Coins == coins - item.CostGold && Game.BonusCurrency == shells - item.CostVipGold,
-                    $"{id} charges its catalogue cost once");
+                if (item.CostVipGold > 0)
+                {
+                    yield return true;
+                    MatchScreenArt(Capture($"store-stock-{id}-confirm"), "TravelCancel", 551, 438, 8);
+                    Require(!InManor && Game.BonusCurrency == shells && Game.OwnedCount(id) == 0, $"{id} waits for shell confirmation");
+                    Tap(new(612, 464));
+                    yield return true;
+                    Require(!Masked(ReadFrame(), card), $"{id} is still available after canceling the confirmation");
+                    Require(!InManor && Game.BonusCurrency == shells && Game.OwnedCount(id) == 0, $"{id} can be canceled");
+                    Tap(new(266, 683));
+                    yield return true;
+                    MatchScreenArt(ReadFrame(), "TravelConfirm", 386, 438, 8);
+                    Tap(new(447, 464));
+                }
+                // Returning to the manor saves immediately, including any map expansion medal.
+                var earned = lockedMedals.Where(m => Game.AchievementUnlocked(m.Id)).ToArray();
+                Require(InManor && !EditingObject && Game.OwnedCount(id) == 1 &&
+                    Game.Coins == coins - item.CostGold + earned.Sum(m => m.Gold) &&
+                    Game.BonusCurrency == shells - item.CostVipGold + earned.Sum(m => m.Shells),
+                    $"{id} charges once and returns to the map, coins {coins}->{Game.Coins}, shells {shells}->{Game.BonusCurrency}, {Game.Status}");
+                card = OpenProduct(id);
                 yield return true;
             }
             Require(Game.OwnedCount(id) == 1 && Masked(Capture($"store-stock-{id}{(cold ? "-reload" : "")}"), card),
-                $"{id} has the ownership mask {(cold ? "after cold reload" : "without closing the shop")}");
+                $"{id} has the ownership mask {(cold ? "after cold reload" : "upon reopening the shop")}");
             RejectDuplicate();
         }
 
@@ -182,14 +297,58 @@ internal sealed partial class ManorVerification
             RejectDuplicate();
             Require(Game.StoreStructure(towerSite, CurrentTime), "move the original tower to the warehouse");
 
-            Require(Game.SelectConstruction(repeatable) && Game.PlaceConstruction(TowerPlacementPoint(repeatable), CurrentTime),
+            Tile firstLog = TowerPlacementPoint(repeatable);
+            Require(Game.SelectConstruction(repeatable) && Game.PlaceConstruction(firstLog, CurrentTime),
                 "place the first unlimited decoration");
             Rect repeatableCard = OpenProduct(repeatable);
             yield return true;
             Require(!Masked(ReadFrame(), repeatableCard), "a repeatable item has no ownership mask after placement");
             Tap(new(266, 683));
             Require(EditingObject && Game.SelectedConstructionId == repeatable, "a second copy can still be ordered");
+            Tile secondLog = TowerPlacementPoint(repeatable);
+            PlaceOnMap(secondLog);
+            Require(Game.StoreStructure(firstLog, CurrentTime) && Game.StoreStructure(secondLog, CurrentTime) &&
+                Game.StoredCount(repeatable) == 2, "store two copies of the same decoration");
+            int paid = Game.Coins, experience = Game.Experience;
+            Key((KeyCode)'B');
+            Tap(new(96,376)); Tap(new(237,356)); Tap(new(400,147));
+            Tap(new(266,683));
+            PlaceOnMap(firstLog, keepPlacing: true);
+            Require(EditingObject && Game.StoredCount(repeatable) == 1 && Game.GetStructureId(firstLog) == repeatable &&
+                Game.Coins == paid && Game.Experience == experience, "one more free copy remains in storage");
+            yield return true;
+            Capture("store-stock-repeat");
             TapEditTool(2);
+            Require(!InManor && !EditingObject && Game.StoredCount(repeatable) == 1 && Game.Coins == paid,
+                "canceling a repeated retrieval returns to the shop's refreshed inventory");
+            Tap(new(266,683));
+            PlaceOnMap(secondLog, keepPlacing: true);
+            Require(!EditingObject && Game.StoredCount(repeatable) == 0 && Game.GetStructureId(secondLog) == repeatable &&
+                Game.Coins == paid && Game.Experience == experience, "an empty stack ends placement without opening a paid draft");
+
+            // Pin Lele's random draw so the same item is available from both entry points.
+            typeof(FarmGame).GetField("giftPreviewId", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(Game, repeatable);
+            Require(Game.ClaimLeleDailyGift(repeatable, CurrentTime), "receive one matching log as a gift");
+            OpenProduct(repeatable);
+            Tap(new(266,683));
+            var purchase = TowerPlacementPoint(repeatable);
+            PlaceOnMap(purchase, keepPlacing: true);
+            int price = ManorCatalog.Default.FindItem(repeatable)!.CostGold;
+            Require(EditingObject && Game.GetStructureId(purchase) == repeatable && Game.Coins == paid - price &&
+                Game.GiftInventory[repeatable] == 1, "the retail order pays for one log without taking the gift");
+            TapEditTool(2);
+            OpenProduct(repeatable);
+            Tap(new(400,147));
+            int giftIndex = Array.FindIndex(ManorStore.Merchandise(Game, ManorStore.Inventory), i => i.Id == repeatable);
+            Require(giftIndex >= 0, "inventory lists the saved gift");
+            for (int n = 0; n < Game.GetStoredStacks().Length + giftIndex; n++) Key(KeyCode.Right);
+            yield return true;
+            Capture("store-inventory-gift");
+            Tap(new(266,683));
+            var free = TowerPlacementPoint(repeatable);
+            PlaceOnMap(free, keepPlacing: true);
+            Require(!EditingObject && Game.GetStructureId(free) == repeatable && Game.Coins == paid - price &&
+                !Game.GiftInventory.ContainsKey(repeatable), "the gift is free and never starts a paid preview");
         }
 
         Rect storedCard = OpenProduct(tower);
@@ -206,6 +365,9 @@ internal sealed partial class ManorVerification
     {
         Tap(new(512, 686));
         if (InCampaign) Key(KeyCode.Escape);
+        base.OnUpdate(TimeSpan.Zero);
+        yield return true;
+        if (InMainQuestDialog) { Tap(new(893, 703)); yield return true; }
         Require(InManor, "start store coverage from the manor");
         if (ResizeStoreWindow is {} resize)
         {
@@ -235,9 +397,16 @@ internal sealed partial class ManorVerification
             TouchAt(2, 266 + infoX, 683, InputTouchState.Released);
             Require(!InManor, "a second finger cannot purchase during a shelf gesture");
             TouchAt(1, thirdX, 369, InputTouchState.Released);
+            testTime = testTime.AddSeconds(1);
             Tap(new(thirdX, 369));
             yield return true;
             Capture("store-wide-third-column", presented: true);
+            Tap(new(left + width - 241, 142));
+            yield return true;
+            Require(InVipDetails, "the wide toolbar diamond opens VIP details");
+            Capture("store-wide-vip", presented: true);
+            Tap(new(left + width - 44, 44));
+            Require(!InVipDetails && !InManor, "the safe-edge close button restores the wide shop");
             Tap(new(266 + infoX, 683));
             Require(InManor && Game.SelectedConstructionId == products[2].Id, "select and place the third wide-screen product");
             Key(KeyCode.Escape);
@@ -251,18 +420,39 @@ internal sealed partial class ManorVerification
             yield break;
         }
         Require(Game.BeginFishing() && Game.CompleteFishing(1, 950) && Game.Level >= 2, "unlock the red roof for this isolated test");
+        using var art = new ManorContent(Resources);
+        using var storeFrames = JsonDocument.Parse(art.Data("StoreFrameData"));
+        void MatchStoreFrame(int[] frame, string name, int left, int top)
+        {
+            var icon = storeFrames.RootElement.GetProperty("frames").GetProperty(name);
+            MatchScreenArt(frame, "StoreAtlas", left, top, 6,
+                new(icon[0].GetInt32(), icon[1].GetInt32(), icon[2].GetInt32(), icon[3].GetInt32()));
+        }
         Tap(new(946, 711)); yield return true;
         Require(!InManor, "the manor build sign opens the shop");
         int[] main = Capture("store-native-main");
+        int coins = Game.Coins, shells = Game.BonusCurrency;
+        Tap(new(512, 703)); yield return true;
+        var title = storeFrames.RootElement.GetProperty("frames").GetProperty("storeTitle_3");
+        MatchStoreFrame(Capture("store-featured-detail"), "storeTitle_3",
+            512 - title[2].GetInt32() / 2, 90 - title[3].GetInt32() / 2 * 2);
+        Require(!InManor && !EditingObject && Game.Coins == coins && Game.BonusCurrency == shells,
+            "the featured link only highlights the product on the new arrivals shelf");
+        Tap(new(963, 108));
         Tap(new(96, 376)); yield return true;
         int[] sub = Capture("store-native-construction");
         Require(!main.SequenceEqual(sub), "the six construction groups replace the five main categories");
         Tap(new(237, 356)); yield return true;
-        Capture("store-native-details");
+        MatchStoreFrame(Capture("store-native-details"), "gold", 228, 604);
         int uid = ManorStore.Merchandise(Game, 5)[0].Id;
-        int coins = Game.Coins;
-        Tap(new(266, 683));
-        Require(InManor && Game.SelectedConstructionId == uid && Game.Coins == coins, "choose original first building for placement");
+        Tap(new(661, 369));
+        testTime = testTime.AddMilliseconds(300);
+        Tap(new(661, 369));
+        Require(!InManor && !EditingObject, "a single tap or an interval of exactly 300 ms only selects a card");
+        testTime = testTime.AddMilliseconds(299);
+        Tap(new(661, 369));
+        Require(InManor && EditingObject && Game.SelectedConstructionId == uid && Game.Coins == coins,
+            "a second tap after 299 ms opens the original first building for placement without charging");
         Key(KeyCode.Escape);
         Key((KeyCode)'B');
         Tap(new(304, 376)); yield return true;
@@ -287,6 +477,22 @@ internal sealed partial class ManorVerification
         Mouse(658, InputButtonState.Pressed); Mouse(309, InputButtonState.Pressed); Mouse(309, InputButtonState.Released);
         yield return true;
         var dragged = Capture("store-native-scrolled");
+        Tap(new(783, 142));
+        yield return true;
+        Require(InVipDetails, "the shop diamond opens the VIP information layer");
+        var vip = Capture("store-vip");
+        MatchScreenArt(vip, "StoreVipTitle", 389, 10, 8);
+        void Slide(int x, InputButtonState state) => Input.Dispatch(InputEvent.Mouse(new(At(x, 444), state, InputButtonState.Released, 0)));
+        Slide(870, InputButtonState.Pressed); Slide(755, InputButtonState.Pressed);
+        Slide(256, InputButtonState.Pressed); Slide(256, InputButtonState.Released);
+        yield return true;
+        var moved = Capture("store-vip-scrolled");
+        Require(Enumerable.Range(250 * Width, 360 * Width).Count(i => vip[i] != moved[i]) > 30000,
+            "WindEngine drags the VIP cards horizontally");
+        Key(KeyCode.Escape);
+        yield return true;
+        Require(!InVipDetails && Borders(ReadFrame()).SequenceEqual(Borders(dragged)),
+            "closing the VIP layer restores the same shelf scroll offset");
         Tap(new(963, 108)); Tap(new(963, 108)); Tap(new(720, 376));
         yield return true;
         int[] exchange = Capture("store-native-exchange");
@@ -294,9 +500,11 @@ internal sealed partial class ManorVerification
         typeof(FarmGame).GetProperty(nameof(FarmGame.BonusCurrency))!.SetValue(Game, 5);
         Tap(new(266, 683)); Tap(new(447, 464));
         Require(InManor && Game.Coins == coins + 500 && Game.BonusCurrency == 0, "the confirmed five-shell bundle pays 500 beans and returns to the manor");
+        base.OnUpdate(TimeSpan.FromSeconds(2));
+        yield return true;
         Tap(new(946, 711));
         SelectStoreItem(19001); yield return true;
-        Capture("store-native-recruit");
+        MatchStoreFrame(Capture("store-native-recruit"), "vipgold", 220, 603);
         int residents = Game.RecruitedResidentCount;
         typeof(FarmGame).GetProperty(nameof(FarmGame.BonusCurrency))!.SetValue(Game, 5);
         Tap(new(266, 683)); yield return true;
@@ -304,18 +512,48 @@ internal sealed partial class ManorVerification
         Tap(new(612, 464));
         Require(Game.RecruitedResidentCount == residents && Game.BonusCurrency == 5, "cancel recruitment without debiting shells");
         Tap(new(266, 683)); Tap(new(447, 464));
-        Require(Game.RecruitedResidentCount == residents + 1 && Game.BonusCurrency == 0, "confirm original five-shell recruitment");
+        Require(InManor && !EditingObject && Game.RecruitedResidentCount == residents + 1 && Game.BonusCurrency == 0,
+            "the five-shell recruitment returns directly to the manor");
+        yield return true;
+        int[] recruited = Capture("store-recruited");
+        MatchMapAmount(art, recruited, new(512, 384), "HudMole", "+1");
+        Tap(new(946, 711));
         Tap(new(280, 44)); yield return true;
         Tap(new(512, 686)); if (InCampaign) Key(KeyCode.Escape);
         Require(InManor && Game.Coins == coins + 500, "return from store to title and reopen the saved manor");
-        Tap(new(946, 711)); Tap(new(783, 142)); Tap(new(266, 683)); yield return true;
+        Tap(new(946, 711)); Tap(new(720, 376)); Tap(new(266, 683)); yield return true;
         MatchScreenArt(ReadFrame(), "TravelCancel", 551, 438, 8);
         Tap(new(447, 464)); yield return true;
-        using var art = new ManorContent(Resources);
-        var giftTitle = art.Picture("LevelGiftTitle");
-        MatchScreenArt(Capture("store-shell-shortage-gifts"), "LevelGiftTitle",
-            516 - giftTitle.Width / 2, 131 - giftTitle.Height / 2, 8);
-        Require(Game.Coins == coins + 500 && Game.BonusCurrency == 0, "viewing earned shell gifts does not redeem or charge anything");
+        Capture("store-shell-shortage");
+        int[] shellCounts = [20, 105, 225, 370, 650, 1500, 3500];
+        string[] prices = ["0.99", "4.99", "9.99", "14.99", "24.99", "49.99", "99.99"];
+        for (int i = 0; i < shellCounts.Length; i++)
+        {
+            if (i > 0) Key(KeyCode.Right);
+            var pack = SelectedShellOffer;
+            Require(pack?.Id == i + 1 && pack.Count == shellCounts[i] && pack.Price == "$ " + prices[i],
+                $"The shell store selects offer {i + 1} in ascending price order.");
+            Tap(new(266, 683));
+            yield return true;
+            Require(InShellPurchaseNotice && !EditingObject, "Cash purchases stop at the offline notice.");
+            if (i == 0) Capture("store-shell-offline-notice");
+            Tap(new(520, 463));
+            Require(!InShellPurchaseNotice && SelectedShellOffer == pack && Game.Coins == coins + 500 &&
+                Game.BonusCurrency == 0 && Game.RecruitedResidentCount == residents + 1,
+                "Dismissing the notice leaves the offer selected without payment, placement or fulfillment.");
+        }
+        yield return true;
+        Capture("store-shell-last-offer");
+        Key(KeyCode.Escape);
+        Require(InManor, "closing the shell store returns to the manor");
+        Key((KeyCode)'B');
+        Tap(new(783, 142)); yield return true;
+        Require(InVipDetails, "the VIP layer can also open from the main shop");
+        MatchScreenArt(Capture("store-vip-recharge"), "StoreVipRecharge", 729, 118, 8);
+        Tap(new(855, 148)); yield return true;
+        Capture("store-vip-shells");
+        Require(InShellStore && Game.Coins == coins + 500 && Game.BonusCurrency == 0,
+            "VIP information links to the first shell pack without charging");
         Console.WriteLine("D3D11 retail store: five main cards, both six-category trees, product selection, scroll, purchase and title return.");
     }
 }

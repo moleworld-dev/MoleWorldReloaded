@@ -9,7 +9,7 @@ namespace MoleWorld.Client.Tasks;
 
 internal sealed partial class DailyQuestView(StoryJournal journal)
 {
-    private enum Page { Quest, Calendar, Skip, Receipt, StampExchange }
+    private enum Page { Quest, Calendar, StampExchange }
     private static readonly Rect Monthly = new(746, 543, 138, 46);
     internal static readonly IpadUi.Placement Accept = new(IpadUi.QuestOkButton.X, IpadUi.QuestOkButton.Y + 60),
         Skip = new(IpadUi.QuestOkButton.X, IpadUi.QuestOkButton.Y - 10);
@@ -17,19 +17,27 @@ internal sealed partial class DailyQuestView(StoryJournal journal)
         WorkLater = new(IpadUi.QuestLaterButton.X, IpadUi.QuestLaterButton.Y + 60),
         WorkSkip = new(IpadUi.QuestLaterButton.X, IpadUi.QuestLaterButton.Y - 16);
     private static readonly Rect Sign = new(186, 500, 170, 50), Patch = new(398, 500, 237, 50);
-    private ResidentMessageBox? patchMessage;
-    internal bool CalendarPromptOpen => page == Page.Calendar && patchMessage != null;
-    internal ResidentMessageBox? Prompt => page == Page.Calendar ? patchMessage : page == Page.StampExchange ? stampMessage : null;
+    private ResidentMessageBox? patchMessage, signReceipt;
+    private DailyRequest? request;
+    internal bool CalendarPromptOpen => page == Page.Calendar && Prompt != null;
+    internal ResidentMessageBox? Prompt => page switch
+    {
+        Page.Calendar => signReceipt ?? patchMessage,
+        Page.StampExchange => stampMessage,
+        _ => request?.Box
+    };
+
     private int quotedShells;
 
     private Page page;
-    private int selectedDate, shownId;
+    private int selectedDate;
     private DateOnly lastDate;
-    private string receipt = "";
+
 
     internal void Open(FarmGame game, DateTimeOffset now)
     {
-        patchMessage = null;
+        patchMessage = signReceipt = null;
+        request = null;
         quotedShells = 0;
         game.OpenDaily(now);
         lastDate = game.DailyDate;
@@ -50,20 +58,13 @@ internal sealed partial class DailyQuestView(StoryJournal journal)
         if (page == Page.StampExchange) { DrawStampShelf(g, hud, content, game); return; }
         if (page == Page.Calendar) { DrawCalendar(g, hud, content, game, embedded); return; }
         string face = mainVillage ? "meisen" : "molele";
-        if (page == Page.Skip)
+        if (request != null)
         {
-            QuestDialog.Draw(g, hud, content, face, "跳过这项委托？", "跳过后将放弃这项委托的报酬，继续下一项。", "", "");
-            QuestDialog.Image(g, content, "QuestConfirm", Accept);
-            QuestDialog.Image(g, content, "QuestLater", IpadUi.QuestLaterButton);
+            ManorHud.ShadeViewport(g, new Color(0, 0, 0, 115));
+            request.Box.Draw(g, hud, content);
             return;
         }
-        if (page == Page.Receipt)
-        {
-            var entry = journal.FindQuest("daily", shownId);
-            QuestDialog.Draw(g, hud, content, face, "任务完成！", entry?.Completion ?? "", "已领取　" + receipt, "");
-            QuestDialog.Image(g, content, "QuestConfirm", IpadUi.QuestOkButton);
-            return;
-        }
+
         if (game.CurrentDailyQuest is not {} job)
         {
             var completed = game.DailyQueue.Select((id, index) =>
@@ -73,12 +74,15 @@ internal sealed partial class DailyQuestView(StoryJournal journal)
             return;
         }
         var quest = journal.FindQuest("daily", job.Id)!;
-        string progress = !game.DailyQuestAccepted ? "" : game.CanClaimDailyQuest ? "可领取奖励"
-            : job.Action == "work" ? content.Format($"外出居民 {game.DailyWorkingResidents}　剩余 {TimeSpan.FromSeconds(game.DailyWorkRemaining):c}")
-            : content.Format($"进度 {game.DailyProgress} / {job.Goal}");
-        if (job.Action == "work" && !game.DailyQuestAccepted && job.Objects[0] > game.AvailableResidentCount)
-            progress = content.Format($"需要 {job.Objects[0]} 名空闲居民");
-        QuestDialog.Draw(g, hud, content, face, quest.Title, quest.Offer, quest.Hint, progress);
+        bool ready = game.CanClaimDailyQuest;
+        bool running = game.DailyQuestAccepted && !ready;
+        string progress = !running ? "" : job.Action == "work" ? WorkRecallView.Remaining(game, game.DailyWorkRemaining)
+            : job.Action is "build" or "harvest" ? content.Format($"剩余数量: x{job.Goal - game.DailyProgress}") : "";
+        QuestDialog.DrawDaily(g, hud, content, face, ready ? "任务完成！" : quest.Title,
+            ready ? quest.Completion : quest.Offer, ready ? "" : quest.Hint, progress,
+            game.DailyTimeLeft, running ? 0 : job.Experience, running ? 0 : job.Gold);
+        if (game.DailyWork is { } work) DrawWorkSpeed(g, content, work);
+
         if (game.CanClaimDailyQuest) QuestDialog.Image(g, content, "QuestConfirm", IpadUi.QuestOkButton);
         else if (!game.DailyQuestAccepted && job.Action == "work")
         {
@@ -116,6 +120,12 @@ internal sealed partial class DailyQuestView(StoryJournal journal)
     {
         var today = game.DailyDate;
         g.ColorizeImages = false;
+        if (signReceipt != null)
+        {
+            if (!embedded) ManorHud.ShadeViewport(g, new Color(0, 0, 0, 115));
+            signReceipt.Draw(g, hud, content);
+            return;
+        }
         if (!embedded) QuestBulletin.CenterLayer(g, content, true, false);
         Center(g, content, "DailyCalendar", 512, 384);
         Center(g, content, "StampExchangeOpen", 803, 369);
@@ -141,12 +151,13 @@ internal sealed partial class DailyQuestView(StoryJournal journal)
         hud.Text(g, "全勤奖励", 789, 421, 22, new(255, 0, 0));
         hud.Wrap(g, "每月全部都踩满（包括补踩）的小摩尔可以在最后一天获得额外的10个“脚印”哦！", new(724, 455, 200, 90), 18, Color.Black, 21);
         Center(g, content, game.CanClaimFullMonth ? "QuestMonthReward" : "QuestMonthRewardUnavailable", 815, 566);
-        string reward = game.IsDateSigned(today.Day)
-            ? content.Format($"今天已签到，明天还可领{FarmGame.DailySignShells}个超级贝壳。")
-            : content.Format($"点击“每天踩一踩”，领{FarmGame.DailySignShells}个超级贝壳和1个脚印。");
-        hud.Text(g, reward, 148, 588, 18, Color.Black);
-        hud.Text(g, content.Format($"补踩可得1个脚印，本月最多可补踩{game.MonthlyPatchLimit}次。"), 148, 609, 18, Color.Black);
-        patchMessage?.Draw(g,hud,content);
+        hud.Wrap(g, "点击“每天踩一踩”可以获得小摩尔的\"脚印\"1个，每天限踩一次，每月3次补踩机会，升级到VIP3每月能获得更多补踩机会哦！",
+            new(148, 582, 550, 50), 18, Color.Black, 21);
+        if (patchMessage != null)
+        {
+            ManorHud.ShadeViewport(g, new Color(0, 0, 0, 115));
+            patchMessage.Draw(g,hud,content);
+        }
     }
 
     internal object ControlState(FarmGame game) =>
@@ -165,9 +176,12 @@ internal sealed partial class DailyQuestView(StoryJournal journal)
             yield return QuestControl.Command(new(734, 346, 138, 46), "脚印兑换", () => RefreshStampShelf(game));
             yield return new(QuestBulletin.Back, "返回", () => QuestBookAction.Close);
             if (!embedded) yield return new(QuestBulletin.Previous, "活动", () => QuestBookAction.OpenEvents);
-            yield return QuestControl.Command(Sign, "签到", () => { selectedDate = game.DailyDate.Day; game.SignDaily(clock()); });
-            yield return QuestControl.Command(Patch, "补踩", () => OfferPatch(game, clock()));
-            yield return QuestControl.Command(Monthly, "全勤奖励", () => game.ClaimFullMonth(clock()));
+            if (!game.IsDateSigned(game.DailyDate.Day))
+                yield return QuestControl.Command(Sign, "签到", () => SignFeedback(game.SignDaily(clock()), game));
+            if (game.PatchCost > 0 || game.PatchShellCost > 0)
+                yield return QuestControl.Command(Patch, "补踩", () => OfferPatch(game, clock()));
+            if (game.CanClaimFullMonth)
+                yield return QuestControl.Command(Monthly, "全勤奖励", () => SignFeedback(game.ClaimFullMonth(clock()), game));
             for (int i = 1; i < game.DailyDate.Day; i++)
             {
                 int day = i;
@@ -177,88 +191,104 @@ internal sealed partial class DailyQuestView(StoryJournal journal)
                 });
             }
         }
-        else if (page == Page.Skip)
-        {
-            yield return QuestControl.Command(QuestDialog.At(Accept, 122, 52), "跳过委托", () => Confirm(game, clock()));
-            yield return QuestControl.Command(QuestDialog.Later, "取消", () => page = Page.Quest);
-        }
-        else if (page == Page.Receipt || game.CanClaimDailyQuest || game.CurrentDailyQuest == null)
-        {
-            yield return QuestControl.Command(QuestDialog.Ok, "确定", () => Confirm(game, clock()));
-        }
+        else if (game.CanClaimDailyQuest || game.CurrentDailyQuest == null)
+            yield return new(QuestDialog.Ok, "确定", () => ConfirmQuest(game, clock()));
         else if (!game.DailyQuestAccepted && game.CurrentDailyQuest.Action == "work")
         {
-            yield return QuestControl.Command(QuestDialog.At(WorkSkip, 92, 39), "跳过", () => page = Page.Skip);
+            yield return QuestControl.Command(QuestDialog.At(WorkSkip, 92, 39), "跳过", () => AskSkip(game));
             yield return new(QuestDialog.At(WorkLater, 163, 52), "稍后", () => QuestBookAction.Close);
-            yield return new(QuestDialog.At(WorkSend, 163, 52), "派遣", () => StartQuest(game, clock()));
+            yield return new(QuestDialog.At(WorkSend, 163, 52), "派遣", () => ConfirmQuest(game, clock()));
         }
         else
         {
-            yield return QuestControl.Command(QuestDialog.At(Skip, 92, 39), "跳过", () => page = Page.Skip);
-            yield return new(QuestDialog.At(Accept, 122, 52), "确定", () => StartQuest(game, clock()));
+            if (game.DailyWork != null)
+                yield return QuestControl.Command(SpeedButton, "加速派遣", () => AskSpeed(game, clock()));
+            yield return QuestControl.Command(QuestDialog.At(Skip, 92, 39), "跳过", () => AskSkip(game));
+            yield return new(QuestDialog.At(Accept, 122, 52), "确定", () => ConfirmQuest(game, clock()));
         }
     }
 
-    private QuestBookAction StartQuest(FarmGame game, DateTimeOffset now)
+    private void AskSkip(FarmGame game)
     {
-        if (!game.DailyQuestAccepted) Confirm(game, now);
-        return game.DailyQuestAccepted ? QuestBookAction.Close : QuestBookAction.None;
+        if (game.CurrentDailyQuest is { } job && !game.CanClaimDailyQuest)
+            request = DailyRequest.Skip(game.DailyDate.DayNumber, job.Id);
     }
+
+    private void AskSpeed(FarmGame game, DateTimeOffset now)
+    {
+        game.OpenDaily(now);
+        if (lastDate != game.DailyDate || game.DailyWork is not { } work) return;
+        request = DailyRequest.Speed(work, game.BonusCurrency,
+            game.FormatMessage($"你想用{work.Shells}个超级贝壳来让摩尔立刻完成工作吗？"));
+    }
+
+    private QuestBookAction ConfirmQuest(FarmGame game, DateTimeOffset now)
+    {
+        game.OpenDaily(now);
+        if (lastDate != game.DailyDate) return QuestBookAction.None;
+        if (game.CurrentDailyQuest is not { } job) { OpenCalendar(game); return QuestBookAction.None; }
+        if (game.CanClaimDailyQuest) game.ClaimDailyQuest(job.Id, now);
+        else if (game.DailyQuestAccepted)
+            return job.Action == "build" ? QuestBookAction.OpenDailyStore : QuestBookAction.Close;
+        else if (job.Action == "work" && job.Quantity >= game.DailyTimeLeft)
+        {
+            request = DailyRequest.OutOfTime(lastDate.DayNumber, job.Id);
+            return QuestBookAction.None;
+        }
+        else if (!game.AcceptDailyQuest(job.Id, now) && job.Action == "work") return QuestBookAction.ResidentShortage;
+        return QuestBookAction.Close;
+    }
+
 
     internal QuestBookAction AnswerPrompt(bool accepted, FarmGame game, DateTimeOffset now)
     {
         if (page == Page.StampExchange) return ResolveStamp(accepted, game, now);
-        ResolvePatch(accepted, game, now);
+        if (request is { } pending)
+        {
+            request = null;
+            game.OpenDaily(now);
+            if (accepted && game.DailyDate.DayNumber == pending.Day && game.CurrentDailyQuest?.Id == pending.Id &&
+                !game.CanClaimDailyQuest)
+            {
+                if (pending.Choice == DailyChoice.Skip) game.SkipDailyQuest(pending.Id, now);
+                if (pending.Choice == DailyChoice.Speed) game.SpeedDailyWork(pending.Quote, now);
+                if (pending.Choice == DailyChoice.Shells && game.DailyWork is { } work && pending.Quote.Covers(work))
+                    return QuestBookAction.OpenShellStore;
+            }
+            return QuestBookAction.Close;
+        }
+        if (signReceipt != null) signReceipt = null;
+        else ResolvePatch(accepted, game, now);
         return QuestBookAction.None;
     }
 
     internal void OpenCalendar(FarmGame game) { page = Page.Calendar; selectedDate = game.DailyDate.Day; }
 
-    // Return false for the task book's own navigation keys.
-    internal bool Key(KeyCode key, FarmGame game, DateTimeOffset now)
+    // Return null for the task book's own navigation keys.
+    internal QuestBookAction? Key(KeyCode key, FarmGame game, DateTimeOffset now)
     {
-        if (page == Page.Calendar && patchMessage != null) return true;
+        if (Prompt != null) return QuestBookAction.None;
         if (page == Page.Calendar && key == (KeyCode)'E') RefreshStampShelf(game);
         else if (key == (KeyCode)'C') ToggleCalendar(game);
-        else if (key is KeyCode.Return or KeyCode.Space) Confirm(game, now);
+        else if (key is KeyCode.Return or KeyCode.Space)
+        {
+            if (page == Page.Quest) return ConfirmQuest(game, now);
+            if (selectedDate == game.DailyDate.Day) SignFeedback(game.SignDaily(now), game);
+            else OfferPatch(game, now);
+        }
         else if (key is KeyCode.Back or KeyCode.Escape && page != Page.Quest) page = Page.Quest;
         else if (page == Page.Calendar && key is KeyCode.Left or KeyCode.Right or KeyCode.Up or KeyCode.Down)
         {
             int delta = key switch { KeyCode.Left => -1, KeyCode.Right => 1, KeyCode.Up => -7, _ => 7 };
             selectedDate = Math.Clamp(selectedDate + delta, 1, game.DailyDate.Day);
         }
-        else if (page == Page.Calendar && key == (KeyCode)'M') game.ClaimFullMonth(now);
-        else if (page == Page.Quest && key == (KeyCode)'S' && game.CurrentDailyQuest != null && !game.CanClaimDailyQuest)
-            page = Page.Skip;
-        else return false;
-        return true;
+        else if (page == Page.Calendar && key == (KeyCode)'M') SignFeedback(game.ClaimFullMonth(now), game);
+        else if (page == Page.Quest && key == (KeyCode)'S') AskSkip(game);
+        else if (page == Page.Quest && key == (KeyCode)'Q') AskSpeed(game, now);
+        else return null;
+        return QuestBookAction.None;
     }
 
-    private void Confirm(FarmGame game, DateTimeOffset now)
-    {
-        if (page == Page.Calendar)
-        {
-            if (selectedDate == game.DailyDate.Day) game.SignDaily(now);
-            else OfferPatch(game, now);
-        }
-        else if (page == Page.Receipt) page = Page.Quest;
-        else if (game.CurrentDailyQuest is {} job)
-        {
-            if (page == Page.Skip)
-            {
-                game.SkipDailyQuest(job.Id, now);
-                page = Page.Quest;
-            }
-            else if (game.CanClaimDailyQuest && game.ClaimDailyQuest(job.Id, now))
-            {
-                shownId = job.Id;
-                receipt = Reward(game, job);
-                page = Page.Receipt;
-            }
-            else game.AcceptDailyQuest(job.Id, now);
-        }
-        else ToggleCalendar(game);
-    }
 
     private void OfferPatch(FarmGame game, DateTimeOffset now)
     {
@@ -268,25 +298,33 @@ internal sealed partial class DailyQuestView(StoryJournal journal)
         if (selectedDate >= game.DailyDate.Day || game.IsDateSigned(selectedDate))
             patchMessage = ResidentMessageBox.Notice("要先选择要补踩的日期哦！");
         else if (game.PatchCost > game.Coins)
-            patchMessage = ResidentMessageBox.Notice(game.FormatMessage($"补踩需要{game.PatchCost}摩尔豆。"));
+            patchMessage = ResidentMessageBox.Notice("摩尔豆不足哦！需要现在去用超级贝壳兑换一些摩尔豆吗？");
         else if (game.PatchShellCost > game.BonusCurrency)
-            patchMessage = ResidentMessageBox.Notice(game.FormatMessage($"补踩需要{game.PatchShellCost}个超级贝壳。"));
+            patchMessage = ResidentMessageBox.Notice("超级贝壳可是很有用的，要来点吗？");
         else if (game.PatchShellCost > 0)
         {
             quotedShells = game.PatchShellCost;
             patchMessage = ResidentMessageBox.Confirm(game.FormatMessage($"你想用{quotedShells}个超级贝壳来补踩吗？"));
         }
-        else game.PatchDailySign(now, selectedDate);
+        else SignFeedback(game.PatchDailySign(now, selectedDate), game);
+    }
+
+    // closeDailySignLayer uses MessageBox type 8. Its callback reopens the calendar at today.
+    private void SignFeedback(bool credited, FarmGame game)
+    {
+        if (!credited) return;
+        selectedDate = game.DailyDate.Day;
+        signReceipt = ResidentMessageBox.Notice("恭喜你成功踩上了小脚印哦！活动中心还有更多精彩，快去看看吧！", 1.2f);
     }
 
     private void ResolvePatch(bool? answer, FarmGame game, DateTimeOffset now)
     {
         if (!answer.HasValue) return;
         game.OpenDaily(now);
-        if (answer.Value && quotedShells > 0 && lastDate == game.DailyDate && quotedShells == game.PatchShellCost)
-            game.PatchDailySign(now, selectedDate);
+        bool confirm = answer.Value && quotedShells > 0 && lastDate == game.DailyDate && quotedShells == game.PatchShellCost;
         patchMessage = null;
         quotedShells = 0;
+        if (confirm) SignFeedback(game.PatchDailySign(now, selectedDate), game);
     }
 
     private void ToggleCalendar(FarmGame game)
@@ -300,6 +338,4 @@ internal sealed partial class DailyQuestView(StoryJournal journal)
         return new((int)Math.Round(66.5 + 891 * (.159 + (index % 7) * .078)) - 31,
             (int)Math.Round(108.5 + 551 * (.306 + (index / 7) * .0875)) - 23, 62, 46);
     }
-    private static string Reward(FarmGame game, DailyManorQuest job) => job.Gold > 0
-        ? game.FormatMessage($"{job.Experience} 经验、{job.Gold} 摩尔豆") : game.FormatMessage($"{job.Experience} 经验");
 }

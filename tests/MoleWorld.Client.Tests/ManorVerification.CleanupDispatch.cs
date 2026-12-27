@@ -72,10 +72,14 @@ internal sealed partial class ManorVerification
         CheckHud(rosterPrompt);
         MatchScreenArt(rosterPrompt, "TravelConfirm", 386, 438, 8);
         Tap(new(447, 464)); yield return true;
+        Require(InShellStore && !Game.HasClaimedLevelGift(5), "recall without shells opens the shell store");
+        Capture("03-recall-shell-store");
+        Key(KeyCode.Escape);
+        Key(KeyCode.Tab); Key((KeyCode)'A'); Tap(new(275, 458)); yield return true;
         MatchScreenArt(Capture("03-level-gift"), "LevelGiftTake", 209, 542, 8);
         Require(!Game.HasClaimedLevelGift(5) && Game.QuoteWorkRecall(testTime) == dispatch &&
             Game.BonusCurrency == 0 && Game.Coins == startingBeans && Game.AvailableResidentCount == total - 1,
-            "the roster shortage opens the original gift board without claiming a gift or accelerating");
+            "the gift board can still be opened without claiming a gift or accelerating");
 
         int jade = Game.CouponCount(100014);
         Tap(new(263, 564)); Tap(new(263, 564)); yield return true;

@@ -13,6 +13,24 @@ namespace MoleWorld.Client;
 
 internal enum ManorCommand { None, Board, Fold, Profile, Residents, Friends, Build, FreeShells, Journal, Club, Events, Achievements, Service, Exchange }
 
+// VillageMenuLayer and NewSceneVillageMenuLayer both check for 21 idle
+// seconds, then move each visible control to its hidden position in 0.3s.
+internal sealed class VillageMenuMotion
+{
+    private double idleTime;
+    internal double Slide { get; private set; }
+    internal int BoardOffset => -(int)Math.Round(Slide * ManorApp.Height * .35);
+    internal void Wake() => idleTime = 0;
+    internal void Update(double seconds, bool resting)
+    {
+        double previous = idleTime;
+        if (resting) idleTime += seconds;
+        else Wake();
+        Slide = idleTime >= 21 ? Math.Min(1, Slide + (idleTime - Math.Max(previous, 21)) / .3)
+            : Math.Max(0, Slide - seconds / .3);
+    }
+}
+
 internal sealed partial class ManorHud
 {
     private static readonly int BoardX = IpadUi.Userinfo.X, BoardY = 768 - IpadUi.Userinfo.Y;
@@ -109,8 +127,8 @@ internal sealed partial class ManorHud
 
     internal void LayoutVillage(Rect view)
     {
-        int signSlide = (int)Math.Round(slide * Signs[0].Slide);
-        int shellSlide = (int)Math.Round(slide * Signs[2].Slide);
+        int signSlide = (int)Math.Round(menuMotion.Slide * Signs[0].Slide);
+        int shellSlide = (int)Math.Round(menuMotion.Slide * Signs[2].Slide);
         var layout = (view, BoardOffset, signSlide, shellSlide, BoardFolded);
         if (villageLayout == layout) return;
         villageLayout = layout;
@@ -176,31 +194,21 @@ internal sealed partial class ManorHud
     }
 
     internal bool BoardFolded { get; private set; }
-    private double idleTime, slide;
-    private int BoardOffset => -(int)Math.Round(slide * 768 * .35);
+    private readonly VillageMenuMotion menuMotion = new();
+    private int BoardOffset => menuMotion.BoardOffset;
     internal Rect Portrait => AtY(Avatar, BoardOffset);
     internal void ToggleBoard()
     {
         BoardFolded = !BoardFolded;
         LayoutVillage(village!.Root.WidgetBounds);
     }
-    internal void Wake() => idleTime = 0;
-    internal void UpdateVillage(double seconds, bool resting)
-    {
-        double previous = idleTime;
-        if (resting) idleTime += seconds;
-        else Wake();
-        slide = idleTime >= 21 ? Math.Min(1, slide + (idleTime - Math.Max(previous, 21)) / .3)
-            : Math.Max(0, slide - seconds / .3);
-    }
+    internal void Wake() => menuMotion.Wake();
+    internal void UpdateVillage(double seconds, bool resting) => menuMotion.Update(seconds, resting);
+
 
     private void DrawVillageOverlays(DrawingContext g, Rect view, FarmGame game, string? warning, DateTimeOffset now)
     {
-        g.PushState();
-        g.Translate(view.X, view.Y + view.Height - ManorApp.Height);
-        DrawBoostClock(g, game.BoostCardRemainingSeconds(false, now), "HudMultiplierGold", 404);
-        DrawBoostClock(g, game.BoostCardRemainingSeconds(true, now), "HudMultiplierXp", 534);
-        g.PopState();
+        DrawBoostClocks(g, view, game.BoostCardRemainingSeconds(false, now), game.BoostCardRemainingSeconds(true, now), menuMotion.Slide, island: false);
         if (warning != null)
         {
             int bottom = view.Y + view.Height;
@@ -209,16 +217,28 @@ internal sealed partial class ManorHud
         }
     }
 
-    private void DrawBoostClock(DrawingContext g, int seconds, string icon, int top)
+    internal void DrawBoostClocks(DrawingContext g, Rect view, long goldSeconds, long xpSeconds, double offset, bool island)
     {
-        if (seconds <= 0) return;
-        var image = content.Picture(icon);
-        g.DrawImage(image, (int)Math.Round(9.5 - 2 * image.Width * slide), top);
-        int hours = seconds / 3600;
-        string clock = FormattableString.Invariant($"{(hours >= 10 ? " " : "")}{hours:D2}:{seconds / 60 % 60:D2}:{seconds % 60:D2}");
-        Text(g, clock, (100 - TextWidth(clock, 16)) / 2f - (float)(200 * slide),
-            top + 89 + (21 - LineHeight(16)) / 2f, 16, new Color(80, 36, 1));
+        if (goldSeconds <= 0 && xpSeconds <= 0) return;
+        g.PushState();
+        g.Translate(view.X, view.Y + view.Height - ManorApp.Height);
+        DrawClock(goldSeconds, "HudMultiplierGold", 404);
+        DrawClock(xpSeconds, "HudMultiplierXp", 534);
+        g.PopState();
+
+        void DrawClock(long seconds, string icon, int top)
+        {
+            if (seconds <= 0) return;
+            var image = content.Picture(icon);
+            g.DrawImage(image, (int)Math.Round(9.5 - 2 * image.Width * offset), top);
+            long hours = seconds / 3600;
+            // VillageMenuLayer pads a two-digit hour to three columns. The island uses two.
+            string clock = FormattableString.Invariant($"{(!island && hours is >= 10 and < 100 ? " " : "")}{hours:D2}:{seconds / 60 % 60:D2}:{seconds % 60:D2}");
+            Text(g, clock, (100 - TextWidth(clock, 16)) / 2f - (float)(200 * offset),
+                top + 89 + (21 - LineHeight(16)) / 2f, 16, new Color(80, 36, 1));
+        }
     }
+
 
     internal void DrawUserBoard(DrawingContext g, FarmGame game, string nickname, int dy)
         => DrawUserBoard(g, nickname, dy, game.Level, game.Experience, game.Coins, game.BonusCurrency,

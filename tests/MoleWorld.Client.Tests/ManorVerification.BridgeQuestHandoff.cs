@@ -137,6 +137,7 @@ internal sealed partial class ManorVerification
 
         Require(Bookmark() == (6, 1), "the cold process finds the chapter-six bookmark from the first session");
         Tap(new(512, 686));
+        yield return true;
         for (int i = 0; i < 30 && !InCampaign; i++) yield return true;
         CheckAfterReward();
         Require(InCampaign && Bookmark() == (6, 1), "the paid bridge, reward, and second scene line survive a cold restart");

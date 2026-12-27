@@ -69,18 +69,18 @@ internal sealed partial class ManorVerification
         int shells = Game.BonusCurrency;
         Tap(new(279, 458));
         yield return true;
-        var spring = Capture("spring-poem-archive");
+        var spring = Capture("spring-poem-first-chapter");
         MatchScreenArt(spring, "SpringPoemBoard", 218, 71, 9, new(180, 20, 500, 120));
-        MatchScreenArt(spring, "SpringPoemEnded", 322, 329, 9);
-        MatchScreenArt(spring, "SpringPoemArrow", 431, 536, 9);
-        Tap(new(447, 554)); Key(KeyCode.Right);
+        MatchScreenArt(spring, "SpringPoemPlayDisabled", 737, 627, 9);
+        MatchScreenArt(spring, "SpringPoemArrowOff", 431, 536, 9);
+        Tap(new(447, 554)); Key(KeyCode.Right); Tap(new(784, 673));
         yield return true;
-        MatchScreenArt(Capture("spring-poem-score"), "SpringPoemTitleSpring", 341, 213, 9);
+        Require(ActiveSpring?.Chapter == 0 && PlayingStoryAsset == null && Game.SpringStarted, "No skipping a missing score.");
         Key(KeyCode.Return); yield return true;
-        MatchScreenArt(Capture("spring-poem-rules"), "SpringPoemRules", 146, 115, 9);
+        MatchScreenArt(Capture("spring-poem-rules"), "SpringPoemRules", 196, 135, 9, new(50, 20, 485, 392));
         Tap(new(842, 125)); Key(KeyCode.Escape);
         Require(Game.BonusCurrency == shells && Game.Experience == baseline && ActiveFestival == null && !InManor,
-            "the archived event returns to the calendar without granting any wallet rewards");
+            "the score returns to the calendar without granting any wallet rewards");
         Tap(new(35, 384));
         Tap(new(279, 264));
         for (int read = 0; read < 2; read++)
@@ -98,6 +98,6 @@ internal sealed partial class ManorVerification
         Key((KeyCode)'J'); Key(KeyCode.Escape);
         Require(Storage.UserData.Read("manor/story-bookmark.json")!.SequenceEqual(bookmark) &&
             Storage.UserData.Read("manor/home-story.bin")!.SequenceEqual(campaign), "ordinary reader and campaign bookmarks preserved");
-        Console.WriteLine("D3D11 festival calendar: dated chapters, repeatable club story, Spring Poem archive art and rules, and independent saved progress passed.");
+        Console.WriteLine("D3D11 festival calendar: dated chapters, repeatable club story, Spring Poem score and rules, and independent saved progress passed.");
     }
 }

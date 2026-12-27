@@ -80,32 +80,51 @@ internal sealed partial class GoldenIslandView
 
     private void UpdateBranQuest()
     {
-        int pending = game.State.ReturnedDispatchQuest;
+        int id = game.BranQuestId;
+        int pending = game.ReadyBranQuest;
         if (pending != 0 && pending != displayedReturn)
         {
+            // A receipt can interrupt an active sale/recruitment panel or pause a repeat purchase.
+            // Keep the selected preview so the player can resume after the reward and story.
+            if (!ShowingMap && !InBranQuest && !InApartment && !InRestaurant && openShop == null &&
+                !(editMode && editSource == IslandEditSource.Store && editNotice == null)) return;
             displayedReturn = pending;
             InApartment = false; apartmentDialog = null;
             InRestaurant = false; houseDialog = null;
-            openShop = null;
+            DismissShop();
             OpenBranQuest();
         }
-        else if (!InBranQuest && !ledgerOpen && !dailyOpen && !InMedalBook && !InIslandStore && !InApartment && !InRestaurant &&
-            openShop == null && game.CurrentQuest is { Kind: "work" } job && automaticOffer != job.Id &&
-            game.State.DispatchReady == 0 && pending == 0 &&
-            branJournal.FindQuest("holiday", job.Id)?.Rules.GetValueOrDefault("is_active") == "1")
+        else if (ShowingMap && pending == 0 && !game.BranAccepted && automaticOffer != id &&
+            branJournal.FindQuest("holiday", id)?.Rules.GetValueOrDefault("is_active") == "1")
             OpenBranQuest();
     }
 
+
     private string WorkString(string key) => content.Strings("IslandDispatchStrings")[key];
+
+    // 3289b0, 3403f8, 36b950 and 366b14 all test the same five-shell
+    // threshold. gotoBuyMole looks up 19001 in the current scene (261440).
+    // propertyHV.dat has no such row, so this prompt cannot open an apartment.
+    private ResidentMessageBox IslandStaffShortage() => game.State.Potatoes < 5
+        ? ResidentMessageBox.ForStaffShortage()
+        : ResidentMessageBox.Notice(WorkString("MOLE_SHORTAGE_HINT"));
 
     private void DrawBranQuest(DrawingContext g, ManorHud hud)
     {
+        if (promptAction == WorkPrompt.NeedWorkers && workPrompt != null)
+        {
+            // NewSceneQuestLayer.accept closes the quest before testing workers.
+            ManorHud.ShadeViewport(g, new Color(0, 0, 0, 115));
+            workPrompt.Draw(g, hud, content);
+            return;
+        }
         if (branJournal.FindQuest("holiday", branQuest) is not {} text) return;
-        bool returned = game.State.ReturnedDispatchQuest == branQuest;
+        bool returned = game.ReadyBranQuest == branQuest;
         bool working = game.State.DispatchQuest == branQuest && game.State.DispatchReady > 0;
         long remain = Math.Max(0, game.State.DispatchReady - Now());
-        string timer = !working ? "" : WorkString("TIME_LEFT").Replace("%d小时", content.Format($"{remain / 3600}小时"))
-            .Replace("%d分", content.Format($"{remain / 60 % 60}分")).Replace("%d秒", content.Format($"{remain % 60}秒"));
+        string timer = !working ? "" : ManorApp.FormatRemainingTime((int)Math.Clamp(remain, 0, int.MaxValue), WorkString("TIME_LEFT"));
+        if (!returned && game.BranAccepted && game.BranRemaining > 0)
+            timer = content.Format($"剩余数量: x{game.BranRemaining}");
         QuestDialog.Draw(g, hud, content, text.Speaker, returned ? WorkString("MISSION_COMPLETE") : text.Title,
             returned ? text.Completion : text.Offer, returned ? "" : text.Hint, timer);
         if (working)
@@ -122,7 +141,7 @@ internal sealed partial class GoldenIslandView
                 x += 24;
             }
         }
-        else DrawBranRewards(g, text);
+        else if (returned || !game.BranAccepted) DrawBranRewards(g, text);
         if (!working && !returned && game.CurrentQuest?.Kind == "work")
         {
             QuestDialog.Image(g, content, "QuestDispatch", IpadUi.QuestSendButton);
@@ -162,17 +181,20 @@ internal sealed partial class GoldenIslandView
     private void WorkConfirm()
     {
         int id = branQuest;
-        if (game.State.ReturnedDispatchQuest == id) game.ClaimBranWork(id);
+        if (game.ReadyBranQuest == id) game.ClaimBranQuest(id);
         else if (game.CurrentQuest is { Kind: "work" } job && job.Id == id && game.State.DispatchReady == 0 &&
             !game.StartBranWork(id, Now()))
         {
             promptAction = WorkPrompt.NeedWorkers;
-            workPrompt = game.State.Potatoes < 5 ? ResidentMessageBox.Confirm(WorkString("NOT_ENOUGH_MOLE_MESSAGE")) :
-                ResidentMessageBox.Notice(WorkString("MOLE_SHORTAGE_HINT"));
+            workPrompt = IslandStaffShortage();
             return;
         }
+        else if (!game.BranAccepted) game.AcceptBranQuest(id, Now());
         playUi(37);
         branQuest = 0;
+        if (id > 7 && id == game.BranQuestId && game.BranAccepted && game.ReadyBranQuest == 0 &&
+            game.CurrentQuest is { Kind: "own" or "building", Targets.Length: > 0 } quest)
+            OpenIslandStoreItem(quest.Targets[0]);
     }
 
     private void OfferWorkSpeed()
@@ -191,6 +213,7 @@ internal sealed partial class GoldenIslandView
     {
         if (answer == null) return;
         workPrompt = null;
+        if (promptAction == WorkPrompt.NeedWorkers) { branQuest = 0; return; }
         if (answer == false) return;
         if (promptAction == WorkPrompt.Speed)
         {
@@ -200,13 +223,12 @@ internal sealed partial class GoldenIslandView
         else
         {
             branQuest = 0;
-            OpenApartment();
-            if (promptAction == WorkPrompt.NeedShells) OfferApartmentExchange();
+            OpenIslandShellStore();
         }
     }
 
     private bool OfferingDispatch => game.CurrentQuest?.Kind == "work" && game.State.DispatchQuest != branQuest &&
-        game.State.ReturnedDispatchQuest != branQuest;
+        game.ReadyBranQuest != branQuest;
 
     private void AddDispatchControls(Action<Rect, string, Action> add)
     {

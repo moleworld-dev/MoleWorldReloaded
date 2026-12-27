@@ -28,6 +28,9 @@ internal sealed partial class ManorVerification
         }
         EnterWithPrimaryTouch();
         if (InCampaign) Key(KeyCode.Escape);
+        base.OnUpdate(TimeSpan.Zero);
+        yield return true;
+        if (InMainQuestDialog) Tap(new(893, 703));
         yield return true;
         Require(InManor, "the title opens the original home estate");
         Vector2 ScreenFoot(Vector2 world) => world - scene.Center(scene.Map.Spawn) + ToScreen(scene.Map.Spawn);
@@ -80,7 +83,6 @@ internal sealed partial class ManorVerification
         Tile blocked = scene.InitialObjects.Single(o => o.Id == landId).Site;
         var soil = art.Catalog.World(landId)!.Value;
         if (PreviewTile is {} origin && origin != site) DragBuilding(origin,site);
-        else Tap(ToScreen(site));
         yield return true;
         int[] valid = Capture("02-field-preview");
         DragBuilding(site, blocked); yield return true;
@@ -88,8 +90,8 @@ internal sealed partial class ManorVerification
             "the existing field is an invalid placement site");
         int[] invalid = Capture("02a-occupied-field-preview");
         Vector2 AtFoot(Tile t) => ScreenFoot(scene.BedFoot(t));
-        MatchTillingPreview(art, soil, AtFoot(site), invalid, valid, true);
-        MatchTillingPreview(art, soil, AtFoot(blocked), valid, invalid, false);
+        MatchPlacementPreview(art, soil, AtFoot(site), invalid, valid, true);
+        MatchPlacementPreview(art, soil, AtFoot(blocked), valid, invalid, false);
         DragBuilding(blocked,site); yield return true;
         Require(PreviewTile == site && Game.Coins == beans && Game.OwnedCount(landId) == owned,
             "moving the preview does not buy the parcel");
@@ -99,6 +101,11 @@ internal sealed partial class ManorVerification
         Require(Game.PlowWorkers.TryGetValue(site, out var placed) && placed.OrderedAt == CurrentTime.ToUnixTimeMilliseconds() &&
             Game.GetLand(site) == LandStage.Building && Game.Coins == beans - 10 && Game.Experience == xp &&
             Game.QuestProgress == progress, "the green check buys one unfinished field, with no early XP or completion");
+        Require(EditingObject && PreviewTile != site && Game.SelectedConstructionId == landId,
+            "the next plot is offered beside the first while the resident is on the way");
+        Capture("02b-repeat-land");
+        TapEditTool(2);
+        yield return true;
         long ordered = Game.PlowWorkers[site].OrderedAt;
         MatchMapAmount(art, Capture("02b-purchased-minus-ten"), AtFoot(site) - new Vector2(18,69), "FieldGold","-10");
         At(ordered + 99); yield return true;
@@ -110,8 +117,9 @@ internal sealed partial class ManorVerification
             job.EndsAt == job.ArrivesAt + 1500 && job.Route.Count > 0 && Game.AvailableResidentCount == workers - 1,
             "a resident gets the field order and reserves the full original 36 animation ticks after arrival");
         var start = TillingResidents.Single(r => r.Key == job.Key);
-        long halfway = job.DispatchedAt + (job.ArrivesAt-job.DispatchedAt)/2;
-        At(halfway); yield return true;
+        // At the exact midpoint the opening spinach sign covers the worker's alarm.
+        long onRoute = job.DispatchedAt + (job.ArrivesAt-job.DispatchedAt) * 7 / 10;
+        At(onRoute); yield return true;
         var walking = TillingResidents.Single(r => r.Key == job.Key);
         float walked = Vector2.Distance(start.Position,walking.Position);
         Require(walking.Action is 2 or 6 && walked > 4 && walking.Site == site && walking.BedId == landId,
@@ -120,20 +128,26 @@ internal sealed partial class ManorVerification
         int[] route = Capture("03-land-and-resident-clocks");
         MatchScreenArt(route,soil.Id,(int)MathF.Round(fieldFoot.X-soil.Source.Width*.5f),
             (int)MathF.Round(fieldFoot.Y-soil.Source.Height),6,soil.Source);
-        double groundAge = (halfway-ordered-100)/1000d;
+        double groundAge = (onRoute-ordered-100)/1000d;
         float upward = (float)((1-Math.Abs(groundAge/.8%2-1))*.2*soil.Source.Height);
         MatchDispatchClock(art,route,fieldFoot-new Vector2(0,soil.Source.Height*.5f+upward),groundAge,.8,1,"Field");
-        MatchCandyClock(art,route,ScreenFoot(walking.Position)+new Vector2(20,-96),(halfway-job.DispatchedAt)/1000d,true);
+        MatchCandyClock(art,route,ScreenFoot(walking.Position)+new Vector2(20,-96),(onRoute-job.DispatchedAt)/1000d,true);
         byte[] liveSave = Storage.UserData.Read("manor/home.bin")!;
         File.WriteAllBytes(archived,liveSave);
-        SetActive(false);
         const int hour = 3600000;
-        At(halfway+hour);
-        Require(!IsActive && Game.PlowsPaused && Game.GetLand(site) == LandStage.Building &&
-            Game.AvailableResidentCount == workers-1 && Game.Experience == xp && Game.QuestProgress == progress &&
-            Vector2.Distance(TillingResidents.Single(r => r.Key == job.Key).Position,walking.Position) < .1f,
-            "losing focus freezes the worker in place for one hour of wall time without early completion");
-        SetActive(true);
+        bool resumedAfterPause = false;
+        Loop.Post(() =>
+        {
+            SetActive(false);
+            At(onRoute+hour);
+            Require(!IsActive && Game.PlowsPaused && Game.GetLand(site) == LandStage.Building &&
+                Game.AvailableResidentCount == workers-1 && Game.Experience == xp && Game.QuestProgress == progress &&
+                Vector2.Distance(TillingResidents.Single(r => r.Key == job.Key).Position,walking.Position) < .1f,
+                "losing focus freezes the worker in place for one hour of wall time without early completion");
+            SetActive(true);
+            resumedAfterPause = true;
+        });
+        while (!resumedAfterPause) yield return true;
         base.OnUpdate(TimeSpan.FromMilliseconds(20)); yield return true;
         var resumed = Game.PlowWorkers[site];
         Require(IsActive && !Game.PlowsPaused && resumed.ArrivesAt == job.ArrivesAt+hour &&
@@ -175,31 +189,37 @@ internal sealed partial class ManorVerification
             $"quest {progress}->{Game.QuestProgress}. Seed list opened during action 11. Returned worker at arrival+1500ms: {workers-1}->{workers}.");
     }
 
-    private void MatchTillingPreview(ManorContent art, ArtRegion region, Vector2 foot, int[] background, int[] frame, bool valid)
+    private void MatchPlacementPreview(ManorContent art, ArtRegion region, Vector2 foot, int[] background, int[] frame,
+        bool valid, float anchor = .5f, bool mirrored = false)
     {
         var texture = art.Picture(region.Id);
         var src = new int[texture.Width * texture.Height];
         Render.GraphicsDriver.GetImageData(texture,src);
-        int left=(int)MathF.Round(foot.X-region.Source.Width*.5f), top=(int)MathF.Round(foot.Y-region.Source.Height);
+        int left=(int)MathF.Round(foot.X-region.Source.Width*(mirrored ? 1-anchor : anchor)), top=(int)MathF.Round(foot.Y-region.Source.Height);
         int tested=0, same=0;
         for (int y=1; y<region.Source.Height; y+=2)
         for (int x=1; x<region.Source.Width; x+=2)
         {
-            int original=src[(region.Source.Y+y)*texture.Width+region.Source.X+x];
+            int original=src[(region.Source.Y+y)*texture.Width+region.Source.X+(mirrored ? region.Source.Width-1-x : x)];
             if ((uint)original>>24!=255) continue;
             int spot=(top+y)*Width+left+x, backdrop=background[spot], actual=frame[spot];
             bool hit=true;
             for (int ch=0; ch<3; ch++)
             {
                 int shift=ch*8, tint=(ch==0)!=valid ? 255 : 0;
-                int expected=(((original>>shift)&255)*tint/255*192+((backdrop>>shift)&255)*63+127)/255;
+                int source=((original>>shift)&255)*tint/255;
+                // VerifyEditing also runs at midnight after a 12-hour ranch cooldown.
+                // The backdrop was captured after the night blend, the source atlas was not.
+                if (testTime.LocalDateTime.Hour == 0)
+                    source = source * 2 * (ch == 0 ? 21 : ch == 1 ? 36 : 64) / 255;
+                int expected=(source*192+((backdrop>>shift)&255)*63+127)/255;
                 hit &= Math.Abs(((actual>>shift)&255)-expected)<=5;
             }
             tested++;
             if(hit) same++;
         }
-        Require(tested>100 && same>=tested*.80,$"field placement {(valid ? "cyan" : "red")} alpha 192: {same}/{tested} original samples");
-        Console.WriteLine($"Field preview {(valid ? "cyan" : "red")} alpha 192/255: {same}/{tested} opaque original samples.");
+        Require(tested>100 && same>=tested*.80,$"{region.Id} placement {(valid ? "cyan" : "red")} alpha 192: {same}/{tested} original samples at {foot}");
+        Console.WriteLine($"{region.Id} preview {(valid ? "cyan" : "red")} alpha 192/255: {same}/{tested} opaque original samples.");
     }
 
     private void MatchMapAmount(ManorContent art, int[] frame, Vector2 anchor, string icon, string amount,

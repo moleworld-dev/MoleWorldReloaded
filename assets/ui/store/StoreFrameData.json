@@ -974,6 +974,12 @@
     "REQUIRES_LEVEL_CROP": "需要到达%d级哦，先加油升级吧！用超级贝壳可以让升级更快！",
     "NO_IDLE_FARMER": "没有空闲摩尔",
     "NO_IDLE_FARMER_MESSAGE": "暂时没有空闲摩尔哦！需要用超级贝壳招募额外的摩尔吗？",
+    "REQUIRES_VIP_LEVEL_SHOP": "当前的 VIP 等级还不能购买此物品哦！需要现在就去提升自己的VIP等级吗？",
+    "NEED_ANOTHER_FARMER": "需要更多的摩尔",
+    "NEED_ANOTHER_FARMER_MESSAGE": "庄园里每块地都需要一个摩尔来照看，建造或者升级一座居民房可以增加人手，超级贝壳可以招募额外的摩尔。",
+    "MERMAID_UNLOCKED_MESSAGE": "美人鱼需要在海边才能看到哟！把长桥梁建造在左边的大河上就可以顺利到达海边了。",
+    "ALREADY_BUY_SAME_TYPE": "同类型已购",
+    "ALREADY_BUY_SAME_TYPE_DESCRIPTION": "同类型的卡片只能购买一个哦！",
     "NO_GOLD_TITLE": "摩尔豆不足",
     "NO_GOLD_CONTENT": "摩尔豆不足哦！需要现在去用超级贝壳兑换一些摩尔豆吗？",
     "NO_VIPGOLD_TITLE": "超级贝壳不足",
@@ -986,6 +992,103 @@
     "NEED_NEXT_LEVEL": "需要更高等级",
     "REQUIRES_LEVEL_NEXT": "升级后才能建造更多的%@，如果你觉得升级太慢，可以使用超级贝壳加速种植来升级。",
     "EXCEED_MAX_ROOMS": "已达上限",
-    "EXCEED_MAX_ROOMS_MESSAGE": "你的居民房已经达到庄园的极限了哦，不能继续建啦。"
+    "EXCEED_MAX_ROOMS_MESSAGE": "你的居民房已经达到庄园的极限了哦，不能继续建啦。",
+    "NEED_RESTAURANT_LEVEL": "升级布兰的家到%d级才能建造哦！"
+  },
+  "shells": [
+    {
+      "id": 1,
+      "count": 20,
+      "price": "0.99",
+      "frame": [
+        1,
+        1,
+        97,
+        59
+      ]
+    },
+    {
+      "id": 2,
+      "count": 105,
+      "price": "4.99",
+      "frame": [
+        193,
+        1,
+        180,
+        144
+      ]
+    },
+    {
+      "id": 3,
+      "count": 225,
+      "price": "9.99",
+      "frame": [
+        385,
+        1,
+        180,
+        144
+      ]
+    },
+    {
+      "id": 4,
+      "count": 370,
+      "price": "14.99",
+      "frame": [
+        577,
+        1,
+        175,
+        147
+      ]
+    },
+    {
+      "id": 5,
+      "count": 650,
+      "price": "24.99",
+      "frame": [
+        1,
+        153,
+        175,
+        147
+      ]
+    },
+    {
+      "id": 6,
+      "count": 1500,
+      "price": "49.99",
+      "frame": [
+        193,
+        153,
+        190,
+        148
+      ]
+    },
+    {
+      "id": 7,
+      "count": 3500,
+      "price": "99.99",
+      "frame": [
+        385,
+        153,
+        180,
+        144
+      ]
+    }
+  ],
+  "labels": {
+    "shell_1_name": "小堆超级贝壳（20个）",
+    "shell_1_description": "20个超级贝壳，需要现金购买",
+    "shell_2_name": "小袋超级贝壳（105个）",
+    "shell_2_description": "105个超级贝壳，需要现金购买",
+    "shell_3_name": "小篮装超级贝壳（225个）",
+    "shell_3_description": "225个超级贝壳，需要现金购买",
+    "shell_4_name": "小桶装超级贝壳（370个）",
+    "shell_4_description": "370个超级贝壳，需要现金购买",
+    "shell_5_name": "大桶装超级贝壳（650个）",
+    "shell_5_description": "650个超级贝壳，需要现金购买",
+    "shell_6_name": "小车装超级贝壳（1500个）",
+    "shell_6_description": "1500个超级贝壳，需要现金购买",
+    "shell_7_name": "大车装超级贝壳（3500个）",
+    "shell_7_description": "3500个超级贝壳，需要现金购买",
+    "shell_offline": "离线版不支持现金购买。可以通过成就和等级礼包获得超级贝壳。"
   }
 }

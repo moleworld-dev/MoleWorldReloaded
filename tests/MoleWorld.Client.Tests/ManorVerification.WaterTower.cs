@@ -97,18 +97,6 @@ internal sealed partial class ManorVerification
         Require(WaterTowerRewardOpen, "the tower animation opened the real reward sheet");
     }
 
-    private void OpenInventoryGift(int id)
-    {
-        TowerRecommendations();
-        Tap(new(400, 146));
-        int index = Array.FindIndex(ManorStore.Merchandise(Game, 19), item => item.Id == id);
-        Require(index >= 0, "cancelled gift can be found on the store inventory shelf");
-        int position = Game.GetStoredStacks().Length + index;
-        for (int i = 0; i < position; i++) Key(KeyCode.Right);
-        Tap(new(266, 683));
-        Require(InManor && EditingObject && Game.SelectedConstructionId == id, "selected the original unplaced prize from inventory");
-    }
-
     private IEnumerable<bool> VerifyWaterTower(string mode)
     {
         string record = Path.Combine(runRoot, "water-tower-checkpoint.txt");
@@ -217,6 +205,13 @@ internal sealed partial class ManorVerification
         Require(loaded.Site == homeSite && !loaded.Expired && Game.Coins == expected[4] && Game.BonusCurrency == expected[5] &&
             !Game.CanWaterNpcTower("silt", CurrentTime) && !Game.CanWaterNpcTower("lele", CurrentTime),
             "the cold process restores the tower, both NPC visits and the exact currency balances");
+        if (mode == "water-tower-cancel-reload")
+        {
+            Require(loaded is { HarvestCount: 1, Water: 0, Ready: false } && Game.WaterTowerDraftId == 0 &&
+                Game.InventoryCount(14968) == 0 && !Game.CanSelectConstruction(14968) && Game.OwnedCount(14968) == expected[6],
+                "canceled water-tower prize cannot return after a restart");
+            yield break;
+        }
         if (mode == "water-tower-placed")
         {
             Tile destination = new((int)expected[7], (int)expected[8]);
@@ -242,23 +237,30 @@ internal sealed partial class ManorVerification
         yield return true;
         MatchScreenArt(Capture("water-tower-prize-reload"), "WaterTower_14968", 476, 344, 3);
         Tap(new(512,486));
-        Require(InManor && EditingObject && Game.SelectedConstructionId == 14968 && Game.GiftInventory.GetValueOrDefault(14968) == 1 &&
-            Game.GetWaterTower(CurrentTime).HarvestCount == 1, "claiming one archway stores it and opens real map placement");
+        Require(InManor && EditingObject && Game.SelectedConstructionId == 14968 && Game.WaterTowerDraftId == 14968 &&
+            Game.InventoryCount(14968) == 0 && Game.GetWaterTower(CurrentTime).HarvestCount == 1,
+            "claiming one archway completes one harvest and opens direct map placement");
         yield return true;
         Capture("water-tower-gift-preview");
-        TapEditTool(2);
-        Require(!EditingObject && Game.GiftInventory.GetValueOrDefault(14968) == 1 && Game.OwnedCount(14968) == expected[6],
-            "cancelling placement retains the gift in inventory");
-        OpenInventoryGift(14968);
+        if (mode == "water-tower-cancel")
+        {
+            TapEditTool(2);
+            yield return true;
+            Require(InManor && !EditingObject && Game.InventoryCount(14968) == 0 && Game.WaterTowerDraftId == 0 &&
+                Game.OwnedCount(14968) == expected[6] && !Game.CanSelectConstruction(14968),
+                "mode 16 exits immediately without placing or storing the archway");
+            Capture("water-tower-cancelled");
+            yield break;
+        }
         var placed = TowerPlacementPoint(14968);
         PlaceOnMap(placed);
         for (int i = 0; i < 120 && Game.GetLand(placed) != LandStage.Ready; i++) base.OnUpdate(TimeSpan.FromSeconds(.2));
         Require(Game.GetStructureId(placed) == 14968 && Game.OwnedCount(14968) == expected[6] + 1 &&
             Game.GiftInventory.GetValueOrDefault(14968) == 0 && Game.GetWaterTower(CurrentTime).HarvestCount == 1 &&
-            Game.Coins == expected[4] && Game.BonusCurrency == expected[5], "one stored prize placed with no second charge or harvest");
+            Game.Coins == expected[4] && Game.BonusCurrency == expected[5], "one map prize placed with no second charge or harvest");
         yield return true;
         Capture("water-tower-archway-placed");
         File.AppendAllLines(record, [placed.X.ToString(), placed.Y.ToString(), Game.Experience.ToString()]);
-        Console.WriteLine($"Claimed and cancelled archway placement, then deployed it from inventory at {placed}.");
+        Console.WriteLine($"Claimed and placed one tower archway directly at {placed}.");
     }
 }

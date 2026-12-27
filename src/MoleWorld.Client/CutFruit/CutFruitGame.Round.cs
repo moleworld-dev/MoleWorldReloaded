@@ -80,7 +80,7 @@ public sealed partial class CutFruitGame
         Digits(HitCount,248,36,1+(float)Math.Clamp((scorePulse-clock)/.3,0,1));
         var timer=frames["timeleft"];
         Frame("timeleft",new(934-timer.Width*.5f,20+timer.Height*.5f));
-        Digits((int)Math.Ceiling(secondsLeft),994,32,1,alignRight:true);
+        Digits(countdown.Displayed,994,32,1,alignRight:true);
         for(int i=0;i<earnedStarAt.Length;i++)
         {
             if(double.IsNaN(earnedStarAt[i])) continue;

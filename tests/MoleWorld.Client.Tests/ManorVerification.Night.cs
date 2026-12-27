@@ -131,8 +131,8 @@ internal sealed partial class ManorVerification
         TapEditTool(1);
         yield return true;
         var flipped=Capture("night-edit-flipped");
-        var draftFoot=ToScreen(house)+new Vector2(0,15);
-        var turned=LampPoint(draftFoot,true);
+        // Flipping in place keeps the starting house's authored foot until it is moved.
+        var turned=LampPoint(houseFoot,true);
         Require(IsLit(flipped,(int)turned.X,(int)turned.Y,0),"flipped preview shows 48,104 window");
         var candidates=from x in Enumerable.Range(1,Game.Map.Width-2) from y in Enumerable.Range(1,Game.Map.Height-2)
                        let t=new Tile(x,y) let pos=ToScreen(t)

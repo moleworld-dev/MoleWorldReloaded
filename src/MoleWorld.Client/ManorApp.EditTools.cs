@@ -19,7 +19,8 @@ public partial class ManorApp
         bounds.Y += bottom ? view.Y + view.Height - Height : view.Y;
         return bounds;
     }
-    private enum EditDialog { None, Message, Store, Delete, StoreAll, LocateWarehouse }
+    private enum EditDialog { None, Message, Store, Delete, StoreAll, LocateWarehouse, AbandonCaribbean, AbandonRoyalShell, AbandonDivine }
+    private bool NeedsAbandonConfirmation => Game.PlacingCaribbeanPrize || Game.PlacingRoyalShellPrize || Game.PlacingDivinePrize;
     private EditDialog editDialog;
     private ResidentMessageBox? editPrompt;
     private int? focusedEditTool, pressedEditTool;
@@ -28,7 +29,7 @@ public partial class ManorApp
     private double bulkStoreElapsed;
     internal bool StoringEditObjects => bulkStoreSites.Count > 0;
     private static readonly string[] EditTools = ["EditConfirm", "EditFlip", "FieldDelete", "EditStore", "IslandStoreAll"];
-    private bool roadHighlight, placementFlipped, newDraftAwaitingTap;
+    private bool roadHighlight, placementFlipped;
     private Tile? dragSource;
     private Vector2 grabOffset;
     private (int X, int Y) placementReference;
@@ -43,10 +44,16 @@ public partial class ManorApp
     private void ClearDraft()
     {
         Game.CancelSeabedPlacement();
+        Game.CancelAlicePlacement();
+        Game.SuspendCaribbeanPlacement();
+        Game.SuspendDivinePlacement();
+        Game.CancelWaterTowerPlacement();
+        Game.CancelGreenRicePlacement();
+        Game.CancelLahmPlacement();
+        Game.CancelSpringPlacement();
         movingStructure = null;
         stockPlacement = null;
         placing = false;
-        newDraftAwaitingTap = false;
         selected = null;
         placementFlipped = false;
         editDialog = EditDialog.None;
@@ -58,7 +65,6 @@ public partial class ManorApp
         if (!Game.CanMoveStructure(tile)) return false;
         selected = movingStructure = Game.ResolveSite(tile);
         focusedEditTool = null;
-        newDraftAwaitingTap = false;
         placementFlipped = Game.IsFlipped(tile);
         placing = true;
         return true;
@@ -118,9 +124,18 @@ public partial class ManorApp
     {
         bool storing = action is EditDialog.Store or EditDialog.StoreAll;
         PlayFarmSound(storing ? 40 : 38);
+        if (action == EditDialog.Delete && NeedsAbandonConfirmation)
+        {
+            var (dialog, warning) = Game.PlacingRoyalShellPrize ? (EditDialog.AbandonRoyalShell, "CANCEL_ACTIVITY_GIFT_WARNING") :
+                Game.PlacingDivinePrize ? (EditDialog.AbandonDivine, "DIVINE_OBJECT_DELETE") :
+                (EditDialog.AbandonCaribbean, "CANCEL_EXCHANGE_HINT");
+            editPrompt = ResidentMessageBox.Confirm(EditText(warning));
+            editDialog = dialog;
+            return;
+        }
         if (movingStructure is not {} source || PlacementItem() is not {} item)
         {
-            if (action == EditDialog.Delete) ToggleEdit();
+            if (action == EditDialog.Delete) CancelPlacement();
             return;
         }
         if (action == EditDialog.Delete && !Game.CanDiscardStructure(source)) { ClearDraft(); return; }
@@ -149,6 +164,22 @@ public partial class ManorApp
         var action = editDialog;
         editDialog = EditDialog.None;
         editPrompt = null;
+        if (action is EditDialog.AbandonCaribbean or EditDialog.AbandonRoyalShell or EditDialog.AbandonDivine)
+        {
+            bool discarded = ok && action switch
+            {
+                EditDialog.AbandonDivine => Game.AbandonDivinePlacement(),
+                EditDialog.AbandonRoyalShell => Game.AbandonRoyalShellPrize(),
+                _ => Game.AbandonCaribbeanPlacement()
+            };
+            if (discarded)
+            {
+                if (action == EditDialog.AbandonDivine) AdvanceDivinePayout();
+                else CancelPlacement();
+                SaveProgress();
+            }
+            return;
+        }
         if (!ok || movingStructure is not {} source) return;
         if (action == EditDialog.LocateWarehouse)
         {
@@ -209,22 +240,13 @@ public partial class ManorApp
                 }
         if (!ManorHud.Inside(VisibleMapBounds(), ScreenToMap(p)) ||
             !placing && (ManorHud.Inside(MoveSign,p) || ManorHud.Inside(ReturnSign,p))) return;
-        if (batchPlacement && ManorHud.Inside(FinishOrder, p)) return;
         p = ScreenToMap(p);
         var tile = scene.Pick(p + camera);
         var site = !placing ? PickMapSite(p, tile) : tile;
         if (placing && selected is {} draft)
         {
-            if (PlacementItem() is {} item)
-            {
-                bool grabbedCell = RememberPlacementCell(draft, tile, item, placementFlipped);
-                if (FarmGame.IsCrossing(item.Id))
-                {
-                    if (grabbedCell) dragSource = draft;
-                    return;
-                }
-            }
-            if (!DraftContains(p, draft)) return;
+            // Porter.touchBegan: tests the occupied diamonds, not the rectangle of the artwork.
+            if (PlacementItem() is not {} item || !RememberPlacementCell(draft, tile, item, placementFlipped)) return;
             dragSource = draft;
             grabOffset = ToScreen(draft) - p;
         }
@@ -246,21 +268,6 @@ public partial class ManorApp
         return true;
     }
 
-    private bool DraftContains(Vector2 p, Tile front)
-    {
-        if (PlacementItem() is not {} item) return false;
-        Tile tile = scene.Pick(p + camera);
-        if (front == tile || Game.Map.Footprint(front,item,placementFlipped).Contains(tile)) return true;
-        if (FarmGame.IsCrossing(item.Id)) return false;
-        int grade = movingStructure is {} source ? Game.GetUpgradeLevel(source) : stockPlacement?.Grade ?? 0;
-        if (content.Catalog.Structure(item.Id,grade) is not {} region) return false;
-        Vector2 foot = PlacementFoot(front, item);
-        float anchor = Math.Max(1,item.SizeX) / (float)(Math.Max(1,item.SizeX) + Math.Max(1,item.SizeY));
-        if (placementFlipped) anchor = 1 - anchor;
-        return ManorHud.Inside(new((int)(foot.X - region.Source.Width * anchor),(int)foot.Y - region.Source.Height,
-            region.Source.Width,region.Source.Height),p);
-    }
-
     private bool DragEdit(Vector2 p)
     {
         if (StoringEditObjects) return true;
@@ -274,9 +281,8 @@ public partial class ManorApp
         p = ScreenToMap(p);
         if (!ManorHud.Inside(VisibleMapBounds(), p)) return true;
         placementErrorUntil = 0;
-        newDraftAwaitingTap = false;
         var target = PlacementItem() is {} item && FarmGame.IsCrossing(item.Id)
-            ? CrossingFront(scene.Pick(p + camera)) : scene.Pick(p + camera + grabOffset);
+            ? PlacementFront(scene.Pick(p + camera)) : scene.Pick(p + camera + grabOffset);
         if (Game.Map.Contains(target)) selected = target;
         return true;
     }
@@ -310,13 +316,12 @@ public partial class ManorApp
             UseEditTool(i, front);
             return true;
         }
-        if (batchPlacement && ManorHud.Inside(FinishOrder, p)) { ToggleEdit(); return true; }
         if (movingStructure.HasValue && UpgradePrice() > 0 && ManorHud.Inside(UpgradeButton,p)) { UpgradeSelected(); return true; }
         p = ScreenToMap(p);
         if (!ManorHud.Inside(VisibleMapBounds(), p)) return true;
-        Tile target = scene.Pick(p+camera);
-        if (candyToDrop == 0 && !newDraftAwaitingTap && DraftContains(p,front)) PlaceAt(front);
-        else FocusPlacementTile(target);
+        // A tap starting on the draft is the original quickFinish, including repeat placements.
+        if (dragSource == front) PlaceAt(front);
+        else FocusPlacementTile(scene.Pick(p + camera));
         return true;
     }
 
@@ -324,16 +329,15 @@ public partial class ManorApp
 
     private void FocusPlacementTile(Tile target)
     {
-        if (PlacementItem() is {} item && FarmGame.IsCrossing(item.Id))
+        if (PlacementItem() is {} item)
         {
             placementReference = ((placementFlipped ? item.SizeX : item.SizeY) / 2,
                 (placementFlipped ? item.SizeY : item.SizeX) / 2);
-            target = CrossingFront(target);
+            target = PlacementFront(target);
         }
         if (!Game.Map.Contains(target)) return;
         placementErrorUntil = 0;
         selected = target;
-        newDraftAwaitingTap = false;
     }
 
     private void UseEditTool(int index, Tile tile)
@@ -369,6 +373,8 @@ public partial class ManorApp
             return true;
         }
         if (!placing) return false;
+        if (placementSource is PlacementSource.Warehouse or PlacementSource.Inventory &&
+            key is KeyCode.Escape or KeyCode.Back) { AskEdit(EditDialog.Delete); return true; }
         if (key == (KeyCode)'X') { FlipEdit(); return true; }
         if (key == (KeyCode)'K' && ShowStoreTool) { AskEdit(EditDialog.Store); return true; }
         if (key == (KeyCode)'L' && ShowStoreAllTool) { AskEdit(EditDialog.StoreAll); return true; }
@@ -436,10 +442,10 @@ public partial class ManorApp
 
     // Porter.calcBaseTile projects from the grabbed cell to the front. A tap on empty ground
     // selects the footprint's centre as the reference for the next placement.
-    private Tile CrossingFront(Tile touch)
+    private Tile PlacementFront(Tile touch)
     {
         var (refX, refY) = placementReference;
-        return new(touch.X + refY - refX, touch.Y + (1 - (touch.X & 1) + refX + refY) / 2);
+        return PlacementGrid.Front(touch, refX, refY);
     }
 
     private void DrawCrossingGuides(DrawingContext g, CatalogItem item)
@@ -467,19 +473,20 @@ public partial class ManorApp
             (FarmGame.UsesResidentPlacement(item.Id) || FarmGame.IsCrossing(item.Id));
         var preview = candyToDrop != 0 ? content.Catalog.World(candyToDrop) :
             buying ? content.Catalog.Structure(item.Id, 0) : null;
+        // Porter.setSpriteColor: (0x2f5cc) tints both the base and the animated sprite.
+        g.PushState();
+        g.ColorizeImages = true;
+        g.Color = PlacementValid(tile,item) ? new Color(0,255,255,192) : new Color(255,0,0,192);
         if (preview is {} sprite)
         {
-            g.PushState();
-            g.ColorizeImages = true;
-            g.Color = PlacementValid(tile,item) ? new Color(0,255,255,192) : new Color(255,0,0,192);
             if (candyToDrop != 0) DrawAtFoot(g, sprite, ToScreen(tile), 1, placementFlipped);
             else DrawBuildingPreview(g, item, sprite, foot, placementFlipped);
-            g.PopState();
         }
         else if (movingStructure is {} source)
             DrawBed(g,new(source,foot + camera,0),CurrentTime,roadLayer:true,draft:true);
         else if (content.Catalog.Structure(item.Id,stockPlacement?.Grade ?? 0) is {} image)
             DrawPlacedStructure(g,item,image,foot,placementFlipped,stockPlacement?.Grade ?? 0,tile,preview:true);
+        g.PopState();
     }
 
     private void DrawPlacementOutline(DrawingContext g, Tile[] cells, Color color)

@@ -29,9 +29,10 @@ internal sealed partial class ManorVerification
             Capture("stamps-insufficient");
             Tap(new(516,463)); Tap(new(833,180)); Tap(new(271,525));
             Require(Game.Footprints==1,"daily stamp from original calendar");
+            Tap(new(521,480));
             Tap(new(986,35));
             testTime=testTime.AddDays(1);
-            Calendar(); Tap(new(271,525)); Shelf(); yield return true;
+            Calendar(); Tap(new(271,525)); Tap(new(521,480)); Shelf(); yield return true;
             Require(Game.Footprints==2 && Game.StampOfferCount==4,"Friday rack and second daily stamp");
             Capture("stamps-friday");
             Tap(new(434,313)); yield return true; Capture("stamps-confirm-pair");
@@ -63,17 +64,22 @@ internal sealed partial class ManorVerification
                              where InMapView(ToScreen(t)) && Game.CanPreviewPlacement(null,t,pair.ItemId,false,true)
                              orderby System.Numerics.Vector2.DistanceSquared(ToScreen(t), new(512, 450))
                              select t).First();
-            PlaceOnMap(destination); yield return true;
-            Require(Game.GetStructureId(destination)==pair.ItemId && Game.StoredCount(pair.ItemId)==1,
+            PlaceOnMap(destination, keepPlacing: true); yield return true;
+            Require(EditingObject && Game.GetStructureId(destination)==pair.ItemId && Game.StoredCount(pair.ItemId)==1,
                 $"placing one copy leaves the other in shared stock (expected {pair.ItemId} at {destination}, found " +
                 $"{Game.GetStructureId(destination)}, stock {Game.StoredCount(pair.ItemId)}, editing {EditingObject}, {Game.Status})");
             Capture("stamps-gift-deployed");
+            TapEditTool(2);
+            Require(!InManor && !EditingObject && Game.StoredCount(pair.ItemId)==1,
+                "canceling the second gift returns to inventory without consuming it");
+            Key(KeyCode.Escape);
+            Require(InManor, "leave inventory before reopening the calendar");
             Calendar(); Shelf(); yield return true;
             testTime=testTime.AddDays(1); yield return true;
             Require(Game.StampOfferCount==8 && Game.StampOfferAt(1).ItemId!=pair.ItemId && !Game.ExchangedStampRow(1),
                 "Saturday redraws eight current offers");
             Capture("stamps-weekend");
-            Tap(new(833,180)); Tap(new(271,525)); Shelf(); Tap(new(269,313)); Tap(new(445,462));
+            Tap(new(833,180)); Tap(new(271,525)); Tap(new(521,480)); Shelf(); Tap(new(269,313)); Tap(new(445,462));
             Require(EditingObject && Game.ExchangedStampRow(0) && Game.Footprints==0,"one new daily stamp buys the first gift");
         }
         Console.WriteLine("D3D11 stamp exchange "+StampSession+" passed.");

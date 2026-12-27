@@ -13,13 +13,6 @@ internal sealed partial class ManorVerification
         var scene = ManorScene.Load(art.Data("Manor_home"));
         var seed = FarmGame.CreateEstate(scene.Map, CurrentTime, []);
         SetFixtureBalance(seed, coins: 2000, experience: 4_974_250, shells: 20);
-        foreach (var (id, roll) in new[] { (dandelion, 0), (bubbles, 5) })
-        {
-            Require(seed.BeginDivine(CurrentTime, new DivineWindowRoll(0)) &&
-                seed.ContinueDivine(new DivineWindowRoll(roll)) && seed.DivineRound == 2 &&
-                seed.DivineRewardId == id && seed.ClaimDivine() && seed.StoredCount(id) == 1,
-                $"round two of the fortune awards one {id} into storage");
-        }
         typeof(FarmGame).GetProperty(nameof(FarmGame.ActiveQuestId))!.SetValue(seed, 152);
         Require(seed.DispatchResidents(CurrentTime) && seed.AvailableResidentCount == 1, "leave one available manor resident");
         PrepareResidentCampaign();
@@ -31,21 +24,24 @@ internal sealed partial class ManorVerification
         Require(InManor, "open the isolated manor");
         frameClockPaused = true;
 
-        var balances = (Game.Coins, Game.BonusCurrency, Game.Experience);
         var sites = new Dictionary<int, Tile>();
-        foreach (var (id, near) in new[] { (dandelion, new Tile(84, 18)), (bubbles, new Tile(92, 19)) })
+        foreach (var (id, roll, near) in new[] { (dandelion, 0, new Tile(84, 18)), (bubbles, 5, new Tile(92, 19)) })
         {
+            Require(Game.BeginDivine(CurrentTime, new DivineWindowRoll(0)) && Game.ContinueDivine(new DivineWindowRoll(roll)) &&
+                Game.ClaimDivine() && Game.PendingDivineItem == id && Game.BeginDivinePlacement(), "round two gift goes to map");
+            var before = (Game.Coins, Game.BonusCurrency, Game.Experience);
             Tile site = (from x in Enumerable.Range(70, 38) from y in Enumerable.Range(10, 24)
                          let tile = new Tile(x, y)
                          where Game.CanPreviewPlacement(null, tile, id, false, false)
                          orderby Vector2.DistanceSquared(scene.Center(tile), scene.Center(near))
                          select tile).First();
-            Require(Game.PlaceStored(id, 0, site, false, CurrentTime) && Game.StoredCount(id) == 0 &&
+            Require(Game.PlaceConstruction(site, CurrentTime) && Game.StoredCount(id) == 0 &&
                 Game.GetStructureId(site) == id && Game.GetProduction(site, CurrentTime)?.RemainingSeconds == cooldown &&
-                balances == (Game.Coins, Game.BonusCurrency, Game.Experience),
-                $"placing {id} consumes its stored copy and starts a thirty-minute cooldown without XP");
+                before == (Game.Coins, Game.BonusCurrency, Game.Experience) && Game.BeginDivinePlacement() && Game.AbandonDivinePlacement(),
+                $"placing {id} starts a thirty-minute cooldown without XP");
             sites.Add(id, site);
         }
+        var balances = (Game.Coins, Game.BonusCurrency, Game.Experience);
 
         testTime = testTime.AddSeconds(cooldown).AddMilliseconds(-1);
         Require(sites.Values.All(site => !Game.IsProductionReady(site, CurrentTime)), "both decorations are cooling down one millisecond before the deadline");

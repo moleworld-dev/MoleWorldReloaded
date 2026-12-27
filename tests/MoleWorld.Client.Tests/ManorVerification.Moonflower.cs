@@ -94,9 +94,10 @@ internal sealed partial class ManorVerification
             using var text = Render.GraphicsDriver.CreateRenderTarget(78,40);
             var g=Render.CreateGraphics(text);
             g.Clear(Color.Black);
-            hud.Text(g,experience.ToString(),0,0,IpadUi.UiFontSize,new(255,255,204));
+            const int font = 16; // FlowerCropViewLayer table:cellAtIndex: (0x1e09f8), iPad.
+            hud.Text(g,experience.ToString(),0,0,font,new(255,255,204));
             int[] pixels=new int[78*40]; Render.GraphicsDriver.GetImageData(text,pixels);
-            int hits=0, n=0, top=row+127-hud.LineHeight(IpadUi.UiFontSize)/2;
+            int hits=0, n=0, top=row+127-hud.LineHeight(font)/2;
             for(int y=0;y<40;y++) for(int x=0;x<78;x++)
             {
                 int p=pixels[y*78+x];
@@ -104,7 +105,7 @@ internal sealed partial class ManorVerification
                 n++;
                 if (IsImageColor(frame[(top+y)*Width+939+x],p,12)) hits++;
             }
-            Require(n>55 && hits>=.92*n,$"the actual seed list displays its base {experience} XP ({hits}/{n})");
+            Require(n>=32 && hits>=.97*n,$"the actual seed list displays its base {experience} XP ({hits}/{n})");
         }
         using var markerData = JsonDocument.Parse(art.Data("FieldFlowerRegions"));
         void World(int[] frame,int id,bool mature,(int R,int G,int B)? tint,bool fullNightFlag=false)

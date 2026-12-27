@@ -437,6 +437,7 @@ internal sealed partial class ManorVisitsView(ResourceManager resources, RenderC
             game.EndNpcHouseSweeps();
             ResetGuestSweeps();
             EndGuestAnimalCare(game);
+            if (game.CollectVisitCoupons() != 0) save();
         }
         if (page == Page.Estate && guest == VisitDestination.Lele)
         {

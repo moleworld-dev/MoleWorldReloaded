@@ -128,7 +128,10 @@ internal static class EditingTests
             reopened.DivineRewards.SequenceEqual(prizes), "restarting keeps all five resolved rewards");
         int Amount(int id) => prizes.Where(prize => prize.Id == id).Sum(prize => prize.Count);
         int gold = divine.Coins, xp = divine.Experience, shells = divine.BonusCurrency, tickets = divine.RewardTickets;
-        Check(divine.ClaimDivine() && !divine.ClaimDivine() && divine.CanClaimQuest &&
+        Check(divine.ClaimDivine() && !divine.ClaimDivine(), "one claim per five-round draw");
+        while (divine.PendingDivineItem != 0)
+            Check(divine.BeginDivinePlacement() && divine.AbandonDivinePlacement(), "decline this decoration");
+        Check(divine.CanClaimQuest &&
             divine.Coins == gold + Amount(701) && divine.Experience == xp + Amount(702) &&
             divine.RewardTickets == tickets + Amount(705) && divine.BonusCurrency == shells + Amount(704),
             "divine grants all rewards once and satisfies quest 252");

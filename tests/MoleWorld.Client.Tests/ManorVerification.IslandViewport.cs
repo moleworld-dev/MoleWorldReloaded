@@ -59,10 +59,10 @@ internal sealed partial class ManorVerification
         Tap(new(right - 78, 718));
         yield return true;
         Require(island.InIslandStore && PresentedFrameImage.Width == right - left && Camera() == lockedCamera,
-            "the right-edge hammer opens the centered store without shrinking or shifting the map");
+            "the right-edge hammer opens the full-width store without shrinking or shifting the map");
         Capture("island-store-wide", presented: true);
 
-        Tap(new(865, 131));
+        Tap(new(right - 159, 131));
         yield return true;
         Require(InStoreCamera && PresentedFrameImage.Width == right - left && Camera() == lockedCamera,
             "the island camera presents the same full-width coastline");
@@ -70,7 +70,7 @@ internal sealed partial class ManorVerification
         Key(KeyCode.Escape);
         Require(island.InIslandStore, "closing the camera returns to the island store");
 
-        Tap(new(701, 131));
+        Tap(new(right - 323, 131));
         yield return true;
         Require(island.InIslandEdit && PresentedFrameImage.Width == right - left && Camera() == lockedCamera,
             "editing retains the full viewport and the unlocked-coast camera position");
@@ -79,13 +79,18 @@ internal sealed partial class ManorVerification
         Tap(new(right - 78, 718));
         Require(island.InIslandStore && !island.InIslandEdit, "the window-edge editing controls are clickable");
 
-        Tap(new(96, 376));
-        Tap(new(787, 621));
+        Tap(new(left + 96, 376));
+        Tap(new(left + 787 * (right - left) / 1024f, 621));
+        Require(island.SelectedStoreId != 0, "the last wide category opens the original booster and land shelf");
+        yield return true;
+        Capture("island-shelf-wide", presented: true);
+        Tap(new(1120, 369));
+        Require(island.SelectedStoreId == 20203, "the third visible column accepts a pointer click");
         Key(KeyCode.Down);
-        Key(KeyCode.Down);
+        Key(KeyCode.Left);
         var expansion = map.Economy.Expansions[0];
         Require(island.SelectedStoreId == expansion.Id, "select the first original land offer");
-        Tap(new(266, 683));
+        Tap(new(left + 266 + (right - left - 1024 - 215) / 4, 683));
         yield return true;
         Require(island.ShowingMap && ReadAccountIsland().Expansion == 1 && PresentedFrameImage.Width == right - left,
             "buying the first expansion returns to the same wide map");
@@ -97,9 +102,19 @@ internal sealed partial class ManorVerification
         for (int i = 0; i < 160; i++) base.OnUpdate(TimeSpan.FromSeconds(.25));
         Require(ReadAccountIsland().Position == probe, "walking to the newly unlocked plot updates the island save");
         yield return true;
+        Capture("island-map-wide-idle", presented: true);
+        Tap(new(left + 80, 717));
+        Require(ActiveIslandView == island && island.ShowingMap, "The hidden friends sign does not handle the wake tap");
+        base.OnUpdate(TimeSpan.FromSeconds(.35));
+        yield return true;
         Capture("island-map-wide-open", presented: true);
         Tap(new(left + 80, 717));
-        Require(InManor, "the left-edge return sign leads back to the manor");
+        yield return true;
+        Require(ActiveIslandView == null && !InManor && PresentedFrameImage.Width == right - left,
+            "The left-edge friends button opens the full-width directory");
+        Capture("island-friends-wide", presented: true);
+        Tap(new(left + 70, 717));
+        Require(InManor, "The friends return sign leads back to the manor");
         Console.WriteLine("Golden Island viewport passed: 4:3 and wide terrain, edge controls, store, camera, editor, and walkable expansion.");
     }
 }

@@ -73,10 +73,17 @@ internal sealed partial class ManorVerification
         }
         Tap(tools[0]);
         Tap(new(446, 464));
-        Require(InVip && !InVipDialog && !InVipDetails, "locked confirmation returns to the original VIP panel");
+        yield return true;
+        Require(InShellStore, "the VIP tier prompt selects the first shell pack");
+        Capture("vip-tier-shell-page");
+        for (int i = 0; i < 3 && !InManor; i++) Key(KeyCode.Escape);
+        Require(InManor, "return from the VIP offer to the map");
+        Tap(club);
         Tap(new(692, 256));
         Require(InVipDetails, "the original VIP wing button is clickable");
-        VipTouch(close);
+        yield return true;
+        MatchScreenArt(Capture("vip-details"), "StoreVipTitle", 389, 10, 8);
+        VipTouch(new(979, 44));
         Require(InVip && !InVipDetails, "VIP information close returns to the panel");
         Tap(close);
         Require(InManor && Game.Coins == originalCoins && Game.BonusCurrency == originalShells,
@@ -90,6 +97,14 @@ internal sealed partial class ManorVerification
         Require(InVip && VipTutorialPage == 0, "tutorial is shown once per profile");
         SetFixtureBalance(Game, experience: 3_500_000);
         Require(Game.VipTier >= 3, "visibility fixture unlocks the native tier-three button");
+        VipTouch(new(692, 256)); yield return true;
+        var start = Capture("vip-unlocked");
+        VipTouch(new(880, 456), new(156, 456)); yield return true;
+        Require(!start.SequenceEqual(ReadFrame()), "touch drags the unlocked VIP cards");
+        Key(KeyCode.Right); Key(KeyCode.Right); yield return true;
+        Capture("vip-last-tier");
+        Key(KeyCode.Escape);
+        Require(InVip && !InVipDetails, "the last VIP card closes back to the still-active tools");
         Tap(tools[6]);
         Require(!VipResidentsVisible && !InVipDialog, "unlocked resident visibility uses the actual draw setting");
         VipTouch(tools[6]);
@@ -98,15 +113,26 @@ internal sealed partial class ManorVerification
         int shellsBeforeHarvest = Game.BonusCurrency;
         var harvestQuote = Game.GetVipToolQuote(VipTool.HarvestFlowers, CurrentTime);
         Tap(tools[0]);
+        testTime = testTime.AddMilliseconds(41);
+        yield return true;
+        VipTouch(tools[0]);
+        Require(Game.IsVipToolBusy(VipTool.HarvestFlowers) && !InVipDialog && Game.InventoryCount(flower) == flowerCount,
+            "the first 1/24 second ignores another request to harvest the same flower");
+        testTime = testTime.AddMilliseconds(1);
+        yield return true;
         Require(InVip && !InVipDialog && Game.InventoryCount(flower) == flowerCount + 1 &&
                 harvestQuote is { Targets: 1, Coins: 0, Shells: 0 } &&
                 Game.BonusCurrency >= shellsBeforeHarvest && Game.GetPlantId(bed) == 0,
-            $"unlocked flower harvest is immediate and free with the toolbox still interactive (dialog {InVipDialog}, targets {harvestQuote.Targets}," +
+            $"unlocked flower harvest is free on the first tick with the toolbox still interactive (dialog {InVipDialog}, targets {harvestQuote.Targets}," +
             $" catalog id {flower}, stock {flowerCount}->{Game.InventoryCount(flower)}, shells {shellsBeforeHarvest}->{Game.BonusCurrency}," +
             $" bed {Game.GetPlantId(bed)}, stage {Game.GetPlot(bed, CurrentTime)}, status {Game.Status})");
+        testTime = testTime.AddMilliseconds(42);
+        yield return true;
         VipTouch(tools[0]);
         Require(InVipDialog && Game.InventoryCount(flower) == flowerCount + 1,
-            "a second harvest can be attempted immediately and shows the no-target notice without paying twice");
+            "a second harvest after the final tick shows the no-target notice without paying twice");
+        yield return true;
+        Capture("vip-no-flowers");
         Tap(new(520, 464));
         Require(InVip && !InVipDialog, "the no-target notice returns to the panel");
         VipTouch(close);
@@ -120,7 +146,7 @@ internal sealed partial class ManorVerification
         Require(InMainQuestDialog, $"the map quest actor opens its normal page after VIP dismissal at {puti - camera}");
         yield return true;
         Capture("vip-returned-map-interaction");
-        Console.WriteLine("VIP HUD passed: all seven locked controls, resident visibility, free flower harvest without a completion modal, an immediate retry with no targets, and return to map interaction.");
+        Console.WriteLine("VIP HUD passed: all seven locked controls, shell shortcut, resident visibility, queued flower harvest, duplicate protection, no-target notice and return to map.");
     }
 
     private void VipTouch(Vector2 start, Vector2? end = null)

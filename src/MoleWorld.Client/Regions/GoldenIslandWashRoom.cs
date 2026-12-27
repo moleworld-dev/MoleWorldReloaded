@@ -39,27 +39,4 @@ internal sealed partial class GoldenIslandGame
         State.WashRoomReady = now + WashRoomInterval;
         return new(CardYield(coins, false, now), CardYield(xp, true, now), 0);
     }
-
-    internal int DecorConstructionSpeedCost(PlacedDecor item, long now)
-    {
-        var decor = Decor(item.Id);
-        int secondsPerShell = decor.AccelerateSecondsPerShell;
-        long remaining = item.ConstructionReady - now;
-        int duration = item.ConstructionDuration > 0 ? item.ConstructionDuration : decor.BuildSeconds;
-        return secondsPerShell <= 0 || remaining <= 0 ? 0 :
-            (int)((Math.Min(remaining, duration) + secondsPerShell - 1) / secondsPerShell);
-    }
-
-    internal bool SpeedDecorConstruction(PlacedDecor expected, long now)
-    {
-        AdvanceTimers(now);
-        int index = State.Decor.IndexOf(expected);
-        int cost = DecorConstructionSpeedCost(expected, now);
-        if (index < 0 || cost == 0 || State.Potatoes < cost || visitorEstate != null) return false;
-        ChangeBalance(shells: -cost);
-        State.Decor[index] = expected with { ConstructionReady = now };
-        AdvanceTimers(now);
-        Status = FormatMessage($"{Decor(expected.Id).Name}已建成。");
-        return true;
-    }
 }

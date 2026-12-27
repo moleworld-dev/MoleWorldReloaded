@@ -67,6 +67,10 @@ internal sealed partial class ManorVerification
         if (EditingSession == "house-stock") { Console.WriteLine("First D3D11 process stored the original home and verified both warehouses."); yield break; }
         Tap(new(800,365));
         Require(EditingObject && PlayingFarmSound(36),"second house row enters placement with the original sound");
+        Key(KeyCode.Escape);
+        Require(InPhysicalStock && !EditingObject && Game.StoredHouseCount == 2 && Game.StoredHouseResidents == 4,
+            "canceling a house preview reopens house storage without removing its grade or residents");
+        Tap(new(800,365));
         int coins=Game.Coins,xp=Game.Experience;
         PlaceOnMap(StockStarterHouse);
         Require(Game.GetUpgradeLevel(StockStarterHouse)==2 && Game.StoredCount(5001)==1 &&

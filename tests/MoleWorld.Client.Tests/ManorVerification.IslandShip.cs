@@ -68,7 +68,7 @@ internal sealed partial class ManorVerification
             Require(Read().RepairReady==fixing.RepairReady && Read().Potatoes==start.Potatoes,"Rejecting the repair quote keeps its deadline");
             if(late)
             {
-                Key(KeyCode.Escape);Tap(new(79,717));Require(InManor,"Leave after scheduling the repair");
+                Key(KeyCode.Escape);Key(KeyCode.Escape);Require(InManor,"Leave after scheduling the repair");
                 InstallVoyageFixture(Path.Combine(runRoot,"island-earned.json"), lateDepartureXp);
                 travel();yield return true;view=ActiveIslandView!;
                 LocateWestDock();yield return true;Capture("golden-island-developed");
@@ -104,7 +104,7 @@ internal sealed partial class ManorVerification
             if(!late)shopTestTime=shopTestTime.AddSeconds(10);
             Tap(view.ShipBodyPoint());yield return true;
             Require(!view.InShipWindow,"An underway ship does not reopen the dock panel");
-            Capture("island-ship-departed");Tap(new(79,717));Require(InManor,"Return to the estate during a voyage");
+            Capture("island-ship-departed");Key(KeyCode.Escape);Require(InManor,"Return to the estate during a voyage");
             if(late)
             {
                 InstallVoyageFixture(Path.Combine(runRoot,"island-returning.json"), lateDepartureXp);
@@ -129,7 +129,7 @@ internal sealed partial class ManorVerification
             Tap(new(453,345));Require(Read().Coins==before.Coins+1000,"Repeated tap on the empty card cannot pay again");
             Tap(new(333,357));yield return true;
             Require(!view.InShipWindow && Read().Cargo.SequenceEqual([33006]),"Physical reward remains on board until placement");
-            Tap(new(945,718));Tap(new(79,717));Require(InManor,"Cancel free placement and return home");
+            Tap(new(945,718));Key(KeyCode.Escape);Require(InManor,"Cancel free placement and return home");
             File.WriteAllText(Path.Combine(runRoot,"west-dock-coins"),Read().Coins.ToString());
             Console.WriteLine("D3D11 West Dock: original ship controls, routes, return, individual payout and cancelled placement passed.");
             yield break;

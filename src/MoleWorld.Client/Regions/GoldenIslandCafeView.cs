@@ -114,9 +114,10 @@ internal sealed partial class GoldenIslandView
         if(phase==1)
         {
             if(game.AcceptCafe(id,Now())) return;
-            var text=game.Voyages.Cafe.Count(c=>game.CafePhase(c.Id) is 2 or 3)>=3
-                ? cafeStrings["CAFE_QEUST_LIST_FULL_HINT"] : cafeStrings["MOLE_SHORTAGE_HINT"];
-            cafeNotice=ResidentMessageBox.Notice(text);
+            cafeNotice = game.State.CafeJobs.Count >= 3
+                ? ResidentMessageBox.Notice(cafeStrings["CAFE_QEUST_LIST_FULL_HINT"])
+                : IslandStaffShortage();
+
         }
         else if(phase==3)
         {

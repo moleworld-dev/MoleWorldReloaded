@@ -13,7 +13,7 @@ internal sealed partial class GoldenIslandView
     private static readonly Rect ApartmentCall = new(796, 507, 125, 76);
     private static readonly Rect ApartmentQuick = new(700, 627, 132, 104);
     private static readonly Rect ApartmentShop = new(862, 627, 132, 104);
-    private enum ApartmentPrompt { Notice, Accelerate, NeedShells, Exchange }
+    private enum ApartmentPrompt { Notice, Accelerate, NeedShells }
     private ResidentMessageBox? apartmentDialog;
     private ApartmentPrompt apartmentPrompt;
     private long confirmedHireReady;
@@ -67,20 +67,6 @@ internal sealed partial class GoldenIslandView
             .Replace("%d", cost.ToString(CultureInfo.InvariantCulture)));
     }
 
-    private void OfferApartmentExchange()
-    {
-        int price = game.Map.Rules.HouseGold;
-        playUi(37);
-        if (game.State.Coins < price)
-        {
-            apartmentPrompt = ApartmentPrompt.Notice;
-            apartmentDialog = ResidentMessageBox.Notice(content.Format($"兑换一枚超级贝壳需要 {price} 摩尔豆。"));
-            return;
-        }
-        apartmentPrompt = ApartmentPrompt.Exchange;
-        apartmentDialog = ResidentMessageBox.Confirm(content.Format($"用 {price} 摩尔豆兑换一枚超级贝壳？"));
-    }
-
     private void AnswerApartment(bool? accepted)
     {
         if (accepted == null) return;
@@ -89,8 +75,10 @@ internal sealed partial class GoldenIslandView
         switch (apartmentPrompt)
         {
             case ApartmentPrompt.Accelerate: game.SpeedHire(Now(), confirmedHireReady); break;
-            case ApartmentPrompt.NeedShells: OfferApartmentExchange(); break;
-            case ApartmentPrompt.Exchange: game.ExchangeShell(); break;
+            case ApartmentPrompt.NeedShells:
+                InApartment = false;
+                OpenIslandShellStore();
+                break;
         }
     }
 
@@ -101,7 +89,7 @@ internal sealed partial class GoldenIslandView
         add(ApartmentClose, "关闭公寓", CloseApartment);
         add(ApartmentCall, "招募摩尔", RecruitInApartment);
         if (game.State.Hiring > 0) add(ApartmentQuick, "加速招募", OfferApartmentSpeed);
-        add(ApartmentShop, "兑换贝壳", OfferApartmentExchange);
+        add(ApartmentShop, "贝壳商店", ShowIslandShellStore);
     }
 
     internal bool ApartmentKey(KeyCode key)

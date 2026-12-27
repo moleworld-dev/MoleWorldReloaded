@@ -17,6 +17,11 @@ internal sealed partial class ManorVerification
         Require(InIslandStory && ReadStoryIsland().Story?.Chapter == chapter, $"Expected island chapter {chapter}.");
         for (int i = 0; i < 20 && InIslandStory && ReadStoryIsland().Story?.Chapter == chapter; i++) Key(KeyCode.Right);
         Require(ReadStoryIsland().Story?.Chapter != chapter, $"Could not finish island chapter {chapter}.");
+        if (InIslandStory || ActiveIslandView?.InBranQuest != true) return;
+        var offer = ReadStoryIsland();
+        Require(offer.AcceptedBranQuest == 0 && offer.PendingBranReward == 0, $"Chapter {chapter} offers the next quest.");
+        Tap(new(893, 703));
+        Require(ReadStoryIsland().AcceptedBranQuest > 0 && !ActiveIslandView.InBranQuest, $"Accept after chapter {chapter}.");
     }
 
     private IEnumerable<bool> VerifyIslandStory(bool resume, Action travel)
@@ -80,6 +85,12 @@ internal sealed partial class ManorVerification
         Tap(new(570,164));
         for (int i = 0; i < 30; i++) base.OnUpdate(TimeSpan.FromSeconds(.25));
         yield return true;
+        Require(ActiveIslandView?.InBranQuest == true && !InIslandStory &&
+            ReadStoryIsland() is { HasCollected: false, PendingBranReward: 1 } receipt &&
+            receipt.Coins == arrival.Coins + 1080 && receipt.Experience == arrival.Experience + 2160,
+            "House income is distinct from the pending quest payment.");
+        MatchScreenArt(Capture("golden-island-bran-receipt"), "QuestXp", 454, 647, 8);
+        Tap(new(893, 703));
         var paid = ReadStoryIsland();
         Require(InIslandStory && paid is { HasCollected: true, Story: { Chapter: 2, Line: 0 } } &&
             paid.Coins == arrival.Coins+1080 && paid.Experience == arrival.Experience+2760, "VIP3 first income and original quest award opened chapter two.");

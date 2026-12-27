@@ -45,18 +45,17 @@ internal sealed partial class ManorStore
     private Rect viewport = new(0, 0, ManorApp.Width, ManorApp.Height);
     private Rect safeViewport;
     private Func<Rect, Rect> constrainViewport = null!;
-    private int ToolbarRight => safeViewport.X + safeViewport.Width - ManorApp.Width;
-    private int ToolbarTop => safeViewport.Y - viewport.Y;
+    private StoreLayout Layout => new(viewport, safeViewport);
+    private int ToolbarRight => Layout.ToolbarRight;
+    private int ToolbarTop => Layout.ToolbarTop;
     private Func<Rect> currentViewport = null!;
-    private int Columns => 2 + Math.Max(0, safeViewport.Width - ManorApp.Width) / 215;
-    private int ShelfGrowth => (Columns - 2) * 215;
-    private int SpareWidth => safeViewport.Width - ManorApp.Width - ShelfGrowth;
-    private int DetailsX => safeViewport.X + SpareWidth / 4;
-    private int ShelfX => DetailsX + SpareWidth / 2;
-    private Rect ShelfArea => new(Table.X + ShelfX, Table.Y, Table.Width + ShelfGrowth, Table.Height);
+    private int Columns => Layout.Columns;
+    private int DetailsX => Layout.DetailsX;
+    private Rect ShelfArea => Layout.ShelfArea;
     private ResidentMessageBox? activePrompt;
     private Func<bool>? pendingActivation;
     private int? activeTouch;
+    private (int Index, long Time)? lastCardTap;
     private readonly List<StoreButton> choices = [];
     internal bool HasActivation => pendingActivation != null;
 
@@ -89,7 +88,7 @@ internal sealed partial class ManorStore
         shelf.SetScrollOffset(0, firstIndex / Columns * RowHeight + rowOffset);
     }
 
-    private StoreButton AddButton(UiNode parent, string name, Rect area, Func<bool> action)
+    private StoreButton AddButton(UiNode parent, string name, Rect area, Func<bool>? action = null)
     {
         // The original grid uses directional keys to select and Enter to buy.
         if (parent == controls)
@@ -105,6 +104,7 @@ internal sealed partial class ManorStore
 
     private void BuildControls(FarmGame game)
     {
+        lastCardTap = null;
         viewport = currentViewport();
         safeViewport = constrainViewport(viewport);
         controls.ClearChildren();
@@ -114,9 +114,9 @@ internal sealed partial class ManorStore
         int right = ToolbarRight;
         int top = ToolbarTop;
         AddButton(controls, "返回", new(913 + right, 25 + top, 111, 166), () => Back(game));
-        AddButton(controls, "主菜单", new(234 + safeViewport.X, top, 116, 90), () => { Destination = Exit.Menu; return true; });
-        AddButton(controls, "布置", new(665 + right, 80 + top, 72, 110), () => { Destination = Exit.Edit; return true; });
-        AddButton(controls, "贝壳兑换", new(747 + right, 80 + top, 73, 110), () => { SetGroup(game, 4); return false; });
+        AddButton(controls, "主菜单", new(234 + safeViewport.X, top, 116, 90), () => { playSound(37); Destination = Exit.Menu; return true; });
+        AddButton(controls, "布置", new(665 + right, 80 + top, 72, 110), () => { playSound(37); Destination = Exit.Edit; return true; });
+        AddButton(controls, "会员详情", new(747 + right, 80 + top, 73, 110), () => { Destination = Exit.Vip; return true; });
         AddButton(controls, "拍照", new(828 + right, 80 + top, 75, 110), () => { PhotoRequested = true; return false; });
         if (Menu)
         {
@@ -132,9 +132,11 @@ internal sealed partial class ManorStore
             if (group == 0 && recommendations.Length > 0)
                 AddButton(controls, "购买推荐商品", new(425, 672, 175, 63), () =>
                 {
+                    // onBuyRecommendedObjectMenuSelected: only opens the shelf and highlights the item.
+                    playSound(37);
                     SetGroup(game, 3);
-                    Focus(featured);
-                    return Choose(game, now());
+                    RevealProduct(recommendations[featured].Id);
+                    return false;
                 });
         }
         else
@@ -143,31 +145,23 @@ internal sealed partial class ManorStore
                 AddButton(controls, "农场园艺", new(465 + DetailsX, 122, 140, 51), () => { SetGroup(game, group == Seeds ? 6 : Seeds); return false; });
             if (group != Inventory)
                 AddButton(controls, "查看仓库", new(338 + DetailsX, 122, 120, 51), () => { SetGroup(game, Inventory); return false; });
-            AddButton(controls, group == Inventory ? "取出并摆放" : "购买", Buy with { X = Buy.X + DetailsX }, () => Choose(game, now()));
-            if (group is not (Inventory or Seeds))
-            {
-                AddButton(controls, "减少数量", Minus with { X = Minus.X + DetailsX }, () => AdjustQuantity(game, -1));
-                AddButton(controls, "增加数量", Plus with { X = Plus.X + DetailsX }, () => AdjustQuantity(game, 1));
-            }
+            AddButton(controls, group switch { Inventory => "取出并摆放", Seeds => "选择品种", _ => "购买" },
+                Layout.Buy, () => Choose(game, now()));
             controls.AddChild(shelf);
             var areaOnScreen = ShelfArea;
             shelf.Layout = UiLayoutSpec.Absolute(areaOnScreen.X - viewport.X, areaOnScreen.Y - viewport.Y, areaOnScreen.Width, areaOnScreen.Height);
-            int rows = (items.Length + Columns - 1) / Columns;
+            int rows = (ProductCount + Columns - 1) / Columns;
             var grid = shelf.Add(new UiPanelNode { Layout = UiLayoutSpec.Absolute(0, 0, areaOnScreen.Width, rows * RowHeight) });
-            for (int i = 0; i < items.Length; i++)
+            for (int i = 0; i < ProductCount; i++)
             {
                 int index = i;
-                var area = new Rect(8 + index % Columns * 215, 8 + index / Columns * RowHeight, 207, 207);
-                var button = AddButton(grid, items[index].Name, area, () => { SelectProduct(index); return false; });
+                var area = new Rect(8 + index % Columns * StoreLayout.ColumnWidth, 8 + index / Columns * RowHeight, 207, 207);
+                string name = index < items.Length ? items[index].Name : art!.Shells[index - items.Length].Name;
+                var button = AddButton(grid, name, area);
                 button.Activated = context =>
                 {
-                    bool buy = context.InputRouter.FocusVisible;
-                    pendingActivation = () =>
-                    {
-                        storeRoot.InputRouter.SetFocus(button, false);
-                        SelectProduct(index);
-                        return buy && Choose(game, now());
-                    };
+                    bool keyboard = context.InputRouter.FocusVisible;
+                    pendingActivation = () => ActivateCard(game, index, keyboard);
                 };
                 button.Paint = (g, bounds) => DrawCard(g, storeHud, game, frameTime, index, bounds);
                 choices.Add(button);
@@ -179,6 +173,21 @@ internal sealed partial class ManorStore
         shelf.SetScrollOffset(0, 0);
         storeRoot.SetFocused();
         if (!modal.HasModal && choices.Count > 0) storeRoot.InputRouter.SetFocus(choices[Menu ? menuFocus : focused], false);
+    }
+
+    private bool ActivateCard(FarmGame game, int index, bool keyboard)
+    {
+        var time = now();
+        long ms = time.ToUnixTimeMilliseconds();
+        // NewStyleStoreItemsView.table:cellTouched: (0x3be540) accepts a second tap within 300 ms.
+        bool doubleTap = group is >= 3 and <= 16 && index == focused && lastCardTap is { } last &&
+            last.Index == index && ms - last.Time is >= 0 and < 300;
+        storeRoot.InputRouter.SetFocus(choices[index], false);
+        if (!keyboard && focused != index) playSound(37);
+        SelectProduct(index);
+        if (keyboard || doubleTap) return Choose(game, time);
+        lastCardTap = (index, ms);
+        return false;
     }
 
     private void BindChoices()

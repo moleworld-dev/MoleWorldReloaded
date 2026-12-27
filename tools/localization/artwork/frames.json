@@ -98,33 +98,9 @@
     ],
     "atlases": {
       "CouponAtlas": [
-        [
-          "CouponAtlas-title_exchangeCenter",
-          [
-            1,
-            298,
-            281,
-            370
-          ]
-        ],
-        [
-          "CouponAtlas-title_exchangeFunction",
-          [
-            784,
-            298,
-            908,
-            345
-          ]
-        ],
-        [
-          "CouponAtlas-title_illustrations",
-          [
-            1,
-            372,
-            125,
-            418
-          ]
-        ]
+        ["CouponAtlas-title_exchangeCenter", "title_exchangeCenter"],
+        ["CouponAtlas-title_exchangeFunction", "title_exchangeFunction"],
+        ["CouponAtlas-title_illustrations", "title_illustrations"]
       ],
       "IslandCafeAtlas": [
         [
@@ -608,33 +584,9 @@
         ]
       ],
       "CouponAtlas": [
-        [
-          "CouponAtlas-title_exchangeCenter",
-          [
-            1,
-            298,
-            281,
-            370
-          ]
-        ],
-        [
-          "CouponAtlas-title_exchangeFunction",
-          [
-            784,
-            298,
-            908,
-            345
-          ]
-        ],
-        [
-          "CouponAtlas-title_illustrations",
-          [
-            1,
-            372,
-            125,
-            418
-          ]
-        ]
+        ["CouponAtlas-title_exchangeCenter", "title_exchangeCenter"],
+        ["CouponAtlas-title_exchangeFunction", "title_exchangeFunction"],
+        ["CouponAtlas-title_illustrations", "title_illustrations"]
       ],
       "Manor_shop_atlas_06": [
         [

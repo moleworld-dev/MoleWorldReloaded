@@ -19,12 +19,12 @@ internal sealed partial class GoldenIslandView
         return islandNight?.Active == true ? islandNight.BeginWorld(view) : graphics;
     }
 
-    private void FinishIslandWorld(DrawingContext graphics, Rect view, Rect terrain, IEnumerable<SceneProp> props, long now)
+    private void FinishIslandWorld(DrawingContext graphics, Rect view, Rect terrain, IEnumerable<SceneProp> props)
     {
         if (islandNight?.Active != true) return;
         foreach (var prop in props)
         {
-            if (prop.Edit is not {} item || item.ConstructionReady > now || item.Shop?.ConstructionReady > now) continue;
+            if (prop.Edit is not {} item || item.ConstructionReady > 0 || item.Shop?.ConstructionReady > 0) continue;
             var bounds = item.Bounds(item.Target.Site, item.Flipped);
             bounds.X -= (int)camera.X;
             bounds.Y -= (int)camera.Y;

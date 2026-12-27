@@ -33,13 +33,8 @@ internal sealed partial class GoldenIslandGame
         ChangeBalance(coins: coins, experience: experience);
         State.HouseReady = now + House.Cooldown;
         Status = FormatMessage($"布兰的家收益 +{coins} 摩尔豆，经验 +{experience}。");
-        if (!State.HasCollected)
-        {
-            State.HasCollected = true;
-            ChangeBalance(experience: rules.FirstQuestXp);
-            Status += FormatMessage($" 任务经验 +{rules.FirstQuestXp}。");
-            CheckCactusQuest();
-        }
+        MarkBranReady(1);
+
         return true;
     }
 

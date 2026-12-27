@@ -1,3 +1,5 @@
+using MoleWorld.Simulation;
+
 namespace MoleWorld.Client.Regions;
 
 internal sealed record IslandDailyQuest(int Id, string Kind, int[] Targets, int Count, int Level, int Xp, int Gold,
@@ -102,6 +104,7 @@ internal sealed partial class GoldenIslandGame
     {
         AdvanceTimers(now);
         if (OfferOn(day, id, now) is not {} j || State.DailyAccepted) return false;
+        if (j.Kind == "work" && j.Count >= DailyWorkQuote.SecondsLeft(now)) return false;
         if (j.Kind == "work" && AvailableStaff < j.Targets[0])
         {
             Status = FormatMessage($"需要 {j.Targets[0]} 位空闲岛民。");
@@ -109,6 +112,29 @@ internal sealed partial class GoldenIslandGame
         }
         State.DailyAccepted = true;
         if (j.Kind == "work") State.DailyWorkReady = now + j.Count;
+        // DailyQuest.accept counts unfinished objects for req_building. Only limited targets
+        // receive credit for a pre-existing finished instance. The warehouse is not on the map.
+        else if (j.Kind is "building" or "own")
+            State.DailyProgress = Math.Min(j.Goal, State.Decor.Count(d => j.Targets.Contains(d.Id) &&
+                (d.ConstructionReady > 0 ? j.Kind == "building" : Decor(d.Id).Limit == 1)));
+        return true;
+    }
+
+    internal DailyWorkQuote? DailyWork(long now)
+    {
+        if (visitorEstate != null || State.DailyDay != LocalDay(now) || DailyStaff == 0 ||
+            CurrentDaily is not { Kind: "work" } job || State.DailyWorkReady <= now) return null;
+        int remaining = (int)Math.Min(job.Count, State.DailyWorkReady - now);
+        return new(State.DailyDay, job.Id, State.DailyWorkReady * 1000L, DailyWorkQuote.Price(job.Targets[0], remaining));
+    }
+
+    internal bool SpeedDailyWork(DailyWorkQuote quote, long now)
+    {
+        AdvanceTimers(now);
+        if (DailyWork(now) is not { } current || !quote.Covers(current) || State.Potatoes < current.Shells) return false;
+        ChangeBalance(shells: -current.Shells);
+        State.DailyWorkReady = now;
+        State.DailyProgress = 1;
         return true;
     }
 
@@ -135,7 +161,7 @@ internal sealed partial class GoldenIslandGame
     {
         RefreshDaily(now);
         if (LocalDay(now) != State.DailyDay || !State.DailyAccepted || CurrentDaily is not {} j || !j.Targets.Contains(id)) return;
-        if (j.Kind == action || j.Kind == "own" && action == "building")
+        if (j.Kind == action)
             State.DailyProgress = Math.Min(j.Goal, State.DailyProgress + 1);
     }
 }

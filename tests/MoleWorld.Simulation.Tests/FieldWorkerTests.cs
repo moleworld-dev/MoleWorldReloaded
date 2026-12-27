@@ -18,8 +18,29 @@ internal static class FieldWorkerTests
         Check(FarmGame.TryLoad(Map, game.Save(), now, out var copy), "field save reload");
         return copy;
     }
+    private static void CheckSpeedupMedals(DateTimeOffset now)
+    {
+        var game = Estate(now);
+        game.ApplyIslandAccountChange(20000, 500, 4000000);
+        for (int i = 1; i <= 50; i++)
+        {
+            Check(game.SowField(Field, 3001, now, Map.Spawn) && game.Accelerate(Field, now) &&
+                !game.Accelerate(Field, now), $"One paid field speedup per crop ({i})");
+            Check(game.SowField(Flower, 3103, now, Map.Spawn) && game.Accelerate(Flower, now), $"Flower speedup {i}");
+            now = now.AddMilliseconds(500);
+            game.Update(0, now);
+            Check(game.FinishField(Field, now) && game.FinishField(Flower, now), $"Harvest speedup pair {i}");
+            game.UpdateAchievements(0);
+            Check(game.AchievementUnlocked(4) == (i >= 10) && game.AchievementUnlocked(5) == (i >= 10) &&
+                game.AchievementUnlocked(48) == (i >= 49) && game.AchievementUnlocked(49) == (i >= 49) &&
+                !game.AchievementUnlocked(6) && !game.AchievementUnlocked(50), $"Original speedup thresholds at {i}");
+            if (i is 9 or 10 or 48 or 49) game = Load(game, now);
+        }
+    }
+
     internal static void Run(DateTimeOffset now)
     {
+        CheckSpeedupMedals(now);
         long start = now.ToUnixTimeMilliseconds();
         var farm = Estate(now);
         int seeds = farm.Seeds, coins = farm.Coins, workers = farm.AvailableResidentCount;
@@ -40,6 +61,10 @@ internal static class FieldWorkerTests
             early.FieldWorkers[Field].Route.Count == 1 && early.FieldWorkers[Field].Key == job.Key && early.Seeds == farm.Seeds,
             "ordinary snapshot starts its copy while the actual villager remains en route");
         farm.Update(0, At(job.ArrivesAt));
+        Check(farm.GetCropProgress(Field, At(job.GrowsAt + 499)) == (4, 9, 1) &&
+            farm.GetCropProgress(Field, At(job.EndsAt - 1)) == (99, 0, 1) &&
+            farm.GetCropProgress(Field, At(job.EndsAt)) == (100, 0, 0),
+            "the progress percentage and text truncate separately from the shell price");
         Check(farm.GetPlot(Field, At(job.ArrivesAt)) == CropStage.Watered && farm.SecondsUntilMature(Field, At(job.ArrivesAt)) == 10 &&
             farm.PlanReminders(At(job.ArrivesAt), 2).Single(r => r.Id == "crop-mature").Due == At(job.EndsAt), "arrival starts timer and reminder together");
         var cold = Load(farm, At(job.EndsAt - 1));
@@ -75,9 +100,24 @@ internal static class FieldWorkerTests
         Check(bulk.RemoveGrowingCrop(Flower, 3103, now) && !bulk.FieldWorkers.ContainsKey(Flower) && bulk.AvailableResidentCount == 1,
             "early crop removal releases only its own booked worker");
         bulk.ApplyIslandAccountChange(0, 10, 1_000_000);
+        int before = bulk.BonusCurrency;
         Check(bulk.SowField(Fruit, 1101, now, Map.Spawn) && bulk.FieldWorkPoints(Fruit).Count == 8 &&
-            bulk.Accelerate(Fruit, now) && !bulk.FieldWorkers.ContainsKey(Fruit) && bulk.AvailableResidentCount == 1 &&
-            bulk.GetPlot(Fruit, now) == CropStage.Mature && bulk.Harvested == 0, "accelerate in transit and keep harvest separate");
+            bulk.Accelerate(Fruit, now) && bulk.AvailableResidentCount == 0 && bulk.BonusCurrency < before &&
+            bulk.GetCropPhase(Fruit, now) == -1, "pay while the resident is en route and retain the preview");
+        int paid = bulk.BonusCurrency;
+        var beforeReveal = now.AddMilliseconds(499);
+        bulk.SuspendFieldWorkers(beforeReveal);
+        Check(bulk.IsFinishingCrop(Fruit, beforeReveal) && !bulk.Accelerate(Fruit, beforeReveal) &&
+            !bulk.RemoveGrowingCrop(Fruit, 1101, beforeReveal) && !bulk.FinishField(Fruit, beforeReveal) &&
+            bulk.BonusCurrency == paid && bulk.FieldWorkers.ContainsKey(Fruit) && bulk.AvailableResidentCount == 0,
+            "the half-second quick-crop callback cannot be paid twice, harvested or interrupted");
+        Check(FarmGame.TryLoad(Map, bulk.Save(), beforeReveal, out var quickSave) && quickSave.BonusCurrency == paid &&
+            quickSave.GetPlot(Fruit, beforeReveal) == CropStage.Mature && !quickSave.FieldWorkers.ContainsKey(Fruit) &&
+            quickSave.AvailableResidentCount == 1, "a save projects the paid crop without its transient worker");
+        var due = now.AddMilliseconds(500);
+        bulk.Update(0, due);
+        Check(!bulk.FieldWorkers.ContainsKey(Fruit) && bulk.AvailableResidentCount == 1 &&
+            bulk.GetPlot(Fruit, due) == CropStage.Mature && bulk.Harvested == 0, "one resident returns at 500ms before harvest");
 
         var barrier = new FarmMap(42, 22, Map.Spawn, [Field], Enumerable.Range(0, 22).Select(y => new Tile(8, y)));
         var blocked = FarmGame.CreateEstate(barrier, now, [new(Field, 1001, 0, 4, 0)]);

@@ -1,5 +1,17 @@
 [TIME_LEFT]
 %d h %d min %d sec left
+[HOUR]
+%.*f hour
+[HOURS]
+%.*f hours
+[MINUTE]
+%.*f minute
+[MINUTES]
+%.*f minutes
+[SECOND]
+%d second
+[SECONDS]
+%d seconds
 [VIPGOLD_QUICK_WORK]
 Use Supershell to complete the work instantly.
 [REQUIRES_LEVEL]
@@ -14,6 +26,14 @@ Not enough Gold
 Not enough Supershell
 [REQUIRES_ANOTHER_OBJECT]
 Need %@
+[NO_IDLE_FARMER_MESSAGE]
+All your Moles are currently busy doing other tasks. Use Supershell to help a Mole complete his task instantly.
+[NO_GOLD_CONTENT]
+Work hard to earn more Gold.
+[NO_VIPGOLD_MESSAGE]
+Your Supershell can not afford %@ now! Looks like you need some more Supershells!
+[NO_REQUIRE_MESSAGE]
+You need %@ to unlock this item. Buy %@ now?
 [REMOVE_CROP_CONTENT]
 Are you sure you want to remove %@?
 [REMOVE_FLOWER_CONTENT]
@@ -24,6 +44,26 @@ Would you like to use %d Supershell to speed up the working Mole?
 Would you like to use %d Supershell to buy seeds of %@?
 [NO_MATURE_CROPS_MESSAGE]
 No mature crop. Maybe you can grow some crops first.
+[NO_MATURE_FLOWERS_MESSAGE]
+No flowers are in bloom yet. Plant some flowers and watch for a flag when they bloom!
+[NO_MATURE_FRUIT_MESSAGE]
+No fruit is ripe yet. Plant some fruit trees and watch for a flag when the fruit is ready!
+[NO_IMMATURE_CROPS_MESSAGE]
+There are no crops to speed up right now.
+[NO_IMMATURE_FLOWERS_MESSAGE]
+There are no flowers to speed up right now.
+[NO_UNFINISHED_BUILDINGS_MESSAGE]
+Nothing is under construction right now.
+[NO_OUTPUT_MESSAGE]
+Nothing to collect from decorations yet. Watch for a little star when they're ready!
+[ONE_KEY_PLANT_FLOWERS_MESSAGE]
+Use %d Supershells to make all your flowers bloom now?
+[ONE_KEY_PLANT_CROPS_MESSAGE]
+Use %d Supershells to ripen all your crops now?
+[ONE_KEY_ACCELERATE_BUILDING_MESSAGE]
+Use %d Supershells to finish all construction now?
+[NEED_VIP_LEVEL_TIPS]
+You need VIP level %d to use this feature. Upgrade your VIP level now?
 [WILT_WARN_TITLE]
 YOUR CROPS HAVE WITHERED
 [WILT_WARN_CONTENT]

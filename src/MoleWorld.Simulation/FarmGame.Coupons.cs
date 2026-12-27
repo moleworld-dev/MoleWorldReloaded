@@ -31,8 +31,9 @@ public static class ManorCoupons
         new(FarmGame.SeaSoulItemId, 5, [new(100014, 5)])                 // A minimum voyage donation from common flower harvests
     ]);
 
-    public static bool IsBalanceReward(int id) => id is 701 or FarmGame.SeaSoulItemId;
-    public static string RewardName(int id) => IsBalanceReward(id)
+    public static bool IsBalanceReward(int id) => id is 701 or FarmGame.SeaSoulItemId or GreenRice.Dumpling || SpringPoem.IsCoupon(id);
+    public static string RewardName(int id) => id == GreenRice.Dumpling ? "青团" :
+        SpringPoem.IsCoupon(id) ? SpringPoem.Coupons[id - SpringPoem.FirstSpirit].Name : IsBalanceReward(id)
         ? FarmGame.CaribbeanPrizeName(id)
         : ManorCatalog.Default.FindItem(id)!.Name;
 }
@@ -40,15 +41,64 @@ public static class ManorCoupons
 public sealed partial class FarmGame
 {
     private readonly int[] couponAmounts = new int[ManorCoupons.LastId - ManorCoupons.FirstId + 1];
+    // Keep permanent rows in their original order and append only the
+    // exchanges unlocked by this profile. Build each combination once.
+    private static readonly IReadOnlyList<CouponOffer>[] couponShelves = Enumerable.Range(0, 8).Select(BuildShelf).ToArray();
+    private static IReadOnlyList<CouponOffer> BuildShelf(int flags)
+    {
+        var offers = (flags & 1) != 0 ? SpringPoem.Offers : ManorCoupons.Offers;
+        if (flags < 2) return offers;
+        var result = offers.ToList();
+        if ((flags & 2) != 0) result.Add(GreenRice.Exchange);
+        if ((flags & 4) != 0) result.AddRange(KiteFestival.Offers);
+        return result.AsReadOnly();
+    }
+
+    public IReadOnlyList<CouponOffer> CouponOffers =>
+        couponShelves[(SpringStarted ? 1 : 0) | (GreenRiceStarted ? 2 : 0) | (KiteStarted ? 4 : 0)];
+
     public event Action<Tile, int>? CouponHarvested;
-    public int CouponCount(int id) => ValidCoupon(id) ? couponAmounts[id - ManorCoupons.FirstId] : 0;
+    public int CouponCount(int id) => ValidCoupon(id) ? couponAmounts[id - ManorCoupons.FirstId] :
+        id == KiteFestival.WindDance ? kite?.Crystals ?? 0 :
+        id == GreenRice.Mugwort ? greenRice?.Herbs ?? 0 :
+        id == GreenRice.Dumpling ? greenRice?.Dumplings ?? 0 :
+        springCoupons != null && SpringPoem.IsCoupon(id) ? springCoupons[id - SpringPoem.FirstSpirit] : 0;
     private static bool ValidCoupon(int id) => id is >= ManorCoupons.FirstId and <= ManorCoupons.LastId;
 
     public bool AddCoupons(int id, int count)
     {
-        if (!ValidCoupon(id) || count < 1 || (long)CouponCount(id) + count > int.MaxValue) return false;
-        couponAmounts[id - ManorCoupons.FirstId] += count;
+        if (count < 1 || (long)CouponCount(id) + count > int.MaxValue) return false;
+        if (ValidCoupon(id)) couponAmounts[id - ManorCoupons.FirstId] += count;
+        else if (kite != null && id == KiteFestival.WindDance) kite.Crystals += count;
+        else if (greenRice != null && id == GreenRice.Mugwort)
+        {
+            if ((long)greenRice.Herbs + greenRice.PendingHerbs + count > int.MaxValue) return false;
+            greenRice.Herbs += count;
+        }
+        else if (greenRice != null && id == GreenRice.Dumpling) greenRice.Dumplings += count;
+        else if (springCoupons != null && SpringPoem.IsCoupon(id)) springCoupons[id - SpringPoem.FirstSpirit] += count;
+        else return false;
         Revision++;
+        return true;
+    }
+
+    public static bool IsRewardBox(int id) => id is 14905 or 14906;
+
+    // 270_1.dat and RewardBox.calculateRewardId (0x39E7E0) use an inclusive 1..100 roll.
+    public static int RewardBoxCoupon(int id, int roll) => roll is < 1 or > 100 ? 0 : id switch
+    {
+        14905 => roll <= 40 ? 100005 : roll <= 80 ? 100006 : 100011,
+        14906 => roll <= 45 ? 100002 : roll <= 75 ? 100009 : 100013,
+        _ => 0
+    };
+
+    private bool CollectRewardBox(Tile site, int id)
+    {
+        int coupon = RewardBoxCoupon(id, Random.Shared.Next(100) + 1);
+        if (!AddCoupons(coupon, 1)) return false;
+        ranchCollection[site] = lastTime;
+        Status = $"{ManorCoupons.All[coupon - ManorCoupons.FirstId].Name} +1";
+        CouponHarvested?.Invoke(site, coupon);
         return true;
     }
 
@@ -69,13 +119,17 @@ public sealed partial class FarmGame
 
     public bool ExchangeCoupons(int row)
     {
-        if ((uint)row >= ManorCoupons.Offers.Count) return false;
-        var offer = ManorCoupons.Offers[row];
+        if ((uint)row >= CouponOffers.Count) return false;
+        var offer = CouponOffers[row];
         if (offer.Costs.Any(c => CouponCount(c.Id) < c.Count)) return false;
         if (offer.RewardId == 701)
         {
             if ((long)Coins + offer.Quantity > int.MaxValue) return false;
             Coins += offer.Quantity;
+        }
+        else if (SpringPoem.IsCoupon(offer.RewardId) || offer.RewardId == GreenRice.Dumpling)
+        {
+            if (!AddCoupons(offer.RewardId, offer.Quantity)) return false;
         }
         else if (offer.RewardId == SeaSoulItemId)
         {
@@ -101,7 +155,13 @@ public sealed partial class FarmGame
                 SelectedConstructionId = item.Id;
             }
         }
-        foreach (var cost in offer.Costs) couponAmounts[cost.Id - ManorCoupons.FirstId] -= cost.Count;
+        foreach (var cost in offer.Costs)
+        {
+            if (SpringPoem.IsCoupon(cost.Id)) springCoupons![cost.Id - SpringPoem.FirstSpirit] -= cost.Count;
+            else if (cost.Id == KiteFestival.WindDance) kite!.Crystals -= cost.Count;
+            else if (cost.Id == GreenRice.Mugwort) greenRice!.Herbs -= cost.Count;
+            else couponAmounts[cost.Id - ManorCoupons.FirstId] -= cost.Count;
+        }
         Revision++;
         return true;
     }

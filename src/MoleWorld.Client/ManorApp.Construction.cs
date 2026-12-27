@@ -93,10 +93,8 @@ public partial class ManorApp
 
     private void OpenConstructionShells()
     {
-        // The original button opens the paid shell store. The local store's free-shell button opens this task page.
         CloseConstructionInfo();
-        OpenTasks();
-        questBook!.ShowDaily(Game,CurrentTime);
+        OpenShellStore();
     }
 
     private void ChooseConstructionAction(ConstructionAction action)

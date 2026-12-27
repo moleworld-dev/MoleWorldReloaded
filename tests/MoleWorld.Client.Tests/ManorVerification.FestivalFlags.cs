@@ -144,6 +144,9 @@ internal sealed partial class ManorVerification
             Game.QuestProgress == 2 && Game.CanClaimQuest && Game.Coins == 499 && Game.Experience == startingXp + 2 * flagXp &&
             ManorCameraReference() == camera && !Game.ResidenceWorkers.ContainsKey(second),
             "the pink flag counts alongside yellow immediately without moving the camera");
+        Require(EditingObject && Game.SelectedConstructionId == pink, "another affordable flag is offered before the receipt");
+        TapEditTool(2);
+        Require(!EditingObject && Game.Coins == 499, "cancel the next flag without another payment");
         yield return true;
         for (int i = 0; i < 30 && !InMainQuestDialog; i++) yield return true;
         Require(InMainQuestDialog, "the two placed flags open their unclaimed quest receipt");

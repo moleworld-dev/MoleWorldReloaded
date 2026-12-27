@@ -1,24 +1,23 @@
 using WindEngine.Input;
 using WindEngine.Graphics.Drawing;
+using MoleWorld.Client.Residents;
 using MoleWorld.Client.Tasks;
+using MoleWorld.Simulation;
 using WindEngine;
-using Vector2 = System.Numerics.Vector2;
 
 namespace MoleWorld.Client.Regions;
 
 internal sealed partial class GoldenIslandView
 {
-    private enum DailyPage { Offer, Skip, Receipt }
     private bool dailyOpen;
-    private DailyPage dailyPage;
-    private IslandDailyQuest? dailyReceipt;
+    private DailyRequest? dailyRequest;
     private int shownDay, shownQuest;
+    internal bool InIslandDaily => dailyOpen;
 
     internal void OpenIslandDaily()
     {
         dailyOpen = true;
-        dailyPage = DailyPage.Offer;
-        dailyReceipt = null;
+        dailyRequest = null;
         game.OpenDaily(Now());
         RememberDailyOffer();
     }
@@ -29,28 +28,22 @@ internal sealed partial class GoldenIslandView
         shownQuest = game.CurrentDaily?.Id ?? 0;
     }
 
+    private bool DailyReady => game.State.DailyAccepted && game.CurrentDaily is { } job && game.State.DailyProgress >= job.Goal;
+
     private void DrawIslandDaily(DrawingContext g, ManorHud hud)
     {
         long now = Now();
         game.OpenDaily(now);
-        if (game.State.DailyDay != shownDay) { dailyPage = DailyPage.Offer; dailyReceipt = null; }
+        if (game.State.DailyDay != shownDay) dailyRequest = null;
         RememberDailyOffer();
+        if (dailyRequest != null)
+        {
+            ManorHud.ShadeViewport(g, new Color(0, 0, 0, 115));
+            dailyRequest.Box.Draw(g, hud, content);
+            return;
+        }
         var quest = game.CurrentDaily;
-        string face = "molele";
-        if (dailyPage == DailyPage.Receipt && dailyReceipt is {} receipt)
-        {
-            QuestDialog.Draw(g, hud, content, face, "任务完成！", receipt.Complete,
-                receipt.Gold > 0 ? content.Format($"摩尔豆 +{receipt.Gold}") : "", "", receipt.Xp);
-            QuestDialog.Image(g, content, "QuestConfirm", IpadUi.QuestOkButton);
-            return;
-        }
-        if (dailyPage == DailyPage.Skip && quest != null)
-        {
-            QuestDialog.Draw(g, hud, content, face, "跳过这项委托？", quest.Title, "跳过后不会领取这项委托的奖励。", "");
-            QuestDialog.Image(g, content, "QuestConfirm", DailyQuestView.Accept);
-            QuestDialog.Image(g, content, "QuestLater", IpadUi.QuestLaterButton);
-            return;
-        }
+        const string face = "molele";
         if (quest == null)
         {
             int count = System.Numerics.BitOperations.PopCount((uint)game.State.DailyClaims);
@@ -58,12 +51,16 @@ internal sealed partial class GoldenIslandView
             QuestDialog.Image(g, content, "QuestConfirm", IpadUi.QuestOkButton);
             return;
         }
-        bool ready = game.State.DailyAccepted && game.State.DailyProgress >= quest.Goal;
-        string progress = ready ? "可领取奖励" : !game.State.DailyAccepted ?
-            quest.Kind == "work" && game.AvailableStaff < quest.Targets[0] ? content.Format($"需要 {quest.Targets[0]} 位空闲岛民") : "" :
-            quest.Kind == "work" ? content.Format($"居民 {TimeSpan.FromSeconds(Math.Max(0, game.State.DailyWorkReady - now)):c} 后归来") :
-            content.Format($"剩余数量: x{quest.Goal - game.State.DailyProgress}");
-        QuestDialog.Draw(g, hud, content, face, quest.Title, quest.Offer, quest.Tip, progress);
+        bool ready = DailyReady;
+        bool running = game.State.DailyAccepted && !ready;
+        int seconds = (int)Math.Clamp(game.State.DailyWorkReady - now, 0, quest.Count);
+        string progress = !running ? "" : quest.Kind == "work"
+            ? content.Format($"剩余{seconds/3600}小时{seconds/60%60}分{seconds%60}秒")
+            : content.Format($"剩余数量: x{quest.Goal - game.State.DailyProgress}");
+        QuestDialog.DrawDaily(g, hud, content, face, ready ? "任务完成！" : quest.Title,
+            ready ? quest.Complete : quest.Offer, ready ? "" : quest.Tip, progress, DailyWorkQuote.SecondsLeft(now),
+            running ? 0 : quest.Xp, running ? 0 : quest.Gold);
+        if (game.DailyWork(now) is { } work) DailyQuestView.DrawWorkSpeed(g, content, work);
         if (ready) QuestDialog.Image(g, content, "QuestConfirm", IpadUi.QuestOkButton);
         else if (quest.Kind == "work" && !game.State.DailyAccepted)
         {
@@ -81,51 +78,98 @@ internal sealed partial class GoldenIslandView
     private void DailyConfirm()
     {
         long now = Now();
-        if (dailyPage == DailyPage.Receipt) { dailyPage = DailyPage.Offer; dailyReceipt = null; }
-        else if (dailyPage == DailyPage.Skip) { game.SkipDaily(shownDay, shownQuest, now); dailyPage = DailyPage.Offer; }
-        else if (game.CurrentDaily is not {} quest) dailyOpen = false;
-        else if (game.State.DailyDay != shownDay || quest.Id != shownQuest) return;
-        else if (game.ClaimDaily(shownDay, shownQuest, now)) { dailyPage = DailyPage.Receipt; dailyReceipt = quest; }
-        else if (game.State.DailyAccepted || game.AcceptDaily(shownDay, shownQuest, now)) dailyOpen = false;
-        RememberDailyOffer();
+        game.AdvanceTimers(now);
+        if (game.CurrentDaily is not { } quest) { dailyOpen = false; return; }
+        if (game.State.DailyDay != shownDay || quest.Id != shownQuest) return;
+        playUi(37);
+        if (DailyReady)
+        {
+            if (game.ClaimDaily(shownDay, shownQuest, now)) dailyOpen = false;
+            return;
+        }
+        if (game.State.DailyAccepted)
+        {
+            dailyOpen = false;
+            if (quest.Kind is "own" or "building" && quest.Targets.Length > 0)
+                OpenIslandStoreItem(quest.Targets[0]);
+
+            return;
+        }
+        if (quest.Kind == "work" && quest.Count >= DailyWorkQuote.SecondsLeft(now))
+        {
+            dailyRequest = DailyRequest.OutOfTime(shownDay, shownQuest);
+            return;
+        }
+        if (game.AcceptDaily(shownDay, shownQuest, now)) dailyOpen = false;
+        else if (quest.Kind == "work" && game.AvailableStaff < quest.Targets[0])
+            dailyRequest = new(shownDay, shownQuest, DailyChoice.Notice, IslandStaffShortage());
+
+    }
+
+    private void AskDailySpeed()
+    {
+        if (game.DailyWork(Now()) is not { } quote) return;
+        dailyRequest = DailyRequest.Speed(quote, game.State.Potatoes,
+            content.Strings("IslandDispatchStrings")["USE_VIPGOLD_CONTENT"].Replace("%d", quote.Shells.ToString()));
+    }
+
+    private void AskDailySkip()
+    {
+        if (game.CurrentDaily == null || DailyReady) return;
+        playUi(37);
+        dailyRequest = DailyRequest.Skip(shownDay, shownQuest);
+    }
+
+    private void AnswerDaily(bool? answer)
+    {
+        if (answer is not bool accepted || dailyRequest is not { } request) return;
+        dailyRequest = null;
+        dailyOpen = false;
+        playUi(accepted ? 37 : 38);
+        if (!accepted) return;
+        long now = Now();
+        game.AdvanceTimers(now);
+        if (game.State.DailyDay != request.Day || game.CurrentDaily?.Id != request.Id || DailyReady) return;
+        switch (request.Choice)
+        {
+            case DailyChoice.Skip: game.SkipDaily(request.Day, request.Id, now); break;
+            case DailyChoice.Shells:
+                if (game.DailyWork(now) is { } current && request.Quote.Covers(current)) OpenIslandShellStore();
+                break;
+            case DailyChoice.Speed:
+                int before = game.State.Potatoes;
+                if (game.SpeedDailyWork(request.Quote, now))
+                    PlayIslandOutput(camera + ViewportCenter, default, shells: before - game.State.Potatoes);
+                break;
+        }
     }
 
     private void AddDailyControls(Action<Rect, string, Action> add)
     {
-        if (dailyPage == DailyPage.Skip)
-        {
-            add(QuestDialog.At(DailyQuestView.Accept, 122, 52), "跳过委托", DailyConfirm);
-            add(QuestDialog.Later, "取消", () => dailyPage = DailyPage.Offer);
-        }
-        else if (dailyPage == DailyPage.Receipt || game.CurrentDaily == null ||
-            game.State.DailyAccepted && game.State.DailyProgress >= game.CurrentDaily.Goal)
-        {
-            add(QuestDialog.Ok, "确定", DailyConfirm);
-        }
+        if (AddPromptControls(dailyRequest?.Box, AnswerDaily, add)) return;
+        if (game.CurrentDaily == null || DailyReady) add(QuestDialog.Ok, "确定", DailyConfirm);
         else if (!game.State.DailyAccepted && game.CurrentDaily.Kind == "work")
         {
             add(QuestDialog.At(DailyQuestView.WorkSend, 163, 52), "派遣", DailyConfirm);
             add(QuestDialog.At(DailyQuestView.WorkLater, 163, 52), "稍后", () => dailyOpen = false);
-            add(QuestDialog.At(DailyQuestView.WorkSkip, 92, 39), "跳过", () => dailyPage = DailyPage.Skip);
+            add(QuestDialog.At(DailyQuestView.WorkSkip, 92, 39), "跳过", AskDailySkip);
         }
         else
         {
-            add(QuestDialog.At(DailyQuestView.Accept, 122, 52), "接受委托", DailyConfirm);
-            add(QuestDialog.At(DailyQuestView.Skip, 92, 39), "跳过", () => dailyPage = DailyPage.Skip);
+            if (game.DailyWork(Now()) != null) add(DailyQuestView.SpeedButton, "加速派遣", AskDailySpeed);
+            add(QuestDialog.At(DailyQuestView.Accept, 122, 52), "确定", DailyConfirm);
+            add(QuestDialog.At(DailyQuestView.Skip, 92, 39), "跳过", AskDailySkip);
         }
     }
 
     internal bool IslandDailyKey(KeyCode key)
     {
         if (!dailyOpen) return false;
-        if (key is KeyCode.Escape or KeyCode.Back)
-        {
-            if (dailyPage == DailyPage.Skip) dailyPage = DailyPage.Offer;
-            else dailyOpen = false;
-        }
+        if (dailyRequest != null) AnswerDaily(dailyRequest.Box.Key(key));
+        else if (key is KeyCode.Escape or KeyCode.Back) dailyOpen = false;
         else if (key is KeyCode.Return or KeyCode.Space) DailyConfirm();
-        else if (key == (KeyCode)'S' && dailyPage == DailyPage.Offer && game.CurrentDaily != null &&
-            game.State.DailyProgress < game.CurrentDaily.Goal) dailyPage = DailyPage.Skip;
+        else if (key == (KeyCode)'S') AskDailySkip();
+        else if (key == (KeyCode)'Q') AskDailySpeed();
         return true;
     }
 }

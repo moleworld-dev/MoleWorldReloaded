@@ -63,7 +63,7 @@ public sealed partial class FarmGame
         return IsSeedBed(SelectedConstructionId) && PlaceOnFootprint(site, flipped);
     }
 
-    private bool PlaceOnFootprint(Tile site, bool flipped)
+    private bool PlaceOnFootprint(Tile site, bool flipped, bool fromStore = false)
     {
         var item = Item(SelectedConstructionId);
         if (!FitsNewFootprint(site, item.Id, flipped))
@@ -75,7 +75,7 @@ public sealed partial class FarmGame
                 "这里没有足够的空地，请移动到轮廓变为青色再确认";
             return false;
         }
-        return StartConstruction(site, item, flipped, fromLeleGift: item.Id == leleGiftPlacementId);
+        return StartConstruction(site, item, flipped, fromStore);
     }
 
     private void RegisterPlow(Tile site, int id)

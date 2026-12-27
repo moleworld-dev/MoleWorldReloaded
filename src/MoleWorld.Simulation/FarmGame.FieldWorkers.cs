@@ -6,6 +6,8 @@ public sealed record FieldWork(int Key, int PlantId, long OrderedAt, long Dispat
     long GrowsAt, long EndsAt, IReadOnlyList<Tile> Route)
 {
     public int WorkPoint { get; init; } = -1;
+    internal int? PhaseBeforeQuick { get; init; }
+    internal bool QuickRipening => PhaseBeforeQuick.HasValue;
 }
 
 public sealed partial class FarmGame
@@ -15,6 +17,22 @@ public sealed partial class FarmGame
     private int lastFieldKey;
     private long nextFieldTransition = NoFieldTime;
     public IReadOnlyDictionary<Tile, FieldWork> FieldWorkers => fieldWorkers;
+
+    public bool IsFinishingCrop(Tile plot, DateTimeOffset now) =>
+        fieldWorkers.TryGetValue(plot, out var job) && job.QuickRipening && job.EndsAt > Math.Max(lastTime, now.ToUnixTimeMilliseconds());
+
+    // Farm.innerupdate: (0x48590) divides the unrounded elapsed time into four stages.
+    public int GetCropPhase(Tile plot, DateTimeOffset now)
+    {
+        if (!crops.TryGetValue(plot, out var crop)) return 0;
+        long time = Math.Max(lastTime, now.ToUnixTimeMilliseconds());
+        if (fieldWorkers.TryGetValue(plot, out var job) && job.PhaseBeforeQuick is int phase && time < job.EndsAt)
+            return phase;
+        long start = job?.GrowsAt ?? crop.PlantedAt;
+        if (time < start) return -1;
+        long duration = GrowTime(crop.PlantId) * 1000L;
+        return time - start >= duration ? 4 : (int)((time - start) * 4 / duration);
+    }
 
     private Tile[] FieldFootprint(Tile plot) => Map.Footprint(plot, Item(GetStructureId(plot)), IsFlipped(plot));
     private static Vector2 FieldCenter(Tile tile) => new(30 + 30 * tile.X, 30 + 30 * tile.Y - 15 * (tile.X & 1));
@@ -92,7 +110,7 @@ public sealed partial class FarmGame
     public bool AssignFieldWorker(Tile plot, Tile from, DateTimeOffset now)
     {
         Observe(now);
-        if (!fieldWorkers.TryGetValue(plot, out var job) || job.Route.Count > 0 || AvailableResidentCount == 0 ||
+        if (!fieldWorkers.TryGetValue(plot, out var job) || job.QuickRipening || job.Route.Count > 0 || AvailableResidentCount == 0 ||
             !TryDispatchFieldWorker(plot, job, from, false)) return false;
         Revision++;
         return true;
@@ -132,6 +150,7 @@ public sealed partial class FarmGame
 
     private void MoveFieldWorker(Tile site, FieldWork previous)
     {
+        if (previous.QuickRipening) { fieldWorkers[site] = previous; return; }
         // A moving bed retains the same paid crop and resident. Find the resident's last completed tile.
         var work = previous with { Route = Array.Empty<Tile>(), DispatchedAt = NoFieldTime, ArrivesAt = NoFieldTime, WorkPoint = -1 };
         if (previous.GrowsAt > lastTime) work = work with { GrowsAt = NoFieldTime, EndsAt = NoFieldTime };

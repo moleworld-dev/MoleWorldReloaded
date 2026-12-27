@@ -11,11 +11,11 @@ public sealed class BugGame : ArcadeBoard
     {
         public readonly int Kind = kind, Slot = slot;
         public int Life = hp;
-        public Vector2 Position = at, From = at, Target = at;
+        public Vector2 Position = at, From = at, Target = at, Takeoff = at;
         public float Elapsed, Travel, Interval, Angle, Age, Speed = kind == 5 ? 280 : 51.2f;
         public float Heading = -MathF.PI / 4;
         public double WoundedAt;
-        public bool Flip, Jitter;
+        public bool Flip;
         public void MoveTo(Vector2 destination, float duration, float interval)
         {
             From = Position; Target = destination;
@@ -51,7 +51,6 @@ public sealed class BugGame : ArcadeBoard
     private int shownStars, lastTick;
     private float swatAge = 1;
     private int clearAt = -1;
-    private Vector2 swarmTarget;
     private readonly List<(Vector2 At, int Kind, double Time)> caught = [];
 
     private BugGame(Stream metadata, Image atlas, int? seed, int manorLevel)
@@ -72,7 +71,6 @@ public sealed class BugGame : ArcadeBoard
     protected override void StartRound()
     {
         lastTick = Stage.Seconds;
-        swarmTarget = new(512 + Between(-250, 250), 384 + Between(-250, 250));
         for (int i = 0; i < Stage.Third; i++)
         {
             int kind = StageNumber switch { 1 => i < 3 ? 1 : 2, 2 => 7, 3 => 3, _ => 5 };
@@ -87,8 +85,9 @@ public sealed class BugGame : ArcadeBoard
             else pos = new(Corner(1024), Corner(768));
             var bug = new Bug(kind, i, hp, pos);
             insects.Add(bug);
-            NextMove(bug);
+            if (StageNumber <= 2) NextMove(bug);
         }
+        if (StageNumber >= 3) StartFlight();
         AmbienceChanged?.Invoke(Ambience[StageNumber - 1]);
     }
 
@@ -110,33 +109,68 @@ public sealed class BugGame : ArcadeBoard
             // Level2.snailFallDown starts one screen crossing at 20 px/s.
             bug.MoveTo(destination, time, float.PositiveInfinity);
         }
-        else if (!bug.Jitter)
+    }
+
+    // Level3.moving and Level4.moving start all flights together. Only the last
+    // surviving sprite schedules the next group, even if other flights are shorter.
+    private void StartFlight()
+    {
+        bool bees = StageNumber == 4;
+        var swarmTarget = bees ? new Vector2(512 + Between(-250, 250), 384 + Between(-250, 250)) : default;
+        foreach (var bug in insects)
         {
-            bug.Jitter = true;
-            float distance = bug.Kind == 3 ? 6 : 2, duration = bug.Kind == 3 ? .1f : .01f;
-            var target = bug.Position + new Vector2(Between(-distance, distance), Between(-distance, distance));
-            bug.MoveTo(Vector2.Clamp(target, new(20), new(1004, 748)), duration, duration);
-        }
-        else
-        {
-            bug.Jitter = false;
-            float duration = bug.Kind == 3 ? Between(.25f, .35f) : .15f;
-            if (bug.Kind == 3) bug.Heading += Between(-MathF.PI / 2, MathF.PI / 2);
-            else
-            {
-                Vector2 target = swarmTarget - bug.Position;
-                float turn = MathF.IEEERemainder(MathF.Atan2(target.Y, target.X) - bug.Heading, MathF.Tau);
-                bug.Heading += turn * duration * bug.Speed / Math.Max(1, target.Length());
-            }
+            float spread = bees ? 2 : 6;
+            Vector2 jitter = new(Between(-spread, spread), Between(-spread, spread));
+            if (!bees) bug.Heading += Between(-MathF.PI / 2, MathF.PI / 2);
             Vector2 direction = new(MathF.Cos(bug.Heading), MathF.Sin(bug.Heading));
             if (bug.Position.X <= 40 && direction.X < 0 || bug.Position.X >= 984 && direction.X > 0) direction.X *= -1;
             if (bug.Position.Y <= 40 && direction.Y < 0 || bug.Position.Y >= 728 && direction.Y > 0) direction.Y *= -1;
             bug.Heading = MathF.Atan2(direction.Y, direction.X);
-            float spread = bug.Kind == 3 ? 400 : 409.6f;
-            bug.Speed += Between(-spread, spread);
-            if (bug.Speed is < 230.4f or > 921.6f) bug.Speed = 768 + Between(-256, 256);
-            Vector2 next = Vector2.Clamp(bug.Position + direction * bug.Speed * duration, new(20, 40), new(1004, 728));
-            bug.MoveTo(next, duration, duration);
+            Vector2 target = swarmTarget - bug.Position;
+            if (bees && target.Length() is > 40 and var distance)
+            {
+                // BugObject.changeDirectionTo: uses counterclockwise angles in the original bottom-left space.
+                float heading = bug.Heading <= 0 ? -bug.Heading : MathF.Tau - bug.Heading;
+                float desired = MathF.Asin(-target.Y / distance);
+                if (target.X < 0) desired = MathF.PI - desired;
+                float turn = desired - heading;
+                if (turn > MathF.PI) turn = -turn;
+                bug.Heading = -(heading + turn * .15f * bug.Speed / distance);
+                direction = new(MathF.Cos(bug.Heading), MathF.Sin(bug.Heading));
+            }
+            // BugObject.setCount: increases deviceSpeedControll by .5 at one remaining hit.
+            float factor = bees && bug.Life == 1 ? 1.5f : 1;
+            float change = bees ? 409.6f : 400;
+            bug.Speed += Between(-change, change);
+            if (bug.Speed < 230.4f * factor || bug.Speed > 921.6f * factor)
+                bug.Speed = (768 + Between(-256, 256)) * factor;
+            float duration = bees ? .15f : Between(.25f, .35f);
+            Vector2 next = Vector2.Clamp(bug.Position + direction * bug.Speed * duration, new(40), new(984, 728));
+            // Level3 starts its short jitter concurrently with the absolute move.
+            // Level4 sequences a .01 s takeoff before the .15 s flight.
+            if (!bees) duration = Vector2.Distance(bug.Position, next) / bug.Speed;
+            bug.MoveTo(next, duration, bees ? .16f : duration);
+            bug.Takeoff = bees ? Vector2.Clamp(bug.From + jitter, new(20), new(1004, 748)) : bug.From;
+            bug.Flip = !bees && jitter.X > 0;
+        }
+    }
+
+    private void AdvanceFlight(float dt)
+    {
+        while (dt > 0 && insects.Count != 0)
+        {
+            var leader = insects[^1];
+            float step = Math.Min(dt, leader.Interval - leader.Elapsed);
+            foreach (var bug in insects)
+            {
+                bug.Elapsed += step;
+                bug.Age += step;
+                float delay = bug.Kind == 5 ? .01f : 0;
+                bug.Position = bug.Elapsed < delay ? Vector2.Lerp(bug.From, bug.Takeoff, bug.Elapsed / delay)
+                    : Vector2.Lerp(bug.Takeoff, bug.Target, Math.Min(1, (bug.Elapsed - delay) / bug.Travel));
+            }
+            dt -= step;
+            if (leader.Elapsed >= leader.Interval) StartFlight();
         }
     }
 
@@ -156,8 +190,7 @@ public sealed class BugGame : ArcadeBoard
             if (impact.Kind <= 2 && age >= 1.1 && age - dt < 1.1) Play(72);
         }
         caught.RemoveAll(e => Clock - e.Time > (e.Kind is 3 or 5 ? Math.Max(.01, (768 - e.At.Y) / 300) : 1.5));
-        if (StageNumber == 4 && insects.Count > 0 && !insects[^1].Jitter && insects[^1].Elapsed >= insects[^1].Interval)
-            swarmTarget = new(512 + Between(-250, 250), 384 + Between(-250, 250));
+        if (StageNumber >= 3) { AdvanceFlight(dt); return; }
         foreach (var bug in insects)
         {
             if (bug.Elapsed >= bug.Interval) NextMove(bug);
@@ -179,7 +212,10 @@ public sealed class BugGame : ArcadeBoard
         swatAge = 0;
         landed = false;
         Play(67);
-        for (int i = insects.Count - 1; i >= 0; i--)
+        bool restartFlight = false;
+        // Levels 2–4 advance the live array index even after removal. A target
+        // shifted into that index waits for the next swat. Level 1 keeps fixed slots.
+        for (int i = 0; i < insects.Count; i++)
         {
             var bug = insects[i];
             var distance = Vector2.Abs(bug.Position - where);
@@ -193,6 +229,8 @@ public sealed class BugGame : ArcadeBoard
             {
                 caught.Add((bug.Position, bug.Kind, Clock));
                 insects.RemoveAt(i);
+                if (bug.Kind <= 2) i--;
+                else if (bug.Kind is 3 or 5 && i == insects.Count && i > 0) restartFlight = true;
                 HitCount++;
                 if (bug.Kind == 7) Play(72);
                 else if (bug.Kind is 3 or 5) Play(98);
@@ -203,6 +241,7 @@ public sealed class BugGame : ArcadeBoard
             }
             else if (bug.Kind == 5) bug.Speed = 1260;
         }
+        if (restartFlight) StartFlight();
         for (int i = 0; i < Props.Length; i++)
         {
             var bounds = Frames[Props[i].Name];

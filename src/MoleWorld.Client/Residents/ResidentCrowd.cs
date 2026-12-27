@@ -51,7 +51,7 @@ internal sealed partial class ResidentCrowd
             if (currentGame != null)
             {
                 currentGame.HouseResidentAdded -= OnHouseResidentAdded;
-                currentGame.MainQuestWorkersChanged -= OnMainQuestWorkersChanged;
+                currentGame.QuestWorkersChanged -= OnQuestWorkersChanged;
                 ClearYaliFoodWorkers(currentGame);
             }
             walkers.Clear();
@@ -59,7 +59,7 @@ internal sealed partial class ResidentCrowd
             springCurtains.Clear();
             currentGame = game;
             game.HouseResidentAdded += OnHouseResidentAdded;
-            game.MainQuestWorkersChanged += OnMainQuestWorkersChanged;
+            game.QuestWorkersChanged += OnQuestWorkersChanged;
             nextResidentId = 0;
             residenceActors.Clear();
             LastResidenceBirth = null;
@@ -172,7 +172,7 @@ internal sealed partial class ResidentCrowd
 
     private Walker CreateResident(Tile tile, double delay) => new(tile, delay) { ResidentId = ++nextResidentId };
 
-    private void OnMainQuestWorkersChanged(int count)
+    private void OnQuestWorkersChanged(int count)
     {
         // releaseMoleForTask removes the first eligible actor in creation order, including resting actors.
         for (int i = 0; i < -count && walkers.Count > 0; i++)

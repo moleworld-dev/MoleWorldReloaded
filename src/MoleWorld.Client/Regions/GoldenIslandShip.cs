@@ -11,7 +11,7 @@ namespace MoleWorld.Client.Regions;
 internal sealed partial class GoldenIslandView
 {
     private enum DockWindow { None, Details, Rewards }
-    private enum ShipPrompt { Notice, Repair, Sail, Maintenance, Shop, Exchange, Coins }
+    private enum ShipPrompt { Notice, Repair, Sail, Maintenance, Shop, Coins }
     private DockWindow dockWindow;
     private ShipPrompt shipPrompt;
     private ResidentMessageBox? shipDialog;
@@ -153,13 +153,10 @@ internal sealed partial class GoldenIslandView
         shipDialog = prompt == ShipPrompt.Notice ? ResidentMessageBox.Notice(text) : ResidentMessageBox.Confirm(text);
     }
 
-    private void OfferShipExchange()
+    private void OpenShipShellStore()
     {
-        int price = game.Map.Rules.HouseGold;
-        shipPrompt = ShipPrompt.Exchange;
-        shipDialog = game.State.Coins < price ? ResidentMessageBox.Notice(content.Format($"兑换一枚超级贝壳需要 {price} 摩尔豆。")) :
-            ResidentMessageBox.Confirm(content.Format($"用 {price} 摩尔豆兑换一枚超级贝壳？"));
-        if (game.State.Coins < price) shipPrompt = ShipPrompt.Notice;
+        OpenIslandShellStore();
+        CloseShip();
     }
 
     private void AnswerShip(bool? accepted)
@@ -181,9 +178,8 @@ internal sealed partial class GoldenIslandView
                 else if (game.SpeedMaintenance(now, quotedShipTime) || (game.State.NextSail <= now && !game.HasReturnedCargo))
                     OpenShipDetails();
                 break;
-            case ShipPrompt.Shop: OfferShipExchange(); break;
+            case ShipPrompt.Shop: OpenShipShellStore(); break;
             case ShipPrompt.Coins: CloseShip(); OpenIslandStore(4); break;
-            case ShipPrompt.Exchange: game.ExchangeShell(); break;
         }
     }
 
@@ -199,7 +195,11 @@ internal sealed partial class GoldenIslandView
     {
         if (shipMap == 0) return;
         if (shipCrew + delta > 4) return;
-        if (delta > 0 && shipCrew >= game.AvailableStaff) AskShip(ShipPrompt.Notice, "MOLE_SHORTAGE_HINT");
+        if (delta > 0 && shipCrew >= game.AvailableStaff)
+        {
+            shipPrompt = ShipPrompt.Notice;
+            shipDialog = IslandStaffShortage();
+        }
         else shipCrew = Math.Clamp(shipCrew + delta, 0, 4);
     }
 
@@ -269,7 +269,7 @@ internal sealed partial class GoldenIslandView
         add(Around(640, 363, 50, 55), "减少船员", () => ChangeShipCrew(-1));
         add(Around(990, 363, 50, 55), "增加船员", () => ChangeShipCrew(1));
         add(Around(732, 713, 132, 104), "出航", SailFromDock);
-        add(Around(867, 713, 132, 104), "兑换", OfferShipExchange);
+        add(Around(867, 713, 132, 104), "贝壳商店", () => { playUi(37); OpenShipShellStore(); });
     }
 
     internal bool ShipKey(KeyCode key)

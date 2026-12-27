@@ -50,16 +50,17 @@ internal sealed partial class ManorVerification
         var paid = Read();
         Require(paid.Hiring == 4 && paid.Staff == before.Staff + 1 && paid.Potatoes == queued.Potatoes - 5 &&
             paid.Coins == queued.Coins, "Confirming charges five shells for the first worker only");
-        Tap(new(928, 679)); Tap(new(612, 464));
-        Require(Read().Coins == paid.Coins, "Cancelling the offline exchange preserves island coins");
-        Tap(new(928, 679)); Tap(new(447, 464));
-        var exchanged = Read();
-        Require(exchanged.Coins == paid.Coins - 1000 && exchanged.Potatoes == paid.Potatoes + 1,
-            "One confirmed offline exchange buys one shell for 1000 island coins");
+        Tap(new(928, 679)); yield return true;
+        Capture("island-apartment-shell-store");
+        Require(ActiveIslandView?.SelectedIslandShell is { Id: 1, Count: 20 },
+            "ApartmentView opens the first shell pack.");
+        Key(KeyCode.Escape); Key(KeyCode.Escape);
+        Require(InIslandApartment && Read().Coins == paid.Coins && Read().Potatoes == paid.Potatoes,
+            "Leaving the store restores the apartment with both balances unchanged.");
         Tap(new(976, 49));
         Require(!InIslandApartment, "The original close button returns to the island");
         Key(KeyCode.Escape);
         Require(InManor, "Return to the main manor with the apartment queue running");
-        File.WriteAllText(proof, $"{exchanged.Staff},{exchanged.Hiring},{exchanged.HireReady},{exchanged.Potatoes},{exchanged.Coins}");
+        File.WriteAllText(proof, $"{paid.Staff},{paid.Hiring},{paid.HireReady},{paid.Potatoes},{paid.Coins}");
     }
 }

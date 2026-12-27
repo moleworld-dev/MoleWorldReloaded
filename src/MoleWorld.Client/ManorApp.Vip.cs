@@ -72,27 +72,20 @@ public partial class ManorApp
             return;
         }
 
+        if (vipDetails) { DrawVipDetails(g); return; }
         DrawScene(g, showFarmAmounts: true);
         DrawManorHud(g);
         g.ColorizeImages = false;
         DrawVipImage(g, "HomeVipBoard", 512, 384);
         DrawVipImage(g, "HomeVipTitle", 512, 256);
-        if (vipDetails)
+        for (int i = 0; i < VipTools.Length + 2; i++)
         {
-            CouponText(g, $"VIP {Game.VipTier}", 512, 350, 32, ManorHud.Ink);
-            CouponText(g, "庄园每提升 5 级可提高 1 级 VIP，最高 VIP 6。", 512, 414, 22, ManorHud.Ink);
-        }
-        else
-        {
-            for (int i = 0; i < VipTools.Length + 2; i++)
+            var (image, bounds) = VipButton(i);
+            g.DrawImage(content.Picture(image), bounds.X, bounds.Y);
+            if (vipFocus == i)
             {
-                var (image, bounds) = VipButton(i);
-                g.DrawImage(content.Picture(image), bounds.X, bounds.Y);
-                if (vipFocus == i)
-                {
-                    g.Color = ManorHud.Cream;
-                    g.DrawRect(bounds.X, bounds.Y, bounds.Width, bounds.Height);
-                }
+                g.Color = ManorHud.Cream;
+                g.DrawRect(bounds.X, bounds.Y, bounds.Width, bounds.Height);
             }
         }
         var panelClose = VipClose(false);
@@ -123,6 +116,7 @@ public partial class ManorApp
 
     private void BuildVipControls()
     {
+        if (vipDetails) { BuildVipDetailControls(); return; }
         if (vipTutorialPage != 0)
         {
             Add(new(0, 0, Width / 2, Height), "上一页", () => StepVipTutorial(-1));
@@ -134,7 +128,7 @@ public partial class ManorApp
                 Add(new(VipDot(i) - 9, 696, 18, 38), content.Format($"教程第 {i} 页"), () => vipTutorialPage = target);
             }
         }
-        else if (!vipDetails)
+        else
         {
             for (int i = 0; i < VipTools.Length + 2; i++)
             {
@@ -148,7 +142,7 @@ public partial class ManorApp
                 });
             }
         }
-        Add(VipClose(vipTutorialPage != 0), vipDetails ? "返回会员面板" : "关闭会员页", BackVip);
+        Add(VipClose(vipTutorialPage != 0), "关闭会员页", BackVip);
 
         void Add(Rect bounds, string label, Action action) =>
             AddDialogButton(dialogButtons, bounds, label, action, focusable: false);
@@ -175,7 +169,12 @@ public partial class ManorApp
             if (key is KeyCode.Right or KeyCode.Return or KeyCode.Space) StepVipTutorial(1);
             return;
         }
-        if (vipDetails) return;
+        if (vipDetails)
+        {
+            if (key is KeyCode.Left or KeyCode.Right)
+                vipCards.SetScrollOffset(vipCards.ScrollX + (key == KeyCode.Left ? -VipCardWidth : VipCardWidth), 0);
+            return;
+        }
         int count = VipTools.Length + 2;
         if (key is KeyCode.Tab or KeyCode.Right or KeyCode.Down) vipFocus = ((vipFocus ?? -1) + 1) % count;
         if (key is KeyCode.Left or KeyCode.Up) vipFocus = ((vipFocus ?? 0) - 1 + count) % count;
@@ -191,7 +190,12 @@ public partial class ManorApp
     private void BackVip()
     {
         PlayFarmSound(38);
-        if (vipDetails) { vipDetails = false; return; }
+        if (vipDetails)
+        {
+            vipDetails = false;
+            page = vipReturnPage;
+            return;
+        }
         vipTutorialPage = 0;
         page = Page.Manor;
         hud.Wake();
@@ -199,8 +203,9 @@ public partial class ManorApp
 
     private void ActivateVipButton(int index)
     {
+        if (index < VipTools.Length && Game.IsVipToolBusy(VipTools[index].Tool)) return;
         PlayFarmSound(37);
-        if (index == VipTools.Length + 1) { vipDetails = true; return; }
+        if (index == VipTools.Length + 1) { ShowVipDetails(Page.Vip); return; }
         if (index == VipTools.Length)
         {
             if (Game.VipTier < 3) RequireVipTier(3);
@@ -210,28 +215,48 @@ public partial class ManorApp
 
         var quote = Game.GetVipToolQuote(VipTools[index].Tool, CurrentTime);
         if (Game.VipTier < quote.RequiredTier) { RequireVipTier(quote.RequiredTier); return; }
-        if (quote.Targets == 0) { vipDialog = ResidentMessageBox.Notice("没有可操作的项目。"); return; }
-        if (index < 3) { UseVipTool(quote); return; }
+        if (quote.Targets == 0) { ShowNoVipTargets(quote.Tool); return; }
+        if (quote.Shells == 0) { UseVipTool(quote); return; }
         if (Game.BonusCurrency < quote.Shells)
         {
-            vipDialog = ResidentMessageBox.Notice("贝壳不足。");
+            vipDialog = ResidentMessageBox.Confirm(FieldString("NO_VIPGOLD_CONTENT"));
             return;
         }
         pendingVipTool = quote;
-        vipDialog = ResidentMessageBox.Confirm(content.Format($"花费 {quote.Shells} 贝壳加速这 {quote.Targets} 项？"));
+        string key = quote.Tool switch
+        {
+            VipTool.AccelerateCrops => "ONE_KEY_PLANT_CROPS_MESSAGE",
+            VipTool.AccelerateFlowers => "ONE_KEY_PLANT_FLOWERS_MESSAGE",
+            _ => "ONE_KEY_ACCELERATE_BUILDING_MESSAGE"
+        };
+        vipDialog = ResidentMessageBox.Confirm(FieldString(key).Replace("%d", quote.Shells.ToString()));
     }
 
+    private void ShowNoVipTargets(VipTool tool) =>
+        vipDialog = ResidentMessageBox.Notice(FieldString(tool switch
+        {
+            VipTool.HarvestFlowers => "NO_MATURE_FLOWERS_MESSAGE",
+            VipTool.HarvestFruit => "NO_MATURE_FRUIT_MESSAGE",
+            VipTool.GainAllOutput => "NO_OUTPUT_MESSAGE",
+            VipTool.AccelerateCrops => "NO_IMMATURE_CROPS_MESSAGE",
+            VipTool.AccelerateFlowers => "NO_IMMATURE_FLOWERS_MESSAGE",
+            _ => "NO_UNFINISHED_BUILDINGS_MESSAGE"
+        }));
+
     private void RequireVipTier(int tier) =>
-        vipDialog = ResidentMessageBox.Confirm(content.Format($"此功能需要 VIP {tier}。"));
+        vipDialog = ResidentMessageBox.Confirm(FieldString("NEED_VIP_LEVEL_TIPS").Replace("%d", tier.ToString()));
 
     private void AnswerVip(bool? answer)
     {
         if (answer is not bool confirmed) return;
-        PlayFarmSound(confirmed ? 37 : 38);
+        bool notice = vipDialog?.IsNotice == true;
+        PlayFarmSound(confirmed || notice ? 37 : 38);
         var quote = pendingVipTool;
         pendingVipTool = null;
         vipDialog = null;
-        if (confirmed && quote is { } approved) UseVipTool(approved);
+        if (!confirmed || notice) return;
+        if (quote is { } approved) UseVipTool(approved);
+        else OpenShellStore();
     }
 
     private void UseVipTool(VipToolQuote quote)
@@ -240,14 +265,16 @@ public partial class ManorApp
         if (result == VipToolResult.Applied)
         {
             PlayFarmSound(100);
+            if (quote.Shells > 0)
+                farmAmounts.Add((camera + new Vector2(Width / 2, Height / 2 - scene.TileHeight * 2),
+                    -quote.Shells, "FieldShell", animationTime));
             SaveProgress();
         }
         else if (result == VipToolResult.Locked) RequireVipTier(quote.RequiredTier);
-        else vipDialog = ResidentMessageBox.Notice(result switch
-        {
-            VipToolResult.NoTargets => "没有可操作的项目。",
-            VipToolResult.InsufficientFunds => "贝壳不足。",
-            _ => "庄园状态已变化，请重新打开此功能。"
-        });
+        else if (result == VipToolResult.NoTargets) ShowNoVipTargets(quote.Tool);
+        else if (result == VipToolResult.InsufficientFunds)
+            vipDialog = ResidentMessageBox.Confirm(FieldString("NO_VIPGOLD_CONTENT"));
+        else if (result == VipToolResult.QuoteChanged)
+            vipDialog = ResidentMessageBox.Notice("庄园状态已变化，请重新打开此功能。");
     }
 }

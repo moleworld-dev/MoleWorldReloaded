@@ -20,15 +20,13 @@ public partial class ManorApp
         PlayFarmSound(38);
     }
 
-    private int remainingOrder;
-    private bool batchPlacement;
-    private Rect FinishOrder => AnchorManorControl(new(783, 18, 218, 52), right: true, bottom: false);
+    private enum PlacementSource { Single, Shop, Inventory, Warehouse, Studio }
+    private PlacementSource placementSource;
 
-    private void BeginEdit(bool place, int quantity = 1)
+    private void BeginEdit(bool place, PlacementSource source = PlacementSource.Single)
     {
         placementErrorUntil = 0;
-        remainingOrder = quantity;
-        batchPlacement = quantity > 1;
+        placementSource = source;
         editingFromStore = false;
         movingStructure = null;
         editDialog = EditDialog.None;
@@ -39,54 +37,27 @@ public partial class ManorApp
         placementFlipped = false;
         editing = true;
         placing = place;
-        selected = place ? ViewCenterTile() : null;
-        newDraftAwaitingTap = place;
+        selected = null;
+        if (place) FocusPlacementAtViewCenter();
         editHint = place ? "点击空地放置" + ManorCatalog.Default.FindItem(Game.SelectedConstructionId)?.Name :
             "点选已建好的建筑查看升级，或前往商店建造";
-        if (selected is {} center && PlacementItem() is { Type: 5 } house && !PlacementValid(center, house))
-        {
-            // Start a new house on nearby free ground if the camera centre is occupied.
-            // Never adjust a location the player has already chosen.
-            selected = NearbyHouseSite(center, house);
-        }
         if (place && Game.SelectedConstructionId == FarmGame.FirstBridgeId && scene.FirstBridge is {} bridge)
         {
             selected = bridge.Front;
-            newDraftAwaitingTap = false;
             camera = ClampCamera(scene.BedFoot(bridge.Front) - new System.Numerics.Vector2(Width * .5f, Height * .5f));
             editHint = "河上已标出桥址，点绿勾建造";
         }
         else if (place && FarmGame.IsCrossing(Game.SelectedConstructionId))
         {
-            FocusPlacementAtViewCenter();
             editHint = Game.SelectedConstructionId == FarmGame.HighlandStepsId ? "将台阶拖到高地的青色标记，再点绿勾" : "将桥拖到两岸之间，再点绿勾";
         }
         if (place && Game.SelectedConstructionId == FarmGame.MermaidId && Game.Map.MermaidSite is {} sea)
         {
             selected = sea;
-            newDraftAwaitingTap = false;
             placementFlipped = true;
             camera = ClampCamera(scene.Center(sea) - new System.Numerics.Vector2(Width * .5f, Height * .5f));
             editHint = "点击标出的海岸位置摆放美人鱼摩尔";
         }
-    }
-
-    private Tile NearbyHouseSite(Tile center, CatalogItem house)
-    {
-        Tile best = center;
-        float distance = float.MaxValue;
-        var origin = ToScreen(center);
-        for (int x = 0; x < Game.Map.Width; x++)
-            for (int y = 0; y < Game.Map.Height; y++)
-            {
-                var candidate = new Tile(x, y);
-                var point = ToScreen(candidate);
-                float d = System.Numerics.Vector2.DistanceSquared(origin, point);
-                if (d >= distance || !IsMapFocusVisible(point) || !Game.CanPreviewPlacement(null, candidate, house.Id, false, false)) continue;
-                best = candidate;
-                distance = d;
-            }
-        return best;
     }
 
     private void ToggleEdit()
@@ -94,14 +65,10 @@ public partial class ManorApp
         if (!editing) { Game.EnterEditMode(); BeginEdit(false); return; }
         if (Game.PendingYaliGift != null && Game.FinishYaliGift(CurrentTime)) SaveProgress();
         if (StoringEditObjects) { bulkStoreSites.Clear(); SaveProgress(); }
-        batchPlacement = false;
-        editing = placing = false;
-        divinePlacementQueue.Clear();
-        editDialog = EditDialog.None;
-        movingStructure = null;
+        placementSource = PlacementSource.Single;
+        editing = false;
         stockOpen = false;
-        stockPlacement = null;
-        placementFlipped = false;
+        ClearDraft();
         editHint = null;
         if (candyToDrop == 0) Game.SelectConstruction(FarmGame.LandId);
         candyToDrop = 0;
@@ -120,7 +87,6 @@ public partial class ManorApp
             if (!Game.PlaceYaliGift(target, CurrentTime, placementFlipped)) return;
             PlayFarmSound(40);
             ToggleEdit();
-            selected = null;
             SaveProgress();
             return;
         }
@@ -131,8 +97,16 @@ public partial class ManorApp
             PlayFarmSound(40);
             StartPlacedBuildingAnimation(target, stock.Id);
             selected = target;
-            if (BeginNextDivinePlacement()) return;
-            ToggleEdit();
+            var item = ManorCatalog.Default.FindItem(stock.Id)!;
+            if (placementSource is PlacementSource.Inventory or PlacementSource.Warehouse &&
+                item.Type != 5 && !Game.NeedsWorkerToRetrieve(item) &&
+                Game.StoredStructures.FirstOrDefault(s => s.Id == stock.Id && s.Grade == stock.Grade) is { Id: > 0 } next)
+            {
+                stockPlacement = next;
+                PrepareNextPlacement(target, item, next.Flipped);
+            }
+            else ToggleEdit();
+            SaveProgress();
             return;
         }
         if (movingStructure is {} animal)
@@ -151,33 +125,51 @@ public partial class ManorApp
             ClearDraft();
             return;
         }
-        if (!Game.PlaceConstruction(target, CurrentTime, placementFlipped))
+        int id = Game.SelectedConstructionId;
+        bool divine = Game.PlacingDivinePrize;
+        if (!Game.PlaceConstruction(target, CurrentTime, placementFlipped, fromStore: placementSource == PlacementSource.Shop))
         {
             ShowPlacementError(FarmGame.IsCrossing(Game.SelectedConstructionId) ? "请将桥或台阶放在标记处" :
-                Game.PendingSeabedItem == Game.SelectedConstructionId ? "此处无法摆放，请换一块空地" : Game.Status);
+                Game.PendingSeabedItem == Game.SelectedConstructionId || Game.AlicePendingItem == Game.SelectedConstructionId ||
+                    Game.PlacingCaribbeanPrize || Game.SpringPendingItem != 0 || Game.WaterTowerDraftId != 0 ||
+                    Game.GreenRicePendingItem != 0 || Game.LahmPendingItem != 0 || divine
+                    ? "此处无法摆放，请换一块空地" : Game.Status);
             return;
         }
         PlayFarmSound(40);
-        if (batchPlacement && --remainingOrder > 0 && PlacementItem() is {} next && Game.ShopOrderCapacity(next) > 0)
+        if (divine)
         {
-            // Only a confirmed placement spends currency. Suggest a free neighbouring footprint.
-            newDraftAwaitingTap = true;
-            foreach (int dx in new[] { 1, -1 })
-            {
-                Tile candidate = target;
-                int width = (dx == 1) != placementFlipped ? next.SizeY : next.SizeX;
-                for (int step = 0; step < Math.Max(1, width); step++)
-                    candidate = FarmMap.Neighbor(candidate, dx, -1);
-                if (!Game.Map.Contains(candidate) || !IsMapFocusVisible(ToScreen(candidate)) || !PlacementValid(candidate, next)) continue;
-                selected = candidate;
-                break;
-            }
+            StartPlacedBuildingAnimation(target, id);
+            AdvanceDivinePayout();
             SaveProgress();
             return;
         }
-        ToggleEdit();
-        selected = null;
+        bool another = placementSource switch
+        {
+            PlacementSource.Shop => Game.CanBuyAnother(id),
+            PlacementSource.Inventory or PlacementSource.Studio => Game.GiftInventory.ContainsKey(id),
+            _ => false
+        };
+        if (another) PrepareNextPlacement(target, ManorCatalog.Default.FindItem(id)!);
+        else ToggleEdit();
         SaveProgress();
+    }
+
+    private void PrepareNextPlacement(Tile last, CatalogItem item, bool flipped = false)
+    {
+        focusedEditTool = null;
+        placementFlipped = flipped;
+        if (item.BuildSeconds > 1) { FocusPlacementAtViewCenter(); return; }
+
+        selected = last;
+        foreach (var candidate in PlacementGrid.Neighbors(last, item.SizeX, item.SizeY))
+        {
+            if (!ManorHud.Inside(ManorWorldBounds(), scene.Center(candidate)) || !PlacementValid(candidate, item)) continue;
+            selected = candidate;
+            break;
+        }
+        // Porter.moveToBaseTile: centers the front vertex after choosing a tile, even across the viewport edge.
+        camera = ClampCamera(scene.ActorFoot(selected.Value) - ZoomCenter);
     }
 
     private void SelectForEdit(Tile tile)
@@ -205,7 +197,6 @@ public partial class ManorApp
     {
         if (stockOpen) { DrawWarehouse(g); return; }
         if (!editing) return;
-        if (batchPlacement) hud.Button(g, FinishOrder, content.Format($"剩余 {remainingOrder} 件   结束购买"), literal: true);
         if (PlacementError is {} error)
         {
             int width = Math.Min(510, hud.TextWidth(error, 20) + 36);

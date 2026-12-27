@@ -21,6 +21,7 @@ public sealed partial class FarmGame
     private bool placingSeabed;
 
     public int SeabedPearls { get; private set; }
+    public bool PlacingRoyalShellPrize => placingSeabed && pendingRoyalPrize != 0;
     public int PendingSeabedItem => pendingRoyalPrize != 0 ? pendingRoyalPrize :
         seabedOfferRow >= 0 ? SeabedOffers[seabedOfferRow].ItemId : 0;
 
@@ -126,7 +127,7 @@ public sealed partial class FarmGame
 
     public bool BeginSeabedPlacement()
     {
-        if (PendingSeabedItem == 0) return false;
+        if (PendingSeabedItem == 0 || HasActivityPlacement) return false;
         placingSeabed = true;
         SelectedConstructionId = PendingSeabedItem;
         Revision++;
@@ -140,6 +141,15 @@ public sealed partial class FarmGame
         seabedOfferRow = -1;
         SelectedConstructionId = LandId;
         Revision++;
+    }
+
+    // EditMenuLayer.onCancelActivityGift disposes the royal reward only after confirmation.
+    public bool AbandonRoyalShellPrize()
+    {
+        if (!PlacingRoyalShellPrize) return false;
+        pendingRoyalPrize = 0;
+        CancelSeabedPlacement();
+        return true;
     }
 
     private bool PlaceSeabedItem(Tile destination, bool flipped)

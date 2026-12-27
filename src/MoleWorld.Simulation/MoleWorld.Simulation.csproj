@@ -15,5 +15,7 @@
     <EmbeddedResource Include="Data/ManorEvents.json" LogicalName="MoleWorld.ManorEvents.json" />
     <EmbeddedResource Include="Data/ManorAchievements.json" LogicalName="MoleWorld.ManorAchievements.json" />
     <EmbeddedResource Include="Data/Caribbean.json" LogicalName="MoleWorld.Caribbean.json" />
+    <EmbeddedResource Include="Data/SpringCoupons.json" LogicalName="MoleWorld.SpringCoupons.json" />
+    <EmbeddedResource Include="Data/Alice.json" LogicalName="MoleWorld.Alice.json" />
   </ItemGroup>
 </Project>

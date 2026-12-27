@@ -29,6 +29,20 @@ internal sealed partial class IslandSave
 
 internal sealed partial class GoldenIslandGame
 {
+    private bool CreditRewardCurrency(int id, int count)
+    {
+        if (count <= 0 || visitorEstate != null) return false;
+        switch (id)
+        {
+            case 701: ChangeBalance(coins: count); break;
+            case 702: ChangeBalance(experience: count); break;
+            case 703: State.Popularity = AddSaturated(State.Popularity, count); break;
+            case 704: ChangeBalance(shells: count); break;
+            default: return false;
+        }
+        return true;
+    }
+
     private void ChangeBalance(int coins = 0, int shells = 0, int experience = 0)
     {
         if (State.Account is {} account)

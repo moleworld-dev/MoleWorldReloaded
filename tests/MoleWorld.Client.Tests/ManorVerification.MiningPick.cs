@@ -36,14 +36,17 @@ internal sealed partial class ManorVerification
             Capture("mining-pick-shop");
             int shells=Game.BonusCurrency;
             Tap(new(266,683)); Tap(new(266,683));
-            Require(Game.HasMiningPick && Game.InventoryCount(20101) == 1 && Game.BonusCurrency == shells-20,
-                "shop purchase and repeated click must debit 20 shells exactly once");
-            Key(KeyCode.Escape);
-            // Close the detail shelf, the category, and then the shop.
-            for(int i=0;i<3 && !InManor;i++) Key(KeyCode.Escape);
+            Require(!InManor && !Game.HasMiningPick && Game.BonusCurrency == shells, "repeated buy input cannot bypass confirmation");
+            Tap(new(447,464));
+            Require(InManor && Game.HasMiningPick && Game.BonusCurrency == shells-20,
+                "confirmed pick purchase debits 20 shells exactly once and returns to the map");
         }
-        else Require(Game.HasMiningPick && Game.InventoryCount(20101) == 1 && Game.BonusCurrency == int.Parse(File.ReadAllText(Path.Combine(runRoot,"pick-balance")),System.Globalization.CultureInfo.InvariantCulture),
-            "the stored tool and the 20-shell debit must survive a process restart");
+        else Require(Game.HasMiningPick && Game.BonusCurrency == int.Parse(File.ReadAllText(Path.Combine(runRoot,"pick-balance")),System.Globalization.CultureInfo.InvariantCulture),
+            "the tool unlock and the 20-shell debit must survive a process restart");
+        Require(Game.OwnedCount(FarmGame.MiningPickId) == 1 && Game.InventoryCount(FarmGame.MiningPickId) == 0 &&
+            !Game.CanPreviewPlacement(null, Game.Map.Spawn, FarmGame.MiningPickId, false, false) &&
+            !ManorStore.Merchandise(Game, 19).Any(item => item.Id == FarmGame.MiningPickId),
+            "the pick is an invisible unlock and does not appear as harvested or placeable stock");
         foreach (bool frame in CheckMineHits(6,false)) yield return frame;
         foreach (bool frame in CheckMineHits(7,true)) yield return frame;
         if (!isReload) File.WriteAllText(Path.Combine(runRoot,"pick-balance"),Game.BonusCurrency.ToString(System.Globalization.CultureInfo.InvariantCulture));

@@ -111,10 +111,9 @@ internal sealed partial class ManorVerification
         var product = art.Catalog.Icon(log)!.Value;
         int w = product.Source.Width, h = product.Source.Height;
         MatchMapArt(art, Capture("04-log-shop"), product, new(54 + (207 - w) / 2, 350 + (207 - h) / 2, w, h), null, "focused 小木头 product");
+        Tap(new(266, 683));
         for (int count = 0; count < 3; count++)
         {
-            if (count == 0) Tap(new(266, 683));
-            else BuyAtBuildingCounter(log);
             yield return true;
             Require(EditingObject && Game.SelectedConstructionId == log && Game.Coins == wallet - count * logPrice,
                 "buy opens an unpaid small-log placement preview");
@@ -128,13 +127,13 @@ internal sealed partial class ManorVerification
             Require(PreviewTile == tile, "the placement preview is on a legal map cell");
             if (count == 0) { yield return true; Capture("05-log-placement"); }
             int placed = count + 1;
-            Vector2 camera = ManorCameraReference();
             TapEditTool(0);
             bool PlacementSaved(FarmGame game) => game.GetStructureId(tile) == log &&
                 !game.IsFlipped(tile) && game.OwnedCount(log) == placed && game.ActiveQuestId == 15 && game.QuestProgress == placed &&
                 game.CanClaimQuest == (placed == 3) && game.Coins == wallet - placed * logPrice &&
                 game.Experience == beforeLogs + placed * placementXp;
-            Require(PlacementSaved(Game) && ManorCameraReference() == camera,
+            Require(PlacementSaved(Game) && PreviewTile is {} next && next != tile && InMapView(ToScreen(next)) &&
+                Game.CanPreviewPlacement(null, next, log, false, false),
                 $"green check immediately places log {placed} and applies its cost and construction XP in place: " +
                 $"tile {tile}/{Game.GetStructureId(tile)}, owned {Game.OwnedCount(log)}, progress {Game.QuestProgress}, " +
                 $"beans {Game.Coins}, XP {Game.Experience}, status {Game.Status}");
@@ -145,14 +144,24 @@ internal sealed partial class ManorVerification
             yield return true;
             if (count == 0)
             {
+                // Porter draws the next log above GoldSprite. Move its unpaid preview
+                // aside so the entire price and the XP can be compared to source art.
+                var aside = PickVisibleTile(t => Game.CanPreviewPlacement(null, t, log, false, false), new(310, 398));
+                DragBuilding(PreviewTile!.Value, aside);
+                Require(PreviewTile == aside && PlacementSaved(Game), "Moving the next draft leaves the first log paid");
+                yield return true;
                 Vector2 foot = ToScreen(tile) + scene.BedFoot(tile) - scene.Center(tile);
                 int[] amounts = Capture("05a-log-placement-amounts");
                 MatchMapAmount(art, amounts, foot - new Vector2(18, 39), "FieldGold", "-10");
                 MatchMapAmount(art, amounts, foot - new Vector2(18, 15), "FieldXp", "+10");
             }
         }
+        Require(!InMainQuestDialog && EditingObject, "The quest waits while another log is being previewed");
+        TapEditTool(2);
         for (int i = 0; i < 30 && !InMainQuestDialog; i++) yield return true;
-        Require(InMainQuestDialog && Game.CanClaimQuest && Game.ActiveQuestId == 15 && !InCampaign, "three logs present the original #15 reward");
+        Require(InMainQuestDialog && Game.CanClaimQuest && Game.ActiveQuestId == 15 && !InCampaign &&
+            Game.OwnedCount(log) == 3 && Game.Coins == wallet - 3 * logPrice,
+            "Canceling the fourth preview opens the original #15 reward without paying for another log");
         MatchScreenArt(Capture("06-log-reward"), "QuestXp", 454, 647, 8);
         Tap(new(893, 703));
         for (int i = 0; i < 90 && !InCampaign; i++) yield return true;

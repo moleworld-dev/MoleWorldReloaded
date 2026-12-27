@@ -7,7 +7,7 @@ namespace MoleWorld.Client.Regions;
 
 internal sealed partial class GoldenIslandView
 {
-    private sealed record IslandOutput(Vector2 Origin, IslandShopYield Reward, double Start);
+    private sealed record IslandOutput(Vector2 Origin, IslandShopYield Reward, double Start, int Coins, int Shells);
     private readonly List<IslandOutput> islandOutput = [];
 
     private void PlayHouseOutput(IslandObject house, int coins, int xp)
@@ -19,8 +19,8 @@ internal sealed partial class GoldenIslandView
         PlayIslandOutput(origin, new(coins, xp, 0));
     }
 
-    private void PlayIslandOutput(Vector2 origin, IslandShopYield reward) =>
-        islandOutput.Add(new(origin, reward, animation));
+    private void PlayIslandOutput(Vector2 origin, IslandShopYield reward, int coins = 0, int shells = 0) =>
+        islandOutput.Add(new(origin, reward, animation, coins, shells));
 
     private void DrawIslandOutput(DrawingContext g)
     {
@@ -36,6 +36,10 @@ internal sealed partial class GoldenIslandView
             int y = (int)Math.Round(at.Y - 30 * elapsed);
             int alpha = (int)Math.Round(255 * (1 - elapsed / 3));
             var reward = output.Reward;
+            if (output.Coins > 0)
+                DrawOutputRow("HudGold", null, -output.Coins, x, y - 30, new Color(229,0,0,alpha), alpha);
+            if (output.Shells > 0)
+                DrawOutputRow("HudShell", null, -output.Shells, x, y - 60, new Color(229,0,0,alpha), alpha);
             if (reward.Gold > 0)
                 DrawOutputRow("HudGold", null, reward.Gold, x, y - (int)(1.2f * IpadUi.FontHeight), new Color(255,240,0,alpha), alpha);
             if (reward.Xp > 0)
@@ -60,7 +64,7 @@ internal sealed partial class GoldenIslandView
             int top = bottom - (src.Height + IpadUi.FontHeight) / 2;
             var atlas = content.Picture("HudNumbers");
             int w = IpadUi.FontWidth, h = IpadUi.FontHeight, columns = atlas.Width / w;
-            foreach (char digit in "+" + amount.ToString(CultureInfo.InvariantCulture))
+            foreach (char digit in amount.ToString("+0;-0;0", CultureInfo.InvariantCulture))
             {
                 int index = digit - 32;
                 g.DrawImage(atlas, new Rect(left,top,w,h), new Rect(index % columns * w,index / columns * h,w,h));

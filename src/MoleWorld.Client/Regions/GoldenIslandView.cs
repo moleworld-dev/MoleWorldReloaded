@@ -4,6 +4,7 @@ using WindEngine.Graphics.Imaging;
 using Vector2 = System.Numerics.Vector2;
 using MoleWorld.Client.Animation;
 using MoleWorld.Client.Profile;
+using MoleWorld.Client.Scenery;
 using MoleWorld.Client.Story;
 using MoleWorld.Simulation;
 using WindEngine;
@@ -13,6 +14,7 @@ namespace MoleWorld.Client.Regions;
 internal sealed partial class GoldenIslandView : IDisposable
 {
     private readonly ManorContent content;
+    private BirdFlock? birds;
     private readonly GoldenIslandGame game;
     private readonly Func<long> clock;
     private readonly ASpriteSheet actor;
@@ -31,6 +33,9 @@ internal sealed partial class GoldenIslandView : IDisposable
     private Rect controlsViewport = DesignView;
     private bool follow = true;
     private bool boardFolded;
+    private readonly VillageMenuMotion menuMotion = new();
+    private int BottomButtonY => controlsViewport.Y + controlsViewport.Height - 104 + (int)Math.Round(104 * menuMotion.Slide);
+    internal void WakeMenu() => menuMotion.Wake();
     private double animation;
 
     internal GoldenIslandView(ManorContent content, string? save, int manorExperience, Func<long> clock, PlayerPortraits portraits,
@@ -48,26 +53,36 @@ internal sealed partial class GoldenIslandView : IDisposable
         motion = new(content, game);
         lastStatus = game.Status;
         Center();
+        if (!IsReadingStory && !game.FirstOwnerVisit) automaticOffer = game.BranQuestId;
         if (!IsReadingStory) UpdateBranQuest();
     }
 
-    internal bool WantsExit { get; private set; }
+    private bool wantsExit, openFriendsOnExit;
+
+    internal bool TakeExitRequest(out bool friends)
+    {
+        bool requested = wantsExit;
+        friends = openFriendsOnExit;
+        wantsExit = openFriendsOnExit = false;
+        return requested;
+    }
     internal bool IsReadingStory => story.IsReading;
     internal void StoryKey(KeyCode key) => story.Key(key);
     internal void RefreshStory()
     {
         story.Refresh();
         if(story.IsReading && InRestaurant) {InRestaurant=false;houseDialog=null;}
+        if (!story.IsReading) UpdateBranQuest();
     }
     internal string ExportSave() => game.ExportSave();
     internal bool ShowingMap => !IsReadingStory && !HasIslandEditor && !InCafe && !InIslandStore && !InMedalBook &&
-        !InShipWindow && !InBranQuest && !ledgerOpen && !dailyOpen && !InApartment && !InRestaurant &&
+        !InShipWindow && !InOnlineRewards && !InBranQuest && !ledgerOpen && !dailyOpen && !InApartment && !InRestaurant &&
         !InShellTreeWindow && !InShellTreeNotice && !InDecorConstruction && !InWashRoomBuilding && openShop == null;
     internal bool CanPresentLevelUp => ShowingMap && !IsPlacingOnIsland && !game.Walking;
     internal Rect Viewport => mapViewport;
     internal Vector2 ViewportCenter => ViewportPoint(.5f);
     private int SidePanelOffset => controlsViewport.X + controlsViewport.Width - width;
-    private Rect Return => new(controlsViewport.X + 15, controlsViewport.Y + controlsViewport.Height - 104, 129, 104);
+    private Rect IslandFriends => new(controlsViewport.X + 15, BottomButtonY, 129, 104);
     private static readonly Rect Locate = new(IpadUi.Userinfo.X, 768-IpadUi.Userinfo.Y+140,165,49);
     private long Now() => clock();
 
@@ -95,6 +110,7 @@ internal sealed partial class GoldenIslandView : IDisposable
             controlsViewport = controls;
             islandGoods.SetInputXOffset(SidePanelOffset);
             warehouseStock.SetInputXOffset(SidePanelOffset);
+            ResizeIslandOffers();
         }
 
         if (mapViewport == view) return;
@@ -106,7 +122,7 @@ internal sealed partial class GoldenIslandView : IDisposable
     {
         Rect view = controlsViewport;
         bounds.X += view.X;
-        bounds.Y += view.Y;
+        bounds.Y += view.Y + menuMotion.BoardOffset;
         return bounds;
     }
 
@@ -137,18 +153,22 @@ internal sealed partial class GoldenIslandView : IDisposable
         ClampCamera();
     }
 
-    internal void Update(double seconds)
+    internal void Update(double seconds, bool active = true, bool resting = true)
     {
         animation += seconds;
+        if (active)
+        {
+            game.AdvanceOnlineTime(seconds);
+            menuMotion.Update(seconds, resting && ShowingMap && !IsPlacingOnIsland);
+        }
+
         if (IsReadingStory) return;
         long now = Now();
+        bool updatingShop = openShop?.JobReady > 0;
+        game.AdvanceConstruction(seconds);
         game.AdvanceTimers(now);
-        if (inspectedDecor is {} worksite && worksite.ConstructionReady <= now)
-        {
-            inspectedDecor = null;
-            decorSpeedPrompt = null;
-        }
-        UpdateBranQuest();
+        if (updatingShop && (openShop!.JobReady == 0 || openShop.SaleFinished)) DismissShop();
+        if (inspectedConstruction is { } worksite && worksite.ReadyAt <= now) DismissConstruction();
         UpdateMedalNotices(seconds);
         game.Step(seconds);
         UpdateIslandLeisure(Math.Clamp(seconds, 0, 1));
@@ -185,19 +205,20 @@ internal sealed partial class GoldenIslandView : IDisposable
             if (ManorHud.Inside(DesignView, click)) story.Tap(click);
             return;
         }
-        if (InShellTreeWindow || InShellTreeNotice || InDecorConstruction || InWashRoomBuilding) return;
+        if (InBranQuest) return;
         if (InIslandStore) { TapIslandStore(click); return; }
+        if (InShellTreeWindow || InShellTreeNotice || InDecorConstruction || InWashRoomBuilding) return;
         if (InCafe) { TapCafe(click); return; }
         if (warehousePage!=IslandWarehousePage.Closed) { TapWarehouse(click); return; }
         if (editMode) { TapIslandEdit(click); return; }
-        if (InShipWindow || InBranQuest || InRestaurant || InApartment) return;
+        if (InShipWindow || InOnlineRewards || InRestaurant || InApartment) return;
         if (openShop != null) { TapIslandShop(click); return; }
         if (MedalTap(click)) return;
         if (dailyOpen || ledgerOpen) return;
         var world = click + camera;
         if (!ManorHud.Inside(UnlockedArea(), world)) return;
         var plane = game.Map.Plane;
-        if (ManorHud.Inside(new(plane.X,plane.Y,plane.W,plane.H),world)) { WantsExit = true; return; }
+        if (ManorHud.Inside(new(plane.X,plane.Y,plane.W,plane.H),world)) { wantsExit = true; return; }
         follow = true;
         if (!IsPlacingOnIsland)
         {
@@ -207,9 +228,9 @@ internal sealed partial class GoldenIslandView : IDisposable
             if (TapShellTreeFlag(click, now)) return;
             if(TapHouseFlag(click,now))return;
             foreach(var shop in game.State.Shops)
-                if(shop.SaleReady>0 && shop.SaleReady<=now && ManorHud.Inside(ShopFlagAt(shop),click))
+                if(shop.CanCollect(now) && ManorHud.Inside(ShopFlagAt(shop),click))
                 {
-                    playUi(32);game.Trade(shop,now);return;
+                    CollectSale(shop,now);return;
                 }
             if (TapDock(click,world) || TapCafeFlag(click)) return;
             var target = game.Buildings.Where(o => ManorHud.Inside(new(o.Left,o.Top,o.Width,o.Height),world))
@@ -290,8 +311,7 @@ internal sealed partial class GoldenIslandView : IDisposable
             foreach (var pet in islandPets) props.Add(new(pet.Value.Walker.Position.Y, Pet: (pet.Key, pet.Value)));
         }
         foreach (var e in MapEditImages())
-            if ((!editMode || editImage?.Target!=e.Target || placingFromWarehouse) &&
-                (editMode && !cameraOnly || !islandPets.ContainsKey(e.Target))) props.Add(new(e.Depth,Edit:e));
+            if (editSource != IslandEditSource.Map || editImage?.Target != e.Target) props.Add(new(e.Depth, Edit:e));
         foreach (var prop in props.OrderBy(p => p.Depth))
         {
             if (prop.Resident != null)
@@ -307,12 +327,13 @@ internal sealed partial class GoldenIslandView : IDisposable
             else DrawActor(g);
         }
         g.PopState();
-        FinishIslandWorld(screen, view, terrain, props, now);
+        FinishIslandWorld(screen, view, terrain, props);
         g = screen;
         g.PushState();
         g.ClipRect(terrain);
         if (!editMode || cameraOnly)
         {
+            if (game.State.HasBirds) (birds ??= new(Random.Shared)).Draw(g, content, camera, view, animation);
             DrawShopFlags(g,now);
             DrawRestaurantFlag(g,now);
             DrawShipFlag(g, terrain);
@@ -324,7 +345,12 @@ internal sealed partial class GoldenIslandView : IDisposable
             DrawShellTreeOutput(g);
         }
         g.PopState();
-        if (editMode && !cameraOnly) { DrawIslandEdit(g,hud,terrain); return; }
+        if (editMode && !cameraOnly)
+        {
+            DrawIslandEdit(g,hud,terrain);
+            if (InBranQuest) DrawBranQuest(g, hud);
+            return;
+        }
         if (cameraOnly) return;
         if (InShellTreeWindow) { DrawShellTreeWindow(g,hud); return; }
         if (InDecorConstruction) { DrawDecorConstruction(g,hud); return; }
@@ -346,16 +372,21 @@ internal sealed partial class GoldenIslandView : IDisposable
         else
         {
             g.PushState();
-            g.Translate(controlsViewport.X, controlsViewport.Y);
+            g.Translate(controlsViewport.X, controlsViewport.Y + menuMotion.BoardOffset);
             hud.DrawUserBoard(g, portraits.DisplayNickname, 0, game.Level, xp, game.State.Coins, game.State.Potatoes,
                 game.AvailableStaff, game.State.Staff, true);
             portraits.Draw(g, portraits.SelectedId, ManorHud.BoardPortrait, animation);
             g.PopState();
         }
         if (CanShowMedals) g.DrawImage(content.Picture("HomeAchievements"),MedalRibbon.X,MedalRibbon.Y);
-        g.DrawImage(content.Picture("FriendsReturn"), Return.X, Return.Y);
+        if (!IsPlacingOnIsland)
+        {
+            hud.DrawBoostClocks(g, controlsViewport, game.State.GoldCardUntil - now, game.State.XpCardUntil - now, menuMotion.Slide, island: true);
+            DrawOnlineGift(g);
+            g.DrawImage(content.Picture("HudFriends"), IslandFriends.X, IslandFriends.Y);
+        }
         g.DrawImage(content.Picture(IsPlacingOnIsland ? "HudEditDone" : "HudBuild"), LedgerButton.X, LedgerButton.Y);
-        if (!InApartment && !InShipWindow && animation < messageUntil)
+        if (!InApartment && !InShipWindow && !InOnlineRewards && animation < messageUntil)
         {
             var paper = content.Picture("HudMessagePaper");
             int x = view.X + (view.Width - paper.Width) / 2, y = view.Y + view.Height - paper.Height - 8;
@@ -366,6 +397,7 @@ internal sealed partial class GoldenIslandView : IDisposable
         if (ledgerOpen) DrawLedger(g,hud);
         if (InApartment) DrawApartment(g,hud);
         if (InShipWindow) DrawShipWindow(g,hud);
+        if (InOnlineRewards) DrawOnlineRewards(g,hud);
         if (InShellTreeNotice) DrawShellTreeNotice(g,hud);
     }
 

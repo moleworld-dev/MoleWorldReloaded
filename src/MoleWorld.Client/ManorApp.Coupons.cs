@@ -22,9 +22,11 @@ public partial class ManorApp
     private static readonly Rect CouponTable = new(36, 222, 952, 546);
     private readonly ManorListScroll couponList = new(CouponTable);
     private static readonly Color CouponInk = new(72, 44, 20);
-    private int CouponRowCount => couponShelf ? ManorCoupons.Offers.Count : (couponIllustrations.Length + 5) / 6;
+    private int CouponRowCount => couponShelf ? Game.CouponOffers.Count : (couponIllustrations.Length + 5) / 6;
+    private Page? returnAfterActivityExchange;
+    private CouponIllustration[] permanentIllustrations = [];
 
-    private void OpenCouponCenter()
+    private void OpenCouponCenter(int? exchangeItem = null)
     {
         if (couponLabels == null)
         {
@@ -35,11 +37,24 @@ public partial class ManorApp
                 row.GetProperty("id").GetInt32(), row.GetProperty("name").GetString()!,
                 row.GetProperty("description").GetString()!, row.GetProperty("source").GetInt32(),
                 row.GetProperty("version").GetString()!));
-            couponIllustrations = ManorCoupons.All.Select(gem => new CouponIllustration(gem.Id, gem.Name, gem.Description, gem.PlantId))
+            permanentIllustrations = ManorCoupons.All.Select(gem => new CouponIllustration(gem.Id, gem.Name, gem.Description, gem.PlantId))
                 .Concat(archived).ToArray();
             couponList.PointerScrolled = () => couponInfo = 0;
         }
-        SwitchCouponTab(false);
+        var entries = permanentIllustrations.AsEnumerable();
+        if (Game.GreenRiceStarted)
+            entries = entries.Append(new(GreenRice.Dumpling, "青团", "在拉姆家园中用艾草兑换青团。", GreenRice.Dumpling));
+        if (Game.SpringStarted)
+            entries = entries.Concat(SpringPoem.Coupons.Select(gem =>
+                new CouponIllustration(gem.Id, gem.Name, gem.Description, gem.Id)));
+        couponIllustrations = entries.ToArray();
+        SwitchCouponTab(exchangeItem.HasValue);
+        if (exchangeItem is int reward)
+        {
+            couponFocus = Math.Max(0, Game.CouponOffers.ToList().FindIndex(offer => offer.RewardId == reward));
+            couponList.ScrollTo(couponFocus * 200);
+        }
+
         couponDialog = null;
         couponReward = 0;
         page = Page.Coupons;
@@ -114,13 +129,16 @@ public partial class ManorApp
             var gem = couponIllustrations[index];
             int x = 36 + (2 * col + 1) * 952 / 12, y = top + 76;
             CrystalSprite(g, "exchange_element_back", x, y);
-            if (gem.ArchiveVersion == null)
+            if (!SpringPoem.IsCoupon(gem.Id))
                 CrystalSprite(g, gem.Id.ToString(CultureInfo.InvariantCulture), x, y - 15);
             else
                 DrawCouponRewardIcon(g, gem.SourceId, x, y - 15, 100);
             CrystalSprite(g, "coupon_mask", x, y + 43);
             CouponText(g, gem.Name, x, y + 84, IpadUi.UiFontSize, Color.Black);
-            string caption = gem.ArchiveVersion is {} version ? content.Format($"旧版 {version}") : $"X {Game.CouponCount(gem.Id)}";
+            bool replay = gem.Id == GreenRice.Mugwort && Game.GreenRiceStarted ||
+                gem.Id == KiteFestival.WindDance && Game.KiteStarted;
+            string caption = !replay && gem.ArchiveVersion is {} version
+                ? content.Format($"旧版 {version}") : $"X {Game.CouponCount(gem.Id)}";
             CouponText(g, caption, x, y + 106, 16, new(102, 0, 0));
             if (couponKeyboard && couponFocus == index) CouponOutline(g, x, y);
         }
@@ -128,7 +146,7 @@ public partial class ManorApp
 
     private void DrawCouponOffer(DrawingContext g, int row, int y)
     {
-        var offer = ManorCoupons.Offers[row];
+        var offer = Game.CouponOffers[row];
         CrystalSprite(g, "exchange_row_back", 382, y);
         CrystalSprite(g, "exchange_arrow", 754, y);
         CrystalSprite(g, "exchange_element_back", 868, y);
@@ -136,11 +154,16 @@ public partial class ManorApp
         {
             var cost = offer.Costs[i];
             int x = 112 + i * 108, count = Game.CouponCount(cost.Id);
-            CrystalSprite(g, cost.Id.ToString(CultureInfo.InvariantCulture), x, y - 12, 54, 59);
+            if (SpringPoem.IsCoupon(cost.Id)) DrawCouponRewardIcon(g, cost.Id, x, y - 12, 59);
+            else CrystalSprite(g, cost.Id.ToString(CultureInfo.InvariantCulture), x, y - 12, 54, 59);
             CouponText(g, $"{count}/{cost.Count}", x, y + 31, 20, count >= cost.Count ? CouponInk : new(160, 36, 18));
         }
         DrawCouponRewardIcon(g, offer.RewardId, 868, y - 8, 110);
-        CouponText(g, ManorCoupons.RewardName(offer.RewardId) + " ×" + offer.Quantity, 868, y + 60, 18, CouponInk);
+        string label = content.Text(ManorCoupons.RewardName(offer.RewardId)) + " ×" + offer.Quantity;
+        int size = 18;
+        int width = content.CouponRegions["exchange_element_back"].Width - 10;
+        while (size > 10 && hud.TextWidth(label, size) > width) --size;
+        CouponText(g, label, 868, y + 60, size, CouponInk);
         if (couponKeyboard && couponFocus == row) CouponOutline(g, 868, y);
     }
 
@@ -151,8 +174,24 @@ public partial class ManorApp
             var coin = content.Picture("HudGold");
             g.DrawImage(coin, x - coin.Width / 2, y - coin.Height / 2);
         }
+        else if (id is GreenRice.Dumpling or GreenRice.Mugwort or KiteFestival.WindDance)
+        {
+            var icon = content.CouponRegions[id.ToString(CultureInfo.InvariantCulture)];
+            float ratio = Math.Min(1f, max / (float)Math.Max(icon.Width, icon.Height));
+            CrystalSprite(g, id.ToString(CultureInfo.InvariantCulture), x, y, (int)(icon.Width * ratio), (int)(icon.Height * ratio));
+        }
+        else if (SpringPoem.IsCoupon(id))
+        {
+            var art = content.Picture($"SpringCoupon{id}");
+            float ratio = Math.Min(1f, max / (float)Math.Max(art.Width, art.Height));
+            int width = (int)(art.Width * ratio), height = (int)(art.Height * ratio);
+            g.DrawImage(art, x - width / 2, y - height / 2, width, height);
+        }
         else if (id == FarmGame.SeaSoulItemId)
-            CouponText(g, "魂", x, y, 32, CouponInk);
+        {
+            int width = Math.Min(max, 66), height = width * 46 / 66;
+            g.DrawImage(content.Picture("CaribbeanSoul"), x - width/2, y - height/2, width, height);
+        }
         else if ((content.Catalog.Icon(id) ?? content.Catalog.World(id)) is {} icon)
         {
             float ratio = Math.Min(1, max / (float)Math.Max(icon.Source.Width, icon.Source.Height));
@@ -176,12 +215,14 @@ public partial class ManorApp
         CrystalSprite(g, "coupon_msgBox", x, y);
         CrystalSprite(g, "coupon_msgArrow" + (right ? "Left" : "Right") + (below ? "Top" : "Bottom"),
             x + (right ? -79 : 79), y + (below ? -83 : 83));
-        int source = gem.SourceId > 0 ? gem.SourceId : 2001;
+        bool plant = gem.Id <= ManorCoupons.LastId;
+        int source = plant ? (gem.SourceId > 0 ? gem.SourceId : 2001) : gem.Id;
         CrystalSprite(g, "exchange_element_back", x, y - 33, 130, 130);
         DrawCouponRewardIcon(g, source, x, y - 33, 102);
-        string title = gem.ArchiveVersion == null ? ManorCatalog.Default.FindItem(source)!.Name : gem.Name;
+        string title = plant ? ManorCatalog.Default.FindItem(source)!.Name : gem.Name;
         CouponText(g, title, x, y + 52, 20, new(102, 0, 0));
-        hud.Wrap(g, gem.Description, new(x - 77, y + 65, 154, 50), gem.ArchiveVersion == null ? 16 : 14, new(102, 0, 0));
+        hud.Wrap(g, gem.Description, new(x - 77, y + 65, 154, 50),
+            plant ? 16 : 14, new(102, 0, 0));
     }
 
     private void ShowCouponInfo(int id, Vector2 p)
@@ -192,10 +233,10 @@ public partial class ManorApp
 
     private void RedeemCoupon(int row)
     {
-        var offer = ManorCoupons.Offers[row];
+        var offer = Game.CouponOffers[row];
         bool obtained = Game.ExchangeCoupons(row);
         string text = couponLabels![obtained ? "CONFIRM_TO_EXCHANGE" : "NOT_ENOUGH_COUPONS"]
-            .Replace("%@", ManorCoupons.RewardName(offer.RewardId)).Replace("%d", offer.Quantity.ToString(CultureInfo.InvariantCulture));
+            .Replace("%@", content.Text(ManorCoupons.RewardName(offer.RewardId))).Replace("%d", offer.Quantity.ToString(CultureInfo.InvariantCulture));
         couponDialog = ResidentMessageBox.Notice(text);
         couponReward = obtained && !ManorCoupons.IsBalanceReward(offer.RewardId) ? offer.RewardId : 0;
         PlayFarmSound(obtained ? 37 : 38);
@@ -206,6 +247,8 @@ public partial class ManorApp
     {
         couponDialog = null;
         if (couponReward == 0) return;
+        if (returnAfterActivityExchange == Page.ActivityCenter) { activityCenter?.Dispose(); activityCenter = null; }
+        returnAfterActivityExchange = null;
         int id = couponReward;
         couponReward = 0;
         page = Page.Manor;
@@ -214,7 +257,13 @@ public partial class ManorApp
         else if (Game.SelectConstruction(id)) BeginEdit(true);
     }
 
-    private void CloseCouponCenter() { page = Page.Manor; PlayFarmSound(38); }
+    private void CloseCouponCenter()
+    {
+        page = returnAfterActivityExchange ?? Page.Manor;
+        returnAfterActivityExchange = null;
+        if (ActiveSpring is {} score && score.ApplyNotes(Game) > 0) SaveProgress();
+        PlayFarmSound(38);
+    }
 
     private bool DismissCouponInfo()
     {
@@ -245,11 +294,11 @@ public partial class ManorApp
             yield break;
         }
 
-        for (int i = 0; i < ManorCoupons.Offers.Count; i++)
+        for (int i = 0; i < Game.CouponOffers.Count; i++)
         {
             int row = i;
             int y = CouponTable.Y + i * 200;
-            var offer = ManorCoupons.Offers[i];
+            var offer = Game.CouponOffers[i];
             yield return new(new(792, y + 23, 153, 155), "兑换" + ManorCoupons.RewardName(offer.RewardId), _ =>
             {
                 couponKeyboard = false;
@@ -278,7 +327,7 @@ public partial class ManorApp
         if (couponInfo != 0) { if (key is KeyCode.Return or KeyCode.Space or KeyCode.Escape or KeyCode.Back) couponInfo = 0; return; }
         if (key is KeyCode.Back or KeyCode.Escape) { CloseCouponCenter(); return; }
         if (key == KeyCode.Tab) { SwitchCouponTab(!couponShelf); couponKeyboard = true; return; }
-        int cols = couponShelf ? 1 : 6, count = couponShelf ? ManorCoupons.Offers.Count : couponIllustrations.Length;
+        int cols = couponShelf ? 1 : 6, count = couponShelf ? Game.CouponOffers.Count : couponIllustrations.Length;
         if (key is KeyCode.Return or KeyCode.Space)
         {
             if (couponShelf) RedeemCoupon(couponFocus);

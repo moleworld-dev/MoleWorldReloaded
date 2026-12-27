@@ -13,7 +13,7 @@ public sealed partial class FarmGame
         if (!Pay(item)) return false;
         produce.Add(MiningPickId,1);
         Revision++;
-        Status = "特制矿工镐已收入仓库，进入矿区自动使用";
+        Status = "已获得特制矿工镐，进入矿区自动使用";
         return true;
     }
 }

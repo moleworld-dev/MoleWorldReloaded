@@ -140,13 +140,8 @@ internal sealed partial class GoldenIslandGame
         if (ReturnedGift(id) is not { } gift) return false;
         if (id is >= 701 and <= 704)
         {
-            switch (id)
-            {
-                case 701: ChangeBalance(coins: gift.Count); break;
-                case 702: ChangeBalance(experience: gift.Count); break;
-                case 703: State.Popularity = AddSaturated(State.Popularity,gift.Count); break;
-                case 704: ChangeBalance(shells: gift.Count); break;
-            }
+            if (!CreditRewardCurrency(id, gift.Count)) return false;
+
             State.Cargo.Remove(id);
         }
         else

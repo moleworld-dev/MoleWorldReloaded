@@ -9,29 +9,21 @@ namespace MoleWorld.Client.Residents;
 
 internal sealed class ResidentMessageBox
 {
-    private enum Purpose { Recruit, NeedShells, Limit, NeedWorkers, Confirm }
+    private enum Purpose { Limit, NeedWorkers, Confirm }
     private readonly Purpose purpose;
     private readonly CatalogItem? product;
-    private string? body;
+    private string? body, measuredText;
+    private int messageSize;
     private float scale = 1f;
     private bool focusCancel, keyboard;
     private static readonly Rect Yes = new(386, 438, 122, 52), No = new(551, 438, 122, 52), Ok = new(459, 438, 122, 52);
-    internal bool OffersShellStore => purpose == Purpose.NeedShells;
     internal int? ManorShopItem { get; private init; }
     internal bool IsNotice => purpose == Purpose.Limit;
     internal Rect ConfirmBounds => Bounds(IsNotice ? Ok : Yes);
     internal Rect CancelBounds => Bounds(No);
     private ResidentMessageBox(Purpose purpose, CatalogItem? product = null) { this.purpose = purpose; this.product = product; }
 
-    internal static ResidentMessageBox ForRecruitment(FarmGame game)
-    {
-        var resident = ManorCatalog.Default.FindItem(19001)!;
-        return new(game.ResidentCount - game.HousedResidentCount >= 110 ? Purpose.Limit :
-            game.BonusCurrency < resident.CostVipGold ? Purpose.NeedShells : Purpose.Recruit, resident);
-    }
-
-    internal static ResidentMessageBox ForShellPurchase(CatalogItem product, int shells) =>
-        new(shells < product.CostVipGold ? Purpose.NeedShells : Purpose.Confirm, product);
+    internal static ResidentMessageBox ForShellPurchase(CatalogItem product) => new(Purpose.Confirm, product);
 
     internal static ResidentMessageBox ForStaffShortage() => new(Purpose.NeedWorkers) { ManorShopItem = 19001 };
     internal static ResidentMessageBox ForWarehouse(string message) =>
@@ -45,8 +37,6 @@ internal sealed class ResidentMessageBox
         {
             var message = purpose switch
             {
-                Purpose.NeedShells => "NO_VIPGOLD_MESSAGE",
-                Purpose.Limit => "EXCEED_MAX_WORKERS_MESSAGE",
                 Purpose.NeedWorkers => "NOT_ENOUGH_MOLE_MESSAGE",
                 _ => "USE_VIPGOLD_BUY"
             };
@@ -56,7 +46,14 @@ internal sealed class ResidentMessageBox
         g.ColorizeImages = false;
         DrawPicture("TravelMessage", 309, 240);
         // The iPad init creates only the body label. Its top anchor is (213, height - 45) in the backing sprite.
-        hud.Wrap(g, body, Bounds(new(379, 285, 286, 110)), (int)MathF.Round(20 * scale), new Color(255, 255, 204));
+        var bounds = Bounds(new(379, 285, 286, 110));
+        string text = content.Text(body);
+        if (measuredText != text)
+        {
+            measuredText = text;
+            messageSize = hud.FitWrappedText(text, bounds, (int)MathF.Round(20 * scale));
+        }
+        hud.Wrap(g, text, bounds, messageSize, new Color(255, 255, 204), literal: true);
         Rect confirm = purpose == Purpose.Limit ? Ok : Yes;
         DrawPicture("TravelConfirm", confirm.X, confirm.Y);
         if (purpose != Purpose.Limit) DrawPicture("TravelCancel", No.X, No.Y);

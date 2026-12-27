@@ -47,11 +47,15 @@ internal static class SpacialProductionTests
 
         var rewardTime = retrieving.AddSeconds(Interval);
         game.EnterCaribbean();
+        CaribbeanTests.SupplySeaSouls(game, 30);
+        for (int i = 0; i < 3; i++)
+            Check(game.AdvanceCaribbean(10, rewardTime), "sail to Moonlight Ridge before searching for the flag");
         Check(game.DiveCaribbean(1, 0, rewardTime, new RewardRoll()) && game.CaribbeanPrizeId == PirateFlag && game.ClaimCaribbean(),
             "draw the same item from its actual Caribbean stock reward");
         game = Reload(game.Save(), map, rewardTime);
         int shells = game.BonusCurrency;
-        Check(game.SelectConstruction(PirateFlag) && game.PlaceConstruction(prizeSite, rewardTime), "place the reward through inventory");
+        Check(game.ClaimCaribbean() && game.PlacingCaribbeanPrize && game.PlaceConstruction(prizeSite, rewardTime),
+            "restore and place the pending draw directly on the estate");
         game.Update(200, rewardTime);
         Check(game.BonusCurrency == shells && game.GetProduction(prizeSite, rewardTime) is { RemainingSeconds: Interval },
             "the stock award is free and begins its timer instead of inheriting the purchase's ready flag");

@@ -56,7 +56,17 @@ internal sealed partial class ManorVerification
             Require(InManor && Game.BonusCurrency == shells - 3 && Game.Coins == beans && Game.Experience == xp &&
                 Game.GetActiveBoostCard(false, CurrentTime) == cardId && Game.BoostCardRemainingSeconds(false, CurrentTime) == 10800,
                 "buying once pays three shells without converting them to beans or XP");
-            MatchScreenArt(Capture("manor-card-clock"), "HudMultiplierGold", 10, 404, 5);
+            int[] active = Capture("manor-card-clock");
+            MatchScreenArt(active, "HudMultiplierGold", 10, 404, 5);
+            MatchMapAmount(art, active, new(512, 384 - 2 * scene.TileHeight), "FieldShell", "-3");
+            Tap(new(946, 711));
+            SelectStoreItem(20204);
+            Tap(new(266, 683)); yield return true;
+            MatchScreenArt(Capture("manor-card-already-active"), "TravelConfirm", 459, 438, 8);
+            Require(!InManor && Game.BonusCurrency == shells - 3 && Game.GetActiveBoostCard(false, CurrentTime) == cardId,
+                "a card of the same type stays locked, including when the second card is too expensive");
+            Key(KeyCode.Escape);
+            Key(KeyCode.Escape);
             Console.WriteLine($"Bought {card.Name} at {purchaseTime:O} for 3 shells ({shells} -> {Game.BonusCurrency}); beans={beans}, XP={xp}.");
             yield break;
         }

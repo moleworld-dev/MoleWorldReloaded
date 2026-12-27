@@ -27,12 +27,8 @@ internal sealed partial class ManorVerification
             seed.PlaceConstruction(FreeNear(seed, FarmGame.WaterTowerId, new(74, 22)), CurrentTime) &&
             seed.WaterNpcTower("lele", CurrentTime) && seed.WaterNpcTower("silt", CurrentTime), "place and fill the actual tower");
         testTime = testTime.AddHours(1);
-        Require(seed.OpenWaterTowerRewards(CurrentTime) && seed.GetWaterTower(CurrentTime).Rewards.Single().Id == peel &&
-            seed.ClaimWaterTowerRewards(CurrentTime) && seed.GiftInventory[peel] == 1, "claim one peel from the tower");
-        var roll = new DivineWindowRoll(0);
-        Require(seed.BeginDivine(CurrentTime,roll), "start an ordinary five-round fortune");
-        for (int i = 1; i < 5; i++) Require(seed.ContinueDivine(roll), "advance the fortune");
-        Require(seed.DivineRewardId == shower && seed.ClaimDivine() && seed.StoredCount(shower) == 1, "claim the cooling shower from round five");
+        Require(seed.OpenWaterTowerRewards(CurrentTime) && seed.GetWaterTower(CurrentTime).Rewards.Single().Id == peel,
+            "lock one peel in the tower");
         typeof(FarmGame).GetProperty(nameof(FarmGame.ActiveQuestId))!.SetValue(seed, 152);
         Require(seed.DispatchResidents(CurrentTime) && seed.AvailableResidentCount == 1, "leave one resident in the manor");
         PrepareResidentCampaign();
@@ -46,8 +42,13 @@ internal sealed partial class ManorVerification
 
         Tile peelSite = FreeNear(Game, peel, new(84, 18));
         int beans = Game.Coins;
+        var tower = Game.GetWaterTower(CurrentTime).Site!.Value;
+        PanManorTo(tower,new(510,420)); yield return true;
+        Tap(ToScreen(tower));
+        ReadyTowerPreview();
         PanManorTo(peelSite,new(510,420)); yield return true;
-        OpenInventoryGift(peel); yield return true;
+        Tap(new(512,486)); yield return true;
+        Require(EditingObject && Game.WaterTowerDraftId == peel && Game.InventoryCount(peel) == 0, "direct peel placement");
         if (PreviewTile != peelSite) DragBuilding(PreviewTile!.Value, peelSite);
         TapEditTool(0); yield return true;
         Require(Game.GetStructureId(peelSite) == peel && Game.Coins == beans && !Game.GiftInventory.ContainsKey(peel) &&
@@ -55,8 +56,14 @@ internal sealed partial class ManorVerification
         Tile showerSite = FreeNear(Game,shower,new(92,19)), cartSite = FreeNear(Game,cart,new(99,19));
         var sites = new Dictionary<int, Tile> { [peel] = peelSite, [shower] = showerSite, [cart] = cartSite };
         int shells = Game.BonusCurrency;
-        Require(Game.PlaceStored(shower,0,showerSite,false,CurrentTime) && Game.GetProduction(showerSite,CurrentTime)?.RemainingSeconds == 1800,
-            "place the fortune shower from storage with its thirty-minute cooldown");
+        var roll = new DivineWindowRoll(0);
+        Require(Game.BeginDivine(CurrentTime, roll), "start an ordinary five-round fortune");
+        for (int i = 1; i < 5; i++) Require(Game.ContinueDivine(roll), "advance the fortune");
+        Require(Game.ClaimDivine() && Game.PendingDivineItem == shower && Game.BeginDivinePlacement() &&
+            Game.PlaceConstruction(showerSite, CurrentTime) && Game.GetProduction(showerSite,CurrentTime)?.RemainingSeconds == 1800,
+            "place the round five shower with its thirty-minute cooldown");
+        while (Game.PendingDivineItem != 0)
+            Require(Game.BeginDivinePlacement() && Game.AbandonDivinePlacement(), "decline remaining decorations");
         Require(ManorStore.Merchandise(Game,14).Any(row=>row.Id == cart) && Game.SelectConstruction(cart) &&
             Game.PlaceConstruction(cartSite,CurrentTime) && Game.BonusCurrency == shells - 95 && Game.IsProductionReady(cartSite,CurrentTime),
             "the offline ice cream cart sells at its original price and starts ready");

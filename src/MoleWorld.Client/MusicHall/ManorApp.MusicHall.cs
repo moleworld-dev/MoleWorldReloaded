@@ -124,7 +124,7 @@ public partial class ManorApp
         if (!answer.Value) return;
         if (recordShortage)
         {
-            if (FarmGame.MusicRecords[recordIndex].Shells > 0) OpenAchievements();
+            if (FarmGame.MusicRecords[recordIndex].Shells > 0) OpenShellStore();
             else OpenBeanExchange();
             return;
         }

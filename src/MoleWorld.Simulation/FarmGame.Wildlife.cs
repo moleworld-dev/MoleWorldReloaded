@@ -16,11 +16,9 @@ public sealed partial class FarmGame
             else gifts[id] = count - 1;
         }
         else if (!Pay(item)) return false;
+        // VillageMenuLayer.addNewObject2Map:gift: (0x64de4) only sets an invisible
+        // map flag for fish and birds. Neither enters the pet or construction XP path.
         produce.Add(id, 1);
-        Experience = AddReward(Experience, item.RewardExperience);
-        RecordQuestAction("req_building", id);
-        RecordQuestAction("req_own", id);
-        RecordDailyAction("build", id);
         Revision++;
         Status = $"{item.Name}已来到庄园";
         return true;

@@ -62,7 +62,31 @@ internal static class ConstructionTests
         game.Update(0, now.AddHours(12).AddMilliseconds(100));
         Check(game.GetLand(site) == LandStage.Ready, "cold completion honours the job's own recorded deadline");
         CheckBridge(now);
+        CheckConstructionMedals(now);
         Console.WriteLine("PASS construction quotes, gym timing, current worker save, stale confirmations, lower price, natural and offline finish, bridge cancellation and reopening");
+    }
+
+    private static void CheckConstructionMedals(DateTimeOffset now)
+    {
+        var map = new FarmMap(110, 60, new(4, 30), []);
+        var game = LivestockTests.FundedProfile(map, now, quest: 23, shells: 150, xp: 180_000_000);
+        game.ApplyIslandAccountChange(50000, 0, 0);
+        for (int count = 1; count <= 50; count++)
+        {
+            Tile at = new(10 + (count - 1) % 10 * 10, 8 + (count - 1) / 10 * 10);
+            Check(game.SelectConstruction(5001) && game.PlaceConstruction(at, now), $"house order {count}");
+            var quote = game.GetConstructionQuote(at, now) ?? throw new Exception($"missing quote {count}");
+            Check(game.FinishConstruction(quote, now) && !game.FinishConstruction(quote, now),
+                $"only one paid speedup for house {count}");
+            now = now.AddMilliseconds(500);
+            game.Update(0, now);
+            game.UpdateAchievements(0);
+            Check(game.GetLand(at) == LandStage.Ready &&
+                game.AchievementUnlocked(6) == (count >= 10) && game.AchievementUnlocked(50) == (count >= 49) &&
+                !game.AchievementUnlocked(4) && !game.AchievementUnlocked(5), $"building speedup medal at {count}");
+            if (count is 9 or 10 or 48 or 49)
+                Check(FarmGame.TryLoad(map, game.Save(), now, out game), "reload between construction speedups");
+        }
     }
 
     private static void CheckBridge(DateTimeOffset now)

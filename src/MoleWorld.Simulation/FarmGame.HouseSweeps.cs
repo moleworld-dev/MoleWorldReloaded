@@ -40,7 +40,7 @@ public sealed partial class FarmGame
         return selected;
     }
 
-    public int SweepNpcHouse(string friend, int roomId, DateTimeOffset now)
+    public int SweepNpcHouse(string friend, int roomId, DateTimeOffset now, Random? random = null)
     {
         int visitor = SweepFriendIndex(friend);
         if (visitor < 0 || visitSweepFriend != visitor ||
@@ -55,6 +55,7 @@ public sealed partial class FarmGame
             sweptNeighbors |= NeighborBit(friend);
         }
         Experience = AddReward(Experience, gained);
+        TryEarnMugwort(random);
         Revision++;
         return gained;
     }

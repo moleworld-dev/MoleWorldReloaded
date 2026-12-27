@@ -3,12 +3,26 @@ namespace MoleWorld.Simulation;
 public readonly record struct WorkRecallQuote(int QuestId, long StartedAt, int Shells)
 {
     public int RemainingSeconds { get; init; }
+
+    // Quest, TimeQuest and VipQuest use fractional seconds. Exactly twelve hours starts a second block.
+    internal static int Price(int residents, long remainingMs) =>
+        remainingMs > 0 ? (int)(remainingMs / 43_200_000 + 1) * residents : 0;
 }
 
 public sealed partial class FarmGame
 {
     // The signed change in available residents when a main assignment starts or ends.
     public event Action<int>? MainQuestWorkersChanged;
+
+    // ActorManager.changeAvailableMolerForTask is shared by Quest, DailyQuest, TimeQuest and VipQuest.
+    public event Action<int>? QuestWorkersChanged;
+
+    private void NotifyMainQuestWorkers(int delta)
+    {
+        MainQuestWorkersChanged?.Invoke(delta);
+        QuestWorkersChanged?.Invoke(delta);
+    }
+
     public int MainQuestWorkingResidents => IsWorking && ActiveQuest is { Action: "req_work", Objects.Count: 1 } job
         ? job.Objects[0] : 0;
 
@@ -19,8 +33,7 @@ public sealed partial class FarmGame
         long elapsed = Math.Max(lastTime, now.ToUnixTimeMilliseconds()) - start;
         long remaining = job.Quantity * 1000L - elapsed;
         if (remaining <= 0) return null;
-        // Quest.shellsNeeded uses floor(remaining seconds / 43,200) + 1 per resident.
-        int shells = (int)(remaining / 43_200_000 + 1) * job.Objects[0];
+        int shells = WorkRecallQuote.Price(job.Objects[0], remaining);
         return new WorkRecallQuote(job.Id, start, shells) { RemainingSeconds = (int)(remaining / 1000) };
     }
 
@@ -49,6 +62,6 @@ public sealed partial class FarmGame
         QuestProgress = 1;
         Status = "派遣的居民已归来";
         Revision++;
-        MainQuestWorkersChanged?.Invoke(returning);
+        NotifyMainQuestWorkers(returning);
     }
 }

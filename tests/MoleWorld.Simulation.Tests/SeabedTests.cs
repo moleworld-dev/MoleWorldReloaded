@@ -7,7 +7,7 @@ internal static class SeabedTests
     internal static void Run(DateTimeOffset now)
     {
         var map = new FarmMap(64, 48, new(0, 3), []);
-        var game = LivestockTests.FundedProfile(map, now, xp: 109_850);
+        var game = LivestockTests.FundedProfile(map, now, xp: 152_350);
         Check(game.AddCoupons(100014, 9) && FarmGame.TryLoad(map, game.Save(), now, out game) &&
             game.Level == 17 && game.CouponCount(100014) == 9 && game.SeabedPearls == 0 && game.PendingSeabedItem == 0,
             "the current save keeps an existing coupon wallet and starts with an empty sea");
@@ -55,7 +55,11 @@ internal static class SeabedTests
             Check(paid.PendingSeabedItem == king && paid.DigSeabed(1, time).Status == SeabedDigStatus.PendingReward &&
                 !paid.RefreshSeabed(time), "pending item survives closing and blocks duplicate rolls");
             Check(paid.BeginSeabedPlacement() && !paid.PlaceConstruction(new(-1,0), time), "illegal royal placement refused");
-            Check(paid.SelectConstruction(FarmGame.LandId) && paid.PendingSeabedItem == king, "map cancel preserves royal prize");
+            Check(paid.SelectConstruction(FarmGame.LandId) && paid.PendingSeabedItem == king, "leaving the editor preserves an unconfirmed royal prize");
+            var discard = Reload(map, paid, time);
+            Check(!discard.AbandonRoyalShellPrize() && discard.BeginSeabedPlacement() && discard.AbandonRoyalShellPrize() &&
+                !discard.AbandonRoyalShellPrize() && !discard.BeginSeabedPlacement() &&
+                Reload(map, discard, time).PendingSeabedItem == 0 && discard.SeabedPearls == i, "one confirmed discard, no pearl change");
             paid = Reload(map, paid, time);
             Check(paid.BeginSeabedPlacement() && paid.CanPreviewPlacement(null, royalSite, king, false, false) &&
                 paid.PlaceConstruction(royalSite, time), "resumed real reward goes onto estate");
@@ -90,13 +94,22 @@ internal static class SeabedTests
                 farm.Coins == 300 && !farm.ExchangeSeabed(row) && !farm.BeginSeabedPlacement(), "each decoration persists at its paid position");
         }
         byte[] active = game.Save();
-        // Five populated slots and the generator take 58 bytes, followed by empty pet and activity-code records.
-        int start = active.Length - (58 + 12 + 3 + sizeof(uint));
-        byte[] broken = active[..(start + 38)]; Seal(broken);
-        Check(!FarmGame.TryLoad(map, broken, now, out _), "valid checksum cannot hide a truncated v26 board");
-        active[start + 4 + 4 + 1 + 4] = 9; Seal(active);
+        // Locate the five slots by their exact saved values, independent of later save extensions.
+        using var slots = new MemoryStream();
+        using var rows = new BinaryWriter(slots);
+        for (int i = 0; i < 5; i++)
+        {
+            var shell = game.SeabedShellAt(i, now);
+            rows.Write((byte)shell.Type);
+            rows.Write(shell.ReadyAt);
+        }
+        int first = active.AsSpan().IndexOf(slots.ToArray());
+        Check(first >= 0 && first == active.AsSpan().LastIndexOf(slots.ToArray()), "unique stored shell board");
+        byte[] broken = active[..(first + 25)]; Seal(broken);
+        Check(!FarmGame.TryLoad(map, broken, now, out _), "valid checksum cannot hide a truncated board");
+        active[first] = 9; Seal(active);
         Check(!FarmGame.TryLoad(map, active, now, out _), "illegal stored shell type refused");
-        Console.WriteLine("PASS Seabed. Five slots, all three debit paths, 299/300 seconds and refresh, 100 royal rolls, six map-confirmed exchanges, cancelled and restored rewards, v25 migration and damaged v26 rejection.");
+        Console.WriteLine("PASS Seabed. Five slots, all three debit paths, 299/300 seconds and refresh, 100 royal rolls, six map-confirmed exchanges, cancelled and restored rewards, and damaged save rejection.");
     }
 
     private static FarmGame Reload(FarmMap map, FarmGame game, DateTimeOffset now)

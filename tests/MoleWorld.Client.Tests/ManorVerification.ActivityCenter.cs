@@ -33,8 +33,10 @@ internal sealed partial class ManorVerification
         {
             int stamps = Game.Footprints, shells = Game.BonusCurrency;
             Touch(271,525); Touch(271,525);
-            Require(Game.IsDateSigned(Game.DailyDate.Day) && Game.Footprints == stamps + 1 && Game.BonusCurrency == shells + 1000,
-                "two taps on today's calendar grant one footprint and 1000 shells once");
+            Touch(978,384);
+            Require(ActivityLeaf == "Calendar", "The success message blocks page turning.");
+            Require(Game.IsDateSigned(Game.DailyDate.Day) && Game.Footprints == stamps + 1 && Game.BonusCurrency == shells,
+                "two taps on today's calendar grant a single footprint and leave shells intact");
         }
         void Art(int[] frame,string id,int cx,int cy)
         {
@@ -57,17 +59,86 @@ internal sealed partial class ManorVerification
         }
         string Balances() => string.Join(" ", Game.BonusCurrency, Game.Footprints, Game.StoredCount(FarmGame.FestivalGiftId),
             Game.LocalInviteShells, Game.HasClaimedLevelGift(5), Game.CouponCount(100014));
+        if (ActivityCenterSession is "alice" or "alice-en" or "alice-hant" or "spring-poem" or "spring-poem-en" or "spring-poem-hant"
+            or "green-rice" or "green-rice-en" or "green-rice-hant"
+            or "lahm-spring" or "lahm-spring-en" or "lahm-spring-hant" or "kite" or "kite-en" or "kite-hant")
+        {
+            var scene = ManorScene.Load(content.Data("Manor_home"));
+            var estate = FarmGame.CreateEstate(scene.Map, CurrentTime, scene.InitialObjects.Select(o => o with { Crop = 0 }));
+            SetFixtureBalance(estate, coins: 25_000, experience: 109_850, shells: 80);
+            Storage.UserData.Write("manor/home.bin", estate.Save());
+            Storage.UserData.Write("manor/home-level.bin", BitConverter.GetBytes(estate.Level));
+        }
         EnterWithPrimaryTouch();
-        if (InCampaign) Key(KeyCode.Escape);
-        yield return true;
+        // Draw and fixed updates may run at different rates when the estate opens.
+        for (int i = 0; i < 6; ++i)
+        {
+            yield return true;
+            if (InCampaign || InMainQuestDialog || InWiltWarning) { Key(KeyCode.Escape); continue; }
+            if (InManor) break;
+        }
+        if (!InManor) Capture("activity-start-unexpected");
         Require(InManor,"home after the title and introductory story");
+
+        if (ActivityCenterSession?.StartsWith("kite", StringComparison.Ordinal) == true)
+        {
+            Invitations(); Right("Calendar"); Right("Bulletin"); Touch(278, 394);
+            Touch(978, 384); Key(KeyCode.Down);
+            yield return true;
+            Capture("kite-calendar");
+            Touch(278, 264);
+            yield return true;
+            foreach (bool frame in VerifyKite(ActivityCenterSession == "kite-reload", Touch)) yield return frame;
+            yield break;
+        }
+        if (ActivityCenterSession?.StartsWith("lahm-spring", StringComparison.Ordinal) == true)
+        {
+            Invitations(); Right("Calendar"); Right("Bulletin"); Touch(278, 394);
+            Touch(978,384);
+            yield return true;
+            Capture("lahm-calendar");
+            Touch(35,384); Touch(978,384); Touch(278,198);
+            yield return true;
+            foreach (bool frame in VerifyLahmSpring(ActivityCenterSession == "lahm-spring-reload", Touch)) yield return frame;
+            yield break;
+        }
+        if (ActivityCenterSession?.StartsWith("green-rice", StringComparison.Ordinal) == true)
+        {
+            Invitations(); Right("Calendar"); Right("Bulletin"); Touch(278, 394);
+            yield return true;
+            Capture("rice-calendar");
+            Touch(278, 588);
+            yield return true;
+            foreach (bool frame in VerifyGreenRice(ActivityCenterSession == "green-rice-reload", Touch)) yield return frame;
+            yield break;
+        }
+        if (ActivityCenterSession?.StartsWith("spring-poem", StringComparison.Ordinal) == true)
+        {
+            Invitations(); Right("Calendar"); Right("Bulletin");
+            Touch(278, 394); Touch(278, 459);
+            yield return true;
+            foreach (bool frame in VerifySpringPoem(ActivityCenterSession.EndsWith("-reload", StringComparison.Ordinal), Touch))
+                yield return frame;
+            yield break;
+        }
+        if (ActivityCenterSession is "alice" or "alice-reload" or "alice-en" or "alice-hant")
+        {
+            Invitations(); Right("Calendar"); Right("Bulletin");
+            Touch(278, 394);
+            yield return true;
+            Capture("alice-calendar");
+            Touch(278, 524);
+            yield return true;
+            foreach (bool frame in VerifyAlice(ActivityCenterSession == "alice-reload", Touch)) yield return frame;
+            yield break;
+        }
         if (ActivityCenterSession == "caribbean-return")
         {
             Invitations(); Right("Calendar"); Right("Bulletin");
             yield return true;
             Capture("01-activity-bulletin");
             Touch(277, 329);
-            Require(Game.CaribbeanReached == 1 && !InActivityCenter && !InManor, "the activity bulletin opens the first port");
+            Require(Game.CaribbeanStarted && Game.CaribbeanReached == 0 && !InActivityCenter && !InManor, "the bulletin opens the voyage");
             yield return true;
             Capture("02-caribbean-from-bulletin");
             Touch(889, 101); yield return true;
@@ -93,6 +164,9 @@ internal sealed partial class ManorVerification
             yield return true;
             Capture("daily-sign-available");
             SignToday();
+            yield return true;
+            Capture("daily-sign-feedback");
+            Touch(521, 480);
             yield return true;
             Capture("daily-sign-claimed");
             Close();
@@ -146,6 +220,7 @@ internal sealed partial class ManorVerification
         var calendar=Capture("activity-center-calendar");
         Art(calendar,"DailySignTitle",414,191);
         SignToday();
+        Touch(521, 480);
         Right("Bulletin");
         yield return true;
         var bulletin=Capture("activity-center-bulletin");

@@ -176,8 +176,7 @@ internal sealed partial class GoldenIslandView
             var back = content.Picture("WaterTower_croptimeback");
             int w = (int)Math.Round(back.Width*1.2);
             g.DrawImage(back,854-w/2,y-back.Height/2,w,back.Height);
-            string label = TreeText(key).Replace("%d小时",content.Format($"{seconds/3600}小时"))
-                .Replace("%d分",content.Format($"{seconds/60%60}分")).Replace("%d秒",content.Format($"{seconds%60}秒"));
+            string label = ManorApp.FormatRemainingTime((int)Math.Clamp(seconds, 0, int.MaxValue), TreeText(key));
             ShopLabel(g,hud,label,854,y,TreeCream,20);
         }
     }

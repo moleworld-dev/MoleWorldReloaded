@@ -153,7 +153,9 @@ public partial class ManorApp
         Rect mapBounds = UsesWesternShoreBackdrop ? view : VisibleMapBounds();
         var world = NightScene ? night!.BeginWorld(view) : g;
         world.PushState();
-        world.ClipRect(mapBounds);
+        // curVisibleArea constrains panning and placement. The initial iPad origin
+        // still shows 62 pixels of scenery past the eastern limit (0x338b8, 0x35058).
+        world.ClipRect(view);
         DrawWorld(world, mapBounds);
         if (showFarmAmounts) DrawFarmAmounts(world);
         if (editing && placing && !stockOpen && PlacementItem() is {} draftItem && FarmGame.IsCrossing(draftItem.Id))
@@ -161,7 +163,7 @@ public partial class ManorApp
         if (NightScene && editing && placing && !stockOpen && selected is {} tile && PlacementItem() is {} item)
             DrawEditDraft(world,tile,item);
         world.PopState();
-        if (NightScene) night!.Finish(g,camera,scene.PixelHeight,view,mapBounds);
+        if (NightScene) night!.Finish(g,camera,scene.PixelHeight,view,view);
         if (page == Page.Manor)
         {
             DrawMapKeyboardFocus(g);
@@ -187,7 +189,7 @@ public partial class ManorApp
             g.FillRect(mapBounds.X, mapBounds.Y, -mapBounds.X, mapBounds.Height);
         }
         foreach (var item in scene.Background) DrawSprite(g, item);
-        scenery.DrawWater(g, camera, mapBounds, animationTime);
+        scenery.DrawWater(g, camera, WorldViewport, animationTime);
         if (Game.OwnedCount(FarmGame.FishId) != 0) scenery.DrawFish(g, camera, animationTime);
         foreach (var item in scene.Ground) DrawSprite(g, item);
         foreach (var road in VisibleSites())
@@ -247,7 +249,7 @@ public partial class ManorApp
         crowd.DrawPrincessRewards(g, hud, camera);
         crowd.DrawPetRewards(g, hud, camera);
         crowd.DrawBallFlights(g, content, camera);
-        if (Game.OwnedCount(FarmGame.BirdsId) != 0) scenery.DrawBirds(g, mapBounds, animationTime);
+        if (Game.OwnedCount(FarmGame.BirdsId) != 0) scenery.DrawBirds(g, camera, mapBounds, animationTime);
         snow?.Draw(g, camera.X, mapBounds.Y);
         DrawFireworks(g);
     }
@@ -424,11 +426,9 @@ public partial class ManorApp
         }
         ArtRegion crop = content.Catalog.Stage(plant, image) ??
             (stage == CropStage.Mature ? content.Catalog.World(plant) : null) ?? content.Catalog.Seed;
-        if (stage is CropStage.Planted or CropStage.Watered && ManorCatalog.Default.FindItem(plant) is { Type: 3 or 30 } seed)
+        if (stage is CropStage.Planted or CropStage.Watered && ManorCatalog.Default.FindItem(plant) is { Type: 3 or 30 })
         {
-            // Farm.innerupdate (0x48590): the four pre-maturity stages each take a quarter of build_time.
-            int elapsed = seed.BuildSeconds - Game.SecondsUntilMature(bed.Tile, now);
-            string? phase = (elapsed * 4 / Math.Max(1, seed.BuildSeconds)) switch { 1 => "sprout", 2 => "watered", 3 => "growing", _ => null };
+            string? phase = Game.GetCropPhase(bed.Tile, now) switch { 1 => "sprout", 2 => "watered", 3 => "growing", _ => null };
             crop = phase == null ? content.Catalog.Seed : content.Catalog.Stage(plant, phase) ?? content.Catalog.Seed;
         }
         DrawAtFoot(g, crop, foot, scale);

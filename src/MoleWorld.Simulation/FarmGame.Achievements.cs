@@ -4,6 +4,9 @@ public sealed partial class FarmGame
 {
     private readonly Dictionary<int, (long Time, bool New)> medals = [];
     private readonly Dictionary<(int Type, int Item), int> medalCounters = [];
+    // ObjectManager.addBouquet adds one key per kind. Only removeAllObjects
+    // clears it, so removing a single bouquet does not undo this visit's display.
+    private readonly HashSet<int> displayedBouquets = [];
     private double activeSeconds;
     private int lastActiveDay = -1, activeDaysInRow;
     private long medalCheckRevision = -1;
@@ -18,6 +21,16 @@ public sealed partial class FarmGame
     private void RecordCrossing(Tile site, int id)
     {
         unlockedCrossings |= (byte)FarmMap.CrossingRegionFlag(Map.FrontOf(site), id);
+    }
+
+    public void RestoreDisplayedBouquets()
+    {
+        displayedBouquets.Clear();
+        foreach (Tile site in land)
+        {
+            int id = GetStructureId(site);
+            if (IsBouquet(id)) displayedBouquets.Add(id);
+        }
     }
 
     public bool AchievementUnlocked(int id) => medals.ContainsKey(id);
@@ -35,8 +48,14 @@ public sealed partial class FarmGame
     private void CountAchievement(int type, int item)
     {
         var key = (type, item);
-        if (ManorAchievements.CounterLimits.TryGetValue(key, out int limit))
-            medalCounters[key] = Math.Min(limit, medalCounters.GetValueOrDefault(key) + 1);
+        if (!ManorAchievements.CounterLimits.TryGetValue(key, out int limit)) return;
+        int next = medalCounters.GetValueOrDefault(key) + 1;
+        // 115_0 lists speedup medals 4–6 before 48–50. On the tenth action
+        // the first medal unlocks immediately and checkReqConditionOk raises
+        // the matching second counter to 11 in the same pass (0x1F6168).
+        if (type == 128 && item is >= 1 and <= 3 && (next == 10 || next < 10 && AchievementUnlocked(3 + item)))
+            next = 11;
+        medalCounters[key] = Math.Min(limit, next);
     }
 
     // Only foreground play advances these clocks. Loading also advances crop timers, but earns no play time.
@@ -59,7 +78,6 @@ public sealed partial class FarmGame
         foreach (var form in candyForms)
             if (form.Id is 1301 or 1302 && lastTime < form.EndsAt)
                 placed[form.Id] = placed.GetValueOrDefault(form.Id) + 1;
-        int bouquets = placed.Keys.Count(id => ManorCatalog.Default.FindItem(id)?.Type == 32);
         // Currency and XP rewards can in turn satisfy a medal earlier in the table.
         int before;
         do
@@ -78,7 +96,7 @@ public sealed partial class FarmGame
                     32 => activeDaysInRow >= medal.Threshold,
                     64 => medal.Requirements.All(r => placed.GetValueOrDefault(r.Item) >= r.Count),
                     128 or 512 or 1024 => medal.Requirements.All(r => medalCounters.GetValueOrDefault((medal.Type, r.Item)) >= r.Count),
-                    256 => bouquets >= medal.Threshold,
+                    256 => displayedBouquets.Count >= medal.Threshold,
                     2048 => Level / 5 >= medal.Threshold,
                     _ => throw new InvalidDataException($"Unknown manor achievement type {medal.Type}.")
                 };

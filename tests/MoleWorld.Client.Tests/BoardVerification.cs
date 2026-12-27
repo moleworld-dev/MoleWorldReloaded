@@ -4,6 +4,7 @@ using WindEngine.Graphics.Imaging;
 using MoleWorld.Simulation;
 using MoleWorld.Client;
 using MoleWorld.Client.Bugs;
+using MoleWorld.Client.CutFruit;
 using MoleWorld.Client.Mining;
 using MoleWorld.Client.Plow;
 using MoleWorld.Client.WashRoom;
@@ -106,6 +107,41 @@ internal sealed partial class ManorVerification
 
     private void VerifyStageGates()
     {
+        static void VerifyTimer(string game, int duration, Action<double> advance, Action pause,
+            Func<double> remaining, Func<bool> ended, List<int> sounds)
+        {
+            Require(remaining() == duration, $"{game} starts with its full countdown");
+            for (int i = 0; i < duration - 1; i++) advance(1);
+            Require(remaining() == 1 && !ended() && sounds.Count(s => s == 64) == 6, $"{game} warns once at 6 through 1");
+            pause();
+            advance(1);
+            Require(remaining() == 1 && !ended(), $"{game} can pause on the final second");
+            pause();
+            advance(.999);
+            Require(!ended() && !sounds.Contains(65), $"{game} does not settle one millisecond early");
+            advance(.001);
+            advance(1);
+            Require(ended() && remaining() == 0 && sounds.Count(s => s == 65) == 1, $"{game} ends exactly once on the timer tick");
+        }
+
+        var adjusted = new ArcadeCountdown(5);
+        var effects = new List<int>();
+        for (int i = 0; i < 30; i++) adjusted.Advance(1d / 60, effects.Add);
+        adjusted.Adjust(-5);
+        Require(adjusted.SecondsLeft == 0 && adjusted.Displayed == 5 && effects.Count == 0, "a bomb adjusts the live counter before refreshing the label");
+        for (int i = 0; i < 29; i++) Require(!adjusted.Advance(1d / 60, effects.Add), "bomb leaves the rest of that second playable");
+        Require(adjusted.Advance(1d / 60, effects.Add) && adjusted.Displayed == 0 && effects.SequenceEqual(new[] { 65 }),
+            "a bomb can only end the round at the next scheduled tick");
+        using (var data = Resources.Get<BinaryResource>(new("mole", "CutFruit_data")).Load())
+        using (var image = Resources.Get<Image>(new("mole", "CutFruit_sheet")).Load())
+        using (var stream = new MemoryStream(data.Value.Bytes.ToArray()))
+        {
+            var fruit = CutFruitGame.Load(stream, image.Value, seed: 1, manorLevel: 3);
+            effects.Clear();
+            fruit.Sound += effects.Add;
+            fruit.Confirm();
+            VerifyTimer("CutFruit", 30, fruit.Update, fruit.Back, () => fruit.SecondsLeft, () => fruit.IsResult, effects);
+        }
         foreach (bool bugs in new[] { true, false })
         {
             string key = bugs ? "Bugs" : "Mining";
@@ -124,6 +160,13 @@ internal sealed partial class ManorVerification
                     game.Confirm();
                     Require(game.StageNumber == i + 1 && game.HasPlayed == (level == gate),
                         $"{key} stage {i + 1} accepted the wrong manor level {level}.");
+                    if (game.HasPlayed && (i == 0 || bugs && i == 3))
+                    {
+                        effects.Clear();
+                        game.Sound += effects.Add;
+                        VerifyTimer(key, bugs ? i == 3 ? 60 : 50 : 59, game.Update, game.Back,
+                            () => game.SecondsLeft, () => game.IsResult, effects);
+                    }
                 }
             }
         }
@@ -137,7 +180,14 @@ internal sealed partial class ManorVerification
                 plow.ChooseRelative(stage-1);
                 plow.Confirm();
                 Require(plow.HasPlayed == (level == 6+3*stage),"Wrong engineering house level gate.");
+                if (stage == 1 && plow.HasPlayed)
+                {
+                    effects.Clear();
+                    plow.Sound += effects.Add;
+                    VerifyTimer("Plow", 50, plow.Update, plow.Back, () => plow.SecondsLeft, () => plow.IsResult, effects);
+                }
             }
+        Console.WriteLine("D3D11 arcade timers passed at 30, 50, 59 and 60 seconds, including pause, warning sounds and the bomb expiry tick.");
     }
 
     private IEnumerable<bool> VerifyPlowAndDivine()
@@ -265,13 +315,12 @@ internal sealed partial class ManorVerification
         Key(KeyCode.Escape);
         Require(Game.DivineRound == 1 && !InManor, "Canceling the exit must keep the round open.");
         Key(KeyCode.Escape);
-        Key(KeyCode.Return);
-        Require(InManor, "Pause the draw and return to the manor.");
+        Tap(new(603,464));
+        Require(!InManor, "The negative answer returns to the current draw.");
         byte[]? pending = Storage!.UserData.Read("manor/home.bin");
         Require(pending != null && FarmGame.TryLoad(Game.Map, pending, CurrentTime, out var saved) &&
             saved.DivineRound == 1 && saved.DivineRewardId == first && !saved.IsDailyDivineFree(CurrentTime),
-            "A paused fortune must survive reloading the actual save.");
-        OpenDivineFromService();
+            "An interrupted draw must survive reloading the actual save.");
         Require(Game.DivineRound == 1 && Game.DivineRewardId == first,"Returning to a paid fortune changed its result.");
         for (int round=2;round<=5;round++)
         {
@@ -302,12 +351,16 @@ internal sealed partial class ManorVerification
         int Amount(int id) => rewards.Where(reward => reward.Id == id).Sum(reward => reward.Count);
         int coins=Game.Coins, earned=Game.Experience, shells=Game.BonusCurrency, tickets=Game.RewardTickets;
         Key(KeyCode.Return);
+        foreach (var reward in rewards.Reverse().Where(p => p.Id > 1000))
+        {
+            Require(EditingObject && Game.PendingDivineItem == reward.Id, "Map gift order is newest draw first.");
+            Key(KeyCode.Escape); Tap(new(440, 464));
+        }
         Require(Game.DivineRound==0 && !Game.ClaimDivine() &&
             Game.Coins==coins+Amount(701) && Game.Experience==earned+Amount(702) &&
             Game.BonusCurrency==shells+Amount(704) && Game.RewardTickets==tickets+Amount(705),
             "Claiming the crystal rewards did not pay the exact five-prize inventory once.");
-        Key(KeyCode.Return);
-        Require(InManor,"Fortune settlement failed to return to the manor.");
+        Require(InManor && !EditingObject && Game.PendingDivineItem == 0,"Fortune settlement failed to return to the manor.");
 
         if (InCampaign) Key(KeyCode.Escape);
         while (DisplayedManorLevel.HasValue) Key(KeyCode.Return);
@@ -322,7 +375,7 @@ internal sealed partial class ManorVerification
         tickets = Game.RewardTickets;
         shells = Game.BonusCurrency;
         Tap(new(905,52));
-        Tap(new(670,675));
+        Tap(new(440,464));
         Require(InManor && Game.DivineRound == 0 && Game.DivineRewardIds.Count == 0 && !Game.ClaimDivine() &&
             Game.Coins == coins && Game.Experience == earned && Game.RewardTickets == tickets && Game.BonusCurrency == shells,
             "Discarding clears pending prizes without claiming or refunding the paid entry.");
@@ -345,6 +398,15 @@ internal sealed partial class ManorVerification
         FinishReveal();
         yield return true;
         Capture("divine-recovery");
+        int retryBalance = Game.BonusCurrency;
+        SetFixtureBalance(Game, shells: 0);
+        Tap(new(670,675)); yield return true;
+        Capture("divine-retry-shortage");
+        Tap(new(359,680));
+        Require(Game.DivineBlocked && Game.DivineConsolation == null && Game.BonusCurrency == 0,
+            "A shortage notice keeps the failed draw and blocks the recovery buttons.");
+        Tap(new(521,464));
+        SetFixtureBalance(Game, shells: retryBalance);
         coins = Game.Coins;
         earned = Game.Experience;
         tickets = Game.RewardTickets;
@@ -360,29 +422,27 @@ internal sealed partial class ManorVerification
         yield return true;
         Capture("divine-consolation-draw");
         Key(KeyCode.Escape);
-        Key(KeyCode.Return);
-        Require(InManor, "The selected consolation can be left pending before confirmation.");
-        OpenDivineFromService();
+        Tap(new(603,464));
+        Require(!InManor, "Declining a discard keeps the selected consolation.");
         Require(Game.DivineConsolation is { Id: decoration, Count: 1 } && Game.StoredCount(decoration) == inStock,
-            "Reentering must recover the selected gift before settlement.");
+            "Do not reroll a selected gift before settlement.");
         Tap(new(359,680));
-        Require(Game.StoredCount(decoration) == inStock + 1 && Game.DivineRound == 0 &&
+        Require(Game.StoredCount(decoration) == inStock && Game.PendingDivineItem == decoration && Game.DivineRound == 0 &&
             Game.Coins == coins && Game.Experience == earned && Game.RewardTickets == tickets && Game.BonusCurrency == shells,
             "Claiming must add exactly the selected decoration without changing currency balances.");
-        Tap(new(665,680));
         yield return true;
-        Require(InManor && EditingObject, "placing from the reward receipt opens the normal map editor");
+        Require(InManor && EditingObject, "the consolation enters the normal map editor directly");
         Tile DestinationFor(int id) => (from y in Enumerable.Range(0, Game.Map.Height)
                            from x in Enumerable.Range(0, Game.Map.Width)
                            let tile = new Tile(x, y)
-                           where InMapView(ToScreen(tile)) && Game.CanPreviewPlacement(null, tile, id, false, true)
+                           where InMapView(ToScreen(tile)) && Game.CanPreviewPlacement(null, tile, id, false, false)
                            orderby Vector2.DistanceSquared(ToScreen(tile), new(512, 450))
                            select tile).First();
         Tile destination = DestinationFor(decoration);
         PlaceOnMap(destination);
         yield return true;
         Require(Game.GetStructureId(destination) == decoration && Game.StoredCount(decoration) == inStock,
-            $"placing consumes one exact copy from shared stock, target {destination}, actual {Game.GetStructureId(destination)}, " +
+            $"placing keeps existing stock intact, target {destination}, actual {Game.GetStructureId(destination)}, " +
             $"stock {Game.StoredCount(decoration)}/{inStock}, editing {EditingObject}, {Game.Status}");
         byte[]? placed = Storage.UserData.Read("manor/home.bin");
         Require(placed != null && FarmGame.TryLoad(Game.Map, placed, CurrentTime, out var savedPlaced) &&
@@ -405,23 +465,28 @@ internal sealed partial class ManorVerification
         }
         Require(windChanges >= 30, "the placed wind chime animates on the manor map");
 
-        // With three decorations, confirm two consecutively and leave the remaining copy in storage.
+        // With three decorations, confirm two consecutively and explicitly decline the final copy.
         const int bird = 14804, thirdGift = 18109;
         int birds = Game.StoredCount(bird), chimes = Game.StoredCount(decoration), figures = Game.StoredCount(thirdGift);
         Require(Game.BeginDivine(CurrentTime, new DivineWindowRoll(5)) && Game.ContinueDivine(new DivineWindowRoll(15)) &&
             Game.ContinueDivine(new DivineWindowRoll(0)), "draw three different decorations through the classic pools");
         OpenDivineFromService();
         Tap(new(359, 680)); yield return true;
-        Tap(new(665, 680)); yield return true;
+        Require(Game.PendingDivineItem == thirdGift && EditingObject, "Keep All immediately presents the third gift.");
         Tile figureSite = DestinationFor(thirdGift);
-        PlaceOnMap(figureSite); yield return true;
-        Require(Game.GetStructureId(figureSite) == thirdGift && EditingObject, "the receipt offers the next decoration after the third-round figure");
+        PlaceOnMap(figureSite, keepPlacing: true); yield return true;
+        Require(Game.GetStructureId(figureSite) == thirdGift && EditingObject, "next decoration appears after the third-round figure");
         Tile birdSite = DestinationFor(bird);
-        PlaceOnMap(birdSite); yield return true;
+        PlaceOnMap(birdSite, keepPlacing: true); yield return true;
         Require(Game.GetStructureId(birdSite) == bird && EditingObject, "the second-round bird is placed and the first-round chime is still pending");
         Key(KeyCode.Escape); yield return true;
+        Capture("divine-discard-warning");
+        Tap(new(603, 464)); yield return true;
+        Require(EditingObject && Game.PendingDivineItem == decoration && Game.StoredCount(decoration) == chimes,
+            "decline discard and keep editing the same prize");
+        TapEditTool(2); Tap(new(440, 464)); yield return true;
         Require(!EditingObject && Game.StoredCount(bird) == birds && Game.StoredCount(thirdGift) == figures &&
-            Game.StoredCount(decoration) == chimes + 1, "leaving placement keeps the remaining chime in stock");
+            Game.StoredCount(decoration) == chimes && Game.PendingDivineItem == 0, "confirming discard consumes only the outstanding chime");
         OpenDivineFromService();
         foreach (bool frame in ResizeWidescreenClient(WideWindowWidth)) yield return frame;
         CaptureWidescreenClient("divine-classic-wide");
@@ -432,10 +497,10 @@ internal sealed partial class ManorVerification
         FinishReveal(); yield return true;
         int right = (int)Math.Floor(Viewport.LogicalBounds.X + Viewport.LogicalBounds.Width);
         Tap(new(right - 94, 50)); yield return true;
-        Tap(new(359,680)); yield return true;
-        Require(InManor && Game.DivineRound == 1, "the wide-screen return arrow pauses the draw");
-        Console.WriteLine($"Wind chime at {destination}: {windChanges} changed pixels. Three-prize receipt placed two in reverse draw order and retained one in stock.");
-        Console.WriteLine("D3D11: crystal reveal, input lock, free and paid entry, pause/reload, five rounds, discard, consolation selection/reload and map placement passed.");
+        Tap(new(440,464)); yield return true;
+        Require(InManor && Game.DivineRound == 0, "the wide-screen return arrow requires explicit abandonment");
+        Console.WriteLine($"Wind chime at {destination}: {windChanges} changed pixels. Three prizes, two placed in reverse order and one explicitly declined.");
+        Console.WriteLine("D3D11: crystal reveal, input lock, free and paid entry, interrupted session recovery, five rounds, discard, consolation selection/reload and map placement passed.");
     }
 
     private sealed class DivineWindowRoll(int value) : Random

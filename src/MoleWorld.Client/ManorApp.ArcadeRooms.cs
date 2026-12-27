@@ -1,5 +1,6 @@
 using WindEngine.Input;
 using WindEngine.Graphics.Drawing;
+using MoleWorld.Client.Residents;
 using MoleWorld.Simulation;
 using WindEngine;
 using WindEngine.UI.Controls;
@@ -11,8 +12,8 @@ namespace MoleWorld.Client;
 public partial class ManorApp
 {
     private Tile? arcadeSite;
-    private bool arcadePractice, arcadeDialog, arcadeNoShells, arcadeFocusRight, arcadeKeyboardFocus;
-    private string? arcadeResetQuestion;
+    private bool arcadePractice, arcadeNoShells, arcadeFocusRight, arcadeKeyboardFocus;
+    private ResidentMessageBox? arcadePrompt;
     private (Tile Site, bool OutputReady, bool GameReady, bool GameFlagVisible)? mineFlagOrder;
     private static readonly Rect ArcadeReady = new(782, 632, 143, 49);
     private static readonly Rect ArcadePracticeButton = new(729, 644, 124, 72);
@@ -22,7 +23,8 @@ public partial class ManorApp
     private void OpenArcadeRoom(Tile site)
     {
         arcadeSite = Game.ResolveSite(site);
-        arcadeKeyboardFocus = arcadeFocusRight = arcadeDialog = arcadeNoShells = false;
+        arcadeKeyboardFocus = arcadeFocusRight = arcadeNoShells = false;
+        arcadePrompt = null;
         page = Page.ArcadeRoom;
     }
 
@@ -37,7 +39,8 @@ public partial class ManorApp
     {
         arcadeSite = site;
         arcadePractice = practice;
-        arcadeDialog = false;
+        arcadePrompt = null;
+        selected = null;
         switch (id)
         {
             case 1: OpenFruitGame(); break;
@@ -116,18 +119,9 @@ public partial class ManorApp
                 g.DrawImage(content.Picture("ArcadeRoomReward"), ArcadeRewardButton.X, ArcadeRewardButton.Y);
             }
         }
-        if (!arcadeDialog && Game.Level >= 3 && arcadeKeyboardFocus) DrawArcadeFocus(g, ArcadeFocusedButton(site));
+        if (arcadePrompt == null && Game.Level >= 3 && arcadeKeyboardFocus) DrawArcadeFocus(g, ArcadeFocusedButton(site));
         g.PopState();
-        if (!arcadeDialog) return;
-        ManorHud.ShadeViewport(g, new(0, 0, 0, 115));
-        g.DrawImage(content.Picture("TravelMessage"), 309, 240);
-        arcadeResetQuestion ??= content.Strings("ArcadeRoomStrings")["USE_VIPGOLD_GAME"].Replace("%d", "1");
-        string body = arcadeNoShells ? FieldString("NO_VIPGOLD_TITLE") : arcadeResetQuestion;
-        hud.Wrap(g, body, new(379, 285, 286, 110), 20, new Color(255, 255, 204));
-        Rect confirm = arcadeNoShells ? DepartureOk : DepartureYes;
-        g.DrawImage(content.Picture("TravelConfirm"), confirm.X, confirm.Y);
-        if (!arcadeNoShells) g.DrawImage(content.Picture("TravelCancel"), DepartureNo.X, DepartureNo.Y);
-        if (arcadeKeyboardFocus) DrawArcadeFocus(g, ArcadeFocusedButton(site));
+        arcadePrompt?.Draw(g, hud, content);
     }
 
     private readonly UiLabelNode roomDescription = new()
@@ -177,7 +171,6 @@ public partial class ManorApp
     }
 
     private Rect ArcadeFocusedButton(Tile site) =>
-        arcadeDialog ? arcadeNoShells ? DepartureOk : arcadeFocusRight ? DepartureNo : DepartureYes :
         Game.ArcadeCooldownRemaining(site, CurrentTime) == 0 ? ArcadeReady : arcadeFocusRight ? ArcadeRewardButton : ArcadePracticeButton;
 
     private static void DrawArcadeFocus(DrawingContext g, Rect button)
@@ -186,7 +179,7 @@ public partial class ManorApp
         g.DrawRect(button.X - 2, button.Y - 2, button.Width + 4, button.Height + 4);
     }
 
-    private int ArcadeControlsVariant => arcadeDialog ? (arcadeNoShells ? 4 : 3) :
+    private int ArcadeControlsVariant =>
         Game.Level < 3 || arcadeSite == null ? 0 : Game.ArcadeCooldownRemaining(arcadeSite.Value, CurrentTime) == 0 ? 1 : 2;
 
     private void BuildArcadeControls()
@@ -194,13 +187,7 @@ public partial class ManorApp
         if (arcadeSite is not {} site) return;
         void Button(Rect bounds, string label, Action action) =>
             AddDialogButton(dialogButtons, bounds, label, () => { arcadeKeyboardFocus = false; action(); }, focusable: false);
-        if (arcadeDialog)
-        {
-            Button(arcadeNoShells ? DepartureOk : DepartureYes, "确定", () => AnswerArcadeReset(site, true));
-            if (!arcadeNoShells) Button(DepartureNo, "取消", () => AnswerArcadeReset(site, false));
-            return;
-        }
-        void Close() { page = Page.Manor; PlayFarmSound(38); }
+        void Close() { selected = null; page = Page.Manor; PlayFarmSound(38); }
         AddSidePaneDismiss(Close, Close);
         if (Game.Level < 3) return;
         if (Game.ArcadeCooldownRemaining(site, CurrentTime) == 0)
@@ -212,11 +199,23 @@ public partial class ManorApp
         }
     }
 
-    private void AnswerArcadeReset(Tile site, bool yes)
+    internal static ResidentMessageBox ArcadeReplayPrompt(ManorContent content, bool noShells)
     {
-        arcadeDialog = false;
-        if (yes && !arcadeNoShells && (Game.ArcadeCooldownRemaining(site, CurrentTime) == 0 ||
-            Game.ResetArcadeCooldown(site, CurrentTime)))
+        string key = noShells ? "CANT_INSTANT_CLEAN_MESSAGE" : "USE_VIPGOLD_GAME";
+        return ResidentMessageBox.Confirm(content.Strings("ArcadeRoomStrings")[key].Replace("%d", "1"));
+    }
+
+    private void AnswerArcadeReset(bool yes)
+    {
+        arcadePrompt = null;
+        PlayFarmSound(yes ? 37 : 38);
+        if (!yes || arcadeSite is not {} site) return;
+        if (arcadeNoShells)
+        {
+            selected = null;
+            OpenShellStore();
+        }
+        else if (Game.ArcadeCooldownRemaining(site, CurrentTime) == 0 || Game.ResetArcadeCooldown(site, CurrentTime))
         {
             SaveProgress();
             StartArcade(Game.ArcadeRoomGame(site), site, false);
@@ -227,23 +226,29 @@ public partial class ManorApp
     {
         if (Game.Level < 3) return;
         bool cooling = Game.ArcadeCooldownRemaining(site, CurrentTime) > 0;
+        PlayFarmSound(37);
         if (cooling && pay)
         {
-            arcadeDialog = true;
             arcadeNoShells = Game.BonusCurrency < 1;
+            arcadePrompt = ArcadeReplayPrompt(content, arcadeNoShells);
             arcadeFocusRight = false;
             return;
         }
-        PlayFarmSound(37);
         StartArcade(Game.ArcadeRoomGame(site), site, cooling);
     }
 
     private void KeyArcadeRoom(KeyCode key)
     {
+        if (arcadePrompt != null)
+        {
+            if (arcadePrompt.Key(key) is bool accepted) AnswerArcadeReset(accepted);
+            return;
+        }
         if (key is KeyCode.Escape or KeyCode.Back)
         {
-            if (arcadeDialog) arcadeDialog = false;
-            else { page = Page.Manor; PlayFarmSound(38); }
+            selected = null;
+            page = Page.Manor;
+            PlayFarmSound(38);
             return;
         }
         if (key is KeyCode.Left or KeyCode.Right)
@@ -252,8 +257,7 @@ public partial class ManorApp
             arcadeFocusRight = key == KeyCode.Right;
         }
         if (key is not (KeyCode.Return or KeyCode.Space) || arcadeSite is not {} site) return;
-        if (arcadeDialog) AnswerArcadeReset(site, !arcadeFocusRight);
-        else ActivateArcadeRoom(site, arcadeFocusRight);
+        ActivateArcadeRoom(site, arcadeFocusRight);
         arcadeKeyboardFocus = true;
     }
 }

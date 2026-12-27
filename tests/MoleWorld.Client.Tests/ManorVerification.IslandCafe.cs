@@ -98,7 +98,7 @@ internal sealed partial class ManorVerification
             var partial=Read();
             Require(partial.Experience==before.Experience+4000 && partial.Coins==before.Coins &&
                 partial.CafeJobs.Single(j=>j.Id==2).RemainingGifts!.SequenceEqual([701]),"XP card pays once and leaves the gold card untouched");
-            Tap(new(778,236));Tap(new(79,717));Require(InManor,"Exit before the final cafe payout");
+            Tap(new(778,236));Key(KeyCode.Escape);Require(InManor,"Exit before the final cafe payout");
             File.WriteAllText(Path.Combine(runRoot,"island-cafe-xp"),partial.Experience.ToString());
             Console.WriteLine("D3D11 Cafe: west expansion, building, native list, three-job cap, timed completion and partial cards passed.");
             yield break;

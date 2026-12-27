@@ -39,7 +39,7 @@ internal sealed partial class ManorVerification
         if (InMainQuestDialog) Key(KeyCode.Escape);
         Require(InManor && (Game.Map.Width, Game.Map.Height, Game.Map.Plots.Count) == home,"return to the original home estate using the secondary page");
         Key((KeyCode)'T'); Tap(new(614,43)); yield return true;
-        Require(Game.CaribbeanReached==1,"open the actual Caribbean event log");
+        Require(Game.CaribbeanStarted && Game.CaribbeanReached==0,"open the actual Caribbean event log");
         Key(KeyCode.Escape); yield return true;
         Tap(new(980,42)); yield return true;
         Require(InManor && (Game.Map.Width, Game.Map.Height, Game.Map.Plots.Count) == home,"return from the journal through the shore shortcut");

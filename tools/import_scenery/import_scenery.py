@@ -225,14 +225,28 @@ def xml_water(src, output):
                frames=[[[i,0,0,0]] for i in range(len(modules))],actions=actions,grounds=[[0,0]]*len(actions)))
 
 
-def ambient_wildlife(src, output):
-    # FishLayer uses the sprite ids for traversal; plist children are in draw order.
+def fish_paths(src):
+    # FishLayer.initWithFile:fish: (0x19b4a8) visits numeric names 0..count-1.
+    # The first file skips 57 and has a trailing 58 that is never visited.
     paths = []
     for i, offset in enumerate((550, 1780), 1):
         points = plistlib.loads(src.read(f"fishPoint{i}.plist"))["children"]
-        paths.append([[LEFT + offset + int(p["posX"]), WORLD_H - int(p["posY"])]
-                      for p in sorted(points, key=lambda p: p["spriteId"])])
-    write_json(output / "fish_paths.json", paths)
+        path = []
+        for point in sorted(points, key=lambda p: int(p["name"])):
+            if not 0 <= int(point["name"]) < len(points):
+                continue
+            assert not point["flipX"] and not point["flipY"]
+            position = [LEFT + offset + int(point["posX"]), WORLD_H - int(point["posY"])]
+            scale = [round(point[key], 3) for key in ("scaleX", "scaleY")]
+            if scale != [1, 1] or point["opacity"] != 255:
+                position.extend([*scale, int(point["opacity"])])
+            path.append(position)
+        paths.append(path)
+    return paths
+
+
+def ambient_wildlife(src, output):
+    write_json(output / "fish_paths.json", fish_paths(src))
     atlas = Image.new("RGBA", (3 * 65, 58 + 3 * 54))
     for frame in range(3):
         bird, _ = src.find(f"14182_{frame + 1}.png")

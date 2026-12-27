@@ -78,16 +78,26 @@ internal sealed partial class ManorVerification
                 Touch(512, 384);
                 Require(InManor && EditingObject && Game.SelectedConstructionId == expected[0], "tapping preview enters map placement");
                 Key(KeyCode.Escape);
-                Require(Game.PendingSeabedItem == expected[0] && !EditingObject, "cancelling the king gift retains the exact item");
-                OpenEvent();
                 yield return true;
-                Key(KeyCode.Return);
+                Require(Game.PendingSeabedItem == expected[0] && EditingObject, "leaving the royal gift opens the discard warning");
+                Capture("seabed-king-warning");
+                if (SeabedSession == "seabed-king-abandon")
+                {
+                    Touch(440, 464);
+                    yield return true;
+                    Require(InManor && !EditingObject && Game.PendingSeabedItem == 0 && Game.OwnedCount(expected[0]) == expected[1] &&
+                        Game.SeabedPearls == expected[2] && FarmGame.TryLoad(Game.Map, Storage.UserData.Read("manor/home.bin")!,
+                            CurrentTime, out var discarded) && discarded.PendingSeabedItem == 0, "explicitly abandon just this gift, including after reload");
+                    yield break;
+                }
+                Touch(603, 464);
+                Require(EditingObject && Game.PendingSeabedItem == expected[0], "declining abandonment preserves the exact draft");
                 PlaceCurrentGift();
                 Require(Game.PendingSeabedItem == 0 && Game.OwnedCount(expected[0]) == expected[1] + 1 &&
                     Game.SeabedPearls == expected[2] && Game.Coins == expected[3], "king gift is placed once with no ordinary exchange charge");
                 yield return true;
                 Capture("seabed-king-placed");
-                Console.WriteLine($"D3D11 king gift {expected[0]} survived process restart and cancelled placement, then landed once.");
+                Console.WriteLine($"D3D11 king gift {expected[0]} survived process restart and declined discard, then landed once.");
             }
             yield break;
         }

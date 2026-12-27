@@ -8,6 +8,12 @@ public sealed record EventQuest(int Id, int Level, string Action, int Entity, in
     public int Required => Action is "work" or "game" ? 1 : Amount;
 }
 
+public readonly record struct EventWorkQuote(ManorEvent Series, int QuestId, long ReadyAtMilliseconds, int Shells)
+{
+    public bool Covers(EventWorkQuote current) => Series == current.Series && QuestId == current.QuestId &&
+        ReadyAtMilliseconds == current.ReadyAtMilliseconds && current.Shells > 0 && current.Shells <= Shells;
+}
+
 public sealed partial class FarmGame
 {
     public const int WhiteWhaleId = 31198;
@@ -38,7 +44,7 @@ public sealed partial class FarmGame
         var chain = eventQuests[(int)series];
         return index < chain.Length ? chain[index] : null;
     }
-    public bool EventOpen(ManorEvent series) => series == ManorEvent.Whale ? whaleMonth == CalendarMonth : Level >= 10;
+    public bool EventOpen(ManorEvent series) => series == ManorEvent.Whale ? whaleMonth == CalendarMonth : VipTier >= 2;
     public bool EventAccepted(ManorEvent series) => events[(int)series].Accepted;
     public int EventProgress(ManorEvent series) => events[(int)series].Progress;
     public int EventWorkRemaining(ManorEvent series)
@@ -73,19 +79,47 @@ public sealed partial class FarmGame
             state.Progress = Math.Min(task.Required, OwnedCount(task.Entity));
         state.Accepted = true;
         Revision++;
+        if (state.WorkEnd != 0) QuestWorkersChanged?.Invoke(-task.Entity);
+        return true;
+    }
+
+    // TimeQuest.shellsNeeded (0x1DA958) and VipQuest.shellsNeeded (0x389268).
+    public EventWorkQuote? QuoteEventWorkRecall(ManorEvent series, DateTimeOffset now)
+    {
+        if ((uint)series >= events.Length || !EventOpen(series) ||
+            events[(int)series] is not { Accepted: true, WorkEnd: not 0 } state ||
+            CurrentEventQuest(series) is not { Action: "work" } task) return null;
+        long remaining = state.WorkEnd - Math.Max(lastTime, now.ToUnixTimeMilliseconds());
+        return remaining > 0 ? new(series, task.Id, state.WorkEnd, WorkRecallQuote.Price(task.Entity, remaining)) : null;
+    }
+
+    public bool RecallEventWorkers(EventWorkQuote quote, DateTimeOffset now)
+    {
+        Observe(now);
+        if (QuoteEventWorkRecall(quote.Series, now) is not {} work || !quote.Covers(work) || BonusCurrency < work.Shells)
+            return false;
+        BonusCurrency -= work.Shells;
+        FinishEventWork(work.Series);
         return true;
     }
 
     private void ReturnEventWorkers()
     {
-        foreach (var state in events)
-            if (state.WorkEnd != 0 && lastTime >= state.WorkEnd)
-            {
-                state.WorkEnd = 0;
-                state.Progress = 1;
-                Revision++;
-            }
+        for (int i = 0; i < events.Length; i++)
+            if (events[i].WorkEnd != 0 && lastTime >= events[i].WorkEnd)
+                FinishEventWork((ManorEvent)i);
     }
+
+    private void FinishEventWork(ManorEvent series)
+    {
+        var state = events[(int)series];
+        int returning = Working(series);
+        state.WorkEnd = 0;
+        state.Progress = 1;
+        Revision++;
+        QuestWorkersChanged?.Invoke(returning);
+    }
+
 
     private void RecordEventAction(string action, int entity, int stage = 0)
     {

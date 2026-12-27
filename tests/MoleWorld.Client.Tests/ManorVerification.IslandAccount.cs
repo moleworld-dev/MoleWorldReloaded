@@ -101,8 +101,8 @@ internal sealed partial class ManorVerification
         Require(house.HouseLevel == 2 && house.HouseUpgradeReady == 0 && house.MedalDates[2] == arrival,
             "24 shells finish the upgrade and award the island's grade-two medal");
         Wallet(finalBeans, finalShells, finalXp, "medal #2 pays 1000 beans, one shell and 500 XP");
-        Tap(new(979,44)); Tap(new(79,717)); yield return true;
-        Require(InManor, "leave through the island's normal map exit");
+        Tap(new(979,44)); Key(KeyCode.Escape); yield return true;
+        Require(InManor, "return to the manor after the medal payout");
         Wallet(finalBeans, finalShells, finalXp, "main manor shows the same account on returning");
         CheckIslandWalletHud(Capture("home-wallet-on-return"), content, finalBeans, finalShells);
         LegacyPreserved();

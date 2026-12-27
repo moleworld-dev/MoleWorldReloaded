@@ -62,12 +62,14 @@ internal sealed partial class ManorVerification
         Require(!InIslandStory, "The Golden Island fixture opens the map.");
         if (session == "island-balloon-arch")
         {
+            var catalog = JsonSerializer.Deserialize(content.Data("IslandStoreCatalog"), IslandStoreJson.Default.IslandStoreCatalog)!;
+            int shelfCount = catalog.Offers.Count(offer => offer.Group == 15);
             void SelectArch()
             {
                 Tap(new(945, 718));
                 Tap(new(304, 376));
                 Tap(new(512, 621));
-                for (int i = 0; i < 100 && view.SelectedStoreId != archId; i++) Key(KeyCode.Right);
+                for (int i = 0; i < shelfCount && view.SelectedStoreId != archId; i++) Key(KeyCode.Right);
                 Require(view.InIslandStore && view.SelectedStoreId == archId, "The original decoration shelf offers 22012.");
             }
 
@@ -84,9 +86,7 @@ internal sealed partial class ManorVerification
             CheckWallet(ReadAccountIsland(), placed: false, finished: false);
             var point = view.IslandTileScreen(tile);
             Require(InMapView(point), "The construction footprint is visible on the map.");
-            Tap(point);
-            for (int i = 0; i < 60 && Arch(ReadAccountIsland()) == null; i++)
-                base.OnUpdate(TimeSpan.FromSeconds(.25));
+            ConfirmIslandDraft(view, tile);
             var building = ReadAccountIsland();
             Require(Arch(building) is {} arch && arch.Site == tile && arch.ConstructionReady == Now() + BalloonArchSeconds &&
                 StaffAvailable() == 0, "Placing the arch reserves one worker and saves a 300-second construction deadline.");
@@ -153,7 +153,8 @@ internal sealed partial class ManorVerification
         }
 
         Tap(new(right - 78, 718));
-        Tap(new(701, 131));
+        Require(view.InIslandStore, "Open the island shop on the wide map.");
+        Tap(new(right - 323, 131));
         Require(view.InIslandEdit, "Open the original island edit tools.");
         Tap(view.IslandObjectScreen(archId, tile));
         Require(view.IslandEditSite == tile, "Select the finished arch.");
@@ -163,14 +164,15 @@ internal sealed partial class ManorVerification
         Require(Arch(stored) == null && stored.IslandGoods.GetValueOrDefault(archId) == 1, "Store the completed arch.");
         CheckWallet(stored, placed: true, finished: true);
         Tap(new(right - 78, 718));
-        Tap(new(964, 100));
+        Tap(new(right - 60, 100));
+        Require(!view.InIslandStore && !view.InIslandEdit, "Return to the wide map from the store toolbar.");
         for (int i = 0; i < 5; i++) Key(KeyCode.Left);
         Tap(view.IslandObjectScreen(warehouseId, warehouse));
         Require(view.InIslandWarehouse, "Open the warehouse from the island map.");
         Tap(new(854 + sidePanelOffset, 579));
         Tap(new(839 + sidePanelOffset, 187));
         Require(view.InIslandEdit && view.IslandEditSite.HasValue, "Take the arch out of inventory.");
-        Tap(view.IslandTileScreen(tile));
+        PositionIslandDraft(view, tile);
         Require(view.IslandEditSite == tile, "Move the stored arch back to its footprint.");
         EditTool(0);
         var returned = ReadAccountIsland();

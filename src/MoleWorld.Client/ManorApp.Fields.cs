@@ -1,6 +1,7 @@
 using WindEngine.Input;
 using WindEngine.Graphics.Drawing;
 using System.Text.Json;
+using MoleWorld.Client.Residents;
 using MoleWorld.Simulation;
 using WindEngine;
 using Vector2 = System.Numerics.Vector2;
@@ -11,19 +12,19 @@ public partial class ManorApp
 {
     private const int FieldLeft = 683, ListLeft = 699, ListTop = 100, RowHeight = 179;
     private static readonly Rect FieldClose = new(945, 10, 69, 69);
-    private enum FieldDialog { None, Locked, SeedRequirement, BuySeed, BuyBatch, Remove, Accelerate }
+    private enum FieldDialog { None, Locked, SeedRequirement, BuySeed, BuyBatch, Remove, Accelerate, Shells }
     private enum SeedLock { None, RequiredObject, Level, Progress, Worker, Gold, Shells }
     private FieldDialog fieldDialog;
     private SeedLock fieldLock;
     private Tile fieldTile;
     private CatalogItem[] fieldSeeds = [];
-    private int fieldSeedIndex, ordinaryFieldScroll, fieldPlant;
+    private int fieldSeedIndex, fieldPlant;
+    private readonly Dictionary<int, float> seedListPositions = [];
     private readonly ManorListScroll fieldList = new(new(ListLeft, ListTop, 325, Height - ListTop));
-    private int flowerInfoRemaining;
-    private DateTimeOffset nextFlowerInfoUpdate;
+    private (int Percent, int Seconds, int Shells) cropInfo;
+    private DateTimeOffset nextCropInfoUpdate;
     private int seedBed, seedHouse, batchQuote;
-    private Residents.ResidentMessageBox? batchConfirmation;
-    private string fieldMessage = "";
+    private ResidentMessageBox? fieldPrompt;
     private Dictionary<int, Rect>? flowerMarkers;
     private readonly record struct CropFlag(double Started, int FlowerId = 0, bool UseFullIcon = false);
     private readonly Dictionary<Tile,CropFlag> cropFlags = [];
@@ -122,9 +123,11 @@ public partial class ManorApp
             return true;
         }
         if (land != LandStage.Ready) return false;
+        if (Game.IsFinishingCrop(tile, CurrentTime)) return true;
         fieldTile = tile;
         if (!alarm) selected = tile;
         fieldDialog = FieldDialog.None;
+        fieldPrompt = null;
         CropStage stage = Game.GetPlot(tile, CurrentTime);
         if (!alarm && stage != CropStage.Withered) PlayFarmSound(32);
         switch (stage)
@@ -141,7 +144,7 @@ public partial class ManorApp
                 break;
             default:
                 fieldPlant = Game.GetPlantId(tile);
-                nextFlowerInfoUpdate = DateTimeOffset.MinValue;
+                UpdateCropInfo(CurrentTime);
                 page = Page.FieldInfo;
                 break;
         }
@@ -153,7 +156,7 @@ public partial class ManorApp
         seedBed = bed;
         seedHouse = house;
         batchQuote = 0;
-        batchConfirmation = null;
+        fieldPrompt = null;
         fieldDialog = FieldDialog.None;
         var seeds = ManorCatalog.Default.Items.Where(i => FarmGame.SeedFitsBed(bed, i));
         if (bed == FarmGame.LandId)
@@ -173,7 +176,7 @@ public partial class ManorApp
             fieldSeedIndex = i;
             ChooseFieldSeed();
         });
-        fieldList.ScrollTo(bed == FarmGame.LandId && house == 0 ? ordinaryFieldScroll : 0);
+        fieldList.ScrollTo(seedListPositions.GetValueOrDefault(bed));
         fieldSeedIndex = (int)fieldList.Offset / RowHeight;
         page = Page.FieldSeeds;
     }
@@ -210,17 +213,20 @@ public partial class ManorApp
         fieldLock = GetSeedLock(seed);
         if (fieldLock != SeedLock.None)
         {
-            bool offer = seedBed == FarmGame.LandId && seedHouse == 0 &&
-                fieldLock is SeedLock.RequiredObject or SeedLock.Worker or SeedLock.Gold;
+            // CropViewLayer, FlowerCropViewLayer and FruitCropViewLayer share the
+            // worker, currency and prerequisite shortcuts (0x9403c, 0x1e1ff0, 0x23281c).
+            bool offer = fieldLock is SeedLock.RequiredObject or SeedLock.Worker or SeedLock.Gold or SeedLock.Shells;
             fieldDialog = offer ? FieldDialog.SeedRequirement : FieldDialog.Locked;
-            fieldMessage = fieldLock switch
+            string message = fieldLock switch
             {
                 SeedLock.Level => FieldString("REQUIRES_LEVEL_CROP").Replace("%d", seed.OfflineLevel.ToString()),
-                SeedLock.RequiredObject when offer => "需要%@来解锁此物品哦！现在就去购买%@吗？".Replace("%@", SeedRequiredName(seed)),
-                SeedLock.Worker when offer => "暂时没有空闲摩尔哦！需要用超级贝壳招募额外的摩尔吗？",
-                SeedLock.Gold when offer => "摩尔豆不足哦！需要现在去用超级贝壳兑换一些摩尔豆吗？",
+                SeedLock.RequiredObject => FieldString("NO_REQUIRE_MESSAGE").Replace("%@", SeedRequiredName(seed)),
+                SeedLock.Worker => FieldString("NO_IDLE_FARMER_MESSAGE"),
+                SeedLock.Gold => FieldString("NO_GOLD_CONTENT"),
+                SeedLock.Shells => FieldString("NO_VIPGOLD_MESSAGE").Replace("%@", seed.Name),
                 _ => SeedLockText(seed, fieldLock)
             };
+            fieldPrompt = offer ? ResidentMessageBox.Confirm(message) : ResidentMessageBox.Notice(message);
             return;
         }
         PlayFarmSound(36);
@@ -232,7 +238,7 @@ public partial class ManorApp
                 if (count == 0) return;
                 PlayFarmSound(60);
                 batchQuote = count;
-                batchConfirmation = Residents.ResidentMessageBox.Confirm(FieldString("FLOWER_SEED_USING_VIPGOLD")
+                fieldPrompt = ResidentMessageBox.Confirm(FieldString("FLOWER_SEED_USING_VIPGOLD")
                     .Replace("%d", (count * seed.CostVipGold).ToString()).Replace("%@", seed.Name));
                 fieldDialog = FieldDialog.BuyBatch;
             }
@@ -243,7 +249,8 @@ public partial class ManorApp
         {
             PlayFarmSound(60);
             fieldDialog = FieldDialog.BuySeed;
-            fieldMessage = FieldString("FLOWER_SEED_USING_VIPGOLD").Replace("%d", seed.CostVipGold.ToString()).Replace("%@", seed.Name);
+            fieldPrompt = ResidentMessageBox.Confirm(FieldString("FLOWER_SEED_USING_VIPGOLD")
+                .Replace("%d", seed.CostVipGold.ToString()).Replace("%@", seed.Name));
             return;
         }
         SowSelectedField(seed.Id);
@@ -314,10 +321,14 @@ public partial class ManorApp
         if (gold > 0) farmAmounts.Add((origin - new Vector2(0, 1.2f * IpadUi.FontHeight),gold,"FieldGold",animationTime));
     }
 
-    private string CropDuration(int seconds, bool ordinary) => ordinary
-        ? seconds >= 3600 ? content.Format($"{seconds / 3600}小时") : seconds >= 60 ? content.Format($"{seconds / 60}分钟") : content.Format($"{seconds}秒")
-        : seconds >= 3600 ? content.Format($"{seconds / 3600}小时{seconds % 3600 / 60}分") :
-            seconds >= 60 ? content.Format($"{seconds / 60}分{seconds % 60}秒") : content.Format($"{seconds}秒");
+    private string CropDuration(int seconds)
+    {
+        // All three updateTimeString:time: implementations display only the largest unit.
+        var (key, value) = seconds >= 3600 ? ("HOUR", seconds / 3600)
+            : seconds >= 60 ? ("MINUTE", seconds / 60) : ("SECOND", seconds);
+        string format = FieldString(value > 1 ? key + "S" : key);
+        return format.Replace("%.*f", value.ToString()).Replace("%d", value.ToString());
+    }
 
     private void DrawField(DrawingContext g)
     {
@@ -328,17 +339,7 @@ public partial class ManorApp
         if (ChoosingSeed) DrawFieldSeeds(g); else DrawGrowingInfo(g);
         g.DrawImage(content.Picture("FieldClose"), FieldClose.X, FieldClose.Y);
         g.PopState();
-        if (fieldDialog == FieldDialog.None) return;
-        if (fieldDialog == FieldDialog.BuyBatch) { batchConfirmation!.Draw(g, hud, content); return; }
-        ManorHud.ShadeViewport(g, new(0, 0, 0, 115));
-        g.DrawImage(content.Picture("TravelMessage"), 309, 240);
-        hud.Wrap(g, fieldMessage, new(375, 286, 290, 120), 22, ManorHud.Cream);
-        if (fieldDialog == FieldDialog.Locked) g.DrawImage(content.Picture("TravelConfirm"), 459, 438);
-        else
-        {
-            g.DrawImage(content.Picture("TravelConfirm"), 386, 438);
-            g.DrawImage(content.Picture("TravelCancel"), 551, 438);
-        }
+        fieldPrompt?.Draw(g, hud, content);
     }
 
     private void FieldArt(DrawingContext g, string id, int x, int y)
@@ -412,15 +413,14 @@ public partial class ManorApp
             FieldArt(g, seed.Type == 26 ? "Flower" : "Gold", ListLeft + 215, outputY);
             FieldArt(g, "Xp", ListLeft + 215, xpY);
             Color ink = new(255, 255, 204);
-            int numberSize = ordinary ? 16 : IpadUi.UiFontSize;
+            const int numberSize = 16;
             FieldLabel(g, (shells ? seed.CostVipGold : seed.CostGold).ToString(), ListLeft + 240, costY, ink, false, numberSize);
-            FieldLabel(g, CropDuration(seed.BuildSeconds, ordinary), ListLeft + 245, durationY, ink,
-                size: ordinary ? 17 : IpadUi.UiFontSize);
+            FieldLabel(g, CropDuration(seed.BuildSeconds), ListLeft + 245, durationY, ink, size: 17);
             if (fruit)
             {
                 var produce = content.Picture("HudFruit");
                 g.DrawImage(produce, ListLeft + 215 - produce.Width / 2, bottom - 97 - produce.Height / 2);
-                FieldLabel(g, "3", ListLeft + 240, bottom - 97, ink, false);
+                FieldLabel(g, "3", ListLeft + 240, bottom - 97, ink, false, numberSize);
             }
             int yield = seed.Type == 26 ? 1 : seed.RewardGold;
             FieldLabel(g, yield.ToString(), ListLeft + 240, outputY, ink, false, numberSize);
@@ -436,54 +436,35 @@ public partial class ManorApp
         }
     }
 
-    private int FieldCost(CatalogItem seed)
+    private void UpdateCropInfo(DateTimeOffset now)
     {
-        int reduction = seed.Field("accelerate_seconds_per_super_potato");
-        return reduction < 1 ? 0 : (Game.SecondsUntilMature(fieldTile, CurrentTime) + reduction - 1) / reduction;
+        cropInfo = Game.GetCropProgress(fieldTile, now);
+        nextCropInfoUpdate = now.AddMilliseconds(500);
     }
 
     private void DrawGrowingInfo(DrawingContext g)
     {
         if (ManorCatalog.Default.FindItem(fieldPlant) is not {} seed) return;
-        int remaining;
-        if (seed.Type == 26)
-        {
-            // CropInfoView keeps the original seed icon and polls its progress every half second.
-            var now = CurrentTime;
-            if (now >= nextFlowerInfoUpdate)
-            {
-                flowerInfoRemaining = Game.SecondsUntilMature(fieldTile, now);
-                nextFlowerInfoUpdate = now.AddMilliseconds(500);
-            }
-            remaining = flowerInfoRemaining;
-        }
-        else remaining = Game.SecondsUntilMature(fieldTile, CurrentTime);
-        int percent = seed.BuildSeconds > 0 ? Math.Clamp((seed.BuildSeconds - remaining) * 100 / seed.BuildSeconds, 0, 100) : 100;
         g.DrawImage(content.Picture("FieldInfo"), 721, 50);
         FieldLabel(g, seed.Name, 854, 66, ManorHud.Cream);
         if (seed.Type == 26) FieldIcon(g, seed.Id, 854, 234, int.MaxValue);
         else FieldIcon(g, seed.Id, 854, 221, 265);
         if (seed.Field("destroyable") != 0) FieldArt(g, "Delete", 727, 354);
-        g.DrawImage(content.Picture("FieldBar"), 727, 391);
-        var bar = content.Picture("FieldProgress");
-        int pixels = bar.Width * percent / 100;
-        if (pixels > 0) g.DrawImage(bar, new Rect(727, 391, pixels, bar.Height), new Rect(0, 0, pixels, bar.Height));
-        FieldLabel(g, $"{percent}%", 965, 400, new Color(102, 0, 0), false);
-        g.DrawImage(content.Picture("FieldTimer"), 727, 440);
-        FieldLabel(g, content.Format($"剩余{remaining / 3600}小时{remaining % 3600 / 60}分{remaining % 60}秒"), 854, 452, ManorHud.Cream);
+        DrawInfoProgress(g, cropInfo.Percent, cropInfo.Seconds);
         FieldArt(g, "Note", 854, 543);
         hud.Wrap(g, FieldString("VIPGOLD_QUICK_WORK"), new(730, 514, 248, 75), 22, ManorHud.Cream);
         FieldArt(g, "Quick", 776, 679);
-        FieldLabel(g, FieldCost(seed).ToString(), 755, 696, new Color(255, 0, 0));
+        FieldLabel(g, cropInfo.Shells.ToString(), 755, 696, new Color(255, 0, 0));
     }
 
     private void ConfirmField(bool yes)
     {
+        PlayFarmSound(yes || fieldPrompt?.IsNotice == true ? 37 : 38);
+        fieldPrompt = null;
         if (fieldDialog == FieldDialog.BuyBatch)
         {
             int maximum = batchQuote;
             batchQuote = 0;
-            batchConfirmation = null;
             fieldDialog = FieldDialog.None;
             if (yes) SowFromHouse(fieldSeeds[fieldSeedIndex].Id, maximum, true);
             return;
@@ -492,18 +473,30 @@ public partial class ManorApp
         {
             CloseFieldSeeds();
             if (fieldLock == SeedLock.Gold) OpenBeanExchange();
+            else if (fieldLock == SeedLock.Shells) OpenShellStore();
             else
             {
                 int item = fieldLock == SeedLock.Worker ? 19001 : fieldSeeds[fieldSeedIndex].Field("req_id");
                 if (store.OpenQuestItem(Game, item)) page = Page.Shop;
             }
         }
+        if (yes && fieldDialog == FieldDialog.Shells)
+        {
+            CloseCropInfo();
+            OpenShellStore();
+        }
         if (yes && fieldDialog == FieldDialog.BuySeed) SowSelectedField(fieldSeeds[fieldSeedIndex].Id);
         if (yes && fieldDialog is FieldDialog.Remove or FieldDialog.Accelerate)
         {
             if (fieldDialog == FieldDialog.Remove) Game.RemoveGrowingCrop(fieldTile, fieldPlant, CurrentTime);
-            else if (Game.GetPlantId(fieldTile) == fieldPlant) Game.Accelerate(fieldTile, CurrentTime);
-            page = Page.Manor;
+            else if (Game.GetPlantId(fieldTile) == fieldPlant)
+            {
+                int balance = Game.BonusCurrency;
+                if (Game.Accelerate(fieldTile, CurrentTime))
+                    farmAmounts.Add((PropertyRewardOrigin(fieldTile) - new Vector2(0, 1.2f * IpadUi.FontHeight),
+                        Game.BonusCurrency - balance, "FieldShell", animationTime));
+            }
+            CloseCropInfo();
             SaveProgress();
         }
         fieldDialog = FieldDialog.None;
@@ -511,48 +504,52 @@ public partial class ManorApp
 
     private void ActOnGrowingCrop(bool remove)
     {
-        if (ManorCatalog.Default.FindItem(fieldPlant) is not {} seed || Game.GetPlantId(fieldTile) != seed.Id) { page = Page.Manor; return; }
+        if (ManorCatalog.Default.FindItem(fieldPlant) is not {} seed || Game.GetPlantId(fieldTile) != seed.Id) { CloseCropInfo(); return; }
         if (remove && seed.Field("destroyable") != 0)
         {
             fieldDialog = FieldDialog.Remove;
-            fieldMessage = FieldString(seed.Type == 26 ? "REMOVE_FLOWER_CONTENT" : "REMOVE_CROP_CONTENT").Replace("%@", seed.Name);
+            string prompt = seed.Type switch
+            {
+                3 => FieldString("REMOVE_CROP_CONTENT"),
+                26 => FieldString("REMOVE_FLOWER_CONTENT"),
+                _ => EditText("REMOVE_BUILDING_CONTENT")
+            };
+            fieldPrompt = ResidentMessageBox.Confirm(prompt.Replace("%@", seed.Name));
         }
-        else if (!remove && FieldCost(seed) is > 0 and var cost)
+        else if (!remove && cropInfo.Shells is > 0 and var cost)
         {
-            fieldDialog = Game.BonusCurrency >= cost ? FieldDialog.Accelerate : FieldDialog.Locked;
-            fieldMessage = fieldDialog == FieldDialog.Locked ? FieldString("NO_VIPGOLD_TITLE") :
-                FieldString("USE_VIPGOLD_CONTENT").Replace("%d", cost.ToString());
+            fieldDialog = Game.BonusCurrency >= cost ? FieldDialog.Accelerate : FieldDialog.Shells;
+            fieldPrompt = ResidentMessageBox.Confirm(FieldString(fieldDialog == FieldDialog.Shells ?
+                "NO_VIPGOLD_CONTENT" : "USE_VIPGOLD_CONTENT").Replace("%d", cost.ToString()));
         }
     }
 
     private void CloseFieldSeeds()
     {
-        // CropViewLayer detaches without cleanup and keeps the table position for the next field.
-        if (seedBed == FarmGame.LandId && seedHouse == 0)
-        {
-            ordinaryFieldScroll = (int)fieldList.Offset;
-            selected = null;
-        }
+        // Each native seed picker detaches without cleanup and keeps its own table position.
+        seedListPositions[seedBed] = fieldList.Offset;
+        CloseCropInfo();
+    }
+
+    private void CloseCropInfo()
+    {
+        fieldDialog = FieldDialog.None;
+        fieldPrompt = null;
+        selected = null;
         page = Page.Manor;
     }
 
     private void FieldKey(KeyCode key)
     {
-        if (fieldDialog == FieldDialog.BuyBatch)
+        if (fieldPrompt != null)
         {
-            if (batchConfirmation!.Key(key) is bool answer) ConfirmField(answer);
-            return;
-        }
-        if (fieldDialog != FieldDialog.None)
-        {
-            if (key is KeyCode.Escape or KeyCode.Back) ConfirmField(false);
-            if (key is KeyCode.Space or KeyCode.Return) ConfirmField(true);
+            if (fieldPrompt.Key(key) is bool answer) ConfirmField(answer);
             return;
         }
         if (key is KeyCode.Escape or KeyCode.Back)
         {
             if (ChoosingSeed) CloseFieldSeeds();
-            else page = Page.Manor;
+            else CloseCropInfo();
             return;
         }
         if (!ChoosingSeed || fieldSeeds.Length == 0) return;

@@ -25,9 +25,13 @@ internal sealed partial class ManorVerification
             int PromotionShells() => Enumerable.Range(initialLevel + 1, Game.Level - initialLevel).Sum(FarmGame.LevelShellReward);
             Game.MedalAwarded += id => medalShells += ManorAchievements.All.Single(m => m.Id == id).Shells;
             Key((KeyCode)'B'); SelectStoreItem(pet); Tap(new(266,683));
-            Require(Game.ActivePets is [{ Id: pet }] && Game.Experience >= initialXp + 1000 &&
+            Require(Game.ActivePets.Count == 0 && Game.Experience == initialXp && Game.BonusCurrency == balance,
+                "Opening the shell confirmation does not buy a pet");
+            yield return true;
+            MatchScreenArt(Capture("pet-home-confirm"), "TravelConfirm", 386, 438, 8);
+            Tap(new(447, 464));
+            Require(InManor && !EditingObject && Game.ActivePets is [{ Id: pet }] && Game.Experience >= initialXp + 1000 &&
                 Game.BonusCurrency == balance - 75 + medalShells + PromotionShells(), "original shelf charges 75 shells and awards 1000 purchase XP");
-            Key(KeyCode.Escape);
             var turtle = Game.ActivePets.Single();
             Require(!Game.StorePet(pet) && !Game.CanSelectConstruction(pet), "pet is an actor and requires a physical pet house to store");
             int xp = Game.Experience;

@@ -54,7 +54,7 @@ internal sealed partial class ManorStore
         var centerAtEdge = TutorialArrow.CellCenter(Card(indexInShelf), TutorialDirection.Right);
         float boardCenterY = 768 * .64f, halfVisibleHeight = art!.Height("storeObjectInfoBoard") * .4f;
         // The native table is 799 logical pixels wide. Its mask exposes only the right-hand shop board.
-        float scrollArrowX = 550 + 799 * .25f + ShelfX + ShelfGrowth / 2;
+        float scrollArrowX = 550 + 799 * .25f + Layout.ShelfShift;
         if (centerAtEdge.Y < boardCenterY - halfVisibleHeight)
             return new(GuideKind.ScrollUp, new(scrollArrowX, 768 - 480), TutorialDirection.Up);
         if (centerAtEdge.Y > boardCenterY + halfVisibleHeight)

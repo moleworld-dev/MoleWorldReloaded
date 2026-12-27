@@ -8,6 +8,7 @@ from zipfile import ZipFile
 
 from PIL import Image
 from import_asprite.import_asprite import decode
+from import_story.table_reader import read_plist
 from legacy_textures import atlas_frame, decode_texture
 
 
@@ -25,15 +26,40 @@ def main():
                         "buttonStoreVIP", "buttonStoreCamera", "storeMenuType_bg4",
                         *[f"storeTableMask{i}" for i in range(1, 5)], *[f"storeMenuType_{i}" for i in range(1, 17)]],
         "zh-Hans.lproj/buttons_localiPad": ["buttonmainmenu1", "buttonStoreBuyNow", *[f"storeTitle_{i}" for i in range(17)]],
+        "ShareUIAddtion": [],
+    }
+    # VIPLayer is also opened independently by the village's VIP functions panel.
+    vip = {
+        "buttonsiPad": {"vipinfoback": "StoreVipCard", "vipinfoback_cover": "StoreVipCover"},
+        "ShareUIAddtion": {"title_vip": "StoreVipTitle", "vipinfowing": "StoreVipWing", "vipinfobottom": "StoreVipBottom",
+                           "buttonrecharge": "StoreVipRecharge"},
     }
     pictures = {}
+    offers, labels = [], {}
     with ZipFile(args.ipa) as ipa:
         for sheet, names in sheets.items():
             table = plistlib.loads(ipa.read(prefix + sheet + ".plist"))
             texture = table["metadata"]["textureFileName"]
             data = decode_texture(ipa.read(prefix + str(Path(sheet).with_name(texture)).replace("\\", "/")))
+            if sheet == "commonui":
+                # NewStyleStoreItemsView.loadResourceItems appends these seven shop items in price order.
+                rows = read_plist(ipa, "zh-Hans.lproj/100_0.dat")
+                shell_icons = Image.new("RGBA", (4 * 192, 2 * 152))
+                for i, row in enumerate(sorted(rows.values(), key=lambda r: float(r["price"]))):
+                    item = row["itemid"]
+                    picture = atlas_frame(data, table["frames"][f"shopitem_{item}.png"])
+                    assert i < 8 and picture.width <= 190 and picture.height <= 150
+                    px, py = i % 4 * 192 + 1, i // 4 * 152 + 1
+                    shell_icons.paste(picture, (px, py))
+                    offers.append(dict(id=item, count=row["count"], price=row["price"],
+                                       frame=[px, py, picture.width, picture.height]))
+                    for field in ("name", "description"):
+                        labels[f"shell_{item}_{field}"] = row[field]
+                shell_icons.save(args.out / "StoreShellAtlas.png")
             for name in names:
                 pictures[name] = atlas_frame(data, table["frames"][name + ".png"])
+            for name, resource in vip.get(sheet, {}).items():
+                atlas_frame(data, table["frames"][name + ".png"]).save(args.out / (resource + ".png"))
         strings = plistlib.loads(ipa.read(prefix + "zh-Hans.lproj/Localizable.strings"))
         names = [""] + [strings[f"STORE_MENU_NAME_{i}"] for i in range(1, 17)] + [strings["FREE_SUPERSHELL_HINT"]]
         # StableAnimation maps "shopitem" and "star" to share3 actions 18 and 19.
@@ -66,11 +92,16 @@ def main():
                      frames=[[[used_modules.index(m), x, y, flags] for m,x,y,flags in frames[f]] for f in used_frames],
                      actions=[[[used_frames.index(f), ticks, x, y, flags] for f,ticks,x,y,flags in clip] for clip in clips])
     lock_keys = ("REQUIRES_LEVEL", "REQUIRES_VIP_LEVEL", "REQUIRES_LEVEL_CROP", "NO_IDLE_FARMER", "NO_IDLE_FARMER_MESSAGE",
+                 "REQUIRES_VIP_LEVEL_SHOP", "NEED_ANOTHER_FARMER", "NEED_ANOTHER_FARMER_MESSAGE", "MERMAID_UNLOCKED_MESSAGE",
+                 "ALREADY_BUY_SAME_TYPE", "ALREADY_BUY_SAME_TYPE_DESCRIPTION",
                  "NO_GOLD_TITLE", "NO_GOLD_CONTENT", "NO_VIPGOLD_TITLE", "NO_VIPGOLD_MESSAGE",
                  "NO_REQUIRE_ID", "NO_REQUIRE_MESSAGE", "ALREADY_PLACED", "ALREADY_PLACED_MESSAGE", "ALREADY_PLACED_MESSAGE_STEP",
-                 "NEED_NEXT_LEVEL", "REQUIRES_LEVEL_NEXT", "EXCEED_MAX_ROOMS", "EXCEED_MAX_ROOMS_MESSAGE")
+                 "NEED_NEXT_LEVEL", "REQUIRES_LEVEL_NEXT", "EXCEED_MAX_ROOMS", "EXCEED_MAX_ROOMS_MESSAGE",
+                 "NEED_RESTAURANT_LEVEL")
     lock_text = {key: strings[key] for key in lock_keys}
-    (args.out / "StoreFrameData.json").write_text(json.dumps(dict(frames=entries, names=names, animation=animation, locks=lock_text),
+    labels["shell_offline"] = "离线版不支持现金购买。可以通过成就和等级礼包获得超级贝壳。"
+    (args.out / "StoreFrameData.json").write_text(json.dumps(dict(frames=entries, names=names, animation=animation, locks=lock_text,
+                                                                shells=offers, labels=labels),
                                                              ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 

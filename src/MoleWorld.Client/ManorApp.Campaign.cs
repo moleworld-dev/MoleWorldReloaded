@@ -1,6 +1,7 @@
 using WindEngine.Audio.Playback;
 using System.Buffers.Binary;
 using MoleWorld.Client.Story;
+using MoleWorld.Client.Tasks;
 using MoleWorld.Simulation;
 using WindEngine;
 using WindEngine.Resources;
@@ -102,7 +103,9 @@ public partial class ManorApp
         SaveCampaign();
     }
 
-    private void PlayStoryTrack(string? source)
+    private SpringPoemView? playingScore;
+
+    private void PlayStoryTrack(string? source, SpringPoemView? score = null)
     {
         if (Audio == null || MusicMuted) return;
         string track = source ?? "";
@@ -112,16 +115,21 @@ public partial class ManorApp
         storyMusic?.Dispose();
         storyMusic = null;
         playingStoryTrack = track;
-        if (track is "STORY_001" or "STORY_002")
+        if (playingScore != null) playingScore.Playing = false;
+        playingScore = score;
+        if (track is "STORY_001" or "STORY_002" || score != null)
         {
             storyMusic = Resources.Get<MusicTrack>(new("mole", track)).Load();
             storyMusic.Value.SetVolume(.45);
-            storyMusic.Value.Play();
+            storyMusic.Value.Play(score == null);
+            if (score != null) score.Playing = true;
         }
     }
 
     private void EndStoryMusic()
     {
+        if (playingScore != null) playingScore.Playing = false;
+        playingScore = null;
         storyMusic?.Value.Stop();
         storyMusic?.Dispose();
         storyMusic = null;

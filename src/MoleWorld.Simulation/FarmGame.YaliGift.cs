@@ -16,10 +16,9 @@ public sealed partial class FarmGame
     public int? BeginYaliGift(DateTimeOffset now, Random? random = null)
     {
         Observe(now);
-        if (!CanReceiveYaliGift(now)) return null;
+        if (!CanReceiveYaliGift(now) || HasActivityPlacement) return null;
         var gifts = ManorCatalog.Default.YaliFoodGifts;
         int id = gifts[(random ?? Random.Shared).Next(gifts.Count)].Id;
-        if (placingSeabed) CancelSeabedPlacement();
         SelectedConstructionId = id;
         PendingYaliGift = id;
         return id;

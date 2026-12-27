@@ -1,7 +1,7 @@
 namespace MoleWorld.Simulation;
 
 public enum LandStage { Unopened, Building, Ready }
-public enum FarmAction { Sow, Water, Harvest, HarvestAll, Collect }
+public enum FarmAction { Sow, Water, Harvest, HarvestAll, Collect, TendLahm }
 
 public sealed partial class FarmGame
 {
@@ -109,7 +109,8 @@ public sealed partial class FarmGame
         crops.Where(p => (!fieldWorkers.TryGetValue(p.Key,out var job) || job.Route.Count>0) &&
                 StageAt(p.Key, lastTime) is CropStage.Planted or CropStage.Watered)
             .Sum(p => Item(p.Value.PlantId).Field("need_farmer_to_build")));
-    public bool CanRecruitResident => ResidentCount - HousedResidentCount < 110 && BonusCurrency >= Item(19001).CostVipGold;
+    public bool AtRecruitmentLimit => ResidentCount - HousedResidentCount >= 110;
+    public bool CanRecruitResident => !AtRecruitmentLimit && BonusCurrency >= Item(19001).CostVipGold;
     public bool RecruitResident()
     {
         if (!CanRecruitResident || !Pay(Item(19001))) return false;
@@ -139,6 +140,13 @@ public sealed partial class FarmGame
     {
         if (!CanSelectConstruction(id)) return false;
         if (placingSeabed) CancelSeabedPlacement();
+        CancelAlicePlacement();
+        SuspendCaribbeanPlacement();
+        SuspendDivinePlacement();
+        CancelWaterTowerPlacement();
+        CancelGreenRicePlacement();
+        CancelLahmPlacement();
+        CancelSpringPlacement();
         leleGiftPlacementId = 0;
         if (id != SelectedConstructionId) { SelectedConstructionId = id; Revision++; }
         return true;
@@ -159,6 +167,8 @@ public sealed partial class FarmGame
     {
         SpinachId => Spinach,
         PotatoId => Potatoes,
+        // ObjectManager.addUnvisbleObject: flags share the produce section of old saves, not its inventory.
+        FishId or BirdsId or MiningPickId => gifts.GetValueOrDefault(id),
         _ => produce.GetValueOrDefault(id) + gifts.GetValueOrDefault(id)
     };
     private static int GrowTime(int id) => Item(id).BuildSeconds;
@@ -167,8 +177,7 @@ public sealed partial class FarmGame
     public int OwnedCount(int id) => id switch
     {
         >= 1201 and <= 1208 => CandyCount(id),
-        MiningPickId => HasMiningPick ? 1 : 0,
-        FishId or BirdsId => produce.GetValueOrDefault(id),
+        FishId or BirdsId or MiningPickId => produce.GetValueOrDefault(id),
         ClearSnowfieldId => SnowfieldOpen ? 1 : 0,
         ExpandSouthId => SouthExpanded ? 1 : 0,
         _ when IsManorPet(ManorCatalog.Default.FindItem(id)) => activePets.Count(p=>p.Id==id)+storedPets.GetValueOrDefault(id),
@@ -179,23 +188,7 @@ public sealed partial class FarmGame
     public bool NeedsBuilder(CatalogItem item) =>
         item.Field("need_farmer_to_build") is > 0 and var count && count > AvailableResidentCount;
 
-    public int ShopOrderCapacity(CatalogItem item)
-    {
-        bool pet = IsManorPet(item);
-        if (!(pet ? Eligible(item) : CanSelectConstruction(item.Id)) || !item.HasPrice || IsCrossing(item.Id) ||
-            gifts.ContainsKey(item.Id) || item.Id is MermaidId or WaterTowerId or MiningPickId) return 0;
-        int capacity = pet ? int.MaxValue - lastPetKey : int.MaxValue;
-        if (item.CostGold > 0) capacity = Math.Min(capacity, Coins / item.CostGold);
-        if (item.CostVipGold > 0) capacity = Math.Min(capacity, BonusCurrency / item.CostVipGold);
-        if (item.Type == 5) capacity = Math.Min(capacity, Level - HouseCount);
-        if (item.Field("need_farmer_to_build") is > 0 and var workers)
-            capacity = Math.Min(capacity, AvailableResidentCount / workers);
-        if (IsSeedBed(item.Id)) capacity = Math.Min(capacity, ResidentCount - SeedBedCount());
-        if (item.Field("limit_count") is > 0 and var limit)
-            capacity = Math.Min(capacity, limit - ConstructionCount(item.Id));
-        return Math.Max(0, capacity);
-    }
-
+    public bool AtSeedBedLimit => SeedBedCount() >= ResidentCount;
     private int SeedBedCount() => land.Concat(building.Keys).Count(t => GetStructureId(t) is 1001 or 2001 or 1010);
     private int ConstructionCount(int id) => OwnedCount(id) + StoredCount(id) +
         building.Keys.Count(site => GetStructureId(site) == id);
@@ -236,7 +229,10 @@ public sealed partial class FarmGame
     private CropStage StageAt(Tile tile, long time)
     {
         if (!crops.TryGetValue(tile, out Crop crop)) return CropStage.Empty;
-        long start = FieldGrowthStart(tile,crop);
+        fieldWorkers.TryGetValue(tile, out var work);
+        if (work?.PhaseBeforeQuick is int phase && time < work.EndsAt)
+            return phase < 0 ? CropStage.Planted : CropStage.Watered;
+        long start = work?.GrowsAt ?? crop.PlantedAt;
         if (time < start) return CropStage.Planted;
         long age = time - start;
         int growing = GrowTime(crop.PlantId);
@@ -244,7 +240,7 @@ public sealed partial class FarmGame
         // Farm.cropWitherHandler and the map-load path keep all three bed types mature at membership tier four.
         if (wilt > 0 && age >= (growing + (long)wilt) * 1000L && Level / 5 < 4) return CropStage.Withered;
         if (age >= growing * 1000L) return CropStage.Mature;
-        return fieldWorkers.TryGetValue(tile,out var work) && work.OrderedAt != work.GrowsAt ? CropStage.Watered : crop.Stage;
+        return work != null && work.OrderedAt != work.GrowsAt ? CropStage.Watered : crop.Stage;
     }
 
     public int SecondsUntilMature(Tile tile, DateTimeOffset now)
@@ -253,6 +249,19 @@ public sealed partial class FarmGame
         long time=Math.Max(lastTime,now.ToUnixTimeMilliseconds()), start=FieldGrowthStart(tile,crop);
         long elapsed = time>start ? time-start : 0;
         return (int)((Math.Max(0, GrowTime(crop.PlantId) * 1000L - elapsed) + 999) / 1000);
+    }
+
+    // CropInfoView.updateFarmProgress: (0xc2480) truncates the display clock, floors
+    // progress independently, and rounds the charge up even during the last second.
+    public (int Percent, int Seconds, int Shells) GetCropProgress(Tile tile, DateTimeOffset now)
+    {
+        if (!crops.TryGetValue(tile, out var crop)) return default;
+        long time = Math.Max(lastTime, now.ToUnixTimeMilliseconds());
+        long duration = GrowTime(crop.PlantId) * 1000L;
+        long elapsed = Math.Clamp(time - FieldGrowthStart(tile, crop), 0, duration);
+        int percent = duration == 0 ? 100 : (int)MathF.Floor((float)(elapsed * 100.0 / duration));
+        CropAccelerationPrice(tile, time, batch: false, out int cost);
+        return (percent, (int)((duration - elapsed) / 1000), cost);
     }
 
     private void Interact(Tile plot, int targetItem, bool batch = false, Tile? workerFrom = null, bool defaultFieldWorker = true)
@@ -295,7 +304,7 @@ public sealed partial class FarmGame
                 completed = (FarmAction.Sow, selected.Id);
                 break;
             case CropStage.Planted:
-                if (fieldWorkers.TryGetValue(plot,out var work) && lastTime<work.GrowsAt) return;
+                if (fieldWorkers.TryGetValue(plot,out var work) && (work.QuickRipening || lastTime < work.GrowsAt)) return;
                 crops[plot] = crops[plot] with { Stage = CropStage.Watered };
                 Status = "已浇水，作物正在生长";
                 completed = (FarmAction.Water, GetPlantId(plot));
@@ -355,7 +364,7 @@ public sealed partial class FarmGame
         if (!batch && completed is {} action) ActionCompleted?.Invoke(action.Type, action.Item);
     }
 
-    private bool StartConstruction(Tile plot, CatalogItem structure, bool flipped, bool fromLeleGift = false)
+    private bool StartConstruction(Tile plot, CatalogItem structure, bool flipped, bool fromStore)
     {
         if (structure.IsResidentFood) return false;
         if (IsSeedBed(structure.Id) && lastPlowKey == int.MaxValue || UsesBuildingWorker(structure.Id) && lastResidenceKey == int.MaxValue) return false;
@@ -370,8 +379,7 @@ public sealed partial class FarmGame
             Status = "空闲居民不足，等待居民归来后再建造";
             return false;
         }
-        if (structure.Type is 1 or 2 or 29 &&
-            SeedBedCount() >= ResidentCount)
+        if (IsSeedBed(structure.Id) && AtSeedBedLimit)
         {
             Status = "每块地都需要一个摩尔来照看";
             return false;
@@ -382,7 +390,9 @@ public sealed partial class FarmGame
             return false;
         }
         bool instantLivestock = IsInstantLivestock(structure);
-        bool gifted = gifts.TryGetValue(structure.Id, out int quantity);
+        // A paid store order and a gift can refer to exactly the same object.
+        int quantity = fromStore ? 0 : gifts.GetValueOrDefault(structure.Id);
+        bool gifted = quantity > 0;
         if (gifted)
         {
             if (quantity == 1) gifts.Remove(structure.Id);
@@ -436,9 +446,10 @@ public sealed partial class FarmGame
             return true;
         }
         if (!gifted && PlacesWithoutWorker(structure)) BuildingPurchased?.Invoke(plot, structure.Id);
-        if (IsSpacialProducer(structure))
+        if (RestartsOutputOnPlacement(structure))
         {
-            if (leleGiftPlacementId == structure.Id) leleGiftPlacementId = 0;
+            bool fromLeleGift = leleGiftPlacementId == structure.Id;
+            if (fromLeleGift) leleGiftPlacementId = 0;
             CompleteBuilding(plot, lastTime, fromStockReward: gifted && !fromLeleGift);
             return true;
         }
@@ -627,6 +638,7 @@ public sealed partial class FarmGame
     private bool CropAccelerationPrice(Tile plot, long time, bool batch, out int cost)
     {
         cost = 0;
+        if (fieldWorkers.TryGetValue(plot, out var work) && work.QuickRipening) return false;
         if (StageAt(plot, time) is not (CropStage.Planted or CropStage.Watered)) return false;
         Crop crop = crops[plot];
         CatalogItem item = Item(crop.PlantId);
@@ -639,12 +651,18 @@ public sealed partial class FarmGame
         return cost > 0;
     }
 
-    private void RipenCrop(Tile plot)
+    private void RipenCrop(Tile plot, long delayMs = 0)
     {
         CatalogItem item = Item(GetPlantId(plot));
-        long adjusted = lastTime - item.BuildSeconds * 1000L;
-        crops[plot] = crops[plot] with { PlantedAt = adjusted };
-        fieldWorkers.Remove(plot);
+        // Farm.quickCrop (0x4a894) backdates the crop now. onQuickCrop: (0x48f18)
+        // shows the mature frame and releases the resident half a second later.
+        int phase = GetCropPhase(plot, DateTimeOffset.FromUnixTimeMilliseconds(lastTime));
+        long adjusted = lastTime - (item.BuildSeconds + 1L) * 1000;
+        long ready = lastTime + delayMs + 500;
+        crops[plot] = crops[plot] with { PlantedAt = adjusted, Stage = CropStage.Watered };
+        var work = fieldWorkers.GetValueOrDefault(plot) ?? UnassignedField(item.Id, lastTime);
+        fieldWorkers[plot] = work with { GrowsAt = adjusted, EndsAt = ready, PhaseBeforeQuick = phase };
+        nextFieldTransition = Math.Min(nextFieldTransition, ready);
         Status = FormatMessage($"{item.Name}已成熟");
         Revision++;
     }
@@ -668,7 +686,7 @@ public sealed partial class FarmGame
         AwaitingQuestAcceptance = false;
         Status = FormatMessage($"已派遣 {job.Objects[0]} 名居民");
         Revision++;
-        MainQuestWorkersChanged?.Invoke(-job.Objects[0]);
+        NotifyMainQuestWorkers(-job.Objects[0]);
         return true;
     }
 
@@ -818,6 +836,8 @@ public sealed partial class FarmGame
         lastGift = lastTime;
         giftPreviewId = 0;
         EarnSeaSouls();
+        EarnSpringSpirit(friendGift: true);
+        EarnAliceDie();
         CatalogItem item = Item(id);
         gifts[item.Id] = AddReward(gifts.GetValueOrDefault(item.Id), 1);
         SelectedConstructionId = item.Id;

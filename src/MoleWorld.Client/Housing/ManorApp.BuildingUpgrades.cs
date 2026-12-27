@@ -47,7 +47,7 @@ public partial class ManorApp
             if (store.OpenQuestItem(Game, FarmGame.EngineeringRoomId)) page = Page.Shop;
         }
         else if (upgradeOffer.Lock == BuildingUpgradeLock.Coins) OpenBeanExchange();
-        else OpenLevelGifts();
+        else OpenShellStore();
     }
 
     private void ApplyBuildingUpgrade()

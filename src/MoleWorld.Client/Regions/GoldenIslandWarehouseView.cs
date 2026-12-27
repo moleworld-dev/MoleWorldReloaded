@@ -51,9 +51,8 @@ internal sealed partial class GoldenIslandView
     {
         if(i<0 || i>=warehouseRows.Length)return;
         var row=warehouseRows[i];
-        editSite=IslandPick(camera+ViewportCenter);
-        editImage=DecorImage(row.Key,editSite);editFlip=false;follow=false;
-        warehousePage=IslandWarehousePage.Closed;editMode=placingFromWarehouse=true;roadOnly=false;
+        warehousePage = IslandWarehousePage.Closed;
+        BeginIslandPlacement(row.Key, IslandEditSource.Warehouse);
         playUi(36);
     }
 

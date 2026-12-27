@@ -42,7 +42,7 @@ public partial class ManorApp
         manorNotice = ResidentMessageBox.ForStaffShortage();
     }
 
-    private void OnMainQuestWorkforceChanged(int change)
+    private void OnQuestWorkforceChanged(int change)
     {
         // Quest.accept emits a MovableIcon at 45% of the height from the bottom.
         if (change < 0)

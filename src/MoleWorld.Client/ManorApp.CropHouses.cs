@@ -23,7 +23,7 @@ public partial class ManorApp
     {
         int house = seedHouse;
         seedHouse = 0;
-        page = Page.Manor;
+        CloseFieldSeeds();
         batchBeds.Clear();
         batchEstate = Game;
         int index = 0;

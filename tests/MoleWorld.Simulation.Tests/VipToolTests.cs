@@ -44,17 +44,35 @@ internal static class VipToolTests
         Check(harvestFlowers is { RequiredTier: 2, Targets: 1, Shells: 0 } &&
             harvestFruit is { RequiredTier: 2, Targets: 1, Shells: 0 } && game.OwnedCount(FarmGame.FlowerHouseId) == 0 &&
             game.OwnedCount(FarmGame.FruitHouseId) == 0 &&
-            game.UseVipTool(harvestFlowers, now) == VipToolResult.Applied && game.InventoryCount(3103) == 1 &&
-            game.UseVipTool(harvestFruit, now) == VipToolResult.Applied && game.InventoryCount(1101) == 3 &&
-            game.UseVipTool(harvestFlowers, now) == VipToolResult.NoTargets && game.GetPlantId(growingFlowers) == 3103 &&
+            game.UseVipTool(harvestFlowers, now) == VipToolResult.Applied && game.InventoryCount(3103) == 0 &&
+            game.UseVipTool(harvestFruit, now) == VipToolResult.Applied && game.InventoryCount(1101) == 0 &&
+            game.UseVipTool(harvestFlowers, now.AddMilliseconds(41)) == VipToolResult.Busy,
+            "independent harvest queues ignore a duplicate tap before the first 1/24 second");
+        game.Update(0, now.AddMilliseconds(42));
+        Check(game.InventoryCount(3103) == 1 && game.InventoryCount(1101) == 3 &&
+            game.UseVipTool(harvestFlowers, now.AddMilliseconds(83)) == VipToolResult.Busy &&
+            game.UseVipTool(harvestFlowers, now.AddMilliseconds(84)) == VipToolResult.NoTargets &&
+            game.GetPlantId(growingFlowers) == 3103 &&
             game.BonusCurrency == 100, "pick only mature flowers and fruit without either crop house or a shell fee");
 
+        var manual = Estate(int.MaxValue, 100);
+        Check(manual.UseVipTool(manual.GetVipToolQuote(VipTool.HarvestFlowers, now), now) == VipToolResult.Applied &&
+            manual.FinishField(flowers, now), "collect the flower by hand before its scheduled harvest");
+        int afterManual = manual.Coins;
+        manual.Update(0, now.AddSeconds(1));
+        Check(manual.GetPlantId(flowers) == 0 && manual.InventoryCount(3103) == 1 && manual.Coins == afterManual,
+            "a stale harvest never replants or awards a second flower");
+
+        now = now.AddMilliseconds(100);
         Check(game.GetConstructionQuote(premiumHouse, now) is { CanInspect: false, Shells: 0 },
             "ordinary inspection does not expose this premium construction");
         var buildings = game.GetVipToolQuote(VipTool.AccelerateBuildings, now);
         Check(buildings is { Targets: 2, Shells: 7 } && game.UseVipTool(buildings, now) == VipToolResult.Applied &&
             game.BonusCurrency == 93 && game.GetLand(engineer) == LandStage.Building, "bulk quote includes ordinary and premium construction");
-        game.Update(0, now.AddMilliseconds(500));
+        game.Update(0, now.AddMilliseconds(542));
+        Check(game.GetLand(engineer) == LandStage.Ready && game.GetLand(premiumHouse) == LandStage.Building,
+            "the second building follows the first one tick later");
+        game.Update(0, now.AddMilliseconds(584));
         Check(game.GetLand(engineer) == LandStage.Ready && game.GetLand(premiumHouse) == LandStage.Ready &&
             game.GetVipToolQuote(VipTool.AccelerateBuildings, now).Targets == 0, "quick completion releases both native work orders");
 
@@ -62,18 +80,34 @@ internal static class VipToolTests
         var confirm = now.AddSeconds(101);
         Check(game.GetVipToolQuote(VipTool.AccelerateCrops, confirm).Shells == 7 &&
             game.UseVipTool(crops, confirm) == VipToolResult.Applied && game.BonusCurrency == 85 &&
-            game.GetPlot(field, confirm) == CropStage.Mature && game.GetPlot(secondField, confirm) == CropStage.Mature &&
-            game.UseVipTool(crops, confirm) == VipToolResult.NoTargets, "charge the confirmed native quote once even after a price interval elapses");
+            game.IsFinishingCrop(field, confirm) && game.IsFinishingCrop(secondField, confirm) &&
+            game.UseVipTool(crops, confirm) == VipToolResult.Busy, "charge the confirmed native quote once even after a price interval elapses");
         var flowersToRipen = game.GetVipToolQuote(VipTool.AccelerateFlowers, confirm);
         Check(flowersToRipen is { Targets: 1, Shells: 4 } &&
             game.UseVipTool(flowersToRipen, confirm) == VipToolResult.Applied && game.BonusCurrency == 81 &&
-            game.GetPlot(growingFlowers, confirm) == CropStage.Mature && game.InventoryCount(3103) == 1,
-            "flower acceleration ripens the flower without harvesting it");
+            game.IsFinishingCrop(growingFlowers, confirm) && game.InventoryCount(3103) == 1,
+            "flower acceleration leaves harvesting to the player");
+        Check(FarmGame.TryLoad(map, game.Save(), confirm, out var paid) && paid.BonusCurrency == 81 &&
+            paid.GetPlot(field, confirm) == CropStage.Mature && paid.GetPlot(secondField, confirm) == CropStage.Mature &&
+            paid.GetPlot(growingFlowers, confirm) == CropStage.Mature, "a restart preserves all paid targets before the first visible tick");
+        foreach (var tile in new[] { field, secondField, growingFlowers })
+        {
+            var reveal = confirm.AddMilliseconds(tile == secondField ? 584 : 542);
+            Check(game.GetPlot(tile, reveal.AddMilliseconds(-1)) != CropStage.Mature &&
+                game.GetPlot(tile, reveal) == CropStage.Mature, "VIP acceleration reveals each crop 500ms after its own tick");
+        }
 
         var ready = now.AddHours(12);
         Check(game.BuyPet(14157) && game.IsProductionReady(mill, ready) && game.IsProductionReady(flag, ready), "prepare three ready timers");
         var output = game.GetVipToolQuote(VipTool.GainAllOutput, ready);
-        Check(output is { RequiredTier: 3, Targets: 2, Shells: 0 } && game.UseVipTool(output, ready) == VipToolResult.Applied &&
+        Check(output is { RequiredTier: 3, Targets: 2, Shells: 0 } && game.UseVipTool(output, ready) == VipToolResult.Applied,
+            "output queue starts");
+        game.Update(0, ready.AddMilliseconds(42));
+        Check(!game.PetGiftReady(game.ActivePets.Single().Key, ready) && game.IsProductionReady(flag, ready),
+            "output processes one target per tick");
+        ready = ready.AddMilliseconds(125);
+        game.Update(0, ready);
+        Check(
             FarmGame.TryLoad(map, game.Save(), ready, out game) && game.IsProductionReady(mill, ready) &&
             !game.IsProductionReady(flag, ready) && !game.PetGiftReady(game.ActivePets.Single().Key, ready) &&
             game.UseVipTool(output, ready) == VipToolResult.NoTargets && game.BonusCurrency == 6,

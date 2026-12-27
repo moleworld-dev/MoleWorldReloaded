@@ -40,15 +40,29 @@ internal static class DivineTests
             !reloaded.ClaimDivine(), "consolation pays only the selected prize once");
 
         var fixtures = ReachRound(map, now, 4, new Roll(0));
-        Check(fixtures.ClaimDivine() && fixtures.StoredCount(17021) == 1 && fixtures.StoredCount(14806) == 1,
-            "ordinary and seasonal prizes enter storage");
-        Check(FarmGame.TryLoad(map, fixtures.Save(), now, out var restored) && restored.StoredCount(14806) == 1 &&
-            restored.StoredCount(17021) == 1, "both ordinary and seasonal prizes survive reload");
+        Check(fixtures.ClaimDivine() && fixtures.PendingDivineItem == 17021 && fixtures.StoredCount(17021) == 0 &&
+            fixtures.StoredCount(14806) == 0 && !fixtures.CanBeginDivine(now) && !fixtures.AbandonDivinePlacement() &&
+            fixtures.BeginDivinePlacement() && !fixtures.PlaceConstruction(new(-1, 0), now),
+            "four distinct pending gifts, newest first, cannot reroll or abandon before preview");
+        Check(FarmGame.TryLoad(map, fixtures.Save(), now, out var restored) && restored.PendingDivineItem == 17021 &&
+            !restored.PlacingDivinePrize && restored.BeginDivinePlacement(), "restore the exact preview after restart");
         var foodTile = new Tile(4, 4);
-        Check(restored.PlaceStored(17021, 0, foodTile, false, now) &&
-            restored.GetStructureId(foodTile) == 17021 && restored.StoredCount(17021) == 0 &&
-            FarmGame.TryLoad(map, restored.Save(), now, out var withFood) && withFood.GetStructureId(foodTile) == 17021,
-            "a seasonal food prize also uses warehouse placement and survives reload");
+        Check(restored.PlaceConstruction(foodTile, now) && restored.GetStructureId(foodTile) == 17021 &&
+            restored.PendingDivineItem == 18109 && restored.StoredCount(17021) == 0, "food is placed directly");
+        Check(FarmGame.TryLoad(map, restored.Save(), now, out var withFood) && withFood.GetStructureId(foodTile) == 17021,
+            "a placed gift survives reloading in the middle of a payout");
+        foreach (int expected in new[] { 18109, 14502, 14806 })
+            Check(withFood.PendingDivineItem == expected && withFood.BeginDivinePlacement() && withFood.AbandonDivinePlacement() &&
+                !withFood.AbandonDivinePlacement() && withFood.StoredCount(expected) == 0, "discard only the current prize");
+        Check(withFood.PendingDivineItem == 0 && !withFood.BeginDivinePlacement() && withFood.CanBeginDivine(now),
+            "only the settled queue unlocks another draw");
+        var mixed = ReachRound(map, now, 1, new Roll(55));
+        int beans = mixed.Coins;
+        Check(mixed.ContinueDivine(new Roll(15)) && mixed.ClaimDivine() && mixed.PendingDivineItem == 14804 &&
+            mixed.Coins == beans, "currency behind a physical gift waits for that gift");
+        Check(FarmGame.TryLoad(map, mixed.Save(), now, out var savedMixed) && savedMixed.BeginDivinePlacement() &&
+            savedMixed.AbandonDivinePlacement() && savedMixed.Coins == beans + 300 && !savedMixed.ClaimDivine() &&
+            !savedMixed.BeginDivinePlacement(), "following balances paid once even when declining the decoration");
 
         var emptyPurse = new FarmGame(map, now);
         Check(emptyPurse.BeginDivine(now, new Roll(0)) && emptyPurse.ContinueDivine(new Roll(40)) &&
@@ -60,7 +74,7 @@ internal static class DivineTests
         Check(FarmGame.TryLoad(map, LegacyActiveSave(map, now), now, out var legacy) && legacy.NeedsSaveAfterLoad &&
             legacy.DivineRound == 1 && legacy.DivineRewards.SequenceEqual([new DivinePrize(701, 1000)]) &&
             legacy.ClaimDivine() && legacy.Coins == 1300, "active v44 prize retains its previous amount");
-        Console.WriteLine("Fortune house simulation passed: five weighted pools, retry, consolation, prize storage, local jade, and active v44 migration.");
+        Console.WriteLine("Fortune house simulation passed: five weighted pools, retry, consolation, reverse payout, reload, cancellation, local jade and active v44 migration.");
     }
 
     private static FarmGame ReachRound(FarmMap map, DateTimeOffset now, int round, Random result)

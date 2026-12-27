@@ -19,8 +19,10 @@ if (args is ["--land-plowing"]) { LandPlowingTests.Run(clock); return; }
 if (args is ["--ground-input"]) { GroundInputTests.Run(clock); return; }
 if (args is ["--fireworks"]) { FireworkTests.Run(clock); return; }
 if (args is ["--wildlife"]) { WildlifeTests.Run(clock); return; }
+if (args is ["--store-placement"]) { StorePlacementTests.Run(clock); return; }
 if (args is ["--offline-decorations"]) { OfflineManorDecorationTests.Run(clock); return; }
 if (args is ["--daily-sign"]) { DailyQuestTests.RunSignCalendar(); Console.WriteLine("Daily sign-in passed."); return; }
+if (args is ["--daily-work"]) { DailyQuestTests.RunDailyWork(); Console.WriteLine("Daily dispatch passed."); return; }
 if (args is ["--residence-work"]) { ResidenceWorkTests.Run(clock); return; }
 if (args is ["--building-workers"]) { BuildingWorkTests.Run(clock); return; }
 if (args is ["--crossings"]) { CrossingTests.Run(clock); return; }
@@ -51,9 +53,14 @@ if (args is ["--vip-tools"]) { VipToolTests.Run(clock); return; }
 if (args is ["--house-sweep"]) { HouseSweepTests.Run(clock); return; }
 if (args is ["--house-upgrade"]) { HousingTests.Run(clock); return; }
 if (args is ["--water-tower"]) { WaterTowerTests.Run(clock); return; }
+if (args is ["--green-rice"]) { GreenRiceTests.Run(clock); return; }
+if (args is ["--lahm-spring"]) { LahmSpringTests.Run(clock); return; }
+if (args is ["--kite"]) { KiteTests.Run(); return; }
 if (args is ["--quest95"]) { Quest95Tests.Run(clock); return; }
 if (args is ["--reminders"]) { ReminderTests.Run(clock); return; }
 if (args is ["--seabed"]) { SeabedTests.Run(clock); return; }
+if (args is ["--alice"]) { AliceTests.Run(clock); return; }
+if (args is ["--spring-poem"]) { SpringPoemTests.Run(clock); return; }
 if (args is ["stamp-exchange"]) { StampExchangeTests.Run(); return; }
 if (args is ["crop-houses"]) { CropHouseTests.Run(); return; }
 Check(ManorCatalog.Default.LevelPercent(0) == 0 && ManorCatalog.Default.LevelPercent(49) == 98 &&
@@ -63,6 +70,7 @@ var bed = new Tile(6, 3);
 var secondBed = new Tile(7, 5);
 Tile[] wall = [new(3, 2), new(3, 3), new(3, 4)];
 var map = new FarmMap(9, 7, new Tile(0, 3), [bed, secondBed], wall);
+if (args is ["--reward-boxes"]) { RewardBoxTests.Run(clock); return; }
 if (args is ["--coupons"]) { CouponTests.Run(map, clock); return; }
 if (args is ["--divine-house"]) { DivineTests.Run(map, clock); return; }
 
@@ -100,6 +108,7 @@ var game = new FarmGame(map, clock);
 GroundInputTests.Run(clock);
 FireworkTests.Run(clock);
 WildlifeTests.Run(clock);
+StorePlacementTests.Run(clock);
 OfflineManorDecorationTests.Run(clock);
 Check(game.Click(bed, clock) && game.GetLand(bed) == LandStage.Building && game.Coins == 290 && game.QuestProgress == 0,
     "land construction charged at placement");
@@ -201,6 +210,12 @@ DailyQuestTests.Run();
 StampExchangeTests.Run();
 EventTests.Run();
 CaribbeanTests.Run(clock);
+AliceTests.Run(clock);
+SpringPoemTests.Run(clock);
+GreenRiceTests.Run(clock);
+LahmSpringTests.Run(clock);
+KiteTests.Run();
+RewardBoxTests.Run(clock);
 BouquetTests.Run();
 CropHouseTests.Run();
 LivestockTests.Run(clock);

@@ -93,7 +93,8 @@ public abstract partial class ArcadeBoard
     public int HitCount { get; protected set; }
     public int RewardXp { get; protected set; }
     public int RewardCoins { get; protected set; }
-    public double SecondsLeft { get; private set; }
+    private ArcadeCountdown countdown;
+    public double SecondsLeft => countdown.SecondsLeft;
     public event Action<int>? Sound;
     protected void Play(int sound) => Sound?.Invoke(sound);
     protected int Rating => Score >= Stage.Third ? 3 : Score >= Stage.Second ? 2 : Score >= Stage.First ? 1 : 0;
@@ -133,7 +134,7 @@ public abstract partial class ArcadeBoard
         Play(36);
         Current = Screen.Playing;
         HasPlayed = true;
-        SecondsLeft = Stage.Seconds;
+        countdown = new(Stage.Seconds);
         StartRound();
     }
     protected void Finish(bool natural)
@@ -227,13 +228,10 @@ public abstract partial class ArcadeBoard
             left -= dt;
             Clock += dt;
             if (Current != Screen.Playing) continue;
-            int before = (int)Math.Ceiling(SecondsLeft);
-            SecondsLeft = Math.Max(0, SecondsLeft - dt);
-            int after = (int)Math.Ceiling(SecondsLeft);
-            if (after < before && after <= 6) Play(after == 0 ? 65 : 64);
+            bool expired = countdown.Advance(dt, Sound);
             Step((float)dt);
             AdvanceScoreStars((float)dt);
-            if (SecondsLeft <= 0) Finish(true);
+            if (expired) Finish(true);
         }
     }
     public void Draw(DrawingContext g, int width, int height, Action<string, float, float, int, Color> text)

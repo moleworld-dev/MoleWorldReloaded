@@ -1,4 +1,5 @@
 using MoleWorld.Client;
+using WindEngine.Input;
 using MoleWorld.Simulation;
 using WindEngine;
 using Vector2 = System.Numerics.Vector2;
@@ -6,6 +7,17 @@ using Vector2 = System.Numerics.Vector2;
 internal sealed partial class ManorVerification
 {
     internal bool DivineSongbirdSession { get; init; }
+    internal bool SaveDivineBird { get; init; }
+    internal bool ResumeDivineBird { get; init; }
+
+    private void ResolveOptionalDivineGift()
+    {
+        if (!Game.PlacingDivinePrize) return;
+        Require(EditingObject, "Divination must offer a physical prize directly on the map.");
+        Key(KeyCode.Escape);
+        Tap(new(442, 464));
+        Require(!EditingObject && Game.PendingDivineItem == 0, "The single prize has been declined.");
+    }
 
     private IEnumerable<bool> VerifyDivineSongbird()
     {
@@ -28,30 +40,34 @@ internal sealed partial class ManorVerification
             "the isolated save opens with the real second-round bird prize still unclaimed");
         fixture.UpdateAchievements(0);
         foreach (var medal in ManorAchievements.All) fixture.ReadAchievement(medal.Id);
-        Storage!.UserData.Write("manor/home.bin", fixture.Save());
-        Storage.UserData.Write("manor/home-level.bin", BitConverter.GetBytes(fixture.Level));
+        if (!ResumeDivineBird)
+        {
+            Storage!.UserData.Write("manor/home.bin", fixture.Save());
+            Storage.UserData.Write("manor/home-level.bin", BitConverter.GetBytes(fixture.Level));
+        }
         Tap(new(512, 686)); yield return true;
         Require(InManor, "enter the prepared manor");
         frameClockPaused = true;
         base.OnActiveChanged(true);
 
-        OpenGamesFromService(); Tap(new(576, 214)); Tap(new(650, 410)); yield return true;
-        Require(!InManor && Game.DivineRound == 2 && Game.DivineRewardId == songbird && Game.StoredCount(songbird) == 0,
-            "the saved bird appears on the normal second-round reward screen");
-        Tap(new(359, 680)); yield return true;
-        Require(Game.DivineRound == 0 && Game.StoredCount(songbird) == 1, "the normal Keep All action awards one bird to warehouse stock");
-        Capture("01-divine-songbird-claimed");
-        Tap(new(359, 680)); yield return true;
-        Require(InManor, "finish the reward screen and return to the manor");
-        OpenPhysicalWarehouse(warehouse); yield return true;
-        Require(Game.WarehouseContents(warehouseId) is [{ Id: songbird, Count: 1 }], "the physical warehouse lists the actual claimed bird");
-        Tap(new(800, 185));
-        Tile site = FindSite(Game, songbird, new(103, 16), true);
-        Require(EditingObject && Game.CanPreviewPlacement(null, site, songbird, true, true), "take the bird out as a two-facing warehouse placement");
+        if (!ResumeDivineBird)
+        {
+            OpenGamesFromService(); Tap(new(576, 214)); Tap(new(650, 410)); yield return true;
+            Require(!InManor && Game.DivineRound == 2 && Game.DivineRewardId == songbird && Game.StoredCount(songbird) == 0,
+                "the saved bird appears on the normal second-round reward screen");
+            Tap(new(359, 680)); yield return true;
+        }
+        Require(InManor && Game.DivineRound == 0 && Game.PendingDivineItem == songbird && Game.StoredCount(songbird) == 0,
+            "Keep All advances directly to the exact bird, with no warehouse copy");
+        Capture(ResumeDivineBird ? "01-divine-songbird-restored" : "01-divine-songbird-claimed");
+        if (SaveDivineBird) yield break;
+        Tile site = FindSite(Game, songbird, new(103, 16), false);
+        Require(EditingObject && Game.CanPreviewPlacement(null, site, songbird, true, false), "the bird remains a two-facing map gift");
         var balance = (Game.Coins, Game.BonusCurrency, Game.Experience);
         PlaceOnMap(site); yield return true;
         Require(InManor && Game.GetStructureId(site) == songbird && Game.StoredCount(songbird) == 0 &&
-            balance == (Game.Coins, Game.BonusCurrency, Game.Experience), "confirm one bird without buying it again");
+            (balance.Coins + 300, balance.BonusCurrency, balance.Experience) == (Game.Coins, Game.BonusCurrency, Game.Experience),
+            "placing the bird releases the 300 coins from round one");
 
         var notes = new[] { art.Picture("Scenery_songbird_note1"), art.Picture("Scenery_songbird_note2") };
         Require(notes[0] is { Width: 9, Height: 11 } && notes[1] is { Width: 13, Height: 13 }, "the two distinct note images retain their source sizes");
@@ -109,6 +125,6 @@ internal sealed partial class ManorVerification
             }
             Console.WriteLine($"Bird at {site}, mirrored={mirrored}: both iPad notes matched at 0.85s and disappeared at 2s. Audio device present={Audio != null}.");
         }
-        Console.WriteLine("Claimed the second-round prize, placed it from the warehouse, and verified its repeating 3.9s song.");
+        Console.WriteLine("Placed the second-round prize directly, settled the first round, and verified its repeating 3.9s song.");
     }
 }

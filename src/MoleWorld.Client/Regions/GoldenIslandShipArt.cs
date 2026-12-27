@@ -49,8 +49,7 @@ internal sealed partial class GoldenIslandView
         int w=fill.Width*percent/100;
         if(w>0)g.DrawImage(content.Picture("IslandShipAtlas"),new Rect(696,361,w,fill.Height),new(fill.X,fill.Y,w,fill.Height));
         ShipSprite(g,"croptimeback",820,412);
-        string time=shipStrings["TIME_LEFT"].Replace("%d小时",content.Format($"{remaining/3600}小时"))
-            .Replace("%d分",content.Format($"{remaining%3600/60}分")).Replace("%d秒",content.Format($"{remaining%60}秒"));
+        string time = ManorApp.FormatRemainingTime((int)Math.Clamp(remaining, 0, int.MaxValue), shipStrings["TIME_LEFT"]);
         hud.Text(g,time,722,412-hud.LineHeight(IpadUi.UiFontSize)/2f,IpadUi.UiFontSize,Color.White);
         hud.Text(g,$"{percent}%",932,370-hud.LineHeight(IpadUi.UiFontSize)/2f,IpadUi.UiFontSize,Color.White);
         ShipSprite(g,"buttonusemoney1",685,679);
@@ -96,12 +95,13 @@ internal sealed partial class GoldenIslandView
         g.DrawImage(image,r.X+(r.Width-w)/2,r.Y+(r.Height-h)/2,w,h);
     }
 
-    private void DrawIslandRewardBoard(DrawingContext g,ManorHud hud,int[] cards,Func<int,int> unclaimed,Action<int,Rect> drawObject)
+    private void DrawIslandRewardBoard(DrawingContext g,ManorHud hud,int[] cards,Func<int,int> unclaimed,
+        Action<int,Rect>? drawObject, bool online = false)
     {
         LoadShipFrames();
         ManorHud.ShadeViewport(g, new Color(20, 20, 20, 200));
         ShipSprite(g,"cafe_rewardsBoard",512,384);
-        ShipSprite(g,"discover_getItem",512,248);
+        if (!online) ShipSprite(g,"discover_getItem",512,248);
         ShipSprite(g,"buttonclose1",778,236);
         for(int i=0;i<cards.Length;i++)
         {
@@ -115,7 +115,7 @@ internal sealed partial class GoldenIslandView
                 ShipSprite(g,key,r.X+frame.Width/2,r.Y+r.Height-frame.Height/2);
                 hud.Text(g,$"X {count}",r.X-16,r.Y+r.Height+20-hud.LineHeight(IpadUi.UiFontSize)/2f,IpadUi.UiFontSize,Color.White);
             }
-            else drawObject(id,ShipCardBounds(i));
+            else drawObject?.Invoke(id,ShipCardBounds(i));
         }
     }
 }

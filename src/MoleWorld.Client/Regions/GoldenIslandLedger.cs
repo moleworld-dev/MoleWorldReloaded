@@ -11,10 +11,10 @@ internal sealed partial class GoldenIslandView
     private bool ledgerOpen;
     private LedgerPage ledgerPage;
     private int shopIndex,decorPage;
-    private Rect LedgerButton => new(controlsViewport.X + controlsViewport.Width - 144, controlsViewport.Y + controlsViewport.Height - 104, 129, 104);
+    private Rect LedgerButton => new(controlsViewport.X + controlsViewport.Width - 144, BottomButtonY, 129, 104);
     private IslandShop SelectedShop => game.State.Shops[Math.Clamp(shopIndex,0,game.State.Shops.Count-1)];
     private IslandDecor[] ListedDecor => game.Map.Economy.Decor
-        .Where(d=>d.Store || game.Stock(d.Id)>0)
+        .Where(d=>!d.IsAnimal && (d.Store || game.Stock(d.Id)>0))
         .OrderByDescending(d=>game.CurrentQuest?.Targets.Contains(d.Id)==true)
         .ThenByDescending(d=>game.Stock(d.Id)>0).ThenBy(d=>d.Id).ToArray();
 

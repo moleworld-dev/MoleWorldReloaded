@@ -30,6 +30,8 @@ public partial class ManorApp
         island = new(content, Game.GoldenIslandSave, Game.Experience, () => CurrentTime.ToUnixTimeSeconds(), portraits, Journal, PlayFarmSound, account: Game)
             {
                 RequestStoreCamera = OpenStoreCamera, IsNightEffectsEnabled = () => NightEffectsEnabled,
+                RequestStoreVip = () => ShowVipDetails(Page.Island),
+                StoreMilliseconds = () => CurrentTime.ToUnixTimeMilliseconds(),
                 CreateIslandNight = () => new(content, Resources, Render),
                 PlayDecorSound = PlayObjectTouchSound, RequestWashRoom = (target, practice) => OpenWashRoom(target, practice)
             };
@@ -46,7 +48,8 @@ public partial class ManorApp
     private void UpdateIsland(double dt)
     {
         bool reading = InIslandStory;
-        island!.Update(dt);
+        island!.Update(dt, !farmAudioSuspended,
+            page == Page.Island && !mouseDown && finger == null && keys.PressedKeys.Count == 0);
         if (reading != InIslandStory) { SyncIslandStoryMusic(); SaveProgress(); }
         islandTimer += dt;
         if (islandTimer >= 2) { SaveProgress(); islandTimer = 0; }
@@ -70,11 +73,11 @@ public partial class ManorApp
     {
         island!.RefreshStory();
         SyncIslandStoryMusic();
-        if (island.WantsExit) LeaveIsland();
+        if (island.TakeExitRequest(out bool friends)) LeaveIsland(friends);
         else SaveProgress();
     }
 
-    private void LeaveIsland()
+    private void LeaveIsland(bool friends = false)
     {
         SaveProgress();
         if (Storage != null && savedRevision != Game.Revision) return;
@@ -82,6 +85,7 @@ public partial class ManorApp
         island = null;
         ReturnToManorMap();
         SyncIslandStoryMusic();
+        if (friends) OpenVisits();
     }
 
     private void SyncIslandStoryMusic()
@@ -93,19 +97,28 @@ public partial class ManorApp
 
     private void IslandKey(KeyCode key)
     {
-        if (!InIslandStory && island!.IslandStoreKey(key)) { SaveProgress(); return; }
+        island!.WakeMenu();
+        if (!InIslandStory && island.IslandStoreKey(key)) { SaveProgress(); return; }
         if (InIslandStory)
         {
             if (key is KeyCode.Escape or KeyCode.Back) LeaveIsland();
-            else { island!.StoryKey(key); SyncIslandStoryMusic(); SaveProgress(); }
+            else { island!.StoryKey(key); FinishIslandInput(); }
             return;
         }
-        if (island!.DecorConstructionKey(key) || island.WashRoomBuildingKey(key) || island.ShellTreeKey(key) || island.IslandEditKey(key) || island.CafeKey(key) || island.ShipKey(key) || island.BranKey(key) || island.RestaurantKey(key) || island.ApartmentKey(key) || island.MedalKey(key) || island.IslandDailyKey(key)) { SaveProgress(); return; }
+        if (island!.BranKey(key) || island.DecorConstructionKey(key) || island.WashRoomBuildingKey(key) ||
+            island.ShellTreeKey(key) || island.IslandEditKey(key) || island.CafeKey(key) || island.ShipKey(key) ||
+            island.OnlineRewardKey(key) ||
+            island.RestaurantKey(key) || island.ApartmentKey(key) || island.MedalKey(key) || island.IslandDailyKey(key))
+        {
+            FinishIslandInput();
+            return;
+        }
+
         if (key == (KeyCode)'J') { island.OpenIslandDaily(); SaveProgress(); return; }
-        if (island!.ShopKey(key)) { SaveProgress(); return; }
+        if (island!.ShopKey(key)) { FinishIslandInput(); return; }
         switch (key)
         {
-            case KeyCode.Escape: if (!island!.ClosePanel()) LeaveIsland(); break;
+            case KeyCode.Escape: case KeyCode.Back: if (!island.ClosePanel()) LeaveIsland(); break;
             case KeyCode.Left: island!.Pan(95, 0); break;
             case KeyCode.Right: island!.Pan(-95, 0); break;
             case KeyCode.Up: island!.Pan(0, 75); break;

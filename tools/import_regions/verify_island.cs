@@ -88,7 +88,8 @@ foreach (var pair in map.Walkable.OrderBy(p => Math.Abs(p[0]-83)+Math.Abs(p[1]-1
     if (++attempts>100) throw new Exception("Cannot plant four legal cacti");
 }
 Require(game.State.Cacti.Count==4 && game.State.Coins==61_280 && game.State.CactusQuestDone,"Cactus task");
-Require(game.State.Popularity==63_100 && game.State.Potatoes==13 && game.State.Experience==64_220,"Island rewards");
+Require(game.State.Popularity==63_260 && game.State.Potatoes==13 && game.State.Experience==64_284,
+    "Four cacti receive the tier-three placement rates, followed by the quest reward");
 Visit(30001);
 Require(game.State.Hiring==0,"Walking up to the apartment must not recruit anyone");
 game.Hire(now);
@@ -101,7 +102,7 @@ Visit(30101);
 Require(game.State.Coins==61_230,"Cannot collect early");
 game.SpeedSale(game.State.Shops[0],now);
 Visit(30101);
-Require(game.State.NextQuest==7 && game.State.Potatoes==8 && game.State.Coins==61_289 && game.State.Popularity==63_186,
+Require(game.State.NextQuest==7 && game.State.Potatoes==8 && game.State.Coins==61_289 && game.State.Popularity==63_346,
     "First watermelon income and accelerated sale quests");
 string original=game.ExportSave();
 game=new GoldenIslandGame(map,original,clock:()=>now);
@@ -166,7 +167,7 @@ Require(game.State.Expansion==4 && game.Visible[0]==0,"Four map purchases funded
 var western=map.Economy.Expansions[^1].Extra.Select(IslandTile.Read).MinBy(t=>t.X);
 game.ToPoint(western.Center); Arrive();
 Require(game.Position==western.Center,"Walk on the newly unlocked far west shore");
-for (int id=30102;id<=30105;id++)
+for (int id=30102;id<=30104;id++)
 {
     Build(id,id-30101+2);
     now+=game.Blueprint(id).Seconds;
@@ -183,7 +184,7 @@ while (game.State.Popularity<160000)
 {
     var shop=game.State.Shops[^1];
     game.Trade(shop,now);
-    Require(shop.SaleReady>now,"Cannot earn popularity from the grill");
+    Require(shop.SaleReady>now,"Cannot earn popularity from the open stores");
     now=shop.SaleReady;
     game.Trade(shop,now);
 }
@@ -191,6 +192,20 @@ game.UpgradeHouse(now);
 Require(game.State.HouseUpgradeReady==now+86400,"Original restaurant upgrade");
 now+=86400; game.AdvanceTimers(now);
 Require(game.State.HouseLevel==2 && game.House.Gold==2000,"Higher-level income");
+while (game.House.Level < 5)
+{
+    game.ToggleBlueprint(game.Blueprint(30105));
+    Require(game.PendingBuild == null, "The grill must wait for restaurant level five");
+    while (game.State.Popularity < game.HousePopularityRequired) FinishSale(game.State.Shops[^1]);
+    while (game.State.Coins < game.NextHouse!.Coins) Income();
+    Require(game.UpgradeHouse(now), "Reach the next restaurant level before purchasing the grill");
+    now = game.State.HouseUpgradeReady;
+    game.AdvanceTimers(now);
+}
+Build(30105, 6);
+now += game.Blueprint(30105).Seconds;
+game.AdvanceTimers(now);
+FinishSale(game.State.Shops[^1]);
 var store=game.State.Shops[0];
 game.UpgradeShop(store,now);
 Require(store.UpgradeReady==now+43200,"Source store upgrade time");
@@ -219,7 +234,7 @@ var land=map.Walkable.Concat(map.Economy.Expansions.SelectMany(e=>e.Extra))
 void PlaceIslandItem(IslandDecor item)
 {
     bool Placing() => game.PendingDecor != null || game.Planting;
-    Require(Placing(), "No placement for "+item.Name);
+    Require(Placing(), $"No placement for {item.Name} ({item.Id}) at quest {game.State.NextQuest}: {game.Status}");
     if (item.Kind==36)
     {
         var water=game.NearestWaterSite(item);
@@ -246,8 +261,18 @@ void BuyDecor(IslandDecor item)
         Income();
     }
     while (game.State.Potatoes<item.Shells) game.ExchangeShell();
+    if (item.IsAnimal)
+    {
+        Require(game.BuyAnimal(item, game.Position), "Could not buy " + item.Name);
+        return;
+    }
     game.ChooseDecor(item);
     PlaceIslandItem(item);
+    if (item.BuildSeconds > 0)
+    {
+        now = game.State.Decor.Last(p => p.Id == item.Id).ConstructionReady;
+        game.AdvanceTimers(now);
+    }
 }
 void UnlockSale(IslandShop shop,IslandProduct product)
 {

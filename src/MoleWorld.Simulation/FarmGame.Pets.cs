@@ -38,7 +38,8 @@ public sealed partial class FarmGame
         }
         else
         {
-            if (item.ShopType is not (1 or 2) || !CanPay(item) || amount > ShopOrderCapacity(item)) return false;
+            if (item.ShopType is not (1 or 2) || !CanPay(item) ||
+                (long)item.CostGold * amount > Coins || (long)item.CostVipGold * amount > BonusCurrency) return false;
             Coins -= item.CostGold * amount;
             BonusCurrency -= item.CostVipGold * amount;
         }
@@ -72,6 +73,11 @@ public sealed partial class FarmGame
     public int ClaimPetGift(int key,DateTimeOffset now)
     {
         Observe(now);
+        return ClaimReadyPetGift(key);
+    }
+
+    private int ClaimReadyPetGift(int key)
+    {
         int index=activePets.FindIndex(p=>p.Key==key);
         if (index<0) return 0;
         var pet=activePets[index];

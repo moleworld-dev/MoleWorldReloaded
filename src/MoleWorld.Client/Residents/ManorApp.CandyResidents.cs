@@ -20,8 +20,9 @@ public partial class ManorApp
         var now = CurrentTime;
         if (!crowd.DropCandy(Game, candyToDrop, site, now, placementFlipped)) return;
         PlayFarmSound(40);
-        ToggleEdit();
-        selected = null;
+        if (Game.CandyCount(candyToDrop) > 0)
+            PrepareNextPlacement(site, ManorCatalog.Default.FindItem(candyToDrop)!);
+        else ToggleEdit();
         SaveProgress();
     }
 

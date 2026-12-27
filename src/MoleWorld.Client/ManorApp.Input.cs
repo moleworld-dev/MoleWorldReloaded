@@ -229,6 +229,7 @@ public partial class ManorApp
         if (page == Page.Vip) { pressPoint = p; drag = false; return; }
         if (upgradeDialog != null) { pressPoint = p; drag = false; return; }
         if (InManor && ManorHud.Inside(MapViewport, p)) hud.Wake();
+        if (page == Page.Island && ManorHud.Inside(IslandViewport, p)) island?.WakeMenu();
         pressPoint = p; pressCamera = camera; drag = false;
         if (manorHudPress) return;
         pointerList = ListAt(p);
@@ -409,7 +410,9 @@ public partial class ManorApp
         if (!editing && PickArcadeFlag(p) is {} arcade) { StartArcade(Game.ArcadeRoomGame(arcade), arcade, false); return; }
         if (!editing && PickProductionFlag(p) is {} producing)
         {
-            CollectFacilityOutput(producing);
+            // RewardBox.onGifFlagTouched forwards to the same animation and sound as the body.
+            if (FarmGame.IsRewardBox(Game.GetStructureId(producing))) TryTouchFinishedObject(producing);
+            else CollectFacilityOutput(producing);
             return;
         }
         Tile target = scene.Pick(p + camera);
@@ -623,6 +626,11 @@ public partial class ManorApp
         if (page == Page.Residents) { if (residents!.Key(k, Game, CurrentTime)) page = Page.Manor; return; }
         if (HandlePageKey(k)) return;
         if ((editing || stockOpen) && HandleEditToolsKey(k)) return;
+        if (editing && NeedsAbandonConfirmation)
+        {
+            if (k is KeyCode.Escape or KeyCode.Back or (KeyCode)'E') AskEdit(EditDialog.Delete);
+            return;
+        }
         if (editing && Game.PendingYaliGift != null)
         {
             if (k is KeyCode.Escape or KeyCode.Back or (KeyCode)'E') ToggleEdit();
@@ -635,7 +643,7 @@ public partial class ManorApp
         if (k == (KeyCode)'P') { OpenProfile(); return; }
         if (k == (KeyCode)'V') { OpenVisits(); return; }
         if (k == (KeyCode)'E') { ToggleEdit(); return; }
-        if (editing && k == KeyCode.Escape) { ToggleEdit(); return; }
+        if (editing && k is KeyCode.Escape or KeyCode.Back) { ToggleEdit(); return; }
         if (editing && k == (KeyCode)'U') { UpgradeSelected(); return; }
         switch (k)
         {

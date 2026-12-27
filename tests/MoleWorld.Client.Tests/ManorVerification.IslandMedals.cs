@@ -86,7 +86,7 @@ internal sealed partial class ManorVerification
             Capture("island-medals-vip");
             Key(KeyCode.Escape);
         }
-        Tap(new(79,717));
+        Key(KeyCode.Escape);
         Require(InManor,"leave the island after using medals");
         Tap(new(315,40)); yield return true;
         Require(!InManor && !InIslandMedals, "mainland ribbon opens its separate collection");

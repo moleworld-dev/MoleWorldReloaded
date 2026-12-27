@@ -98,7 +98,7 @@ internal sealed partial class ManorVerification
             MatchScreenArt(Capture("01-pet-house-shelf"), decor.Art,
                 54 + (207 - decor.PixelsWide) / 2, 350 + (207 - decor.PixelsHigh) / 2, 8);
             Tap(new(266, 683));
-            Require(view.ShowingMap && Placed(Read()) == null, "Choosing the pet house starts placement.");
+            Require(view.InIslandEdit && Placed(Read()) == null, "Choosing the pet house starts placement.");
             CheckWallet(Read(), bought: false, claims: 0);
 
             var probe = Snapshot();
@@ -113,8 +113,7 @@ internal sealed partial class ManorVerification
                 if (probe.PendingDecor == null) { reachable = tile; break; }
             }
             site = reachable ?? throw new InvalidDataException("No visible pet house footprint is reachable from the flight tile.");
-            Tap(view.IslandTileScreen(site));
-            for (int i = 0; i < 60 && Placed(Read()) == null; i++) base.OnUpdate(TimeSpan.FromSeconds(.25));
+            ConfirmIslandDraft(view, site);
             Require(Placed(Read())?.Site == site && Remaining() == 0, "The paid placement saves the pet house and its first ready batch.");
             CheckWallet(Read(), bought: true, claims: 0);
             yield return true;

@@ -11,6 +11,7 @@ namespace MoleWorld.Client;
 internal sealed class ManorContent(ResourceManager resources, ManorLanguage? language = null) : IDisposable
 {
     internal string Text(string text) => language?.Text(text) ?? text;
+    internal string Culture => language?.Culture ?? ManorLanguage.Simplified;
     internal string Format(FormattableString message) => language?.Format(message) ?? message.ToString();
     private readonly Dictionary<string, ResourceHandle<Image>> pictures = new(StringComparer.Ordinal);
     private readonly Dictionary<string, ResourceHandle<LocalizationTable>> stringTables = new(StringComparer.Ordinal);

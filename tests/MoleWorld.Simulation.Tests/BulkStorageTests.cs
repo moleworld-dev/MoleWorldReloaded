@@ -52,13 +52,16 @@ internal static class BulkStorageTests
             game.WarehouseContents(FarmGame.HouseWarehouseId).Select(r => (r.Grade, r.Count)).SequenceEqual([(0, 1), (2, 1)]) &&
             game.HousedResidentCount == residents, "built houses retain grade and residents, unfinished house stays outside");
         var later = now.AddMinutes(10);
-        int remaining = game.GetProduction(timed1, later)!.RemainingSeconds;
+        Check(game.GetProduction(timed1, later)!.RemainingSeconds == 42600, "the existing chess set ran for ten minutes");
         Check(StoreAll(game, timed2, later) == 2, "two fixed producers enter together");
         Check(FarmGame.TryLoad(map, game.Save(), later, out var loaded) &&
             loaded.StoredStructures.SequenceEqual(game.StoredStructures) &&
             loaded.StoredStructures.Count(s => s.Id == 7001 && s.Flipped) == 1 &&
-            loaded.PlaceStored(14051, 0, timed1, true, later) && loaded.GetProduction(timed1, later)!.RemainingSeconds == remaining,
-            "orientation, inventory and producer clock survive cold load");
+            loaded.PlaceStored(14051, 0, timed1, true, later) && loaded.GetProduction(timed1, later)!.RemainingSeconds == 43200,
+            "inventory and orientation survive cold load and mode-seven retrieval starts a new 12-hour interval");
+        Check(FarmGame.TryLoad(map, loaded.Save(), later.AddMinutes(1), out loaded) &&
+            loaded.GetProduction(timed1, later.AddMinutes(1))!.RemainingSeconds == 43140,
+            "cold-loading a placed chess set preserves its clock");
         var noWarehouses = FarmGame.CreateEstate(map, now, fixtures.Where(o => o.Site != houses && o.Site != goods));
         Check(noWarehouses.BeginFishing() && noWarehouses.CompleteFishing(1, 950) &&
             !noWarehouses.CanStoreAllOfKind(first) && StoreAll(noWarehouses, large, now) == 0,

@@ -74,6 +74,28 @@ internal static class QuestDialog
         }
     }
 
+    internal static void DrawDaily(DrawingContext g, ManorHud hud, ManorContent content, string face, string title,
+        string body, string hint, string progress, int remaining, int xp, int gold)
+    {
+        Draw(g, hud, content, face, title, body, "", "");
+        Label(g, hud, hint, IpadUi.QuestTips with { Y = 90 }, IpadUi.QuestBottomFontSize, Rust);
+        Label(g, hud, progress, IpadUi.QuestHelpInfo with { Y = IpadUi.QuestHelpInfo.Y - 30 }, IpadUi.QuestContentFontSize, Green);
+        string left = content.Format($"日常任务剩余时间:{remaining / 3600}小时{remaining / 60 % 60}分{remaining % 60}秒");
+        Label(g, hud, left, IpadUi.QuestTips with { Y = IpadUi.QuestTips.Y - 14 }, IpadUi.QuestBottomFontSize, Rust);
+        if (xp > 0)
+        {
+            int x = gold > 0 ? 415 : 475;
+            Image(g, content, "QuestXp", new(x, 80));
+            Number(g, content, new(x + 20, 70), xp);
+        }
+        if (gold > 0)
+        {
+            int x = xp > 0 ? 535 : 475;
+            Image(g, content, "HudGold", new(x, 80));
+            Number(g, content, new(x + 20, 70), gold);
+        }
+    }
+
     internal static void Number(DrawingContext g, ManorContent content, IpadUi.Placement point, int value, bool showPlus = false)
     {
         var sheet = content.Picture("HudNumbers");

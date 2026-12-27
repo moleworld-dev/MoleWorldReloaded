@@ -81,6 +81,7 @@ internal sealed partial class ManorVerification
         }
         var warehouse = Buy(14152);
         var original = Buy(7001);
+        base.OnUpdate(TimeSpan.FromSeconds(3.1));
         Key((KeyCode)'B');
         Tap(new(701,131));
         yield return true;
@@ -93,15 +94,34 @@ internal sealed partial class ManorVerification
         TapEditTool(1);
         Require(!Game.IsFlipped(original) && PlayingFarmSound(39),"flip is a preview with the original sound until confirmed");
         DragBuilding(original,warehouse);
-        yield return true; Capture("edit-blocked-placement");
+        yield return true;
+        var blocked = Capture("edit-blocked-placement");
         TapEditTool(0);
         Require(EditingObject && Game.GetStructureId(original)==7001 && Game.GetStructureId(warehouse)==14152,
             "blocked drop preserves both existing objects");
-        var destination = ChooseFront((g,t) => g.EditStructure(original,t,true,CurrentTime) && g.FlipStructure(t,CurrentTime));
+        using var art = new ManorContent(Resources);
+        var log = art.Catalog.Structure(7001, 0)!.Value;
+        int tileHeight = ManorScene.Load(art.Data("Manor_home")).TileHeight;
+        Vector2 Foot(Tile t) => ToScreen(t) + new Vector2(0, tileHeight * .5f);
+        // The blocked frame supplies the background for the cyan preview. Its toolbar must not cover the sample.
+        var tools = EditToolRect(0);
+        tools.Width = EditToolRect(4).X + tools.Width - tools.X;
+        bool ClearOfTools(Tile site)
+        {
+            var foot = Foot(site);
+            var sprite = new Rect((int)MathF.Round(foot.X - log.Source.Width / 3f), (int)foot.Y - log.Source.Height,
+                log.Source.Width, log.Source.Height);
+            var overlap = tools.Intersection(sprite);
+            return overlap.Width <= 0 || overlap.Height <= 0;
+        }
+        var destination = ChooseFront((g,t) => ClearOfTools(t) && g.EditStructure(original,t,true,CurrentTime) && g.FlipStructure(t,CurrentTime));
         DragBuilding(warehouse,destination);
         Require(Game.GetStructureId(original)==7001 && Game.GetStructureId(destination)==0,
             "dragging a placed object leaves saved layout untouched");
-        yield return true; Capture("building-edit");
+        yield return true;
+        var valid = Capture("building-edit");
+        MatchPlacementPreview(art, log, Foot(warehouse), valid, blocked, false, 2f/3, mirrored: true);
+        MatchPlacementPreview(art, log, Foot(destination), blocked, valid, true, 2f/3, mirrored: true);
         TapEditTool(0);
         Require(Game.IsFlipped(destination) && Game.GetStructureId(original)==0,"green check commits the move and facing");
         Tap(ToScreen(destination)); TapEditTool(3);
@@ -122,6 +142,10 @@ internal sealed partial class ManorVerification
         Require(rowIndex is >=0 and <3,"fixture log is a visible warehouse row");
         Tap(new(800,185+rowIndex*179));
         int coins=Game.Coins, xp=Game.Experience;
+        TapEditTool(2);
+        Require(InPhysicalStock && !EditingObject && Game.StoredCount(7001) == 1 && Game.Coins == coins,
+            "canceling a goods preview returns to the goods list without consuming the log");
+        Tap(new(800,185+rowIndex*179));
         PlaceOnMap(destination);
         Require(Game.GetStructureId(destination)==7001 && Game.StoredCount(7001)==0 && Game.IsFlipped(destination) &&
             Game.Coins==coins && Game.Experience==xp,"redeployment preserves facing and the wallet");
@@ -149,12 +173,14 @@ internal sealed partial class ManorVerification
         Tap(new(box.X+31,box.Y+31));
     }
 
-    private void PlaceOnMap(Tile destination)
+    private void PlaceOnMap(Tile destination, bool keepPlacing = false)
     {
         if (PreviewTile is {} start && start != destination) DragBuilding(start,destination);
-        else Tap(ToScreen(destination));
+        else if (PreviewTile == null) Tap(ToScreen(destination));
         Require(!EditingObject || PreviewTile == destination,$"preview should reach {destination} but reached {PreviewTile}");
         if (EditingObject) TapEditTool(0);
+        // These scenarios buy or retrieve just one item. Dismiss a successful follow-up preview.
+        if (!keepPlacing && EditingObject && PlacementError == null && Game.GetStructureId(destination) != 0) TapEditTool(2);
     }
 
     private void DragBuilding(Tile from,Tile to)

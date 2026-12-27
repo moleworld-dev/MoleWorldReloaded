@@ -10,7 +10,7 @@ public enum VipTool
     AccelerateFlowers
 }
 
-public enum VipToolResult { Applied, Locked, NoTargets, InsufficientFunds, QuoteChanged }
+public enum VipToolResult { Applied, Locked, NoTargets, InsufficientFunds, QuoteChanged, Busy }
 
 public readonly struct VipToolQuote
 {
@@ -34,17 +34,32 @@ internal sealed record VipToolTarget(Tile Site, int ObjectId, int Shells = 0, in
 
 public sealed partial class FarmGame
 {
+    // WrapperManager schedules each tool independently at 1/24 s. The tick after the
+    // final target clears the busy flag. Round absolute tick times to avoid drift.
+    private sealed class VipBatch(long started, IReadOnlyList<VipToolTarget> targets)
+    {
+        public readonly long Started = started;
+        public readonly IReadOnlyList<VipToolTarget> Targets = targets;
+        public int Next;
+    }
+
+    private readonly Dictionary<VipTool, VipBatch> vipBatches = [];
+    private static long VipDelay(int ordinal) => (ordinal * 1000L + 23) / 24;
+    public bool IsVipToolBusy(VipTool tool) => vipBatches.ContainsKey(tool);
+
     public int VipTier => Math.Min(6, Level / 5);
+
+    public static int VipToolTier(VipTool tool) => tool switch
+    {
+        VipTool.HarvestFlowers or VipTool.HarvestFruit => 2,
+        VipTool.GainAllOutput or VipTool.AccelerateCrops or VipTool.AccelerateBuildings => 3,
+        VipTool.AccelerateFlowers => 4,
+        _ => throw new ArgumentOutOfRangeException(nameof(tool))
+    };
 
     public VipToolQuote GetVipToolQuote(VipTool tool, DateTimeOffset now)
     {
-        int tier = tool switch
-        {
-            VipTool.HarvestFlowers or VipTool.HarvestFruit => 2,
-            VipTool.GainAllOutput or VipTool.AccelerateCrops or VipTool.AccelerateBuildings => 3,
-            VipTool.AccelerateFlowers => 4,
-            _ => throw new ArgumentOutOfRangeException(nameof(tool))
-        };
+        int tier = VipToolTier(tool);
         if (VipTier < tier) return new(tool, tier, [], 0);
         long time = Math.Max(lastTime, now.ToUnixTimeMilliseconds());
         var targets = VipToolTargets(tool, DateTimeOffset.FromUnixTimeMilliseconds(time)).ToArray();
@@ -55,6 +70,7 @@ public sealed partial class FarmGame
     public VipToolResult UseVipTool(VipToolQuote quote, DateTimeOffset now)
     {
         Observe(now);
+        if (IsVipToolBusy(quote.Tool)) return VipToolResult.Busy;
         now = DateTimeOffset.FromUnixTimeMilliseconds(lastTime);
         var current = GetVipToolQuote(quote.Tool, now);
         if (VipTier < current.RequiredTier) return VipToolResult.Locked;
@@ -62,30 +78,47 @@ public sealed partial class FarmGame
         if (current.Shells > quote.Shells || !SameVipToolTargets(quote.TargetList, current.TargetList!))
             return VipToolResult.QuoteChanged;
         if (BonusCurrency < quote.Shells) return VipToolResult.InsufficientFunds;
-        // The native confirmation debits the amount saved when it offered the list.
+        // Charge the approved quote once. Reserve every paid target before the first
+        // save, then reveal each one 500 ms after its own scheduled quickCrop/quickBuild.
         BonusCurrency -= quote.Shells;
-        foreach (var target in current.TargetList!)
+        var batch = new VipBatch(lastTime, current.TargetList!);
+        vipBatches.Add(quote.Tool, batch);
+        if (quote.Shells > 0)
         {
-            switch (quote.Tool)
+            while (batch.Next < batch.Targets.Count)
             {
-                case VipTool.HarvestFlowers:
-                case VipTool.HarvestFruit:
-                    Interact(target.Site, target.ObjectId, batch: true);
-                    break;
-                case VipTool.GainAllOutput:
-                    if (target.PetKey > 0) ClaimPetGift(target.PetKey, now);
-                    else CollectProduction(target.Site);
-                    break;
-                case VipTool.AccelerateCrops:
-                case VipTool.AccelerateFlowers:
-                    RipenCrop(target.Site);
-                    break;
-                case VipTool.AccelerateBuildings:
-                    StartQuickConstruction(target.Construction!.Value);
-                    break;
+                var target = batch.Targets[batch.Next++];
+                long delay = VipDelay(batch.Next);
+                if (target.Construction is {} construction) StartQuickConstruction(construction, delay);
+                else RipenCrop(target.Site, delay);
             }
         }
         return VipToolResult.Applied;
+    }
+
+    private void AdvanceVipTools()
+    {
+        if (vipBatches.Count == 0) return;
+        foreach (var (tool, batch) in vipBatches.ToArray())
+        {
+            long elapsed = lastTime - batch.Started;
+            while (batch.Next < batch.Targets.Count && elapsed >= VipDelay(batch.Next + 1))
+            {
+                var target = batch.Targets[batch.Next++];
+                // A player can collect, store or move a pending target while the panel is closed.
+                // Never let a late harvest tap plant on an empty bed or claim a replacement.
+                if (target.PetKey > 0) ClaimReadyPetGift(target.PetKey);
+                else if (tool == VipTool.GainAllOutput)
+                {
+                    if (GetStructureId(target.Site) == target.ObjectId &&
+                        IsProductionReady(target.Site, DateTimeOffset.FromUnixTimeMilliseconds(lastTime)))
+                        CollectProduction(target.Site);
+                }
+                else if (GetPlantId(target.Site) == target.ObjectId && StageAt(target.Site, lastTime) == CropStage.Mature)
+                    Interact(target.Site, target.ObjectId, batch: true);
+            }
+            if (elapsed >= VipDelay(batch.Targets.Count + 1)) vipBatches.Remove(tool);
+        }
     }
 
     private static bool SameVipToolTargets(IReadOnlyList<VipToolTarget>? before, IReadOnlyList<VipToolTarget> current)

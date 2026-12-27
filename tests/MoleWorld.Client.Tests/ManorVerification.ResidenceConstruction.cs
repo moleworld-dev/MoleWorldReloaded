@@ -131,16 +131,17 @@ internal sealed partial class ManorVerification
         Require(InManor && EditingObject && Game.SelectedConstructionId==house && Game.Coins==beans,
             $"the counter selects the red house before charging (manor={InManor}, editing={EditingObject}, id={Game.SelectedConstructionId}, " +
             $"beans={Game.Coins}, count={Game.HouseCount}, allowed={Game.CanSelectConstruction(house)}, order={item.FirstOrderQuest})");
-        Require(PreviewTile is {} suggested && Game.CanPreviewPlacement(null, suggested, house, false, false),
-            "new house initially suggests a buildable site");
         var occupied = scene.InitialObjects.Single(o => o.Id == house).Site;
+        var centerTile = scene.Pick(scene.Center(occupied) - ToScreen(occupied) + new Vector2(Width / 2, Height / 2));
+        Require(PreviewTile == new Tile(centerTile.X, centerTile.Y + 1),
+            "the three-by-three house starts with its middle cell at the camera center");
         Tap(ToScreen(occupied));
         TapEditTool(0);
         yield return true;
         Require(EditingObject && PlacementError != null && Game.Coins == beans && Game.HouseCount == 1,
             "an occupied site explains the rejected checkmark and keeps the draft without a charge");
         Capture("blocked-site");
-        if(PreviewTile is {} origin && origin!=site) DragBuilding(origin,site); else Tap(ToScreen(site));
+        if (PreviewTile is {} origin && origin != site) DragBuilding(origin,site);
         yield return true;
         var confirm=EditToolRect(0);
         MatchScreenArt(Capture("02-position-red-house"),"EditConfirm",confirm.X,confirm.Y,8);

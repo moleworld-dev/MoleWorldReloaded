@@ -117,7 +117,7 @@ internal sealed partial class ManorVerification
         var site = FindVisibleBuildSite();
         Vector2 Screen(Vector2 point)=>point-scene.Center(site)+ToScreen(site);
         Vector2 Foot()=>Screen(scene.BedFoot(site));
-        if (PreviewTile is {} from && from!=site) DragBuilding(from,site); else Tap(ToScreen(site));
+        if (PreviewTile is {} from && from != site) DragBuilding(from,site);
         yield return true;
         var confirm=EditToolRect(0);
         MatchScreenArt(Capture("02-engineering-location"),"EditConfirm",confirm.X,confirm.Y,8);

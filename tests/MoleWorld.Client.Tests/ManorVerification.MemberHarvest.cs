@@ -72,7 +72,8 @@ internal sealed partial class ManorVerification
     {
         // CropSelect.table:cellAtIndex: shows base values. Match the actual digits against the engine font.
         using var hud = new ManorHud(Fonts, art);
-        const int w = 48, h = 54, font = IpadUi.UiFontSize;
+        // CropViewLayer table:cellAtIndex: (0x92c5c), iPad numeric labels.
+        const int w = 48, h = 54, font = 16;
         using var target = Render.GraphicsDriver.CreateRenderTarget(w, h);
         var graphics = Render.CreateGraphics(target);
         graphics.Color = Color.Black;
@@ -97,7 +98,7 @@ internal sealed partial class ManorVerification
                         Math.Abs(((actual >> 8) & 255) - ((pixel >> 8) & 255)) <= 16 &&
                         Math.Abs(((actual >> 16) & 255) - ((pixel >> 16) & 255)) <= 16) matches++;
                 }
-            Require(solid >= 30 && matches >= solid * .93, $"cabbage catalogue row {row} original digits ({matches}/{solid})");
+            Require(solid >= 16 && matches >= solid * .97, $"cabbage catalogue row {row} original digits ({matches}/{solid})");
         }
     }
 }

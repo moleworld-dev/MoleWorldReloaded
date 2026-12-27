@@ -7,6 +7,29 @@ using Vector2=System.Numerics.Vector2;
 
 internal sealed partial class ManorVerification
 {
+    private void PositionIslandDraft(GoldenIslandView view, IslandTile destination)
+    {
+        var start = view.IslandEditSite ?? throw new InvalidDataException("Expected a placement preview.");
+        if (start != destination)
+        {
+            var from = view.IslandTileScreen(start);
+            var to = view.IslandTileScreen(destination);
+            InputPoint Pixel(Vector2 p) => new(Viewport.Transform.LogicalToPixels(p.X, p.Y));
+            foreach (var point in new[] { from, (from + to) / 2, to })
+                Input.Dispatch(InputEvent.Mouse(new(Pixel(point), InputButtonState.Pressed, InputButtonState.Released, 0)));
+            Input.Dispatch(InputEvent.Mouse(new(Pixel(to), InputButtonState.Released, InputButtonState.Released, 0)));
+        }
+        Require(view.InIslandEdit && view.IslandEditSite == destination,
+            $"Drag the preview from {start} to {destination}, got {view.IslandEditSite}.");
+    }
+
+    private void ConfirmIslandDraft(GoldenIslandView view, IslandTile destination)
+    {
+        PositionIslandDraft(view, destination);
+        var button = view.IslandEditTool(0);
+        Tap(new(button.X + button.Width / 2, button.Y + button.Height / 2));
+    }
+
     private IEnumerable<bool> VerifyIslandEditing(bool reload,Action travel)
     {
         const int id=32002, pavingId=14984, ornamentId=14218;
@@ -28,7 +51,7 @@ internal sealed partial class ManorVerification
             seed.State.Story=new(){LastQuestChapter=2,ReadLevelChapter=true};
             seed.State.Decor.Add(new(32021,warehouse));
             seed.State.Decor.Add(new(id,initial));seed.State.Decor.Add(new(id,second));
-            seed.State.Shops.Single().SaleReady=Now()+7200;
+            seed.State.Shops.Single().SaleReady=Now()+300;
             InstallIslandFixture(seed.State);
         }
         travel();yield return true;
@@ -120,13 +143,28 @@ internal sealed partial class ManorVerification
                     "Selecting a product never charges before placing it.");
                 var point=v.IslandTileScreen(layeredSite);
                 Require(InMapView(point),"The shared placement tile is within the map.");
-                Tap(point);
+                ConfirmIslandDraft(v, layeredSite);
                 var placed=new PlacedDecor(product,layeredSite);
-                for(int i=0;i<60 && !Read().Decor.Contains(placed);i++)base.OnUpdate(TimeSpan.FromSeconds(.25));
                 var finished=Read();
                 Require(finished.Decor.Contains(placed) && finished.Coins==starting.Coins-offer.Coins &&
                     finished.Potatoes==starting.Potatoes-offer.Shells,
                     $"Shelf product {product} was placed on the selected tile and charged once.");
+                Require(v.InIslandEdit && v.IslandEditSite != layeredSite, "Prepare another affordable item at a neighboring tile.");
+                yield return true;
+                Capture($"island-continue-{product}");
+                if (product == ornamentId)
+                {
+                    var next = v.IslandEditSite!.Value;
+                    Require(next == new IslandTile(layeredSite.X + 1, layeredSite.Y - 1),
+                        "The first available edge is chosen before the other seven positions.");
+                    Tap(v.IslandTileScreen(next));
+                    finished = Read();
+                    Require(v.InIslandEdit && finished.Decor.Contains(new(product, next)) &&
+                        finished.Coins == starting.Coins - 2 * offer.Coins, "A tap on the next footprint buys exactly one more.");
+                }
+                Key(KeyCode.Escape);
+                Require(v.ShowingMap && Read().Coins == finished.Coins && Read().Decor.SequenceEqual(finished.Decor),
+                    "Cancel the next preview without another payment or placement.");
             }
             foreach (var frame in BuyAtShelf(pavingId,new(237,356))) yield return frame;
             foreach (var frame in BuyAtShelf(ornamentId,new(787,356))) yield return frame;
@@ -148,11 +186,15 @@ internal sealed partial class ManorVerification
             var dest=map.Walkable.Select(IslandTile.Read).Where(s=>InMapView(v.IslandTileScreen(s)) &&
                 Vector2.Distance(s.Center,v.IslandEditSite!.Value.Center)>160).OrderBy(s=>Vector2.DistanceSquared(s.Center,initial.Center))
                 .First(s=>snap.CanPlaceWarehouse(id,s,true));
-            Tool(1);Tap(v.IslandTileScreen(dest));Require(v.IslandEditSite==dest,"Position the stored piece.");
+            Tool(1);PositionIslandDraft(v,dest);
             Tool(0);yield return true;
             var placed=Read();
             Require(placed.Decor.Count(d=>d.Id==id)==1 && placed.Decor.Contains(new(id,dest,true)) && placed.IslandGoods[id]==1 &&
                 placed.Coins==before.Coins && placed.Experience==before.Experience && placed.Popularity==before.Popularity,"Exactly one stock item returned to ground free of payouts.");
+            Require(v.InIslandEdit && v.IslandEditSite != null, "The second stored item is ready without reopening stock.");
+            Key(KeyCode.Escape);
+            Require(v.InIslandWarehouse && Read().IslandGoods[id] == 1, "Canceling returns the unpaid preview to stock.");
+            Key(KeyCode.Escape);
             Warehouse(true);yield return true;Capture("island-edit-reclaim");
             Tap(new(389,480));Tap(new(535,478));yield return true;
             var sold=Read();

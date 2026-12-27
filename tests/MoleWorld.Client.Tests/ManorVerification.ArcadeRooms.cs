@@ -54,6 +54,21 @@ internal sealed partial class ManorVerification
         Require(InArcadeRoom && Game.BonusCurrency == shells && Game.ArcadeCooldownRemaining(pond, CurrentTime) > 0, "Cancel retains the balance and timer.");
         if (!fromDisk)
         {
+            SetFixtureBalance(Game, shells: 0);
+            Tap(new(936, 680)); yield return true;
+            Capture("lake-missing-shells");
+            Tap(new(974, 40));
+            Tap(new(610, 463));
+            Require(InArcadeRoom && Game.BonusCurrency == 0 && Game.ArcadeCooldownRemaining(pond, CurrentTime) == 21600,
+                "the shortage dialog blocks the side panel and cancel leaves the room and cooldown alone");
+            Tap(new(936, 680)); yield return true;
+            Tap(new(446, 462)); yield return true;
+            Require(InShellStore && ActiveFishing == null && Game.ArcadeCooldownRemaining(pond, CurrentTime) == 21600,
+                "the shortage confirmation opens the shell page without starting a challenge");
+            for (int i = 0; i < 3 && !InManor; i++) Key(KeyCode.Escape);
+            Require(InManor, "the room detaches before opening the shell page");
+            SetFixtureBalance(Game, shells: shells);
+            Tap(ToScreen(pond)); yield return true;
             Tap(new(790, 681)); yield return true;
             Require(ActiveFishing is { Practice: true }, "The left button starts free practice.");
             Tap(new(980, 40)); base.OnUpdate(TimeSpan.FromSeconds(.03));

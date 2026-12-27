@@ -12,7 +12,7 @@ internal sealed partial class ManorVerification
         testTime = new DateTimeOffset(2026, 1, 1, 1, 0, 0, TimeSpan.Zero);
         string checkpoint = Path.Combine(runRoot, "quest22-before-recall.bin");
         bool dialogsOnly = QuestRecallSession == "quest-recall-dialogs";
-        if (!restart && !dialogsOnly)
+        if (!restart && (!dialogsOnly || Storage.UserData.Read("manor/home.bin") == null))
         {
             using var content = new ManorContent(Resources);
             var scene = ManorScene.Load(content.Data("Manor_home"));
@@ -21,6 +21,7 @@ internal sealed partial class ManorVerification
             typeof(FarmGame).GetProperty(nameof(FarmGame.ActiveQuestId))!.SetValue(start, 22);
             Require(start.BeginFishing() && start.CompleteFishing(1, 10000), "earned the level required for the original job");
             start.UpdateAchievements(0);
+            if (dialogsOnly) Require(start.DispatchResidents(testTime), "seed a running shift for the dialog-only check");
             Storage.UserData.Write("manor/home.bin", start.Save());
             Storage.UserData.Write("manor/home-level.bin", BitConverter.GetBytes(start.Level));
         }

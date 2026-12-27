@@ -71,7 +71,7 @@ public sealed partial class FarmGame
     public bool RemoveGrowingCrop(Tile plot, int expectedPlant, DateTimeOffset now)
     {
         Observe(now);
-        if (expectedPlant <= 0 || GetPlantId(plot) != expectedPlant || Item(expectedPlant).Field("destroyable") == 0 ||
+        if (expectedPlant <= 0 || GetPlantId(plot) != expectedPlant || IsFinishingCrop(plot, now) || Item(expectedPlant).Field("destroyable") == 0 ||
             StageAt(plot, lastTime) is not (CropStage.Planted or CropStage.Watered)) return false;
         crops.Remove(plot);
         fieldWorkers.Remove(plot);

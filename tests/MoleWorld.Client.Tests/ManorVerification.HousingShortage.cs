@@ -88,6 +88,10 @@ internal sealed partial class ManorVerification
         Require(InBuildingInfo, "cancel the shell shortage and stay in the house panel");
         Check(1, 0, 0);
         Tap(new(854, 657)); Tap(new(447, 466)); yield return true;
+        Require(InShellStore && !Game.HasClaimedLevelGift(10), "a shell shortage selects the first shell pack");
+        Capture("04-shell-store");
+        Key(KeyCode.Escape);
+        Key(KeyCode.Tab); Key((KeyCode)'A'); Tap(new(275, 458)); yield return true;
         MatchScreenArt(Capture("04-level-gift"), "LevelGiftTake", 374, 542, 8);
         Require(!Game.HasClaimedLevelGift(10), "opening the original gift board does not claim a reward");
         Check(1, 0, 0);

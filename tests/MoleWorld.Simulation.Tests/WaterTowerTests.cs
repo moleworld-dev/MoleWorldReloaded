@@ -81,10 +81,12 @@ internal static class WaterTowerTests
     private static void Buy(FarmGame game, DateTimeOffset now)
     {
         int coins = game.Coins, xp = game.Experience, level = game.Level;
+        ReadOnlySpan<float> membership = [1f, 1.03f, 1.05f, 1.08f, 1.12f, 1.15f, 1.18f];
+        int reward = (int)(500 * membership[game.VipTier]);
         Check(game.SelectConstruction(Tower) && game.PlaceConstruction(First,now), "choose the real catalog item and place");
         game.Update(200,now);
         Check(game.GetStructureId(First) == Tower && game.GetWaterTower(now).Site == First &&
-            game.Coins == coins - 2000 + (level < 4 && game.Level == 4 ? 200 : 0) && game.Experience == xp + 500 &&
+            game.Coins == coins - 2000 + (level < 4 && game.Level == 4 ? 200 : 0) && game.Experience == xp + reward &&
             !game.CanSelectConstruction(Tower), $"purchase terms: id={game.GetStructureId(First)}, coins {coins}->{game.Coins}, xp {xp}->{game.Experience}, level {level}->{game.Level}");
     }
 
@@ -111,21 +113,41 @@ internal static class WaterTowerTests
                 overflow.BonusCurrency == shells && overflow.GetWaterTower(ready).Rewards.SequenceEqual(expected),
                 "insufficient wallet capacity retains the complete unpaid prize");
         }
+        if (expected.Length == 1)
+        {
+            int id = expected[0].Id;
+            var declined = Reload(game, ready);
+            Check(declined.ClaimWaterTowerRewards(ready) && declined.WaterTowerDraftId == id &&
+                !declined.PlaceConstruction(First, ready) && declined.WaterTowerDraftId == id,
+                "invalid location keeps one tower draft");
+            var closed = Reload(declined, ready);
+            Check(closed.WaterTowerDraftId == 0 && closed.InventoryCount(id) == 0 &&
+                closed.GetWaterTower(ready).HarvestCount == 1 && !closed.ClaimWaterTowerRewards(ready),
+                "a settled map prize cannot be redrawn after leaving mid-placement");
+            declined.CancelWaterTowerPlacement();
+            Check(declined.InventoryCount(id) == 0 && !declined.CanSelectConstruction(id) &&
+                !declined.OpenWaterTowerRewards(ready), "cancel returns to the manor with no item in storage");
+            // One legacy copy already existed before this round.
+            ((IDictionary<int, int>)game.GiftInventory)[id] = 1;
+            game = Reload(game, ready);
+        }
         Check(game.ClaimWaterTowerRewards(ready) && !game.ClaimWaterTowerRewards(ready) &&
             game.GetWaterTower(ready) is { HarvestCount:1, Water:0, CountingDown:false }, "one atomic claim");
-        game = Reload(game,ready);
         if (expected.Length == 3)
+        {
+            game = Reload(game,ready);
             Check(game.CouponCount(expected[0].Id) == expected[0].Count && game.CouponCount(expected[1].Id) == expected[1].Count &&
                 game.BonusCurrency == shells + 10 && !game.ClaimWaterTowerRewards(ready), "two gem accounts and shell wallet survive reload exactly once");
+        }
         else
         {
             int id = expected[0].Id;
-            Check(game.InventoryCount(id) == 1 && game.SelectConstruction(id) && game.SelectConstruction(FarmGame.LandId), "cancel placement while retaining prize");
+            int coins = game.Coins;
+            Check(game.WaterTowerDraftId == id && game.InventoryCount(id) == 1 &&
+                game.PlaceConstruction(PrizeSite,ready) && game.WaterTowerDraftId == 0, "direct map placement");
             game = Reload(game,ready);
-            Check(game.GiftInventory[id] == 1 && game.SelectConstruction(id) && game.PlaceConstruction(PrizeSite,ready), "retrieve retained prize for normal placement");
-            game.Update(200,ready);
-            Check(game.GetStructureId(PrizeSite) == id && game.InventoryCount(id) == 0 && !game.CanSelectConstruction(id),
-                "committed prize cannot be purchased again at its internal property price");
+            Check(game.GetStructureId(PrizeSite) == id && game.InventoryCount(id) == 1 && game.Coins == coins &&
+                game.BonusCurrency == shells && game.CanSelectConstruction(id), "settled placement preserves the legacy copy and both wallets");
         }
         if (wanted == 0)
         {

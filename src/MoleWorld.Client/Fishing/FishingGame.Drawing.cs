@@ -49,7 +49,9 @@ public sealed partial class FishingGame
         void Hook(float x, float y)
         {
             Sprite("fish_yugou1", x, y);
-            Sprite("fish_yugou2", x - 1, y + 1);
+            // The bait is attached at (19, 5) in the hook's bottom-left coordinate space.
+            var frame = frames["fish_yugou1"];
+            Sprite("fish_yugou2", x + 19 - frame.Width / 2f, y + frame.Height / 2f - 5);
         }
 
         var ink = new Color(102, 0, 0);
@@ -121,7 +123,6 @@ public sealed partial class FishingGame
                 return;
             }
 
-            int f = (int)(clock * 6) % 3;
             float t = (float)clock, bob = 2 * MathF.Sin(t * 2.4f);
             Sprite("background", 512, 384);
             float drift = 10 * MathF.Sin(t * .2f);
@@ -145,17 +146,39 @@ public sealed partial class FishingGame
                 if (fish == caught) continue;
                 string name = SpriteName(fish.Kind, fish.Frame);
                 var position = fish.Position;
-                Sprite(name, position.X, position.Y, fish.Scale, mirror: fish.Direction > 0);
-                if (fish.Kind >= 8)
-                    Sprite((int)(t * 2) % 2 == 0 ? "fish_upgrade_1" : "fish_upgrade_2",
-                        position.X, position.Y - frames[name].Height * .25f - 20);
+                var size = frames[name];
+                if (fish.IsHazard)
+                {
+                    // The warning is a bottom-anchored child of a top-left-anchored swimmer.
+                    string warning = (int)(t * 2) % 2 == 0 ? "fish_upgrade_1" : "fish_upgrade_2";
+                    float center = position.X + size.Width / 2f;
+                    Sprite(name, center, position.Y + size.Height / 2f, mirror: fish.Mirrored);
+                    Sprite(warning, center, position.Y + size.Height * .25f - frames[warning].Height / 2f);
+                }
+                else
+                {
+                    float offset = fish.TopAligned ? size.Height * fish.Scale / 2 : 0;
+                    Sprite(name, position.X, position.Y + offset, fish.Scale, mirror: fish.Mirrored);
+                }
             }
             Sprite("fish_prospect", 179, 653);
             Sprite("fish_prospect_1", 877, 648);
             Sprite($"fish10_{(clock == 0 ? 0 : 1 + (int)(t * 4) % 2)}", 600, 669);
             Line(hookX, 116 + bob, hookX, hookY);
-            Hook(hookX, hookY + frames["fish_yugou1"].Height / 2f);
-            if (caught != null) Sprite(SpriteName(caught.Kind, f), hookX, hookY + 22, caught.Scale);
+            float hookCenter = hookY + frames["fish_yugou1"].Height / 2f;
+            if (phase != Phase.Snagged || clock - snaggedAt is >= .25 and < .5)
+                Hook(hookX, hookCenter);
+            if (caught != null)
+            {
+                // Rotate the suspended fish about its mouth. The swimming frame freezes on contact.
+                var frame = frames[SpriteName(caught.Kind, caught.Frame)];
+                Transform2D matrix = Transform2D.Identity;
+                matrix.M00 = matrix.M11 = 0;
+                matrix.M01 = caught.Direction * caught.Scale * view.Scale;
+                matrix.M10 = caught.Scale * view.Scale;
+                g.DrawImageMatrix(atlas, ref matrix, frame, view.X + hookX * view.Scale,
+                    view.Y + (hookCenter + frame.Width * caught.Scale / 2) * view.Scale);
+            }
             DrawCatchStars(g, view);
             if (finaleBubbles != null)
             {

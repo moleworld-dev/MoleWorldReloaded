@@ -79,8 +79,7 @@ internal sealed partial class ManorVerification
         Require(site.HasValue, "a reachable visible 3 x 3 parcel on the unexpanded island");
         Tap(new(266, 683));
         Require(!view.InIslandStore && Read().Potatoes == openingShells, "buy selects placement before charging shells");
-        Tap(view.IslandTileScreen(site!.Value));
-        for (int i = 0; i < 60 && !Read().Decor.Any(d => d.Id == id); i++) base.OnUpdate(TimeSpan.FromSeconds(.25));
+        ConfirmIslandDraft(view, site!.Value);
         var purchased = Read();
         Require(purchased.Decor.Count(d => d.Id == id && d.Site == site) == 1 && purchased.Potatoes == afterPurchase &&
             purchased.ShellTree is { Growth: 0, Harvests: 0, FirstHarvestAt: 0 } &&

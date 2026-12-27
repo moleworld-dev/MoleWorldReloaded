@@ -107,7 +107,9 @@ internal sealed partial class ManorVerification
                 if (actor.CandyId == sweet && actor.Action is >= 0 and <= 7)
                     travel.Add(actor.Position);
                 long unix = testTime.ToUnixTimeMilliseconds();
-                if (!sawClocks && actor.CandyId == sweet && unix >= order.DroppedAt + 350 && unix < order.StartsEatingAt)
+                // At dispatch the resident can still be outside the camera. Sample both clocks on the way in.
+                long sample = order.DroppedAt + (order.StartsEatingAt - order.DroppedAt) * 7 / 10;
+                if (!sawClocks && actor.CandyId == sweet && unix >= sample && unix < order.StartsEatingAt)
                 {
                     int[] routeFrame = Capture(name + "-dispatch-clocks");
                     double age = (unix - order.DroppedAt - FarmGame.CandyCallMilliseconds) / 1000d;

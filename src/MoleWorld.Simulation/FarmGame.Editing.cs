@@ -171,14 +171,41 @@ public sealed partial class FarmGame
 
     public bool CanPreviewPlacement(Tile? source, Tile destination, int id, bool flipped, bool fromStock)
     {
-        if (!Map.Contains(destination) || ManorCatalog.Default.FindItem(id) is not {} item) return false;
+        if (!Map.Contains(destination) || ManorCatalog.Default.FindItem(id) is not { IsStructure: true } item ||
+            IsManorPet(item)) return false;
         if (source == destination && flipped == IsFlipped(destination)) return true;
-        if (source.HasValue || fromStock || placingSeabed && id == PendingSeabedItem)
+        if (source.HasValue || fromStock || placingSeabed && id == PendingSeabedItem || id == AlicePendingItem ||
+            PlacingCaribbeanPrize && id == CaribbeanPrizeId || id == SpringPendingItem ||
+            id == ActivityDecorationId)
             return FitsEdit(source, destination, item, flipped);
         if (item.IsResidentFood) return id == PendingYaliGift && CanPlaceYaliGift(destination, flipped);
         if (ReachedHouseLimit(item) || item.Type == 5 && NeedsBuilder(item)) return false;
         if (IsCrossing(id)) return FitsNewCrossing(destination,item,flipped);
         return FitsNewFootprint(destination, id, flipped);
+    }
+
+    // Activity rewards place finished decorations without spending stored copies.
+    private bool PlaceActivityDecoration(Tile destination, bool flipped)
+    {
+        int id = ActivityDecorationId;
+        if (id == 0 || SelectedConstructionId != id) return false;
+        var item = Item(id);
+        if (flipped && !AllowsFlip(item) || !FitsEdit(null, destination, item, flipped)) return false;
+        land.Add(destination);
+        InstallSite(destination, item, 0, flipped, IsTimedProducer(item) ? lastTime : null);
+        RecordQuestAction("req_building", item.Id);
+        RecordDailyAction("build", item.Id);
+        if (PlacingDivinePrize) FinishDivineItem();
+        else if (riceDraft >= 0)
+        {
+            // EditMenuLayer.onButtonOkSelected: (0x4d964) sends prize index + 1 here.
+            greenRice!.Claimed |= (byte)(1 << riceDraft);
+            CancelGreenRicePlacement();
+        }
+        else if (lahmDraft != 0) FinishLahmPrize();
+        else CancelWaterTowerPlacement();
+        Status = FormatMessage($"已摆放{item.Name}");
+        return true;
     }
 
     private bool FitsEdit(Tile? source, Tile destination, CatalogItem item, bool flipped)
@@ -252,7 +279,7 @@ public sealed partial class FarmGame
         bool flipped = flippedSites.Contains(site);
         bool producing = ranchCollection.Remove(site, out long previous);
         ReleaseSite(site, item);
-        storedStructures.Add(new(item.Id, grade, flipped, producing && !IsSpacialProducer(item) ? previous : null));
+        storedStructures.Add(new(item.Id, grade, flipped, producing && !RestartsOutputOnPlacement(item) ? previous : null));
     }
 
     public bool PlaceStored(int id, int grade, Tile destination, bool flipped, DateTimeOffset now)
@@ -266,7 +293,7 @@ public sealed partial class FarmGame
             flipped != stored.Flipped && id is >= 14067 and <= 14070) return false;
         storedStructures.RemoveAt(index);
         land.Add(destination);
-        long? collected = stored.LastCollection ?? (IsSpacialProducer(item) ? lastTime : null);
+        long? collected = stored.LastCollection ?? (RestartsOutputOnPlacement(item) ? lastTime : null);
         InstallSite(destination, item, grade, flipped, collected);
         Status = FormatMessage($"已从仓库取出{item.Name}");
         Revision++;
@@ -315,7 +342,7 @@ public sealed partial class FarmGame
             if (GetStructureId(seed.Site) != 0 || Map.Footprint(seed.Site, item).Any(occupied.ContainsKey))
             {
                 if (IsStorable(item)) storedStructures.Add(new(item.Id, 0, false,
-                    IsTimedProducer(item) && !IsSpacialProducer(item) ? timestamp : null));
+                    IsTimedProducer(item) && !RestartsOutputOnPlacement(item) ? timestamp : null));
                 continue;
             }
             land.Add(seed.Site);
@@ -369,7 +396,7 @@ public sealed partial class FarmGame
             int id = r.ReadInt32(), grade = r.ReadInt32(), flip = r.ReadByte();
             long time = r.ReadInt64();
             if (ManorCatalog.Default.FindItem(id) is not {} item || !IsStorable(item) && !IsDivineDecoration(id)) return false;
-            bool keepsCollection = IsTimedProducer(item) && !IsSpacialProducer(item);
+            bool keepsCollection = IsTimedProducer(item) && !RestartsOutputOnPlacement(item);
             bool validCollection = keepsCollection ? ValidTime(time) && time <= timestamp : time == long.MinValue;
             if (grade is < 0 or > 2 || flip > 1 ||
                 grade > 0 && item.Field("update_cost1") <= 0 ||

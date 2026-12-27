@@ -93,10 +93,10 @@ internal sealed partial class ManorVerification
 
         OpenIllustrations(); yield return true;
         int[] collection = Capture("03-ram-illustrations");
-        foreach (var (id, center) in new[] { (3116, 432), (3117, 591) })
+        foreach (var (id, coupon, center) in new[] { (3116, "100024", 432), (3117, "100025", 591) })
         {
-            var picture = art.Catalog.Icon(id) ?? throw new InvalidOperationException($"Missing archived illustration {id}.");
-            MatchScreenArt(collection, picture.Id, center - picture.Source.Width / 2, 683 - picture.Source.Height / 2, 8, picture.Source);
+            var source = art.CouponRegions[coupon];
+            MatchScreenArt(collection, "CouponAtlas", center - source.Width / 2, 683 - source.Height / 2, 8, source);
             Require(art.Catalog.World(id) == null && !Game.CanSelectPlant(id), "an archived illustration is not a plantable seed");
         }
         Touch(432, 695); yield return true;

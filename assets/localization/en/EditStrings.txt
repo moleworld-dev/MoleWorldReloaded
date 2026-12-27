@@ -12,3 +12,11 @@ You haven't built your storage! You can't put it in it!
 We need to go to the store and buy a house warehouse before we can keep it!
 [REMOVE_BUILDING_CONTENT]
 Are you sure you want to DELETE %@ ?
+[CANCEL_EXCHANGE_HINT]
+Give up this prize? The cost of the hunt will not be refunded.
+[CANCEL_ACTIVITY_GIFT_WARNING]
+Reward you sure you want to give up? Small moles are blood and sweat to pay for it will be in vain!
+[DIVINE_OBJECT_DELETE]
+Give up this divination prize? You won't get it back.
+[DIVINE_LACK_VIP_GOLD]
+You need more shells to use the crystal ball.

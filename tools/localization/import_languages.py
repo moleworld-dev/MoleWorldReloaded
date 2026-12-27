@@ -10,7 +10,7 @@ from zipfile import ZipFile
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-from import_story.table_reader import APP_ROOT, read_table
+from import_story.table_reader import APP_ROOT, read_plist, read_table
 from wind_strings import write_strings
 from localization.art import ASSETS, export_art
 
@@ -61,6 +61,7 @@ def retail(ipa, culture):
     for filename in [*QUESTS.values(), "property_description", "property_descriptionHV", "115_0", "200_0", "116_0", "260_0"]:
         rows = read_table(ipa, prefix + filename + ".dat")
         tables[filename] = {r["ID"]: r for r in rows}
+    tables["100_0"] = read_plist(ipa, prefix + "100_0.dat")
     return strings, stories, tables
 
 

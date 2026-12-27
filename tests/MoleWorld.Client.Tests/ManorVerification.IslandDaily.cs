@@ -78,13 +78,16 @@ internal sealed partial class ManorVerification
         var wallet = File.ReadAllLines(opening).Select(int.Parse).ToArray();
         Require(before.DailyProgress == 8 && before.Experience == wallet[1] + 8 * 32 && before.Coins == wallet[0] + 8 * (59 - 50), "Eight VIP3 watermelon sales paid 32 XP and 59 coins each.");
         Key((KeyCode)'J'); yield return true;
+        MatchScreenArt(Capture("golden-island-daily-receipt"), "QuestXp", 394, 677, 9);
+        Require(Read().DailyClaims == 0 && Read().Coins == before.Coins,
+            "Opening the reward description does not collect it.");
         Tap(new(893, 703)); yield return true;
         var paid = Read();
         Require(paid.DailyClaims == 1 && paid.DailyCursor == 1 && !paid.DailyAccepted &&
             paid.Experience == before.Experience + 480 && paid.Coins == before.Coins + 100 && paid.Potatoes == before.Potatoes, "480 XP and 100 ordinary island coins.");
-        Capture("golden-island-daily-receipt");
-        Tap(new(893, 703)); Key(KeyCode.Escape);
-        Tap(new(860, 128)); Tap(new(79, 717));
+        Require(ActiveIslandView?.InIslandDaily == false, "One confirmation posts and closes the daily quest.");
+        Key(KeyCode.Escape);
+        Tap(new(860, 128)); Key(KeyCode.Escape);
         Require(InManor && Read().Coins == paid.Coins && Read().Experience == paid.Experience, "Receipt dismissal and exit preserve a single award.");
         Console.WriteLine("D3D11 island daily: resumed eighth sale, posted 480 XP and 100 coins once, returned to mainland.");
     }

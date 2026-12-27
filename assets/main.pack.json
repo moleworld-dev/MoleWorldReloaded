@@ -3176,10 +3176,58 @@
       "source": "ui/seabed/SeabedStars.png"
     },
     {
+      "id": "SpringCoupon100033",
+      "group": "ui",
+      "type": "wind.image",
+      "source": "ui/spring-poem/SpringCoupon100033.png"
+    },
+    {
+      "id": "SpringCoupon100034",
+      "group": "ui",
+      "type": "wind.image",
+      "source": "ui/spring-poem/SpringCoupon100034.png"
+    },
+    {
+      "id": "SpringCoupon100035",
+      "group": "ui",
+      "type": "wind.image",
+      "source": "ui/spring-poem/SpringCoupon100035.png"
+    },
+    {
+      "id": "SpringCoupon100036",
+      "group": "ui",
+      "type": "wind.image",
+      "source": "ui/spring-poem/SpringCoupon100036.png"
+    },
+    {
+      "id": "SpringCoupon100037",
+      "group": "ui",
+      "type": "wind.image",
+      "source": "ui/spring-poem/SpringCoupon100037.png"
+    },
+    {
+      "id": "SpringCoupon100038",
+      "group": "ui",
+      "type": "wind.image",
+      "source": "ui/spring-poem/SpringCoupon100038.png"
+    },
+    {
+      "id": "SpringPoemAdd",
+      "group": "ui",
+      "type": "wind.image",
+      "source": "ui/spring-poem/SpringPoemAdd.png"
+    },
+    {
       "id": "SpringPoemArrow",
       "group": "ui",
       "type": "wind.image",
       "source": "ui/spring-poem/SpringPoemArrow.png"
+    },
+    {
+      "id": "SpringPoemArrowOff",
+      "group": "ui",
+      "type": "wind.image",
+      "source": "ui/spring-poem/SpringPoemArrowOff.png"
     },
     {
       "id": "SpringPoemBoard",
@@ -3200,6 +3248,12 @@
       ]
     },
     {
+      "id": "SpringPoemClaim",
+      "group": "ui",
+      "type": "wind.image",
+      "source": "ui/spring-poem/SpringPoemClaim.png"
+    },
+    {
       "id": "SpringPoemClaimDisabled",
       "group": "ui",
       "type": "wind.image",
@@ -3216,6 +3270,12 @@
           "bundle": "localization"
         }
       ]
+    },
+    {
+      "id": "SpringPoemClaimed",
+      "group": "ui",
+      "type": "wind.image",
+      "source": "ui/spring-poem/SpringPoemClaimed.png"
     },
     {
       "id": "SpringPoemEnded",
@@ -3236,6 +3296,18 @@
       ]
     },
     {
+      "id": "SpringPoemGlint",
+      "group": "ui",
+      "type": "wind.image",
+      "source": "ui/spring-poem/SpringPoemGlint.png"
+    },
+    {
+      "id": "SpringPoemGo",
+      "group": "ui",
+      "type": "wind.image",
+      "source": "ui/spring-poem/SpringPoemGo.png"
+    },
+    {
       "id": "SpringPoemMusicAlice",
       "group": "ui",
       "type": "wind.image",
@@ -3254,10 +3326,58 @@
       "source": "ui/spring-poem/SpringPoemMusicSpring.png"
     },
     {
+      "id": "SpringPoemNote0",
+      "group": "ui",
+      "type": "wind.image",
+      "source": "ui/spring-poem/SpringPoemNote0.png"
+    },
+    {
+      "id": "SpringPoemNote0Off",
+      "group": "ui",
+      "type": "wind.image",
+      "source": "ui/spring-poem/SpringPoemNote0Off.png"
+    },
+    {
+      "id": "SpringPoemNote1",
+      "group": "ui",
+      "type": "wind.image",
+      "source": "ui/spring-poem/SpringPoemNote1.png"
+    },
+    {
+      "id": "SpringPoemNote1Off",
+      "group": "ui",
+      "type": "wind.image",
+      "source": "ui/spring-poem/SpringPoemNote1Off.png"
+    },
+    {
+      "id": "SpringPoemNote2",
+      "group": "ui",
+      "type": "wind.image",
+      "source": "ui/spring-poem/SpringPoemNote2.png"
+    },
+    {
+      "id": "SpringPoemNote2Off",
+      "group": "ui",
+      "type": "wind.image",
+      "source": "ui/spring-poem/SpringPoemNote2Off.png"
+    },
+    {
+      "id": "SpringPoemPlay",
+      "group": "ui",
+      "type": "wind.image",
+      "source": "ui/spring-poem/SpringPoemPlay.png"
+    },
+    {
       "id": "SpringPoemPlayDisabled",
       "group": "ui",
       "type": "wind.image",
       "source": "ui/spring-poem/SpringPoemPlayDisabled.png"
+    },
+    {
+      "id": "SpringPoemPrize",
+      "group": "ui",
+      "type": "wind.image",
+      "source": "ui/spring-poem/SpringPoemPrize.png"
     },
     {
       "id": "SpringPoemRuleButton",
@@ -3346,6 +3466,24 @@
       ]
     },
     {
+      "id": "SpringPoemTrack0",
+      "group": "ui",
+      "type": "wind.music",
+      "source": "ui/spring-poem/SpringPoemTrack0.ogg"
+    },
+    {
+      "id": "SpringPoemTrack1",
+      "group": "ui",
+      "type": "wind.music",
+      "source": "ui/spring-poem/SpringPoemTrack1.ogg"
+    },
+    {
+      "id": "SpringPoemTrack2",
+      "group": "ui",
+      "type": "wind.music",
+      "source": "ui/spring-poem/SpringPoemTrack2.ogg"
+    },
+    {
       "id": "StoreAtlas",
       "group": "ui",
       "type": "wind.image",
@@ -3380,6 +3518,48 @@
           "bundle": "localization"
         }
       ]
+    },
+    {
+      "id": "StoreShellAtlas",
+      "group": "ui",
+      "type": "wind.image",
+      "source": "ui/store/StoreShellAtlas.png"
+    },
+    {
+      "id": "StoreVipBottom",
+      "group": "ui",
+      "type": "wind.image",
+      "source": "ui/store/StoreVipBottom.png"
+    },
+    {
+      "id": "StoreVipCard",
+      "group": "ui",
+      "type": "wind.image",
+      "source": "ui/store/StoreVipCard.png"
+    },
+    {
+      "id": "StoreVipCover",
+      "group": "ui",
+      "type": "wind.image",
+      "source": "ui/store/StoreVipCover.png"
+    },
+    {
+      "id": "StoreVipRecharge",
+      "group": "ui",
+      "type": "wind.image",
+      "source": "ui/store/StoreVipRecharge.png"
+    },
+    {
+      "id": "StoreVipTitle",
+      "group": "ui",
+      "type": "wind.image",
+      "source": "ui/store/StoreVipTitle.png"
+    },
+    {
+      "id": "StoreVipWing",
+      "group": "ui",
+      "type": "wind.image",
+      "source": "ui/store/StoreVipWing.png"
     },
     {
       "id": "TitleBar",
@@ -8396,6 +8576,18 @@
       "source": "particles/star_05.png"
     },
     {
+      "id": "CaribbeanAdvance",
+      "group": "regions",
+      "type": "wind.image",
+      "source": "regions/caribbean/CaribbeanAdvance.png"
+    },
+    {
+      "id": "CaribbeanAdvanceTitle",
+      "group": "regions",
+      "type": "wind.image",
+      "source": "regions/caribbean/CaribbeanAdvanceTitle.png"
+    },
+    {
       "id": "CaribbeanBox1",
       "group": "regions",
       "type": "wind.image",
@@ -8420,6 +8612,12 @@
       "source": "regions/caribbean/CaribbeanBulletin.png"
     },
     {
+      "id": "CaribbeanButton",
+      "group": "regions",
+      "type": "wind.image",
+      "source": "regions/caribbean/CaribbeanButton.png"
+    },
+    {
       "id": "CaribbeanChart",
       "group": "regions",
       "type": "wind.image",
@@ -8438,6 +8636,24 @@
       ]
     },
     {
+      "id": "CaribbeanDeep",
+      "group": "regions",
+      "type": "wind.image",
+      "source": "regions/caribbean/CaribbeanDeep.png"
+    },
+    {
+      "id": "CaribbeanDepth",
+      "group": "regions",
+      "type": "wind.image",
+      "source": "regions/caribbean/CaribbeanDepth.png"
+    },
+    {
+      "id": "CaribbeanDisabled",
+      "group": "regions",
+      "type": "wind.image",
+      "source": "regions/caribbean/CaribbeanDisabled.png"
+    },
+    {
       "id": "CaribbeanDiveTitle",
       "group": "regions",
       "type": "wind.image",
@@ -8454,6 +8670,48 @@
           "bundle": "localization"
         }
       ]
+    },
+    {
+      "id": "CaribbeanFind",
+      "group": "regions",
+      "type": "wind.image",
+      "source": "regions/caribbean/CaribbeanFind.png"
+    },
+    {
+      "id": "CaribbeanFindLocked",
+      "group": "regions",
+      "type": "wind.image",
+      "source": "regions/caribbean/CaribbeanFindLocked.png"
+    },
+    {
+      "id": "CaribbeanFive",
+      "group": "regions",
+      "type": "wind.image",
+      "source": "regions/caribbean/CaribbeanFive.png"
+    },
+    {
+      "id": "CaribbeanFrame",
+      "group": "regions",
+      "type": "wind.image",
+      "source": "regions/caribbean/CaribbeanFrame.png"
+    },
+    {
+      "id": "CaribbeanMiddle",
+      "group": "regions",
+      "type": "wind.image",
+      "source": "regions/caribbean/CaribbeanMiddle.png"
+    },
+    {
+      "id": "CaribbeanNote",
+      "group": "regions",
+      "type": "wind.image",
+      "source": "regions/caribbean/CaribbeanNote.png"
+    },
+    {
+      "id": "CaribbeanPaper",
+      "group": "regions",
+      "type": "wind.image",
+      "source": "regions/caribbean/CaribbeanPaper.png"
     },
     {
       "id": "CaribbeanRadar",
@@ -8478,6 +8736,12 @@
       "group": "regions",
       "type": "wind.image",
       "source": "regions/caribbean/CaribbeanRadarSweep.png"
+    },
+    {
+      "id": "CaribbeanRuler",
+      "group": "regions",
+      "type": "wind.image",
+      "source": "regions/caribbean/CaribbeanRuler.png"
     },
     {
       "id": "CaribbeanRulesButton",
@@ -8522,10 +8786,40 @@
       "source": "regions/caribbean/CaribbeanScan.wav"
     },
     {
+      "id": "CaribbeanShallow",
+      "group": "regions",
+      "type": "wind.image",
+      "source": "regions/caribbean/CaribbeanShallow.png"
+    },
+    {
       "id": "CaribbeanShip",
       "group": "regions",
       "type": "wind.image",
       "source": "regions/caribbean/CaribbeanShip.png"
+    },
+    {
+      "id": "CaribbeanSoul",
+      "group": "regions",
+      "type": "wind.image",
+      "source": "regions/caribbean/CaribbeanSoul.png"
+    },
+    {
+      "id": "CaribbeanStrings",
+      "group": "regions",
+      "type": "wind.localization",
+      "source": "regions/caribbean/CaribbeanStrings.txt",
+      "variants": [
+        {
+          "locale": "en",
+          "source": "localization/en/CaribbeanStrings.txt",
+          "bundle": "localization"
+        },
+        {
+          "locale": "zh-Hant",
+          "source": "localization/zh-Hant/CaribbeanStrings.txt",
+          "bundle": "localization"
+        }
+      ]
     },
     {
       "id": "CaribbeanTake",
@@ -8546,6 +8840,12 @@
       ]
     },
     {
+      "id": "CaribbeanTen",
+      "group": "regions",
+      "type": "wind.image",
+      "source": "regions/caribbean/CaribbeanTen.png"
+    },
+    {
       "id": "CaribbeanTitle",
       "group": "regions",
       "type": "wind.image",
@@ -8562,6 +8862,12 @@
           "bundle": "localization"
         }
       ]
+    },
+    {
+      "id": "CaribbeanWord3",
+      "group": "regions",
+      "type": "wind.image",
+      "source": "regions/caribbean/CaribbeanWord3.png"
     },
     {
       "id": "GoldenIslandCactus",
@@ -11939,6 +12245,12 @@
       "source": "regions/island-shell-tree/ShellTreeTouch.wav"
     },
     {
+      "id": "IslandOnlineGift",
+      "group": "regions",
+      "type": "wind.image",
+      "source": "regions/island-ship/IslandOnlineGift.png"
+    },
+    {
       "id": "IslandShipArt",
       "group": "regions",
       "type": "wind.binary",
@@ -13823,6 +14135,24 @@
       "group": "farm_audio",
       "type": "wind.sound",
       "source": "farm_audio/IslandShopTouch.wav"
+    },
+    {
+      "id": "LahmCatchWorm",
+      "group": "farm_audio",
+      "type": "wind.sound",
+      "source": "farm_audio/LahmCatchWorm.wav"
+    },
+    {
+      "id": "LahmFertilize",
+      "group": "farm_audio",
+      "type": "wind.sound",
+      "source": "farm_audio/LahmFertilize.wav"
+    },
+    {
+      "id": "LahmWater",
+      "group": "farm_audio",
+      "type": "wind.sound",
+      "source": "farm_audio/LahmWater.wav"
     },
     {
       "id": "LevelUpBurstSound",

@@ -149,7 +149,7 @@ public partial class ManorApp
         if (!accepted) return;
         if (which == RemodelDialog.Confirm) SubmitRemodel();
         if (which == RemodelDialog.Coins) OpenBeanExchange();
-        if (which == RemodelDialog.Shells) OpenLevelGifts();
+        if (which == RemodelDialog.Shells) OpenShellStore();
     }
 
     private void CloseRemodel()

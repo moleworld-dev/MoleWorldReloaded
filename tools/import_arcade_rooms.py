@@ -29,7 +29,7 @@ def export(ipa):
                 atlas_frame(sheet, plist["frames"][key + ".png"]).save(dest / f"ArcadeRoom{title}.png")
         strings = plistlib.loads(archive.read(str(root / "zh-Hans.lproj/Localizable.strings")))
         write_strings(dest / "ArcadeRoomStrings.txt", {k: strings[k] for k in
-            ("USE_VIPGOLD_GAME", "NO_VIPGOLD_MESSAGE", "TIME_LEFT")})
+            ("USE_VIPGOLD_GAME", "CANT_INSTANT_CLEAN_MESSAGE", "NO_VIPGOLD_MESSAGE", "TIME_LEFT")})
 
 
 if __name__ == "__main__":

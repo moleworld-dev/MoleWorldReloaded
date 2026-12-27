@@ -20,6 +20,8 @@
 %d min
 [%d小时]
 %d h
+[%d小时%d分%d秒]
+%dh %dm %ds
 [%d秒]
 %d second
 [%d超级贝壳]
@@ -28,10 +30,16 @@
 ♪ Got it ♪
 [/5 正在雇用，下位]
 5 Under-employed, down
+[10 贝壳]
+10 shells
 [1000个摩尔豆。]
 1000 molasses.
+[105个超级贝壳，需要现金购买]
+105 Supershells - Costs real money.
 [12000个摩尔豆。]
 12,000 mole beans.
+[1500个超级贝壳，需要现金购买]
+1500 Supershells - Costs real money.
 [1、每个庄园有一个邀请码。\n\n2、在庄园商店招募居民，可在名单中查看。\n\n3、每个庄园最多可邀请十位居民。\n\n4、庄园达到 5 级后，每招募一位居民\n　 可领 10 个超级贝壳。\n\n5、拜访丝尔特的庄园并验证她的邀请码，\n　 也可领取 10 个超级贝壳。]
 Each village has an invitation code.
 
@@ -46,6 +54,10 @@ One mole for five minutes
 XP Card LV1
 [1级收益增值卡]
 Gold Card LV1
+[20个超级贝壳，需要现金购买]
+20 Supershells - Costs real money.
+[225个超级贝壳，需要现金购买]
+225 Supershells - Costs real money.
 [2个摩尔1小时]
 Two Moles for one hour
 [2月9日至2月15日充值即可解锁神秘道具！它每天会提供两次500经验奖励。]
@@ -58,6 +70,10 @@ Gold Card LV2
 March 12
 [3 月 8 日]
 March 8
+[3500个超级贝壳，需要现金购买]
+3500 Supershells - Costs real money.
+[370个超级贝壳，需要现金购买]
+370 Supershells - Costs real money.
 [40000个摩尔豆。]
 Four hundred molasses.
 [4位验证码，由数字组成]
@@ -74,6 +90,8 @@ My god, I got bit too...
 Ouch, it hurts...
 [5月31至6月2充值贝壳，即可购买此儿童节专享道具！]
 From 31 May to 2 June, full shells will allow the purchase of special props for the Children's Day!
+[650个超级贝壳，需要现金购买]
+650 Supershells - Costs real money.
 [6~15位密码，由字母和数字组成]
 6-15 characters (letters or numbers)
 [9.30至10.1充值贝壳，参与淘米无线-免费午餐爱心捐赠活动，即可解锁此物品。]
@@ -100,6 +118,8 @@ RK Carriage 1
 RK Carriage 2
 [RK造型的火车头，帅爆了！]
 RK-shaped locomotive, awesome!
+[VIP 等级达到 %d 级才能使用该功能哦！现在去提升自己的VIP等级吗？]
+You need VIP level %d to use this feature. Upgrade your VIP level now?
 [VIP1专享物品，郊游套装系列之一！]
 VIP1 specialty items, one of the field suites!
 [VIP1专享物品，郊游套装系列之二！]
@@ -142,6 +162,8 @@ Another riddle to solve. What vegetable doubles as a lantern, and popular during
 "What do we do, beer boy? We'll be eaten." "How can you tell us that we won't move at once..."
 [“时尚，高端，上档次！”这是我的座右铭。需要45分钟建造。]
 "Fashion, High End, Top Level!" This is my motto. It takes 45 minutes to build.
+[“春日华章”活动中缺失的音符，集齐所需音符可以领取奖励哦！]
+Complete a Spring Rhapsody score with these notes to claim a prize.
 [“红米饭”的考验！]
 RED RICE
 [“红米饭”的考验？嗯，好主意！]
@@ -306,10 +328,14 @@ Previous residents
 How can you be sure you invited so many little Moores to your place this morning to taste your pickles?
 [上次做的花艺作品可以拿出一些来好好装饰一下了，谑谑！]
 The floral work we completed last time can be used for decoration.
+[上次奖励]
+Unclaimed
 [上次拜访：]
 Last visit:
 [上次拜访：很久以前]
 Last visit: a long time ago
+[上轮比赛结果]
+Round results
 [下一块需要]
 We need the next piece
 [下一家]
@@ -470,6 +496,8 @@ Password verification does not match the password you entered.
 Everybody can have his own choice between the two colors!
 [个。]
 A few.
+[个人目标]
+Personal goal
 [个人资料]
 Profile
 [个人资料写入失败，稍后重试]
@@ -528,6 +556,8 @@ ALLY IS LEAVING
 Yalyi said he heard strange sounds outside the house. Is it true that Kula is here?
 [丫丽这是个贴心的好孩子呢！嚯嚯，乐乐这孩子，不知道什么时候才回来哟……]
 So sweet of you, Ally! Hoho, I'm not sure when he will be back...
+[丫丽队]
+Team Yali
 [丫丽雪人]
 Ally Snowman
 [丫丽，你听说了吗，今天早上巡逻的摩尔发现了一位路过的占卜师，会变出各式各样神奇的礼物送给我们，大家现在都围着他让他占卜呢！]
@@ -542,6 +572,8 @@ CITIC Virtual Bank
 5000 Gold
 [中国结]
 Chinese Knot
+[中层寻宝]
+Midwater
 [中海　5 贝壳]
 Midwater · 5 Shells
 [中海寻宝]
@@ -630,6 +662,8 @@ Princess Momo Locomotive
 Momo's Cottage
 [么么公主雪人]
 Princess Momo Snowman
+[么么队]
+Team Momo
 [乌云遮蔽了我的双眼，哪怕是凭借水晶球的玄力也未能穿过这层层迷雾看清你的前程。请稍后再来试试！]
 Dark clouds veil my eyes. Even the crystal ball cannot see your future through this mist. Come back later!
 [乌鸦为什么像写字台？我在找寻着答案……]
@@ -676,6 +710,8 @@ Molele's advices are always so well received!
 I really miss Molele! Hurry and send Moles to find him!
 [乐乐这孩子闻着香味就过来了！哈哈！]
 Molele's coming following the smell! Ha-ha!
+[乐乐队]
+Team Lele
 [乐乐！乐乐！乐乐！等等我啊！]
 Molele! Molele! Molele! Wait for me!
 [乐乐！乐乐！真的是你吗！我总算找到你们了呀！太好了！我几天几夜没睡个好觉了呀！我饿了好几天了呀！整天担惊受怕呀………]
@@ -718,6 +754,12 @@ Molele, you look unhappy recently. Have you eaten up the fruits you just bought?
 Molele, can you see the large field of flowers? They are Uncle Bodhi's favorite, Ho ho!
 [乐于助人！]
 Happy to Help!
+[乐神小律]
+Lü
+[乐神小曲]
+Qu
+[乐神小音]
+Yin
 [乘着它，飞向天空。]
 Take it, fly to the sky.
 [也给你的水塔浇了水，当前水量]
@@ -836,8 +878,25 @@ Let's make you a potato dinner today!
 It's sunny today and the wind is blowing from the sea. Prepare surfboards for little Moles and let's go surfing.
 [今年的收成真好啊，满满的一筐.丰收节活动过后不能购买]
 This year's harvest is so good. It's a full basket. We can't buy it after the harvest
+[今日剩余：%d次\n寻宝消耗：10贝壳]
+%d left today
+10 Supershells
+[今日剩余：%d次\n寻宝消耗：500摩尔豆]
+%d left today
+500 Mole Gold
+[今日剩余：%d次\n寻宝消耗：5贝壳]
+%d left today
+5 Supershells
+[今日奖励]
+Daily prize
 [今日委托已结束]
 Today's jobs are complete
+[今日成长值]
+Today
+[今日成长值已满，你已领取奖励！]
+You've reached today's limit and claimed your reward!
+[今日成长值已满，赶快领取奖励吧！]
+You've reached today's limit! Come claim your reward!
 [今日领取了]
 I've got it today
 [今日首次免费]
@@ -904,8 +963,6 @@ Mission experience +
 Duplicate quest ID.
 [份礼物]
 A present
-[份礼物，装饰已入仓]
-A present. Decoration's in place
 [企业家]
 Enterpreneur
 [企鹅摩尔雕像]
@@ -970,6 +1027,8 @@ The last time you got sick, as your best friend, you'd be better off with some i
 Didn't you say the amazing vegetable is spinach? Why didn't it turn the rice red! You imbecile!
 [你个贪吃鬼！你就不想知道为什么会有粽子么？]
 Don't you want to know why there's a whore?
+[你为团体做出了卓越贡献，恭喜你获得10贝壳！]
+Your team reached the goal! You earned 10 shells.
 [你们跑什么呀，什么南瓜怪呀！]
 Why run? What pumpkin monster?
 [你们这些孩子，嚯嚯嚯。那就好好欢迎她吧。其实我也不知道她的真名，不过大家都叫她铃铛。她还有一个弟弟,大家叫他JR.]
@@ -1007,8 +1066,12 @@ Hello, is this Mrs. Blanc?
 Hi, are you Abby's sister, Mrs. Barbara?
 [你将获得]
 You will get
+[你已获得"勇气之心"!去换取更多的奖品吧!]
+You already have the Brave Heart. Choose another prize!
 [你干得不错！幸好库拉那家伙这次没再来捣乱！]
 Well done! Fortunately Kura doesn't come again!
+[你当前没有青团哦！]
+You have no qingtuan. Trade mugwort for some at Lahm Garden.
 [你当然不懂啦！魔法书上说茄子的生命力指数高达9.7呢！嘘，这是秘密！]
 Of course, you can't understand! The magic book said the life rating of an eggplant is as high as 9.7! Be quiet, this is a secret!
 [你想使用 %d 个摩尔豆升级布兰的家吗？]
@@ -1025,6 +1088,14 @@ Would you like to spend %d Supershell to buy %@?
 Would you like to spend %d Super Gold to unlock %@ and use it as BGM？
 [你想用]
 You want to use it?
+[你想用 %d 个超级贝壳加速建造所有未完成的建筑物吗？]
+Use %d Supershells to finish all construction now?
+[你想用 %d 个超级贝壳加速种植所有未成熟的作物吗？]
+Use %d Supershells to ripen all your crops now?
+[你想用 %d 个超级贝壳加速种植所有未盛开的花朵吗？]
+Use %d Supershells to make all your flowers bloom now?
+[你想用%d个超级贝壳来寻宝吗？]
+Spend %d Supershells to hunt for treasure?
 [你想用%d个超级贝壳来补踩吗？]
 Do you want to step% d super shells to fill it?
 [你想用%d个超级贝壳来让摩尔立刻完成工作吗？]
@@ -1038,7 +1109,7 @@ Would you like to return the village to see Uncle Bodhi and Ally?
 [你懂个什么，这叫思考，知道不？思想者的境界你了解不了！真是的。]
 What do you know? It's called thinking, okay? You don't understand the state of thinkers! Really.
 [你懂个屁！这棵树我施了魔法，能把那群小笨蛋辛苦积攒的贝壳都吸收过来。哈哈！]
-You don't know shit! I put magic in this tree and absorbed all the shells that those little fools had built up so hard. Ha ha!
+You have no idea! I put a spell on this tree so it can soak up all the shells those little fools worked so hard to save. Ha ha!
 [你打破的那个花瓶里的花艺就是丫丽自己做的哦，你还觉得难看吗？乖，好孩子，去做一个花艺跟丫丽道个歉，她不会怪你的。]
 The flowering in the vase that you broke was made by her herself. Don't you think it's ugly? Good boy, go and apologize to her for being a florist.
 [你把葡萄皮吐得一地，太不讲卫生了，我告诉大伯去！]
@@ -1051,6 +1122,14 @@ Are you saying he carried you back home? Gratitude should be in your heart, you 
 Have you seen my little rabbit? If you see it, please tell him I'm waiting for it to come back!
 [你有过初恋吗？吃了神奇的水果能让你回忆起初恋的味道.丰收节活动过后不能购买]
 Have you ever had a first love? Eating magic fruit will make you remember the taste of your first love
+[你没有足够的"勇气之心"碎片哦！]
+You need more Brave Heart fragments.
+[你没有足够的红粉之蕾哦！在花圃上种植白百合可获取红粉之蕾！]
+You need more pink buds. Try growing white lilies in your flower bed.
+[你没有足够的骰子哦！]
+You don’t have enough dice.
+[你现在没有小喇叭哟！你愿意花3贝壳为本队加油一次么？]
+Out of horns. Spend 3 shells to cheer once?
 [你的 91ID 已经投奔新版本的怀抱啦，赶快把本机的游戏也升级到最新的版本吧！不然是登录不了的哟。]
 There is something wrong with your login. Please update to the newest version and try again.
 [你的仓库里面什么都没有哦！]
@@ -1073,6 +1152,8 @@ You send message successfully!
 There is something wrong with your login. Please update to the newest version and try again.
 [你的设备现在无法连接网络。在无网状态下，你可以继续游戏，但是无法在服务器备份或更新数据，直到再次联网。]
 Your device can not connect to the network.  you can continue playing game without internet connection. While you can't neither save nor update your playing data until you connect to internet again.
+[你的贝壳不够哦，这样子水晶球是不能起动它的玄力的！]
+You need more shells to use the crystal ball.
 [你的贝壳不足哦！]
 You need more Shells!
 [你的账号同时在其他设备上登录，如果想要重新连接服务器，请返回主菜单重新进入游戏。]
@@ -1105,6 +1186,8 @@ Are you sure you want to remove %@?
 REMOVE OBJECT?
 [你确定要拒绝来自%@的好友请求吗?]
 Do you really want to refuse the request from %@ ?
+[你确定要放弃你辛苦占卜出来的奖励么？]
+Give up this divination prize? You won't get it back.
 [你确定要花费 %d 个超级贝壳进货1份 %@ 吗？]
 Are you sure you want to spend %d Supershell to supply 1 copy of %@?
 [你确定要花费%d个超级贝壳购买%@的种子吗？]
@@ -1139,8 +1222,16 @@ You are  lying! Can cucumbers talk?! This is too much! I'm going to tell Uncle B
 Your words fuel my desire to visit there. I wonder where he's now.
 [使用]
 Use
+[使用10颗]
+Use 10
 [使用1个超级贝壳就能复活所有作物哦，用一个吗？]
 Would you like to use one Supershell to restore your crops?
+[使用2贝壳，可以随机获得拉姆王的一种祝福，能大大提高你的成长值哦！]
+Spend 2 shells for a random blessing from the Lahm King to boost growth?
+[使用2颗红粉之蕾，可以缩短2小时休息时间。]
+Use 2 pink buds to reduce the wait by 2 hours.
+[使用5颗]
+Use 5
 [使用“快速登录”功能，可以快速登录到初始米米号。无需您输入米米号和密码。]
 Using Quick Login, you can login to the initial Taomee ID without inputting the account and password.
 [使用超级贝壳可以使所有枯萎作物复活]
@@ -1157,6 +1248,8 @@ Use Supershell to complete the mission instantly!
 Use Supershell to complete the mission instantly!
 [使用超级贝壳？]
 Use Supershell?
+[使用骰子]
+Use die
 [供不应求！]
 MORE FRUIT SHOPS!
 [供游客游览沙滩用的车子。]
@@ -1227,6 +1320,8 @@ Fix the Road!
 The Hanged Man
 [倒挂在枝头的小摩尔，从另一面看花园。]
 Hanging upside down on a little Mole, looking at the garden from the other side.
+[倒计时已改变，请重新确认。]
+The countdown has changed. Check the new price before confirming.
 [假日的午后来点布丁，嗯，非常不错！]
 It's great to have some pudding in the afternood of a holiday!
 [做好了]
@@ -1315,6 +1410,8 @@ We need to exchange a shell
 I need to exchange a supershell
 [兑换了]
 It's a change
+[兑换宝藏]
+Trade fragments
 [兑换贝壳]
 Exchange Shells
 [兔先生一直不停地赶时间，而笑脸猫却总是慢悠悠的样子，他们会凑在一起，一定是一个巧合。]
@@ -1331,6 +1428,8 @@ Let's Go for a Ride!
 Perfect attendance award
 [全选]
 Select all
+[全速前进]
+Full speed ahead
 [全部开放]
 All unlocked
 [全部收纳]
@@ -1375,6 +1474,8 @@ Close VIP page
 Close apartments
 [关闭咖啡馆]
 Close café
+[关闭在线奖励]
+Close online rewards
 [关闭奖励]
 Close rewards
 [关闭布兰的家]
@@ -1521,6 +1622,8 @@ Building cottages are important to bringing more Moles to your village.
 Prepare the Food
 [准备饲料！]
 PREPARE FEEDSTUFF
+[减少]
+Remove
 [减少数量]
 Decrease quantity
 [减少船员]
@@ -1535,6 +1638,10 @@ Phoenix Lantern
 Phoenix Lantern Night
 [出发]
 Depart
+[出发后红皇后开始巡逻]
+The Queen starts her patrol when you move.
+[出发后红皇后每20分钟前进一格。被追上会回到起点，红皇后继续前进。每使用5次骰子，爱丽丝需要休息8小时。]
+The Queen moves every 20 minutes. If she catches Alice, Alice goes back to the start. Rest for 8 hours after 5 moves.
 [出发吧！到河那边去！新的开拓时代到啦！]
 Let's go! Let's go to the riverside! The new era is coming!
 [出售]
@@ -1598,7 +1705,7 @@ Please don't! It's me, Vincent! The owner of the Fruit Shop! Oh finally!
 [别吞吞吐吐的，赶紧说！]
 Just tell me what's going on! Now!
 [别废话，给我继续搬！我的计划天衣无缝，怎么会不可以！嘻嘻。好久没搞掉破坏活动激动的手都在颤抖啊！]
-No shit, keep moving! My plan is perfect. Ha ha ha!
+Quit talking and keep hauling! My plan is foolproof! Hee hee. It’s been so long since I caused trouble, my hands are shaking with excitement!
 [别忘了好好利用小扳手来布置自己的特色庄园哦！]
 Don't forget to use the little wrench to set up your own special estate!
 [别急，我们多卖些西瓜提高人气，有了足够的资源才可以升级商铺。]
@@ -1715,6 +1822,8 @@ PROCESS RAPESEEDS!
 Process the corn straw to extract natural gas!
 [加工玉米秸秆！]
 PROCESS
+[加油]
+Cheer
 [加速]
 Speed up
 [加速10栋建筑的建造速度。]
@@ -1775,6 +1884,10 @@ Two Brave Brothers!
 Brave boy, don't cry yet. Just come back, just come back
 [勇敢的挑战！]
 A Daring Challenge!
+[勇气之心]
+Brave Heart
+[勇气之心已点亮！]
+You lit up the Brave Heart!
 [勤劳致富！]
 GAIN FROM SHOP!
 [勿忘我]
@@ -1843,12 +1956,16 @@ Offline original
 Offline original ·
 [单机庄园服务]
 Village services
+[单机榜 · 本队贡献前十名]
+Local standings · Top 10 contributors
 [单机版每升 5 级解锁一档 VIP，点击右侧进入会员功能。]
 Unlock one VIP tier every five levels. Select the panel on the right to view your benefits.
 [单机补绘]
 Offline artwork
 [单机货架 · 每日更新，每格限领一次]
 Daily offline offers · Claim each slot once
+[单机重温只统计本庄园贡献的青团。]
+Offline team progress only counts donations from this manor.
 [卖元宵的摩尔]
 Tangyuan Seller
 [卖出100份布丁]
@@ -1924,7 +2041,7 @@ Fortune ticket
 [占卜去！]
 GRANNY THE FORTUNETELLER!
 [占卜屋]
-Shaman Shop
+Fortune House
 [占卜屋都快变成茄子屋了！]
 The divination house has almost been turned into a eggplant house!
 [占卜屋！]
@@ -1959,6 +2076,8 @@ CLEAN
 My predecessor is not only alive, but also well now.
 [历史上君主的继任，都是在前人过世的情况下，或者将不久于人世，我的前任现在不仅活着，还活得好好的。挥金如土活动过后不能购买。]
 Historically, the successors of the monarchs have passed away, or will soon come to life. My predecessor is not only alive but also well.
+[历史活动 · 单机重温]
+Past event · Offline replay
 [历史活动 · 已结束]
 Past event · Closed
 [历史船货仓库]
@@ -2095,8 +2214,10 @@ GO TO GOLDEN ISLAND!
 Join the Water Tower event! Visit Lele and Silt and tap the water drops. They'll water your tower in return. The tower lasts five days.
 [参与委托的空闲岛民不足。]
 You need more available islanders for this job.
+[参加“占卜屋”有几率获得]
+May appear in the Fortune House.
 [参加“筝先恐后”活动可获得]
-It's available for the kite first and then
+Earn Wind Dances by joining the Kite Race.
 [又为我们的小岛增添了新景色！]
 Add new scenery for our island again!
 [又大又甜的西瓜人人都喜欢！]
@@ -2217,6 +2338,8 @@ Don't treat Hammock as a swing. You may hurt the tree.
 HELP
 [可在矿洞里挖矿获得奖励，使用超级贝壳能增加奖励次数。旁边放矿石能获得额外奖励哟！需要24个小时建造。]
 You can play a game in Andrew's Mine to get rewards. Put Rocks near it for extra bonus!
+[可在这些站点找到宝物]
+Treasure at each port
 [可怜的布多多，他肯定饿了好几天了，应该能吃不少东西吧！]
 Poor little Dodo, he must have been starving for days, he should be able to eat a lot now!
 [可怜的摩乐乐！我们帮忙种一些玉米！让摩乐乐做他的爆米花枪吧！]
@@ -2533,6 +2656,18 @@ Huh, I think I smell the scent of grapes, smells good!
 Hey, a letter written by Uncle Bodhi!
 [咦，貌似现在没有成熟的作物能收呀！先种一点吧，成熟的作物上会飘起小标签哦！]
 No mature crop. Maybe you can grow some crops first.
+[咦，貌似现在没有成熟的水果能收获呀！先种一点吧，已经成熟的水果上会飘起小标签哦！]
+No fruit is ripe yet. Plant some fruit trees and watch for a flag when the fruit is ready!
+[咦，貌似现在没有未完成的建筑物呀！]
+Nothing is under construction right now.
+[咦，貌似现在没有盛开的花朵能收获呀！先种一点吧，已经盛开的花朵上会飘起小标签哦！]
+No flowers are in bloom yet. Plant some flowers and watch for a flag when they bloom!
+[咦，貌似现在没有装饰物的产出要收获呀！先等一会吧，有产出的装饰物上会飘起小星星哦！]
+Nothing to collect from decorations yet. Watch for a little star when they're ready!
+[咦，貌似现在没有需要收获的作物呀！]
+There are no crops to speed up right now.
+[咦，貌似现在没有需要收获的花朵呀！]
+There are no flowers to speed up right now.
 [咦，这个米米号不存在哦。输对了吗？]
 This ID doesn't exist!
 [咦，这是一个无效或者是被封禁的米米号哦！]
@@ -2759,6 +2894,8 @@ Ah, wait, I'll pick it up! But, where should I throw it?
 ♪ Bang, bang, bang, bang ♪
 [哟呼~踏浪而行~这才是夏天应该有的style！]
 This is what summer should have been!
+[哟呼～欢迎加入乐乐队！第一名非我们莫属！]
+Welcome to Team Lele! First place is ours!
 [哦好耶，我们去野餐咯……]
 Oh yeah, we are going for a picnic...
 [哦谢谢你的南瓜，乐乐！丫丽！快谢谢这位勤劳的小摩尔，来，一起喝南瓜粥吧！]
@@ -2890,7 +3027,7 @@ The shop may reap building value, in addition to gold and XP. Go to the fruit sh
 [商铺需要有人经常工作，想偷懒可不行！]
 Come to work in the shop regularly, don't be a lazy Mole!
 [啊?具体怎么回事，给大伯说说！]
-What the hell is going on? Tell Uncle!
+Huh? What happened? Tell your uncle!
 [啊~我亲爱的游吟诗人你去了哪里~快点回来吧~一同奏起那动人的旋律~]
 Where have you been, my dear hymn? Come on back! Let's play that moving tune together
 [啊……]
@@ -3385,6 +3522,10 @@ Because before you told me it could be Kula, I wasn't very careful when I went t
 Because if we plant wheat then we can see the "Amazing Donuts"! Hurry up and plant some wheat!
 [因为草莓太脆弱了，放不了几天就烂掉了。葡萄做成葡萄干可以保存很久！]
 Because strawberries are too delicate, they will rot in just a couple of days. Grapes can be stored a little longer,
+[团体奖励]
+Team reward
+[团体目标]
+Team goal
 [囧囧向日葵]
 Sheepish Sunflower
 [园艺大师]
@@ -3479,6 +3620,8 @@ Ignite it and enjoy the pretty fireworks!t's a temporary seasonal item, it will 
 They were able to clean their houses and bathe their pets in friendly homes.
 [在快餐店卖出18份薯条！]
 18 fries sold at the fast-food restaurant!
+[在拉姆家园中用艾草兑换青团。]
+Trade mugwort for qingtuan at Lahm Garden.
 [在木椅上休息休息！需要5分钟建造。]
 Rest on a wooden chair! It takes five minutes to build it.
 [在水果店卖出24份西瓜！]
@@ -3493,6 +3636,10 @@ Have you ever seen any kind of gillfish in Sea World? I heard they're made up of
 It's nice to swim in the ocean!
 [在篝火晚会开始之前，最好还能到浪尖上玩玩。]
 It would be better if we can go have fun near the sea before the bonfire party starts.
+[在线奖励]
+Online rewards
+[在线时间还没到不能领取奖励哦！]
+You need to stay online a little longer to claim this reward.
 [在美化庄园列表的小装饰里，购买3根小木头！]
 Buy 3x Small Wood
 [在花圃上收获40片白玫瑰！]
@@ -3567,6 +3714,8 @@ The Tower
 Is it the gift-filled Christmas bag that little Moores want most?
 [填饱肚子！]
 GROW
+[增加]
+Add
 [增加数量]
 Increase quantity
 [增加船员]
@@ -3889,6 +4038,8 @@ Cellist
 There's a nest in the tree!
 [大树木]
 Big Tree
+[大桶装超级贝壳（650个）]
+Barrel of Supershells(650)
 [大清早庄园里就有些嘈杂，去看看是怎么回事！]
 It's so noisy in the village early this morning. Go to see what's going on!
 [大灯笼]
@@ -3911,6 +4062,8 @@ Big red lanterns are high.
 12000 Gold
 [大西瓜呀大西瓜！]
 WATERMELONS
+[大车装超级贝壳（3500个）]
+Wagon of Supershells(3500)
 [大风车每天会提供一次200经验奖励。]
 It will give you 200 XP rewards once a day.
 [大餐过后当然不能缺少水果啦！苹果维生素就很丰富，收获30片吧！]
@@ -3957,6 +4110,8 @@ Born Happy
 Libra Rug
 [天秤座摩尔]
 Libra Mole
+[天空之城]
+Castle in the Sky
 [天蓝热气球]
 Blue Balloon
 [天蝎座地毯]
@@ -4061,6 +4216,8 @@ Dice, do you know how Molele's food became red, it's really pretty!
 How come Kura knows the different tastes of the candies?
 [奖励:]
 Rewards:
+[奖励已领取]
+Prize collected
 [奖励模式下玩切水果小游戏20次]
 Cut fruit game 20 times reward mode to play
 [奖励模式下玩打木桩小游戏20次]
@@ -4447,6 +4604,8 @@ Hunt for treasure
 Treasure hunt rules
 [寻宝需要]
 We need to find the treasure
+[寻宝！]
+Dive
 [寻找大伯的钥匙！]
 Find Uncle Bodhi's Keys!
 [寻找探险地图！]
@@ -4513,12 +4672,16 @@ I'll take care of the animals!
 Stall
 [小卖部是摩尔们空闲时间喜欢去逛逛的地方，需要24个小时建造。]
 The commissary is a place where the Moles like to hang out at their leisure, and it takes 24 hours to build.
+[小喇叭已恢复，请重新加油。]
+A horn is ready! Tap again to cheer.
 [小块沙地]
 Sand
 [小块草地]
 Lawn
 [小堆摩尔豆]
 500 Gold
+[小堆超级贝壳（20个）]
+Small Bunch of Supershells(20)
 [小孩子不要光顾着吃，要多运动，这些天都不见你去冲浪了。]
 Children shouldn't eat all the time. On the contrary, you should do more exercises. I haven't seen you surf these days.
 [小孩子要多吃蔬菜才行！菩提大伯也很爱吃豆角的！]
@@ -4611,6 +4774,8 @@ The Moles are exhausted. Eat more quickly.
 Little Moores, I'm sorry that the shell tree you bought has expired. If you need it, you can go to the store and buy another one!
 [小摩尔们，我们可以种小麦咯！欢呼吧！]
 It's time to plant wheat.
+[小摩尔你所贡献的青团不能为0哦！点击加号按钮增加吧！]
+Choose at least one qingtuan. Tap + to add one.
 [小摩尔发现了吗，经常有麻雀来光顾我们的田地呢！]
 Did little Moles notice that sparrows often visit our village!
 [小摩尔可以在土地上种植普通作物来赚取摩尔豆。]
@@ -4629,12 +4794,16 @@ Small mole If you encounter questions or suggestions to the game through the lin
 Have you broden your horizens, little Moles?
 [小摩尔正在抓紧时间准备活动中心数据，请稍后再试哦！]
 Small mole are speeding up the time to prepare activities center data, please try again later Oh!
+[小摩尔确定要贡献这些青团吗？]
+Donate this many qingtuan?
 [小摩尔辛苦了！]
 Good job!
 [小摩尔辛苦啦！]
 Thank you, moles!
 [小摩尔，当前晶玉不足，无法兑换%@，赶紧去收集一些吧！]
 You need more gems to redeem %@, little Mole!
+[小摩尔，您确认放弃得到的物品吗？消耗的物品无法返还的哦~]
+Give up this prize? The cost of the hunt will not be refunded.
 [小摩尔，确定丢弃礼包中剩余的礼物吗？]
 Little Mole, are you sure you're throwing away the rest of the presents?
 [小旗~小旗~迎风飘~哗啦啦~]
@@ -4655,6 +4824,8 @@ Tree
 Bridges, running water and fish fill the yard with vitality.
 [小桥流水]
 Stream and Footbridge
+[小桶装超级贝壳（370个）]
+Small bucket of Supershells(370)
 [小水桶]
 Bucket
 [小汽车有些脏了，小摩尔赶紧去洗洗吧！]
@@ -4699,6 +4870,8 @@ Play Mine Game to earn special bonuses.
 CABBAGE
 [小矿石]
 Small Rock
+[小篮装超级贝壳（225个）]
+Small Bushel of Supershells(225)
 [小红鞋，泥里踩，绿绸裤子迎风摆。（谜底：打一蔬菜）]
 Little red shoe sinks in the mud, green cloth waves in the wind.  ( Hint: a type of vegetables )
 [小花丛]
@@ -4715,6 +4888,8 @@ Flower Boy
 Mushroom
 [小袋摩尔豆]
 1000 Gold
+[小袋超级贝壳（105个）]
+Small Sack of Supershells(105)
 [小装饰]
 Small decorations
 [小诊所]
@@ -4725,6 +4900,8 @@ HELP
 The small clinic is a healthy place for the Moles, which takes 24 hours to build.
 [小象灌木]
 Elephant Bush
+[小车装超级贝壳（1500个）]
+Small Wagon of Supershells(1500)
 [小野菊]
 Wild Daisy
 [小锡兵]
@@ -4935,6 +5112,8 @@ matured
 We're in
 [已抵达]
 Arrival
+[已抵达终点不用前进咯！所有站点都可以进行寻宝哦！]
+You reached Treasure Bay! You can hunt for treasure at all five ports.
 [已拥有]
 Already had
 [已拥有特制矿工镐]
@@ -4961,6 +5140,8 @@ Assigned
 Watered. Your crops are growing
 [已清理枯萎的作物，可以重新播种]
 Wilted crops cleared. You can plant again
+[已点亮]
+Lit up
 [已生效]
 Active
 [已用]
@@ -4975,6 +5156,8 @@ Already on board.
 It's ripe! Enjoy the harvest! Don't miss the time to rot hard-growing crops in the ground
 [已经拥有这块地图碎片。]
 You already own this map fragment.
+[已获得特制矿工镐，进入矿区自动使用]
+You have the special pickaxe. It will be used automatically at the mine.
 [已调整]
 Adjusted
 [已购买]
@@ -4985,6 +5168,8 @@ Skipped
 Too many Moles
 [已达到建造数量上限]
 Building limit reached
+[已达到累计成长值上限。]
+You've reached the total growth limit.
 [已达到这件物品的建造上限。]
 You have reached the limit for this item.
 [已返回庄园]
@@ -4992,7 +5177,7 @@ Back in the village
 [已选]
 Selected
 [已领取]
-Already receiving
+Claimed
 [巴士司机已经准备好了，带着小摩尔们去看看庄园的风光吧！]
 The bus driver is ready. Take the Moles to see what's going on at the estate!
 [巴洛克钟楼]
@@ -5133,6 +5318,8 @@ HELP
 HELP DORIS!
 [帮助艾比！]
 Help Abby!
+[帮好友打扫房屋或给动物洗澡有机会获得艾草。]
+Clean friends' houses or wash their animals for a chance to find mugwort.
 [帮忙照看！]
 DO A FAVOR
 [帮忙？哈哈，多多，你是想吃我最新推出的蓝莓蛋糕吧？]
@@ -5183,6 +5370,8 @@ Gate of Happiness (Left)
 Happy Ferris Wheel
 [幸福水台]
 Fountain of Happiness
+[幸运星]
+Lucky star
 [幸运草伞]
 Clover Umbrella
 [幸运草盆景]
@@ -5396,7 +5585,7 @@ Courtyard Gate (Right)
 [庭院之门（左）]
 Courtyard Gate (Left)
 [庭院深深，从这里步入美丽。（还可通过拉姆家园进行兑换）]
-The courtyard is deep and beautiful from here
+Step through the gate into a quiet garden. Also available at Lahm Garden.
 [庭院里别致的小石子路。]
 It's a rare little stone road in the courtyard.
 [庭院长廊（右）]
@@ -5597,6 +5786,8 @@ There's not enough need to dig for pearls.
 Current assignment
 [当前版本中充值后可解锁哦~都教授的命运，由你来决定！]
 It's up to you to figure out the fate of Professor Du.
+[当前的 VIP 等级还不能购买此物品哦！需要现在就去提升自己的VIP等级吗？]
+You need a higher VIP level to buy this item. Upgrade now?
 [当年冒险的时候多亏了她才能通过一个一只会喷火和毒液的大狗看守的门呢。]
 Thanks to her help during my adventure many years ago, or I wouldn't be able to pass through that gate guarded by a dog which can breathe out fire and poisonous liquid.
 [当水母灯在黑夜里点亮时，那美丽简直让你无法想象。]
@@ -5789,6 +5980,8 @@ We finally have Flowerbed now!
 TOTAL
 [恐龙沙画]
 Painting
+[恢复体力]
+Restore energy
 [恢复音乐]
 Restore music
 [恩太棒了，大伯，各种各样的蔬菜，水果我可爱吃了，嘿嘿……可就是天天吃素，没力气……]
@@ -5843,6 +6036,10 @@ Congratulations!You have converted %@ and %d supershells, your charm will be cle
 Congratulations!You have converted %@, your charm will be cleared after getting the gift!
 [恭喜你兑换到了:%d超级贝壳，获得礼物后魅力度将会被清零！]
 Congratulations!You have converted %d supershells, your charm will be cleared after getting the gift!
+[恭喜你完成乐章，请点击领取奖励！]
+Score complete! Tap to collect your prize.
+[恭喜你成功踩上了小脚印哦！活动中心还有更多精彩，快去看看吧！]
+Footprint stamped! Visit the Activity Center for more events.
 [恭喜你挖到了%d个珍珠！]
 Congratulations on finding %d pearls!
 [恭喜你挖到了一个%@！]
@@ -5889,6 +6086,8 @@ Sydney Opera House Side Hall
 And the springs of clear water will spill their pure happiness over all the world.
 [您已经有一个购买交易在处理中。请稍后再继续购买，谢谢]
 Already have one trasaction! Please try agian later,Thanks.
+[您已连续%d次领取奖励，离下次领取奖励的时间为:]
+Rewards in a row: %d. Next reward in
 [您拥有]
 You have
 [您拥有%d个脚印！]
@@ -5904,7 +6103,7 @@ Your mole has turned into a statue after eating the statue candy, and he can't w
 [您的本地游戏存档遭到破坏，请点击确定重启游戏为您更新存档。若您处在无网络状况下，存档将在您联网后恢复。]
 Your local game data is corrupted, please click OK to restart the game for you to update the data. If you are in no network conditions, the data will be repaired after connecting to a network.
 [您确定跳过该任务吗？]
-Are you sure skip this quest?
+Skip this quest?
 [情人节的礼物！]
 Gift in Valentine's Day!
 [情况很紧急，我们必须多种些粮食储存起来才行！]
@@ -5947,6 +6146,10 @@ Thanks for supporting, rate 5 stars to us and get 5 Supershell!
 May the heavens bless my earth, and fill it with joy.
 [愿意为您效劳，我的主人！您有什么愿望吗？]
 At your service, my Lord! What is your wish?
+[成功使用%d颗海之魂，使红枫号前进%d海里！获得%d摩尔豆、%d经验！]
+You spent %d Sea Souls to sail %d nautical miles. You earned %d Mole Gold and %d XP!
+[成功使用2颗红粉之蕾，为爱丽丝恢复了一些体力！]
+Alice got some strength back from 2 pink buds!
 [成功邀请一个好友获得]
 For each successful invitation, earn
 [成就]
@@ -5957,8 +6160,20 @@ Countdown maturity: %d hours %d minutes %d seconds
 Harvest reminders
 [成熟菠菜]
 Mature Spinach
+[成长值]
+Growth
 [成长值(%d/%d)]
 Popularity(%d/%d)
+[成长值翻倍]
+Double growth
+[成长值额外加1点]
++1 growth
+[成长值额外加2点]
++2 growth
+[成长值额外加5点]
++5 growth
+[我]
+Me
 [我……我又怎么啦……]
 I...what did I do now?!
 [我……我才没有想暴力女！！他不在，我跟多多少少可开心了！我只是……只是随便问问啦！]
@@ -6227,6 +6442,8 @@ I'm right. Everyone loves it.
 I Love Blueberries!
 [我的别墅最近窗子坏了，得找些能干的摩尔来帮我修理一下了！]
 My villa's been broken. I need some good Mole to fix it for me!
+[我的名次]
+My rank
 [我的小麦穗堆去哪里了？不会被吃掉了吧！好担心！]
 Where's my wheat pile? It won't be eaten!
 [我的庄园]
@@ -6391,6 +6608,8 @@ Sorry, you can't connect the server, click 'Back' button to return the village a
 Demolish
 [拉丁之吻]
 Latin Kiss
+[拉姆之春]
+Lahm Spring
 [拉姆休闲和小憩的场所，荡起吊椅感受拉姆们的快乐吧！]
 Ram's place of leisure and stinging. Feel the joy of Ram's chair!
 [拉姆住的小屋，承载着拉姆的梦想，飞向湛蓝的天空~]
@@ -6425,6 +6644,8 @@ Lahm King's Tree
 The tree of King Ram, the symbol of the King Ram, Chun Hua-chun, flourishes.
 [拉姆王的微笑跃然地毯之上。]
 Ram's smile is on the carpet.
+[拉姆王的祝福]
+King's blessing
 [拉姆路灯]
 Lahm Streetlamp
 [拉姆跷跷板]
@@ -6555,6 +6776,8 @@ TREASURES
 It's nice!
 [捉到]
 Got it
+[捉虫]
+Catch bugs
 [捉迷藏摩尔]
 Hide and Seek
 [捉迷藏！]
@@ -6605,6 +6828,8 @@ Ship maintenance is complete.
 Accept request
 [推荐好友]
 Suggested friends
+[掷骰子穿过迷宫，收集勇气之心碎片。]
+Use dice to cross the maze and collect Brave Heart fragments.
 [提早启程]
 Depart early
 [提灯侍女]
@@ -6694,7 +6919,7 @@ Moles will blow it up when they passing by.
 [摩尔们在沙滩上玩累了，需要有个休息的地方，摆2张沙滩椅让他们休息下吧！]
 Moles get tired at the beach and need a place to have a rest. Try arranging sun loungers to let them have a rest.
 [摩尔们现在都忙着呢，赶紧去摩尔公寓多召集一些摩尔吧！]
-All Moles are working now, go to Mole Flat to hire more Moles!
+All the Moles are busy. Recruit more at the apartment.
 [摩尔们离么么公主太远了，等靠近些才能得到么么公主的奖励哦！]
 Sorry, Moles are so far away from princess MOMO that they can't get award from the princess!
 [摩尔们都很愿意荡秋千啊！谑谑！]
@@ -6749,6 +6974,8 @@ Molar beans.
 Not enough Gold
 [摩尔豆不足哦！需要现在去用超级贝壳兑换一些摩尔豆吗？]
 Work hard to earn more Gold.
+[摩尔豆不足，去商店兑换吗？]
+Not enough Mole Gold. Visit the exchange?
 [摩尔豆余额达到上限，无法兑换这份礼包。]
 Your Gold balance is full. This pack cannot be redeemed.
 [摩尔豆兑换一枚超级贝壳。]
@@ -6775,6 +7002,8 @@ Touch the crystal ball, little Mole. Try your luck.
 Touch your head, of course. And I'm going to give our little hero a hard job!
 [撤销一笔]
 Undo stroke
+[播放]
+Play
 [操作当前地图焦点]
 Use the selected map location
 [收到]
@@ -7197,6 +7426,8 @@ Convenient And Quick
 Diamond Card Soldier
 [施工]
 Construction
+[施肥]
+Fertilize
 [旅店大亨]
 Hotel Tycoon
 [旅行家]
@@ -7215,6 +7446,8 @@ Barbara’s House upgraded to level 5.
 Barbara’s House upgraded to level 6.
 [旋转木马]
 Carousel
+[无]
+None
 [无尾熊]
 Koala
 [无尾熊每天会提供四次200经验奖励。]
@@ -7252,7 +7485,7 @@ Day
 [日常任务剩余时间:%d小时%d分%d秒]
 Remaining Time For Daily Quests:%d h %d min %d sec
 [日常任务剩余时间内无法完成该任务，请跳过该任务！]
-This quest can't be completed in remaining time, please skip it.
+There isn't enough time left today. Please skip this quest.
 [日式传统路灯，让人有种身处日本的感觉哦！]
 It's a traditional Japanese street light. It makes people feel like they're in Japan!
 [旧密码:]
@@ -7295,6 +7528,8 @@ Spring is coming, more and more places need to use wood, Michael is busy, go to 
 Diseases spread easily in Spring, moles must pay attention to health! The chomper can help eliminate pests.
 [春天来了，沉睡的世界都苏醒了。]
 Spring has come, and the sleeping world has awakened.
+[春日]
+Spring
 [春日信箱]
 Spring Mailbox
 [春日华章]
@@ -7641,12 +7876,22 @@ It's a drawing book
 Uses one Super Shell
 [本次使用 1 张占卜券]
 Uses one fortune ticket
+[本次搜寻到的宝物是：]
+You found treasure!
 [本次日常任务时间已经到了，请小摩尔重新接下一次的日常任务！]
 Time for daily quests is running out, ask the NPC for new quests as soon as possible.
 [本游戏免费 · GitHub]
 Free to play · GitHub
 [本站这一深度的今日寻宝次数已用完。]
 No treasure hunts left at this depth today.
+[本轮比赛已结束,10分钟后可查看结果]
+Round over! Check the results in 10 minutes.
+[本轮比赛已结束，10分钟以后可加入，尽请期待！]
+Round over! Join the next one in 10 minutes.
+[本轮比赛已结束，不能进行加油哦！]
+The round is over. Cheering is closed.
+[本队贡献TOP10]
+Top 10 on the team
 [术业有专攻，你可以去请教一下建筑工程房的沙拉。]
 One might have learned the doctrine earlier than the other, or might be a master in his own special field. You can go ask for help from Sylar in her studio.
 [朵粒]
@@ -7905,6 +8150,10 @@ laughter is like a child, it's a mystery when it's cold. He's the complex of con
 FLOWERS
 [欢迎光临~这里有丰富有趣的小丑表演和出神入化的魔术师哟~（快乐到“嘉”装扮道具）]
 Welcome to this place with a lot of fun clowns and magical magicians
+[欢迎加入丫丽队！放风筝我最拿手啦！哼～哼～哈！]
+Welcome to Team Yali! Flying kites is my specialty!
+[欢迎加入么么队！谁说公主不会放风筝呢～加油吧！]
+Welcome to Team Momo! Who says a princess can't fly a kite?
 [欢迎回来！恭喜你得到了登陆第 %d 天的礼物！]
 Welcome back! We have a gift for you!
 [欢迎归来！]
@@ -7941,6 +8190,8 @@ I'm selling it. I need it
 Just as I thought, it's Kura again!
 [正是樱花好时节，谁说不心动呢。]
 It's a good time for cherry blossoms. Who says they don't?
+[正深入海底%d里寻宝，请稍候……]
+Diving to %d leagues. Searching for treasure…
 [此功能需要 VIP]
 This function requires a VIP
 [此处无法建造]
@@ -7953,6 +8204,8 @@ You cannot place that here
 Enter the rice here
 [此好友已添加！]
 You are already firends!
+[此次拉姆王的祝福会抵消掉上次未使用的祝福效果，确定要继续吗？]
+This blessing will replace an unused one. Do you want to continue?
 [死神]
 Death
 [每12个小时会提供一次200经验奖励哦！]
@@ -7965,6 +8218,8 @@ You can play the“left or right” game to get rewards every 12 hours.
 Each gift pack can be claimed once.
 [每个礼包仅限领取一次，请在网络畅通的情况下登录，就能及时领取您的冲级大礼包啦！]
 Each spree receive only once, in the case of smooth network login will be able to pick up your leveling spree friends!
+[每使用5次骰子，爱丽丝需要休息8小时后才能继续前进哦！]
+Alice needs 8 hours of rest after every 5 moves.
 [每块地都需要一个摩尔来照看]
 Each plot needs one Mole to tend it
 [每天坚持运动才能有健康的体魄！]
@@ -7977,6 +8232,8 @@ Half an hour of exercise every day and a healthy life — China’s famous sloga
 Once per village
 [每日委托]
 Daily jobs
+[每日赠礼和占卜屋都能获得骰子。]
+Find dice in daily gifts and Divination prizes.
 [每月全部都踩满（包括补踩）的小摩尔可以在最后一天获得额外的10个"脚印"哦！]
 All stepped month full (including completed step) small mole on the last day to get an additional 10 "footprint " Oh!
 [每月全部都踩满（包括补踩）的小摩尔可以在最后一天获得额外的10个“脚印”哦！]
@@ -8011,10 +8268,14 @@ Every click means putting five chosen fruits into the machine， you can not use
 Every picnic is fought over
 [每颗海之魂可让红枫号前进 100 海里。]
 Each Sea Soul moves the Red Maple 100 nautical miles.
+[每颗海之魂（可在占卜屋、拉姆家园、好友礼物中获得）可让红枫号前进100海里。要抵达下一站点还需使用%d颗海之魂。]
+Each Sea Soul takes you 100 nautical miles. Earn them from Divination, Lahm Garden or friends’ gifts. You need %d more to reach the next port.
 [比窗户难修一点，不过也是小菜一碟。]
 It's harder than mending than windows. Yet, it's stiall a piece of cake.
 [比诺曹]
 Pinocchio
+[比赛说明]
+Rules
 [气垫船]
 Hovercraft
 [气球堆]
@@ -8443,6 +8704,8 @@ Return reminders
 Your dispatched residents are back
 [流金之蕾]
 Golden Bud
+[浅层寻宝]
+Shallows
 [浅海　500 摩尔豆]
 Shallows · 500 Mole Gold
 [浅海寻宝]
@@ -8453,6 +8716,10 @@ A shallow-water hunt costs 500 Mole Gold. Midwater and deep-water hunts
 A shallow-water hunt costs 500 Mole Gold.
 [浇树进度暂未写入，返程时重试]
 Watering progress could not be saved. It will be retried on return.
+[浇水]
+Water
+[浇水、捉虫、施肥间隔 5、10、15 分钟。每日满 120 点领奖。请在达到 840 点前领取 360 点的攀爬架！]
+Wait 5/10/15 min. Daily prize at 120. Get the frame at 360 before you reach 840!
 [浣熊先生]
 Mr Raccoon
 [浣熊女士]
@@ -8549,6 +8816,8 @@ Relieve Heat And Quell Thirst
 It quells summer thirst and has beauty effects.
 [消耗]
 Consumption
+[深层寻宝]
+Deep sea
 [深情的情侣们留在海边的爱的证明！]
 Proof of the love of lovers who stay by the sea!
 [深海　10 贝壳]
@@ -8732,7 +9001,7 @@ Fried Chicken and Beer
 [点一块空沙地摆放仙人球。]
 Tap empty sand to plant the cactus.
 [点击“每天踩一踩”可以获得小摩尔的"脚印"1个，每天限踩一次，每月3次补踩机会，升级到VIP3每月能获得更多补踩机会哦！]
-Click on "step on a step every day" can be obtained mole" footprint "one day step three times a month complement step on the opportunity to upgrade to VIP3 a month to get more fill stepped opportunity Oh!
+Check in for one footprint a day. Make up 3 days a month, with extra chances at VIP3.
 [点击“每天踩一踩”，领]
 Click on "Stomp every day," collar
 [点击好友按钮，看看特色庄园！]
@@ -8743,6 +9012,12 @@ Press your Red Cottage and use a Supershell
 Tap a building, or tap the sand to walk.
 [点击布兰的家，获得1次收益！]
 Gain from Barbara's House once by clicking it
+[点击幸运星加入一支队伍]
+Tap the lucky star to join a team
+[点击幸运星加入一支队伍，给风筝加油。次日领取风之舞，在拉姆家园兑换庭院之门。]
+Tap the lucky star to join a team. Collect Wind Dances the next day and trade them for courtyard gates at Lahm Garden.
+[点击幸运星随机入队。每10分钟恢复1个小喇叭，最多5个。每次加油增加1到10点高度。东八区23点50分结束，次日领奖。]
+Tap the star to join. Get 1 horn every 10 min, up to 5. Each cheer adds 1–10 height. Finish at 23:50 UTC+8. Claim the next day.
 [点击摩尔公寓，使用超级贝壳加速雇用一个摩尔！]
 Use supershell to hire a Mole in Mole Flat
 [点击标出的海岸位置摆放美人鱼摩尔]
@@ -8853,6 +9128,8 @@ Popcorn is the moles' favorite snack. Get some popcorn for them!
 POPCORN!
 [爱丽丝]
 Alice
+[爱丽丝仙境]
+Alice in Wonderland
 [爱心天使]
 Angel
 [爱心玫瑰]
@@ -8893,8 +9170,6 @@ Livestock
 A particularly large piece of grass.
 [特制矿工镐]
 Golden Pick
-[特制矿工镐已收入仓库，进入矿区自动使用]
-The special pickaxe is in storage. It will be used automatically at the mine.
 [特大片草地]
 Large Grass
 [特色字母灯，自由抒写你的心情。]
@@ -8939,6 +9214,8 @@ Owl
 Cat Bus
 [猫风铃]
 Wind Bells
+[献给爱丽丝]
+Für Elise
 [献花！]
 FLOWERS!
 [玉米]
@@ -9004,7 +9281,7 @@ We can make winter coat now!
 [现在天气变冷了，少少说要保存能量，所以每天都在家没有出门。]
 It's cold. Lenny stays at home in order to save energy…
 [现在就去]
-Visit Village
+Go now
 [现在已经好了哦，每天都把手缠的厚厚的不能动真难受，连衣服都不能自己穿！嘻嘻，你就不要内疚啦乐乐。]
 They are healing now, I just feel a bit uncomfortable for being unable to move with hands thickly wrapped around and unable to wear the clothes by myself! Hee hee, stop feeling guilty, Molele.
 [现在的摩尔太多了，升级布兰的家才能雇用更多摩尔！]
@@ -9069,6 +9346,8 @@ It's a fence made of ice cream, and it makes people spit!
 It's made of ice cream.
 [用土砖铺成的古朴的小路。]
 It's an old road made of bricks.
+[用多余的骰子兑换奖励]
+Trade your extra dice for prizes.
 [用心的花艺！]
 Flowers from the Heart!
 [用我们自己种的南瓜，自制南瓜灯吧！]
@@ -9085,6 +9364,8 @@ It's a very beautiful fence decorated with Persian daisies.
 It's fun, isn't it?
 [用花的芬芳，点亮庄园的浪漫。]
 Use the fragrance of flowers, light up the romance of the estate.
+[用骰子帮爱丽丝穿过迷宫。走到宝箱所在的格子可以领奖，每次越过终点都能获得一枚勇气之心碎片。]
+Use dice to guide Alice through the maze. Land on chests for prizes. Cross the finish to earn a Brave Heart fragment.
 [甲虫与瓢虫]
 Beetles and ladybugs
 [申请失败!请稍后重试！]
@@ -9360,7 +9641,7 @@ Would you like to use %d Supershell to play the Reward Mode again?
 [确定要使用8个超级贝壳让小摩尔们出海探险吗？]
 Are you sure you want to use eight supershells to get the Moles out of the sea?
 [确定要放弃奖励吗？小摩尔们所付出的血和汗水都将付之东流啦！]
-Reward you sure you want to give up? Small moles are blood and sweat to pay for it will be in vain!
+Give up this prize? You won't get it back.
 [确定要进行这样的改建吗？]
 Are you sure?
 [确实呢，我可以培育一些搭配紫色的鲜花来做成装饰品。]
@@ -9433,10 +9714,10 @@ Good Fortune Rug
 God of Fortune
 [离开了这么久的丫丽，终于要从东方回来啦!我们得好好迎接哦！]
 Ally is leaving so long, Finally come back from the east, we should welcome warmly!
-[离开后可以继续本轮，也可以放弃已抽到的奖励。]
-You can return to this round later or give up the rewards already drawn.
 [离线游戏]
 Play offline
+[离线版不支持现金购买。可以通过成就和等级礼包获得超级贝壳。]
+Cash purchases are unavailable offline. Earn Supershells from achievements and level gifts.
 [秋千]
 Swing Mole
 [秋天的水分]
@@ -9611,6 +9892,8 @@ When your village grows a little more, I'll have a gift for you!
 Waiting to open
 [等着吧，摩尔们！]
 And wait for me you Moles!
+[筝先恐后]
+Kite Race
 [筹建牧场！]
 PASTURE
 [签到]
@@ -9769,8 +10052,10 @@ Candy Campanula
 Candy wind bells, spread sweet
 [糖果！]
 Candy!
+[糟糕~红桃皇后追上了爱丽丝，爱丽丝被迫回到起点！]
+The Queen of Hearts caught Alice! Return to the start.
 [糟糕，今天早晨去森林锻炼的时候不知道把钥匙丢到哪里去了，小摩尔们帮我去找找钥匙吧！]
-Shit, I don't know where the keys were when I went to the woods this morning.
+Oh no! I lost my keys while exercising in the forest this morning. Little Moles, can you help me find them?
 [糯紫七巧板]
 Purple Tangram Tile
 [系统检测到您当前本机的数据与服务器保存的数据不一致。服务器：Lv%d，超级贝壳%d。\n本地：Lv%d，超级贝壳%d。请慎重选择使用哪份记录继续游戏！没有被选择的数据记录将会永久删除。]
@@ -9818,6 +10103,8 @@ Crape Myrtle Bud
 Wisteria Gazebo
 [紫非洲菊]
 Purple Gerbera
+[累计成长值]
+Total growth
 [累计游戏在线时间超过100小时。]
 Stay online for more than 100 hours in total.
 [繁花栅栏]
@@ -9842,10 +10129,14 @@ Long Heart Fence
 Red faced berry with lots of freckles? Take a bite and its usually sweet.
 [红枫号]
 Red Canoe
+[红枫号从摩尔庄园出发，前往月光岭。]
+The Red Maple is sailing from Mole Manor to Moonlight Ridge.
 [红枫号只能放在水面上哦！它每天会提供两次400经验奖励哦！]
 Red Canoe can be put only on water！It will give you 400 XP rewards twice a day.
 [红枫号尚未到达这一站。]
 The Red Maple has not reached this port.
+[红枫号已抵达一个站点，需驻扎休息%@后才能继续前进哦！要使用%d个贝壳来立即前进吗？]
+The Red Maple needs %@ of rest. Spend %d Supershells to sail now?
 [红枫号已抵达藏宝海湾]
 The Red Maple has reached Treasure Bay
 [红枫号已靠泊月光岭。]
@@ -9854,6 +10145,8 @@ The Red Maple is docked at Moonlight Ridge.
 The Red Maple is in port for maintenance.
 [红枫号维护]
 Red Maple maintenance
+[红枫号航程]
+Red Maple voyage
 [红灯笼，高高挂，喜气洋洋过新年。提示：它是临时季节性物品，以后会消失的。]
 Notice: It's a temporary seasonal item, it will disappear later.
 [红皇后]
@@ -9962,6 +10255,8 @@ The funny little house that surprises little Mole, not only decorates the estate
 SEND HONEY!
 [给我们的种植地上围上栅栏怎么样？很漂亮的额~]
 How about a fence on our growing land? Beautiful
+[给拉姆浇水、捉虫和施肥，积累成长值，领取每日和累计奖励。]
+Water your Lahm, catch bugs and fertilize to earn daily and milestone rewards.
 [绚丽气球装饰]
 Colorful Balloon Decoration
 [绚丽花海！]
@@ -10026,6 +10321,8 @@ Edit nickname
 Colorful Undersea House
 [缤纷花束]
 Flowers
+[缩短休息时间]
+Shorten rest
 [缺少开场剧情。]
 Missing opening chapter.
 [网络状况好像不太好哦，麻烦你稍后再试下吧～]
@@ -10273,7 +10570,7 @@ Abby sent five bananas, five pineapples and five pears
 [艾比，你的新衣服暖和吗？嘻嘻……]
 Abby, is your new coat cozy? Hee……
 [艾草]
-Albsa
+Mugwort
 [节制]
 Temperance
 [节日前的大扫除！]
@@ -10294,6 +10591,8 @@ Reed
 Reeds, aquatic or wet high-grasses that have been growing for many years in irrigated ditches and river dyke marshlands.
 [花]
 Hana
+[花3贝壳就能为本队加油,你的贝壳不足哦！]
+A cheer costs 3 shells. You need more shells.
 [花丽的花丛！]
 FLOWERS
 [花之竖琴]
@@ -10478,6 +10777,8 @@ Get Shells
 GAINS
 [获得 10 个超级贝壳。]
 Received 10 Super Shells.
+[获得1枚"勇气之心"碎片!]
+You earned a Brave Heart fragment!
 [获赠花艺]
 Bouquets received
 [菠菜]
@@ -10788,6 +11089,8 @@ Remember to Find Mole Man every day to receive your daily prize.
 Of course! Of course I remember! A  festival where we throw tomatoes, I get excited just thinking about it! I'm going to cover Mason with tomatoes, ha ha!
 [许多朋友慕名来参观庄园，我们得先把房屋给朋友们住，自己将就下睡两晚帐篷吧！]
 Many of our friends came to visit the estate, and we had to give our homes to our friends.
+[许愿]
+Wish
 [设置]
 Settings
 [设置密码失败!请稍后重试！]
@@ -10836,6 +11139,8 @@ Expand the western coast first.
 Visit Silt's village first.
 [请先登录!]
 Please sign in first!
+[请先领取上次成长值的奖励！]
+Please claim the reward from your previous day first!
 [请求超时，请稍后重试！]
 Request timeout, please try again later!
 [请点选庄园里的建筑]
@@ -11142,6 +11447,12 @@ Shell trees haven't been given enough growth. Invite your friends to water your 
 Shell Music Box
 [贝斯手摩尔]
 Bassist Mole
+[贡献排行]
+Team rankings
+[贡献青团]
+Donate
+[贡献高度满150]
+Contribute 150 height
 [财源滚滚]
 Extra Cash
 [财神]
@@ -11470,6 +11781,8 @@ BUY SOME TORCHES!
 Buy 1x Mushroom
 [购买谜语中的动物！]
 Buy 1x animal in riddle
+[购买音符]
+Buy note
 [购买齐乐队套装5个道具]
 Purchase of 5 sets of props for the band
 [赏花摩尔]
@@ -11520,6 +11833,8 @@ Super shell.
 Not enough Supershell
 [超级贝壳不足。]
 Not enough Super Shells.
+[超级贝壳不足，去商店看看吗？]
+Not enough Supershells. Visit the store?
 [超级贝壳余额已达上限。]
 Super Shell balance is full.
 [超级贝壳可以让你立刻搞定！]
@@ -11534,6 +11849,9 @@ Supershell can be really useful,  it can make you eat  a delicious watermelon as
 USE SUPERSHELL
 [超级贝壳能让你的建筑快速完成，是大自然赐予我们的宝贝，你就不用苦苦地等待了哦！]
 Use a Supershell and see what happens!
+[越深入海底，寻得珍宝的机会越大！\n本站点寻宝有机会获得：]
+Go deeper for better odds of rare treasure!
+You can find these prizes here.
 [趣味设施]
 Fun facilities
 [足球围栏]
@@ -11544,8 +11862,12 @@ Football Stool
 Statue
 [距下一站只需 5 颗海之魂。]
 Only five Sea Souls to the next port.
+[距下一站点还有%d海里]
+%d nautical miles to the next port
 [距下次采收]
 Next harvest
+[距本轮比赛结束]
+Time left
 [跟随系统]
 System default
 [路灯]
@@ -11903,7 +12225,7 @@ Those anmials really eat a lot. Lol, thanks for your help.
 [这群小老鼠还真是善良，居然知道我爱吃茄子以后给我送了这么多过来！烤茄子的味道真的好好啊！！！骰子，我们再来烤一点！]
 How kind of these little mice! They have sent us so many eggplants! How come they know eggplants are my favourite? Roasted eggplants taste really good!!! Dice, let's make some more!
 [这货在拉姆家园]
-This shit's in Ram home
+Find this at Lahm Garden.
 [这里呢！沙拉你找我？有什么事吗？]
 I am here. Sylar, what's going on? What can I do for you?
 [这里是南极吗？]
@@ -11916,6 +12238,8 @@ Keep this passage clear.
 Price
 [进入一次庄园编辑状态]
 Enter the estate editing state once
+[进入仙境]
+Enter Wonderland
 [进入会员功能]
 Open VIP features
 [进入庄园]
@@ -11950,6 +12274,8 @@ The surface of the sea also looks vivid. Our island is destined to prosper!
 Log into the game in straight 30 days and upload game data.
 [连锁西点店！]
 CHAIN PASTRY SHOPS!
+[迷宫宝箱]
+Maze treasure
 [退出]
 Exit
 [退出程序]
@@ -11980,6 +12306,10 @@ Touch a Red Cottage and Upgrade it
 Touch the Lumber Mill and Upgrade it
 [选中牧场升级它！]
 Touch the Pasture and Upgrade it
+[选择一种骰子兑换]
+Choose which dice to trade.
+[选择一颗骰子，爱丽丝会按点数前进。]
+Choose a die. Alice moves as many steps as it shows.
 [选择了两种以上水果，糖果机的开关就会变绿，这时点击一下开关就可以开始制作美味的糖果了！]
 After selecting two  kinds of fruits or more,the switch of candy machine will turn green, then click the switch  so you can start making delicious candy!
 [选择位置]
@@ -11992,14 +12322,20 @@ CHOOSE VILLAGE
 Choose seeds
 [选择航线]
 Choose route
+[选择装饰后在庄园摆放，确认时扣除碎片。]
+Pick a decoration. You pay when you place it in the manor.
 [选择要送给丝尔特的作品]
 Choose a bouquet for Silt
 [选择音乐]
 Choose music
+[选择骰子]
+Choose a die
 [通往雪原的道路已经打开]
 The road to the snowfield is open
 [通知]
 Notifications
+[通过“好友送礼”可以获得]
+Receive this from a friend's gift.
 [速冻冰柜]
 Freezer
 [遮阳伞]
@@ -12124,6 +12460,8 @@ REBUILD THE DIVINITION HOUSE!
 Reenter
 [重新连接]
 Try again
+[重温期间，领取摩乐乐的每日赠礼或占卜奖励可获得一颗随机骰子。每圈的宝箱位置在本机生成。]
+In this replay, Lele’s daily gift and Divination prizes include a random die. Chest locations change each lap.
 [重试]
 Retry
 [野营小帐篷，森林音乐节不二之选！需要10分钟建造。]
@@ -12404,12 +12742,20 @@ Requires another object %@ to unlock picture.
 You can not edit your nickname without Graffiti House!
 [需要达到18级才可以出海哦！]
 You can't visit islands unless you reaches LV18!
+[需要达到VIP 2级才能接受么么公主的VIP任务哦！]
+Reach VIP level 2 to accept Princess Momo's requests.
+[需要达到VIP 4级才能拿到在线奖励哦！]
+Reach VIP level 4 to claim online rewards.
 [需要高地台阶、21 级和 10000 摩尔豆。]
 Requires highland steps, level 21 and 10,000 Mole Gold.
 [露天幕布电影]
 Outdoor Movie
 [青六彩]
 Green Six-Color Gem
+[青团]
+Qingtuan
+[青团行动]
+Qingtuan Festival
 [青禾]
 Qinghe
 [静静坐在长廊里，享受温暖的阳光，庭院里的美景尽收眼底。]
@@ -12462,6 +12808,12 @@ MusicDream
 Cici the Music Fairy
 [音效]
 Sound
+[音符1]
+Note 1
+[音符2]
+Note 2
+[音符3]
+Note 3
 [音符围栏]
 Musical Note Fence
 [页]
@@ -12486,6 +12838,8 @@ Got it
 Claim guaranteed gift
 [领取咖啡馆奖励]
 Claim café reward
+[领取在线奖励]
+Claim online reward
 [领取奖励]
 Claim reward
 [领取礼物]
@@ -12496,6 +12850,8 @@ Claim cargo
 Claim Shell King's gift
 [领取邀请奖励]
 Claim invitation reward
+[领奖]
+Claim
 [颜色]
 Color
 [额……可是大伯，我只做了一点点想先给大家尝一尝啊，现在庄园里的小摩尔越来越多了，肯定不够分……呜呜，早知道我多做一些了。]
@@ -12515,7 +12871,7 @@ Messi Juggling a Ball
 [颠球的龅牙罗]
 Ronaldo Juggling a Ball
 [风之舞]
-Wind dance
+Wind Dance
 [风车转啊转，世界的浪漫如幻想一般。谁能告诉我，这只是梦境而已么？]
 The windmill turns around, the world is romantic. Can anyone tell me that this is just a dream?
 [飘扬海盗旗]
@@ -12636,6 +12992,8 @@ Verification code error!
 Dice
 [骰子……我们最近，是不是太低调了？]
 Dice….are we too low-key recently?
+[骰子回收]
+Trade dice
 [骰子月饼坐凳]
 Dice Mooncake Stool
 [骰子，你拿的这是什么？长得像菠菜！]
@@ -12826,6 +13184,48 @@ The voyage
 ♪ Got it ♪
 [，造价]
 The price
+[成功为本队加油1次！本次加油让本队风筝高度增加{0}]
+Your cheer raised the kite by {0}!
+[恭喜你在上一轮比赛中获得风之舞{0}个]
+You earned {0} Wind Dances in the last round!
+[我所贡献的高度 {0}]
+My contribution  {0}
+[队员 {0}]
+Player {0}
+[风之舞合计 {0}]
+Wind Dances  ×{0}
+[你确定要消耗{0}贝壳来清除倒计时间吗？]
+Spend {0} shells to clear this countdown?
+[当前拥有贝壳不足，需要{0}贝壳可以清除倒计时间。]
+You need {0} shells to clear the countdown.
+[恭喜你，获得了“{0}{1}”的祝福！]
+You got a blessing! {0} · {1}
+[累计 {0} 点]
+{0} total
+[已贡献 {0} 个青团]
+Qingtuan donated × {0}
+[《{0}》乐章中已经有新的音符了哦！]
+New notes have been added to “{0}”!
+[可以直接花费{0}贝壳购买该音符，确认购买吗？]
+Buy this note for {0} shells?
+[花{0}贝壳就能马上获得一个音符,你的贝壳不足哦！]
+Not enough shells. This note costs {0} shells.
+[勇气碎片 × {0}]
+Fragments × {0}
+[第 {0} / 50 格]
+Cell {0} / 50
+[行动 {0} / 5]
+Moves {0} / 5
+[红皇后前进倒计时 {0}]
+Queen moves in {0}
+[{0}点骰子]
+Die ({0})
+[碎片 × {0}]
+Cost × {0}
+[日常任务剩余时间:{0}小时{1}分{2}秒]
+Daily quests end in {0}h {1}m {2}s
+[你想用{0}个超级贝壳来让摩尔立刻完成工作吗？]
+Spend {0} Supershells to finish the work now?
 [  ·  已升级 {0} 次]
  · Upgraded {0} times
 [ 任务经验 +{0}。]
@@ -12954,8 +13354,6 @@ Silt's invitation code: {0}
 Order from main quest {0}
 [么么公主为 {0} 位摩尔赐福，获得 {1} 经验]
 Princess Momo blessed {0} Moles. Gained {1} XP.
-[今天已签到，明天还可领{0}个超级贝壳。]
-Checked in today. Come back tomorrow for {0} Super Shells.
 [今日领取了 {0} 项奖励。]
 Claimed {0} rewards today.
 [仙人球已种下，人气 +{0}。]
@@ -13080,8 +13478,6 @@ Bought {0}.
 Selected {0}. Ready to order stock.
 [已领取 {0} 份礼物]
 Claimed {0} gifts
-[已领取 {0} 份礼物，装饰已入仓]
-Claimed {0} gifts. Decorations are in storage.
 [已领取{0} ×{1}。]
 Received {0} ×{1}.
 [布兰的家 {0} 级　人气 {1}　{2}]
@@ -13096,12 +13492,16 @@ Opens at village level {0}
 Unlocks at village level {0}
 [庄园达到 Lv.{0} 开放]
 Opens at village Lv. {0}
+[庄园达到 {0} 级可升至 VIP {1}]
+Reach village level {0} for VIP {1}
 [庄园达到 {0} 级可画这张画稿]
 Paint this picture at village level {0}
 [庄园达到 {0} 级后可以使用这个头像。]
 Use this avatar at village level {0}.
 [庄园达到 {0} 级后可以打开相框栏。]
 Open the frame collection at village level {0}.
+[您当前的 VIP 等级为 {0}]
+Your current VIP level is {0}
 [库存 {0}　{1}]
 In stock: {0} · {1}
 [开采 {0} 块　　{1} 星]
@@ -13130,8 +13530,6 @@ Exchange for Shells · {0} Gold
 Depart early · {0} Shells
 [摆件目录　{0}/{1}]
 Decorations · {0}/{1}
-[摆放{0}，点绿勾确认。返回可将余下礼物留在仓库。]
-Place {0} and tap the green check. Leave the remaining gifts in storage by going back.
 [摩乐乐送了你一件{0}，可以放在庄园里]
 Lele gave you {0} to place in your village
 [摩尔公寓　岛民 {0}/{1}　空闲 {2}　{3}]
@@ -13184,8 +13582,6 @@ Sea Souls: {0}
 Spend {0} Super Shells to search for treasure?
 [消耗 {0} 个超级贝壳立即启程？]
 Spend {0} Super Shells to depart now?
-[点击“每天踩一踩”，领{0}个超级贝壳和1个脚印。]
-Check in today for {0} Super Shells and one footprint.
 [点击空地安放{0}，造价 {1} 摩尔豆。]
 Tap empty land to place {0}. Cost: {1} Mole Gold.
 [点击空地摆放{0}。]
@@ -13238,12 +13634,6 @@ Earned {0} Mole Gold
 Earned {0} XP
 [获得 {0} 经验和 {1} 个超级贝壳]
 Earned {0} XP and {1} Super Shells
-[补踩可得1个脚印，本月最多可补踩{0}次。]
-A makeup check-in earns one footprint. Up to {0} per month.
-[补踩需要{0}个超级贝壳。]
-Makeup check-in costs {0} Super Shells.
-[补踩需要{0}摩尔豆。]
-Makeup check-in costs {0} Mole Gold.
 [触碰水晶球 · {0}/{1}]
 Touch the crystal ball · {0}/{1}
 [购买4个仙人球！　{0} / {1}]

@@ -22,6 +22,7 @@ internal sealed partial class GoldenIslandView
                 (int)center.Y+15-spriteHeight,spriteWidth,spriteHeight);
         }
         internal float Depth => Road ? float.MinValue : Target.Site.Center.Y-7.5f*(Columns+Rows-2);
+        internal bool StartsAtSea => Target.Id is 33001 or 33002;
     }
 
     private bool editMode, roadOnly, editFlip, editDragging;
@@ -29,8 +30,9 @@ internal sealed partial class GoldenIslandView
     private IslandEditImage? editImage;
     private IslandTile editSite;
     private Vector2 editGrab;
-    private bool placingFromWarehouse;
-    private (IslandEditTarget Target, IslandTile Site, bool Flip, bool FromStock)? lastCheckedEdit;
+    private enum IslandEditSource { Map, Store, Warehouse }
+    private IslandEditSource editSource;
+    private (IslandEditTarget Target, IslandTile Site, bool Flip, IslandEditSource Source)? lastCheckedEdit;
     private bool editIsLegal;
     private ResidentMessageBox? editNotice;
     private Action? editAnswer;
@@ -41,12 +43,67 @@ internal sealed partial class GoldenIslandView
 
     private void BeginIslandEdit()
     {
+        DismissStoreOrigin();
         returnStoreGroup=storeGroup;storeGroup=-1;
         game.CancelPlacement(); follow=false; roadOnly=false; editMode=true;
         playUi(37);
     }
 
     private string EditText(string key) => content.Strings("IslandEditText")[key];
+
+    private void BeginIslandPlacement(int id, IslandEditSource source)
+    {
+        follow = roadOnly = editFlip = editDragging = false;
+        editMode = true;
+        editSource = source;
+        lastCheckedEdit = null;
+        var plan = game.PendingBuild;
+        editImage = plan != null && plan.Id == id
+            ? new(new(id, default), plan.Art, plan.PixelsWide, plan.PixelsHigh, plan.Width, plan.Height)
+            : DecorImage(id, default);
+        if (editImage.Value.StartsAtSea)
+        {
+            // NewScenePorter.putWaterItem uses line 19, column 65. The imported map offsets columns by 46.
+            editSite = new IslandTile(65 + 46, 19);
+            CenterOn(editSite.Center + new Vector2(0, 15));
+        }
+        else editSite = EditFront(editImage.Value, IslandPick(camera + ViewportCenter));
+    }
+
+    private IslandTile EditFront(IslandEditImage item, IslandTile touch)
+    {
+        var front = PlacementGrid.Front(new(touch.X, touch.Y), (editFlip ? item.Rows : item.Columns) / 2,
+            (editFlip ? item.Columns : item.Rows) / 2);
+        return new(front.X, front.Y);
+    }
+
+    private bool ContinueIslandPlacement(IslandEditImage item)
+    {
+        int id = item.Target.Id;
+        if (editSource == IslandEditSource.Store && game.CanBuyAnother(id))
+        {
+            game.ChooseDecor(game.Decor(id), fromStore: true);
+            if (game.PendingPlacementId != id) return false;
+        }
+        else if (editSource != IslandEditSource.Warehouse || game.WarehouseStock.GetValueOrDefault(id) == 0) return false;
+
+        editFlip = editDragging = false;
+        lastCheckedEdit = null;
+        if (item.StartsAtSea || game.Decor(id).BuildSeconds > 0)
+        {
+            BeginIslandPlacement(id, editSource);
+            return true;
+        }
+        var last = editSite;
+        foreach (var next in PlacementGrid.Neighbors(new(last.X, last.Y), item.Rows, item.Columns))
+        {
+            editSite = new(next.X, next.Y);
+            if (EditLegal(item)) break;
+            editSite = last;
+        }
+        CenterOn(editSite.Center + new Vector2(0, 15));
+        return true;
+    }
 
     private IslandEditImage DecorImage(int id,IslandTile site,bool flip=false,long constructionReady=0)
     {
@@ -57,7 +114,8 @@ internal sealed partial class GoldenIslandView
 
     private IEnumerable<IslandEditImage> MapEditImages()
     {
-        foreach(var item in game.State.Decor) yield return DecorImage(item.Id,item.Site,item.Flipped,item.ConstructionReady);
+        foreach(var item in game.State.Decor)
+            if (!game.IsIslandAnimal(item.Id)) yield return DecorImage(item.Id,item.Site,item.Flipped,item.ConstructionReady);
         foreach(var tile in game.State.Cacti) yield return DecorImage(32020,tile,game.State.FlippedCacti.Contains(tile));
         foreach(var b in game.Buildings)
         {
@@ -102,7 +160,7 @@ internal sealed partial class GoldenIslandView
         return new Vector2(r.X+r.Width*.5f,r.Y+r.Height*.58f)-camera;
     }
 
-    private int EditToolCount => placingFromWarehouse || editImage is not {} e || !game.CanStoreEdit(e.Target) ? 3 :
+    private int EditToolCount => editSource != IslandEditSource.Map || editImage is not {} e || !game.CanStoreEdit(e.Target) ? 3 :
         game.ClubLevel > 0 ? 5 : 4;
 
     private Rect RoadVisibilityButton => new(controlsViewport.X + 15, controlsViewport.Y + controlsViewport.Height - 104, 132, 104);
@@ -133,10 +191,15 @@ internal sealed partial class GoldenIslandView
 
     private bool EditLegal(IslandEditImage item)
     {
-        var key=(item.Target,editSite,editFlip,placingFromWarehouse);
+        var key=(item.Target,editSite,editFlip,editSource);
         if(lastCheckedEdit!=key)
         {
-            editIsLegal=placingFromWarehouse?game.CanPlaceWarehouse(item.Target.Id,editSite,editFlip):game.CanMoveEdit(item.Target,editSite,editFlip);
+            editIsLegal = editSource switch
+            {
+                IslandEditSource.Store => game.CanPlacePending(editSite, editFlip),
+                IslandEditSource.Warehouse => game.CanPlaceWarehouse(item.Target.Id, editSite, editFlip),
+                _ => game.CanMoveEdit(item.Target, editSite, editFlip)
+            };
             lastCheckedEdit=key;
         }
         return editIsLegal;
@@ -145,11 +208,13 @@ internal sealed partial class GoldenIslandView
     private void ReleaseIslandEdit(bool cancelled=false)
     {
         editImage=null;editDragging=false;lastCheckedEdit=null;
-        if(placingFromWarehouse)
-        {
-            placingFromWarehouse=false;editMode=false;
-            if(cancelled) ShowIslandWarehouse(IslandWarehousePage.Stock);
-        }
+        var source = editSource;
+        if (source == IslandEditSource.Map) return;
+        editSource = IslandEditSource.Map;
+        editMode = false;
+        if (!cancelled) return;
+        if (source == IslandEditSource.Warehouse) ShowIslandWarehouse(IslandWarehousePage.Stock);
+        else game.CancelPlacement();
     }
 
     private void IslandEditCommand(int index)
@@ -158,15 +223,22 @@ internal sealed partial class GoldenIslandView
         var t=item.Target;
         if(index==0)
         {
-            if(placingFromWarehouse ? game.PlaceWarehouse(t.Id,editSite,editFlip):game.MoveEdit(t,editSite,editFlip))
-            {playUi(40);ReleaseIslandEdit();}
+            bool committed = editSource switch
+            {
+                IslandEditSource.Store => ConfirmIslandPurchase(item),
+                IslandEditSource.Warehouse => game.PlaceWarehouse(t.Id, editSite, editFlip),
+                _ => game.MoveEdit(t, editSite, editFlip)
+            };
+            if (!committed) return;
+            playUi(40);
+            if (!ContinueIslandPlacement(item)) ReleaseIslandEdit();
             return;
         }
         if(index==1) {if(t.Id is <14067 or >14070) {editFlip=!editFlip;playUi(39);} return;}
         if(index==2)
         {
             playUi(38);
-            if(placingFromWarehouse || !game.CanDeleteEdit(t)) {ReleaseIslandEdit(true);return;}
+            if(editSource != IslandEditSource.Map || !game.CanDeleteEdit(t)) {ReleaseIslandEdit(true);return;}
             AskEdit(EditText("REMOVE_BUILDING_CONTENT").Replace("%@",EditName(t.Id)),()=>{game.DeleteEdit(t);ReleaseIslandEdit();});
             return;
         }
@@ -176,6 +248,17 @@ internal sealed partial class GoldenIslandView
         bool all=index==4;
         AskEdit(EditText(all?"ONE_KEY_MOVE_GOODS_WARNING":"MOVE_GOODS_WARNING").Replace("%@",EditName(t.Id)),
             ()=>{if(game.StoreEdit(t,all))ReleaseIslandEdit();});
+    }
+
+    private bool ConfirmIslandPurchase(IslandEditImage item)
+    {
+        var plan = game.PendingBuild;
+        var decor = plan == null ? game.Decor(item.Target.Id) : null;
+        var reward = decor is { BuildSeconds: 0 } ? game.PlacementYield(decor, Now()) : default;
+        if (!game.ConfirmPlacement(editSite, editFlip)) return false;
+        var center = editSite.Center + new Vector2(-18, 15 - 15 * (editFlip ? item.Columns : item.Rows));
+        PlayIslandOutput(center, reward, plan?.Coins ?? decor!.Coins, decor?.Shells ?? 0);
+        return true;
     }
 
     private string EditName(int id) => id switch {30001 or 30002=>game.Buildings.First(b=>b.Id==id).Name,
@@ -193,6 +276,7 @@ internal sealed partial class GoldenIslandView
         if (editImage.HasValue)
         {
             string[] names = ["确认摆放", "翻转", "移除", "收纳", "全部收纳"];
+            if (editSource != IslandEditSource.Map) names[2] = "取消摆放";
             for (int i = 0; i < EditToolCount; i++)
             {
                 int tool = i;
@@ -209,8 +293,10 @@ internal sealed partial class GoldenIslandView
         if (editNotice != null || !ManorHud.Inside(VisibleTerrain(Viewport), p)) return;
         if(editImage is {} selected)
         {
-            if(ManorHud.Inside(VisibleEditBounds(selected,editSite,editFlip),p+camera)) {IslandEditCommand(0);return;}
-            editSite=IslandPick(p+camera);return;
+            var touch = IslandPick(p + camera);
+            if (game.EditCells(new(selected.Target.Id, editSite), editFlip).Contains(touch)) IslandEditCommand(0);
+            else editSite = editSource == IslandEditSource.Map ? touch : EditFront(selected, touch);
+            return;
         }
         foreach(var item in MapEditImages().Where(i=>!roadOnly || i.Road).OrderByDescending(i=>i.Depth))
         {
@@ -221,12 +307,13 @@ internal sealed partial class GoldenIslandView
 
     internal bool IslandEditDrag(Vector2 start,Vector2 point,bool begin)
     {
-        if(warehousePage!=IslandWarehousePage.Closed)return true;
+        if(InBranQuest || warehousePage!=IslandWarehousePage.Closed)return true;
         if(!editMode || editImage is not {} item)return false;
         if(editNotice!=null)return true;
         if(begin)
         {
-            editDragging=ManorHud.Inside(VisibleEditBounds(item,editSite,editFlip),start+camera);
+            editDragging = game.EditCells(new(item.Target.Id, editSite), editFlip).Contains(IslandPick(start + camera)) ||
+                editSource == IslandEditSource.Map && ManorHud.Inside(VisibleEditBounds(item, editSite, editFlip), start + camera);
             editGrab=editSite.Center-start-camera;
         }
         if(!editDragging)return false;
@@ -272,10 +359,14 @@ internal sealed partial class GoldenIslandView
         g.ClipRect(terrain);
         if(editImage is {} item)
         {
-            EditOutline(g,item,editSite,editFlip,EditLegal(item)?new Color(0,255,255):new Color(255,0,0));
+            bool legal = EditLegal(item);
+            EditOutline(g,item,editSite,editFlip,legal?new Color(0,255,255):new Color(255,0,0));
+            g.ColorizeImages = true;
+            g.Color = legal ? new Color(0,255,255,192) : new Color(255,0,0,192);
             DrawEditObject(g,item,editSite,editFlip);
         }
         else if(roadOnly)foreach(var r in MapEditImages().Where(i=>i.Road))EditOutline(g,r,r.Target.Site,r.Flipped,new Color(0,255,255));
+        if (editSource == IslandEditSource.Store) DrawIslandOutput(g);
         g.PopState();
         if (editImage.HasValue)
         {
@@ -294,7 +385,7 @@ internal sealed partial class GoldenIslandView
         editNotice?.Draw(g,hud,content);
     }
 
-    private bool IsDecorWorksite(IslandEditImage image) => image.ConstructionReady > 0 && image.ConstructionReady > Now();
+    private bool IsDecorWorksite(IslandEditImage image) => image.ConstructionReady > 0;
 
     private Rect VisibleEditBounds(IslandEditImage image, IslandTile site, bool flip) =>
         IsDecorWorksite(image) ? DecorWorksiteBounds(image, site, flip) : image.Bounds(site, flip);

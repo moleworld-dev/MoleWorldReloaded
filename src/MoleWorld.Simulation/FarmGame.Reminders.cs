@@ -22,7 +22,7 @@ public sealed partial class FarmGame
             long cropStart = FieldGrowthStart(tile,crop);
             if (cropStart>gameNow) continue; // A state-3 field has no running crop timer.
             long ready = cropStart + seed.BuildSeconds * 1000L;
-            if (stage != CropStage.Mature && ready < mature)
+            if (stage != CropStage.Mature && ready > gameNow && ready < mature)
             {
                 mature = ready;
                 matureTile = tile;

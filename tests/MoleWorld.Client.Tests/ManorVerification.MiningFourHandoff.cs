@@ -94,7 +94,6 @@ internal sealed partial class ManorVerification
         Tap(new(266, 683)); yield return true;
         Require(EditingObject && Game.SelectedConstructionId == rockId && Game.QuestProgress == 0, "buy opens an unpaid big-rock preview");
         var influence = Game.GetProductionArea(mine).ToHashSet();
-        var camera = ManorCameraReference();
         Tile[] Cells(Tile cell) => Game.Map.Footprint(cell, rock);
         var candidates = from x in Enumerable.Range(0, Game.Map.Width)
                          from y in Enumerable.Range(0, Game.Map.Height)
@@ -109,11 +108,14 @@ internal sealed partial class ManorVerification
         yield return true; Capture("05-half-covered-rock-preview");
         int beforeRock = Game.Experience;
         TapEditTool(0);
-        Require(InManor && !EditingObject && ManorCameraReference() == camera && Game.QuestProgress == 1 && Game.CanClaimQuest &&
+        Tile nextRock = PlacementGrid.Neighbors(edge, rock.SizeX, rock.SizeY)
+            .First(site => Game.CanPreviewPlacement(null, site, rockId, false, false));
+        Require(InManor && EditingObject && PreviewTile == nextRock && Game.GetStructureId(nextRock) == 0 &&
+            Game.OwnedCount(rockId) == 1 && Game.QuestProgress == 1 && Game.CanClaimQuest &&
             Game.GetStructureId(edge) == rockId && Cells(edge).All(cell => Game.ResolveSite(cell) == edge) &&
             Game.Coins == startingCoins + reward.Coins - 15 && Game.Experience == beforeRock + placementXp &&
             Game.GetProduction(mine, CurrentTime) is { Coins: 100, Experience: 210, Contributors.Count: 1 },
-            $"confirm half-covered large rock at {edge}: manor {InManor}, editing {EditingObject}, camera {ManorCameraReference()}/{camera}, " +
+            $"confirm half-covered large rock at {edge}: manor {InManor}, editing {EditingObject}, next {PreviewTile}/{nextRock}, " +
             $"quest {Game.QuestProgress}/{Game.CanClaimQuest}, structure {Game.GetStructureId(edge)}, cells {string.Join(",", Cells(edge).Select(Game.ResolveSite))}, " +
             $"coins {Game.Coins}/{startingCoins + reward.Coins - 15}, XP {Game.Experience}/{beforeRock + placementXp}, production {Game.GetProduction(mine, CurrentTime)}");
         var placedDisk = ReadDisk();
@@ -122,8 +124,13 @@ internal sealed partial class ManorVerification
             restoredYield.Contributors[0] == new ProductionContributor(edge, rockId, 10, 0),
             "a cold read retains the confirmed rock, task credit and mine contributor");
 
+        yield return true;
+        Capture("05a-second-rock-preview");
+        Require(!InMainQuestDialog && EditingObject, "the task receipt waits for the second, unpaid rock preview");
+        TapEditTool(2);
         for (int i = 0; i < 30 && !InMainQuestDialog; i++) yield return true;
-        Require(InMainQuestDialog, "#69 provides a separate manual receipt after placement");
+        Require(InMainQuestDialog && Game.OwnedCount(rockId) == 1 && Game.Coins == placedDisk.Coins &&
+            Game.Experience == placedDisk.Experience, "#69 gives a manual receipt after canceling the extra preview");
         Capture("06-claim-big-rock-task-69");
         Key(KeyCode.Escape);
         testTime = testTime.AddHours(24); Tick(); yield return true;

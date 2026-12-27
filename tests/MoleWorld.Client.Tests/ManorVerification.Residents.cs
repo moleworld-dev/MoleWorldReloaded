@@ -90,8 +90,8 @@ internal sealed partial class ManorVerification
         Touch(447, 464);
         Require(Game.RecruitedResidentCount == 1 && Game.ResidentCount == 4 && Game.BonusCurrency == 0 && Game.Coins == beans,
             "the quest shortage links to the actual 19001 merchandise");
-        Key(KeyCode.Escape); yield return true;
-        Require(InManor, "leave the recruitment shelf");
+        yield return true;
+        Require(InManor && !EditingObject, "recruitment returns to the manor automatically");
         Key(KeyCode.Tab); yield return true;
         MatchScreenArt(Capture("residents-work-offer"), "QuestDispatch", 811, 592, 10);
         Touch(892, 618); yield return true;

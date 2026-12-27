@@ -7,8 +7,11 @@ public sealed partial class FarmGame
     private void WriteFieldWorkers(BinaryWriter writer)
     {
         writer.Write(lastFieldKey);
-        writer.Write(fieldWorkers.Count);
-        foreach (var (tile, work) in fieldWorkers.OrderBy(p => p.Value.Key))
+        // The paid crop's backdated start is already in the map. The short
+        // callback that releases its worker belongs only to the current scene.
+        var active = fieldWorkers.Where(p => !p.Value.QuickRipening).OrderBy(p => p.Value.Key).ToArray();
+        writer.Write(active.Length);
+        foreach (var (tile, work) in active)
         {
             writer.Write(tile.X);
             writer.Write(tile.Y);

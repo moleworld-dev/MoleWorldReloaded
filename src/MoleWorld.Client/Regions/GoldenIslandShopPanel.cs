@@ -1,5 +1,6 @@
 using WindEngine.Input;
 using WindEngine.Graphics.Drawing;
+using MoleWorld.Client.Residents;
 using System.Text.Json;
 using WindEngine;
 using Vector2 = System.Numerics.Vector2;
@@ -10,18 +11,23 @@ internal sealed partial class GoldenIslandGame
 {
     internal void CancelShopSale(IslandShop shop,long now)
     {
-        if (shop.SaleReady<=now) return;
+        AdvanceTimers(now);
+        if (visitorEstate != null || !State.Shops.Contains(shop) || shop.SaleReady<=now || shop.SaleFinished) return;
         shop.SaleReady=0;
         if (shop.Starter) State.MelonReady=0;
         Status="已撤下商品，岛民已回到公寓。";
     }
 
-    internal void FinishShopUpgrade(IslandShop shop,long now,int price)
+    internal bool FinishShopUpgrade(IslandShop shop,long now)
     {
-        if (shop.UpgradeReady<=now || State.Potatoes<price) return;
+        AdvanceTimers(now);
+        int price = shop.SpeedCost(now);
+        if (visitorEstate != null || !State.Shops.Contains(shop) || shop.UpgradeReady<=now ||
+            price <= 0 || State.Potatoes<price) return false;
         ChangeBalance(shells: -price);
         shop.UpgradeReady=now;
         AdvanceTimers(now);
+        return true;
     }
 }
 
@@ -33,15 +39,12 @@ internal sealed partial class GoldenIslandView
     private int shopFocus;
     private readonly ManorListScroll islandGoods = new(new(697, ShopRowsTop, 327, ManorApp.Height - ShopRowsTop));
     private bool shopKeyboard;
-    private enum ShopPrompt { None, Notice, Premium, Speed, Remove }
-    private ShopPrompt shopPrompt;
-    private string shopMessage="";
-    private IslandProduct? shopChoice;
-    private long shopPromptDeadline;
+    private ResidentMessageBox? shopPrompt;
+    private Action? shopConfirm;
     private readonly Dictionary<string,Rect> shopFrames=[];
     private readonly Dictionary<string,string> shopText=[];
     private const int ShopLeft=683, ShopRowsTop=100, ShopRowHeight=179;
-    private ManorListScroll? ActiveGoodsList => openShop != null && shopProducts && shopPrompt == ShopPrompt.None ? islandGoods : null;
+    private ManorListScroll? ActiveGoodsList => openShop != null && shopProducts && shopPrompt == null ? islandGoods : null;
     private static readonly Color ShopBrown=new(102,0,0), ShopCream=new(255,255,204);
     internal bool InNativeShop => openShop!=null;
     internal Vector2 ShopScreenPoint(IslandTile site)
@@ -67,7 +70,7 @@ internal sealed partial class GoldenIslandView
     {
         foreach(var shop in game.State.Shops)
         {
-            if(shop.SaleReady<=0 || shop.SaleReady>now)continue;
+            if (!shop.CanCollect(now)) continue;
             LoadShopArt();
             var flag=ShopFlagAt(shop);
             g.DrawImage(content.Picture("ProductionFlag"),flag.X,flag.Y);
@@ -96,7 +99,12 @@ internal sealed partial class GoldenIslandView
         long now=Now();
         game.AdvanceTimers(now);
         playUi(shop.ConstructionReady == 0 ? 30101 : 32);
-        if(shop.SaleReady>0 && shop.SaleReady<=now) { playUi(32); game.Trade(shop,now); return; }
+        if (shop.ConstructionReady > 0)
+        {
+            OpenIslandConstruction(new(shop.Id, shop.Site), now);
+            return;
+        }
+        if (shop.CanCollect(now)) { CollectSale(shop, now); return; }
         LoadShopArt();
         openShop=shop;
         shopGoods=game.Map.Economy.Products.Where(p=>p.Shop==shop.Id).OrderBy(p=>p.Level).ToArray();
@@ -104,13 +112,28 @@ internal sealed partial class GoldenIslandView
         shopFocus=0;
         islandGoods.SetContentLength(shopGoods.Length * ShopRowHeight);
         islandGoods.ScrollTo(0);
-        shopPrompt=ShopPrompt.None;
+        shopPrompt = null;
+        shopConfirm = null;
     }
 
     private void BackShop()
     {
-        if(shopPrompt!=ShopPrompt.None) shopPrompt=ShopPrompt.None;
-        else { openShop=null; shopProducts=false; }
+        if(shopPrompt != null) AnswerShop(false);
+        else DismissShop();
+    }
+
+    private void DismissShop()
+    {
+        openShop = null;
+        shopProducts = false;
+        shopPrompt = null;
+        shopConfirm = null;
+    }
+
+    private void CollectSale(IslandShop shop, long now)
+    {
+        playUi(32);
+        if (game.Trade(shop, now) is { } reward) PlayIslandOutput(shop.Site.Center, reward);
     }
 
     private void ShopSprite(DrawingContext g,string frame,int x,int y,int? maxSize=null)
@@ -130,8 +153,6 @@ internal sealed partial class GoldenIslandView
     private static void ShopLabel(DrawingContext g,ManorHud hud,string value,int x,int y,Color color,int size=22,bool center=true) =>
         hud.Text(g,value,x-(center?hud.TextWidth(value,size)/2:0),y-hud.LineHeight(size)/2,size,color);
 
-    private long ShopDeadline(IslandShop shop) => Math.Max(shop.SaleReady,Math.Max(shop.ConstructionReady,shop.UpgradeReady));
-    private int ShopSpeedPrice(IslandShop shop) => (int)Math.Max(1,(ShopDeadline(shop)-Now()+3599)/3600);
     private string ShopDuration(int seconds)
     {
         int unit=seconds>=3600?3600:seconds>=60?60:1;
@@ -154,7 +175,7 @@ internal sealed partial class GoldenIslandView
         else
         {
             ShopSprite(g,"frame1",854,251);ShopSprite(g,"tiile",854,88);
-            long deadline=ShopDeadline(shop);bool busy=deadline>0;
+            long deadline=shop.JobReady;bool busy=deadline>0;
             bool selling=shop.SaleReady>0;
             var p=game.Product(shop);
             ShopLabel(g,hud,selling?p.Name:plan.Name,854,88,ShopCream);
@@ -170,20 +191,16 @@ internal sealed partial class GoldenIslandView
             if(busy)
             {
                 long left=Math.Max(0,deadline-Now());
-                int constructionSeconds = shop.ConstructionDuration > 0 ? shop.ConstructionDuration : plan.Seconds;
-                int duration=selling?p.Seconds:shop.ConstructionReady>0?constructionSeconds:game.ShopUpgrade(shop)?.Seconds??1;
+                int duration=selling?p.Seconds:game.ShopUpgrade(shop)?.Seconds??1;
                 var bar=content.Picture("FieldProgress");
                 g.DrawImage(content.Picture("FieldBar"),727,412);
                 int fill=(int)Math.Clamp((duration-left)*bar.Width/Math.Max(1,duration),0,bar.Width);
                 if(fill>0)g.DrawImage(bar,new Rect(727,412,fill,bar.Height),new Rect(0,0,fill,bar.Height));
                 ShopPicture(g,"FieldTimer",854,462);
                 ShopLabel(g,hud,content.Format($"剩余{left/3600}小时{left/60%60}分{left%60}秒"),854,462,Color.White,19);
-                if(shop.ConstructionReady==0)
-                {
-                    ShopSprite(g,"buttonusemoney1",776,679);ShopSprite(g,"buttonshop1",938,679);
-                    ShopLabel(g,hud,ShopSpeedPrice(shop).ToString(),776,696,ShopBrown,19);
-                    if(selling)ShopSprite(g,"editdelete1",727,374);
-                }
+                ShopSprite(g,"buttonusemoney1",776,679);ShopSprite(g,"buttonshop1",938,679);
+                ShopLabel(g,hud,shop.SpeedCost(Now()).ToString(),776,696,ShopBrown,19);
+                if(selling)ShopSprite(g,"editdelete1",727,374);
             }
             else
             {
@@ -197,126 +214,158 @@ internal sealed partial class GoldenIslandView
         }
         g.DrawImage(content.Picture("FieldClose"),945,10);
         g.PopState();
-        if(shopPrompt==ShopPrompt.None)return;
-        ManorHud.ShadeViewport(g, new Color(0, 0, 0, 115));
-        g.DrawImage(content.Picture("TravelMessage"),309,240);
-        hud.Wrap(g,shopMessage,new(375,292,279,106),20,ShopCream);
-        if(shopPrompt==ShopPrompt.Notice) ShopPicture(g,"TravelConfirm",512,466);
-        else { ShopPicture(g,"TravelConfirm",447,466);ShopPicture(g,"TravelCancel",612,466); }
-    }
-
-    private void NoticeShop(string value)
-    {
-        shopPrompt=ShopPrompt.Notice;shopMessage=value;
-    }
-
-    private void SelectShopGood(int index)
-    {
-        var shop=openShop!;var p=shopGoods[index];
-        if(p.Level>shop.Level) { NoticeShop(shopText["REQUIRES_SHOP_LEVEL"].Replace("%d",p.Level.ToString()));return; }
-        if(game.AvailableStaff<1) { NoticeShop(shopText["NO_IDLE_FARMER"]);return; }
-        if(game.State.Coins<p.Coins) { NoticeShop(shopText["NO_GOLD_TITLE"]);return; }
-        if(game.State.Potatoes<p.Shells) { NoticeShop(shopText["NO_VIPGOLD_TITLE"]);return; }
-        shopChoice=p;
-        if(p.Shells==0) { BuyShopGood();return; }
-        shopPrompt=ShopPrompt.Premium;
-        shopMessage=shopText["SALE_ITEM_USING_VIPGOLD"].Replace("%d",p.Shells.ToString()).Replace("%@",p.Name);
-    }
-
-    private void BuyShopGood()
-    {
-        var shop=openShop!;
-        if(ShopDeadline(shop)!=0 || shopChoice==null) { openShop=null;return; }
-        game.SelectProduct(shop,shopChoice.Id);
-        game.Trade(shop,Now());
-        if(shop.SaleReady>0) { openShop=null;shopProducts=false; }
-        else NoticeShop(game.Status);
-    }
-
-    private void AcceptShop()
-    {
-        var shop=openShop!;var action=shopPrompt;shopPrompt=ShopPrompt.None;
-        switch(action)
+        if (shopPrompt != null)
         {
-            case ShopPrompt.Premium: BuyShopGood();return;
-            case ShopPrompt.Speed:
-                if(ShopDeadline(shop)!=shopPromptDeadline || shopPromptDeadline<=Now()) { openShop=null;return; }
-                if(game.State.Potatoes<ShopSpeedPrice(shop)){NoticeShop(shopText["NO_VIPGOLD_TITLE"]);return;}
-                if(shop.UpgradeReady>0)game.FinishShopUpgrade(shop,Now(),ShopSpeedPrice(shop));
-                else game.SpeedSale(shop,Now());
-                break;
-            case ShopPrompt.Remove: if(shop.SaleReady==shopPromptDeadline)game.CancelShopSale(shop,Now());break;
-            default:return;
+            ManorHud.ShadeViewport(g, new Color(0, 0, 0, 115));
+            shopPrompt.Draw(g, hud, content);
         }
-        openShop=null;
+    }
+
+    private void AskShop(string text, Action? onConfirm = null, bool notice = false)
+    {
+        shopPrompt = notice || onConfirm == null ? ResidentMessageBox.Notice(text) : ResidentMessageBox.Confirm(text);
+        shopConfirm = onConfirm;
+    }
+
+    private void AnswerShop(bool? answer)
+    {
+        if (answer is not bool accepted || shopPrompt == null) return;
+        var action = shopConfirm;
+        bool notice = shopPrompt.IsNotice;
+        shopPrompt = null;
+        shopConfirm = null;
+        if (accepted || notice) action?.Invoke();
+    }
+
+    // NewSceneData.getLockType4ShopItem:shop: checks level, staff and balances in that order.
+    private OrderLock GoodLock(IslandShop shop, IslandProduct product)
+    {
+        if (product.Level > shop.Level) return OrderLock.Level;
+        if (game.AvailableStaff < 1) return OrderLock.Worker;
+        if (game.State.Coins < product.Coins) return OrderLock.Beans;
+        return game.State.Potatoes < product.Shells ? OrderLock.Shells : OrderLock.None;
+    }
+
+    private string GoodLockText(OrderLock reason, IslandProduct product, bool message) => reason switch
+    {
+        OrderLock.Level => shopText[message ? "REQUIRES_LEVEL_SHOP" : "REQUIRES_SHOP_LEVEL"]
+            .Replace("%d", product.Level.ToString()),
+        OrderLock.Worker => shopText[message ? "NO_IDLE_FARMER_MESSAGE" : "NO_IDLE_FARMER"],
+        OrderLock.Beans => shopText[message ? "NO_GOLD_CONTENT" : "NO_GOLD_TITLE"],
+        OrderLock.Shells => shopText[message ? "NO_VIPGOLD_MESSAGE" : "NO_VIPGOLD_TITLE"].Replace("%@", product.Name),
+        _ => ""
+    };
+
+    private void ResolveShopLock(OrderLock reason)
+    {
+        BackShop();
+        if (reason == OrderLock.Beans) OpenIslandStore(4);
+        else if (reason == OrderLock.Worker) OpenApartment();
+        else OpenIslandShellStore();
+    }
+
+    private void SelectShopGood(IslandProduct product, bool confirmed = false)
+    {
+        if (openShop is not { } shop || shop.JobReady != 0 || product.Shop != shop.Id) { DismissShop(); return; }
+        var reason = GoodLock(shop, product);
+        if (reason != OrderLock.None)
+        {
+            AskShop(GoodLockText(reason, product, true), () => ResolveShopLock(reason));
+            return;
+        }
+        if (product.Shells > 0 && !confirmed)
+        {
+            AskShop(shopText["SALE_ITEM_USING_VIPGOLD"].Replace("%d", product.Shells.ToString()).Replace("%@", product.Name),
+                () => SelectShopGood(product, confirmed: true));
+            return;
+        }
+        game.SelectProduct(shop,product.Id);
+        game.Trade(shop,Now());
+        if (shop.SaleReady == 0) { AskShop(game.Status); return; }
+        PlayIslandOutput(shop.Site.Center, default, product.Coins, product.Shells);
+        playUi(36);
+        playUi(60);
+        BackShop();
     }
 
     private void AddShopControls(Action<Rect, string, Action> add)
     {
         var shop = openShop!;
-        if (shopPrompt == ShopPrompt.Notice)
-        {
-            add(new(450, 433, 124, 67), "确定", AcceptShop);
-            return;
-        }
-        if (shopPrompt != ShopPrompt.None)
-        {
-            add(new(386, 433, 125, 67), "确定", AcceptShop);
-            add(new(550, 433, 125, 67), "取消", () => shopPrompt = ShopPrompt.None);
-            return;
-        }
+        if (AddPromptControls(shopPrompt, AnswerShop, add)) return;
         add = AddSidePanelControls(add, ShopLeft, "返回", BackShop);
         add(new(945, 10, 69, 69), "关闭店铺", BackShop);
         if (shopProducts) return;
         if (shop.SaleReady > 0) add(new(697, 339, 64, 70), "取消售卖", () =>
         {
-            shopPromptDeadline=shop.SaleReady;
-            shopPrompt=ShopPrompt.Remove;
-            shopMessage=shopText["REMOVE_BUILDING_CONTENT"].Replace("%@",game.Product(shop).Name);
+            playUi(37);
+            long deadline = shop.SaleReady;
+            AskShop(shopText["REMOVE_BUILDING_CONTENT"].Replace("%@",game.Product(shop).Name), () =>
+            {
+                if (shop.SaleReady == deadline) game.CancelShopSale(shop,Now());
+                BackShop();
+            });
         });
-        if (shop.ConstructionReady > 0) return;
         add(new(872, 625, 134, 109), "商品与店铺", () => OpenShopProducts(shop));
-        add(new(710, 625, 134, 109), "升级或加速", () => UpgradeIslandShop(shop));
+        if (shop.JobReady > 0 || game.ShopUpgrade(shop) != null)
+            add(new(710, 625, 134, 109), "升级或加速", () => UpgradeIslandShop(shop));
     }
 
     private void OpenShopProducts(IslandShop shop)
     {
-        if (shop.ConstructionReady > 0) return;
-        if(ShopDeadline(shop)>0) { openShop=null;ledgerOpen=true;ledgerPage=LedgerPage.Village;return; }
+        if(shop.JobReady>0) { ShowIslandShellStore(); return; }
         shopProducts=true;shopFocus=0;islandGoods.ScrollTo(0);playUi(37);
     }
 
     private void UpgradeIslandShop(IslandShop shop)
     {
-        if(ShopDeadline(shop)>0)
+        playUi(37);
+        long deadline = shop.JobReady;
+        if (deadline > 0)
         {
-            shopPromptDeadline=ShopDeadline(shop);
-            shopPrompt=ShopPrompt.Speed;
-            shopMessage=shopText[shop.UpgradeReady>0?"USE_VIPGOLD_UPGRADE_CONTENT":"USE_VIPGOLD_CONTENT"]
-                .Replace("%d",ShopSpeedPrice(shop).ToString()).Replace("%@",game.Product(shop).Name);
+            if (deadline <= Now()) { BackShop(); return; }
+            int price = shop.SpeedCost(Now());
+            if (game.State.Potatoes < price)
+            {
+                AskShop(shopText["NO_VIPGOLD_CONTENT"], () => ResolveShopLock(OrderLock.Shells));
+                return;
+            }
+            string message = shopText[shop.UpgradeReady > 0 ? "USE_VIPGOLD_UPGRADE_CONTENT" : "USE_VIPGOLD_CONTENT"]
+                .Replace("%d",price.ToString()).Replace("%@",game.Product(shop).Name);
+            AskShop(message, () =>
+            {
+                long now = Now();
+                if (shop.JobReady != deadline || deadline <= now) { BackShop(); return; }
+                int cost = shop.SpeedCost(now);
+                if (game.State.Potatoes < cost) { UpgradeIslandShop(shop); return; }
+                bool paid = shop.UpgradeReady > 0 ? game.FinishShopUpgrade(shop, now) : game.SpeedSale(shop, now);
+                if (paid) PlayIslandOutput(shop.Site.Center, default, shells: cost);
+                BackShop();
+            });
             return;
         }
         var next=game.ShopUpgrade(shop);
         if(next==null)return;
-        if(game.State.HouseLevel<=shop.Level) {NoticeShop(shopText["UPGRADE_SHOP_PROMPT"]);return;}
-        if(game.State.Coins<next.Coins) {NoticeShop(shopText["NO_GOLD_TITLE"]);return;}
-        game.UpgradeShop(shop,Now());openShop=null;
+        if (game.State.HouseLevel <= shop.Level) { AskShop(shopText["UPGRADE_SHOP_PROMPT"], BackShop, notice: true); return; }
+        if (game.State.Coins < next.Coins) { AskShop(shopText["NO_GOLD_CONTENT"], () => ResolveShopLock(OrderLock.Beans)); return; }
+        game.UpgradeShop(shop,Now());
+        if (shop.UpgradeReady > 0) PlayIslandOutput(shop.Site.Center, default, next.Coins);
+        DismissShop();
     }
 
     private void TapIslandShop(Vector2 point)
     {
         if (ActiveGoodsList is not {} list || !ManorHud.Inside(list.InputBounds, point)) return;
         int index = (int)(point.Y - ShopRowsTop + islandGoods.Offset) / ShopRowHeight;
-        if (index >= 0 && index < shopGoods.Length) SelectShopGood(index);
+        if (index >= 0 && index < shopGoods.Length) SelectShopGood(shopGoods[index]);
     }
 
     internal bool ShopKey(KeyCode key)
     {
         if(openShop==null)return false;
         if(key is KeyCode.Back or KeyCode.Escape) { BackShop();return true; }
-        if(shopPrompt!=ShopPrompt.None)
+        if(shopPrompt != null)
         {
-            if(key is KeyCode.Return or KeyCode.Space)AcceptShop();
+            AnswerShop(shopPrompt.Key(key));
             return true;
         }
         if(shopProducts)
@@ -326,7 +375,7 @@ internal sealed partial class GoldenIslandView
                 shopKeyboard=true;shopFocus=Math.Clamp(shopFocus+(key==KeyCode.Down?1:-1),0,shopGoods.Length-1);
                 islandGoods.Reveal(shopFocus * ShopRowHeight, (shopFocus + 1) * ShopRowHeight);
             }
-            if(key is KeyCode.Return or KeyCode.Space)SelectShopGood(shopFocus);
+            if(key is KeyCode.Return or KeyCode.Space)SelectShopGood(shopGoods[shopFocus]);
         }
         else if (key is KeyCode.Return or KeyCode.Space) OpenShopProducts(openShop);
         return true;
@@ -349,10 +398,11 @@ internal sealed partial class GoldenIslandView
             ShopSprite(g,"star",918,cy+13);ShopLabel(g,hud,p.Popularity.ToString(),961,cy+13,ShopCream,18);
             ShopPicture(g,"HudExperience",918,cy+48);ShopLabel(g,hud,p.Xp.ToString(),961,cy+48,ShopCream,18);
             ShopLabel(g,hud,ShopDuration(p.Seconds),801,cy+56,ShopBrown,17);
-            if (p.Level>shop.Level)
+            var reason = GoodLock(shop, p);
+            if (reason != OrderLock.None)
             {
                 ShopPicture(g,"FieldLocked",801,cy);
-                hud.Wrap(g,shopText["REQUIRES_SHOP_LEVEL"].Replace("%d",p.Level.ToString()),new(739,cy-29,129,72),19,new Color(153,51,0));
+                hud.Wrap(g,GoodLockText(reason, p, false),new(739,cy-29,129,72),19,new Color(153,51,0));
             }
             if(shopKeyboard && i==shopFocus)
             {

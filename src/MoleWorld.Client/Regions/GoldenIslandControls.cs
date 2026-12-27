@@ -5,22 +5,23 @@ namespace MoleWorld.Client.Regions;
 
 internal sealed partial class GoldenIslandView
 {
-    private enum PointerSurface { None, Map, Store, Warehouse, Dispatch, Cafe, Ship, Apartment, Restaurant, Shop, Edit, Ledger, Daily, Medals, ShellTree, DecorConstruction, WashRoom }
+    private enum PointerSurface { None, Map, Store, Warehouse, Dispatch, Cafe, Ship, Online, Apartment, Restaurant, Shop, Edit, Ledger, Daily, Medals, ShellTree, DecorConstruction, WashRoom }
 
     private PointerSurface Surface
     {
         get
         {
             if (IsReadingStory) return PointerSurface.None;
+            if (InIslandStore) return PointerSurface.Store;
             if (InShellTreeWindow || InShellTreeNotice) return PointerSurface.ShellTree;
             if (InDecorConstruction) return PointerSurface.DecorConstruction;
             if (InWashRoomBuilding) return PointerSurface.WashRoom;
-            if (InIslandStore) return PointerSurface.Store;
             if (InCafe) return PointerSurface.Cafe;
             if (InIslandWarehouse) return PointerSurface.Warehouse;
+            if (InBranQuest) return PointerSurface.Dispatch;
             if (editMode) return PointerSurface.Edit;
             if (InShipWindow) return PointerSurface.Ship;
-            if (InBranQuest) return PointerSurface.Dispatch;
+            if (InOnlineRewards) return PointerSurface.Online;
             if (InRestaurant) return PointerSurface.Restaurant;
             if (InApartment) return PointerSurface.Apartment;
             if (openShop != null) return PointerSurface.Shop;
@@ -37,22 +38,24 @@ internal sealed partial class GoldenIslandView
 
     private object? SurfaceControlState => Surface switch
     {
-        PointerSurface.Map => (PointerSurface.Map, boardFolded, CanShowMedals, IsPlacingOnIsland),
-        PointerSurface.Store => (PointerSurface.Store, storeGroup, storeMessage),
+        PointerSurface.Map => (PointerSurface.Map, boardFolded, CanShowMedals, IsPlacingOnIsland,
+            controlsViewport, menuMotion.BoardOffset, BottomButtonY),
+        PointerSurface.Store => (PointerSurface.Store, storeGroup, storeMessage, controlsViewport),
         PointerSurface.Warehouse => (PointerSurface.Warehouse, warehousePage),
-        PointerSurface.Dispatch => (PointerSurface.Dispatch, branQuest, workPrompt, OfferingDispatch, game.State.DispatchQuest),
+        PointerSurface.Dispatch => (PointerSurface.Dispatch, branQuest, workPrompt, OfferingDispatch, game.State.DispatchQuest, game.BranAccepted, game.ReadyBranQuest),
         PointerSurface.Cafe => (PointerSurface.Cafe, cafeWindow, cafeNotice, cafeCards),
         PointerSurface.Ship => (PointerSurface.Ship, dockWindow, shipDialog, game.State.ShipReady, game.State.RepairReady != 0, cargoCards),
+        PointerSurface.Online => (PointerSurface.Online, onlineNotice, onlineCards, game.State.OnlineReward),
         PointerSurface.Apartment => (PointerSurface.Apartment, apartmentDialog, game.State.Hiring > 0),
         PointerSurface.Restaurant => (PointerSurface.Restaurant, houseDialog, HouseCanUpgrade, game.State.HouseUpgradeReady > Now()),
         PointerSurface.Shop => (PointerSurface.Shop, openShop, shopPrompt, shopProducts, openShop!.SaleReady > 0, openShop.ConstructionReady > 0),
         PointerSurface.Edit => (PointerSurface.Edit, editNotice, editImage, editSite, editFlip, camera, EditToolCount),
         PointerSurface.Ledger => LedgerControlState,
-        PointerSurface.Daily => (PointerSurface.Daily, dailyPage, game.CurrentDaily?.Id, game.State.DailyAccepted,
-            game.CurrentDaily is {} task && game.State.DailyProgress >= task.Goal),
+        PointerSurface.Daily => (PointerSurface.Daily, game.State.DailyDay, dailyRequest, game.CurrentDaily?.Id,
+            game.State.DailyAccepted, DailyReady),
         PointerSurface.Medals => PointerSurface.Medals,
         PointerSurface.ShellTree => (PointerSurface.ShellTree, shellTreeNotice, treeExpiryNotice, TreeCollectible),
-        PointerSurface.DecorConstruction => (PointerSurface.DecorConstruction, decorSpeedPrompt),
+        PointerSurface.DecorConstruction => (PointerSurface.DecorConstruction, inspectedConstruction, constructionPrompt),
         PointerSurface.WashRoom => (PointerSurface.WashRoom, washRoomPrompt, game.WashRoomRemaining(Now()) == 0),
         _ => null
     };
@@ -67,6 +70,7 @@ internal sealed partial class GoldenIslandView
             case PointerSurface.Dispatch: AddDispatchControls(add); break;
             case PointerSurface.Cafe: AddCafeControls(add); break;
             case PointerSurface.Ship: AddShipControls(add); break;
+            case PointerSurface.Online: AddOnlineControls(add); break;
             case PointerSurface.Apartment: AddApartmentControls(add); break;
             case PointerSurface.Restaurant: AddRestaurantControls(add); break;
             case PointerSurface.Shop: AddShopControls(add); break;
@@ -117,7 +121,8 @@ internal sealed partial class GoldenIslandView
             playUi(37);
         });
         if (CanShowMedals) add(MedalRibbon, "岛屿成就", () => OpenMedals());
-        add(Return, "返回庄园", () => WantsExit = true);
+        if (!IsPlacingOnIsland) add(OnlineGiftButton, "在线奖励", OpenOnlineRewards);
+        if (!IsPlacingOnIsland) add(IslandFriends, "好友", () => wantsExit = openFriendsOnExit = true);
         add(LedgerButton, IsPlacingOnIsland ? "结束摆放" : "建造", () =>
         {
             if (IsPlacingOnIsland) ToggleIslandPlanting();

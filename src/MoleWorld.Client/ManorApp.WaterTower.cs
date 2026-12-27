@@ -121,13 +121,11 @@ public partial class ManorApp
 
     private void ConfirmTowerPrizes()
     {
-        var rewards = Game.GetWaterTower(CurrentTime).Rewards;
-        int gift = rewards.FirstOrDefault(r => FarmGame.IsWaterTowerPrize(r.Id)).Id;
         if (!Game.ClaimWaterTowerRewards(CurrentTime)) return;
         SaveProgress();
         PlayFarmSound(37);
         CloseWaterTower();
-        if (gift != 0 && Game.SelectConstruction(gift)) BeginEdit(true);
+        if (Game.WaterTowerDraftId != 0) BeginEdit(true);
     }
 
     private void AskDiscardTowerRewards()

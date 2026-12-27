@@ -26,7 +26,6 @@ public partial class ManorApp
             questBook = null;
             store.RefreshLanguage();
             achievements.RefreshLanguage();
-            arcadeResetQuestion = null;
         }
         languagePreference = preference;
         Storage?.UserData.Write("manor/language.txt", System.Text.Encoding.UTF8.GetBytes(preference));

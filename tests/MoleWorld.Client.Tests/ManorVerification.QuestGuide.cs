@@ -151,10 +151,12 @@ internal sealed partial class ManorVerification
         Tap(new(893,703)); base.OnUpdate(TimeSpan.FromMilliseconds(20)); yield return true;
         Require(InManor && !Game.AwaitingTutorialAcceptance && TutorialGuideCenter == sign && Game.QuestProgress == 0,
             "the accepted quest points to the build sign");
-        SetSafeAreaInsets(new WindEngine.UI.Geometry.UiThickness(48, 20, 64, 30));
+        Loop.Post(() => SetSafeAreaInsets(new WindEngine.UI.Geometry.UiThickness(48, 20, 64, 30)));
+        yield return true;
         Require(TutorialGuideCenter == sign,
             "the fitted layout preserves the relative position of the build arrow and its sign");
-        SetSafeAreaInsets(WindEngine.UI.Geometry.UiThickness.Zero);
+        Loop.Post(() => SetSafeAreaInsets(WindEngine.UI.Geometry.UiThickness.Zero));
+        yield return true;
         Require(TutorialGuideCenter == sign, "the build arrow returns with the sign when the safe area clears");
         var first = CheckGuideImage(art, Capture("03-build-sign"), sign, GuideFacing.Right, true, "Build sign");
         base.OnUpdate(TimeSpan.FromMilliseconds(430)); yield return true;
@@ -185,9 +187,16 @@ internal sealed partial class ManorVerification
             var site = built[order] = new Tile[] { new(95,18), new(90,21), new(94,18), new(92,22), new(98,14) }
                 .First(t => InMapView(ToScreen(t)) && Game.CanPreviewPlacement(null,t,land,false,false));
             if (PreviewTile is {} from && from != site) DragBuilding(from,site);
-            else Tap(ToScreen(site));
             Require(EditingObject && PreviewTile == site, "moved the field preview to an available tile");
             TapEditTool(0); base.OnUpdate(TimeSpan.FromMilliseconds(20)); yield return true;
+            if (order == 0)
+            {
+                Require(EditingObject && PreviewTile != site, "the second plot can be placed without returning to the shop");
+                TapEditTool(2);
+                base.OnUpdate(TimeSpan.Zero);
+                yield return true;
+            }
+            else Require(!EditingObject, "the third bed reaches the current resident limit");
             Require(Game.GetLand(site) == LandStage.Building && Game.Coins == beans - (order+1)*10 &&
                 Game.QuestProgress == order && TutorialGuideCenter == null && !InMainQuestDialog,
                 "the purchased field hides the guide while awaiting its resident");

@@ -23,7 +23,8 @@ internal sealed record IslandDecor(int Id,string Name,string Art,int Level,int C
     internal bool HasScheduledOutput => Kind is 14 or 36 && BuildSeconds == 0 && CooldownSeconds > 0 &&
         (OutputXp > 0 || OutputCoins > 0);
     internal bool Roaming => RestPlace == 2;
-    internal bool BlocksWalking => Kind is not (4 or 36) && !Roaming;
+    internal bool IsAnimal => Roaming || Id == FarmGame.BirdsId;
+    internal bool BlocksWalking => Kind is not (4 or 36) && !IsAnimal;
 }
 internal sealed record PlacedDecor(int Id,IslandTile Site,bool Flipped=false,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] long ConstructionReady=0,
@@ -51,6 +52,13 @@ internal sealed class IslandShop
     public int ConstructionDuration { get; set; }
     public long UpgradeReady { get; set; }
     public long SaleReady { get; set; }
+    // The flag stays on the building after onSaleFinish releases its seller, until onAlarmFlagTouched.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool SaleFinished { get; set; }
+    internal long JobReady => Math.Max(SaleReady, UpgradeReady);
+    internal bool CanCollect(long now) => SaleReady > 0 && (SaleFinished || SaleReady <= now);
+    internal int SpeedCost(long now) => SaleFinished || JobReady <= now ? 0 :
+        int.CreateSaturating(1 + (JobReady - now - 1) / 3600);
     public int Product { get; set; }
     public bool Flipped { get; set; }
     public bool Starter { get; set; }
@@ -69,6 +77,8 @@ internal sealed partial class IslandSave
     public int TaskMelons { get; set; }
     public List<IslandShop> Shops { get; set; } = [];
     public List<PlacedDecor> Decor { get; set; } = [];
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool HasBirds { get; set; }
     public int TaskProgress { get; set; }
     public int DispatchStaff { get; set; }
     public int DispatchSeconds { get; set; }
@@ -91,7 +101,7 @@ internal sealed partial class GoldenIslandGame
     internal int TotalExperience => State.Account?.Experience ?? AddSaturated(State.ManorExperience, State.Experience);
     internal int Level => State.Account?.Level ?? ManorCatalog.Default.LevelAt(TotalExperience);
     internal int ClubLevel => Math.Min(6, (State.Account?.Level ?? ManorCatalog.Default.LevelAt(State.ManorExperience)) / 5);
-    internal int AvailableStaff => State.Staff-State.Shops.Count(s => s.ConstructionReady!=0 || s.SaleReady!=0)-
+    internal int AvailableStaff => State.Staff-State.Shops.Count(s => s.ConstructionReady!=0 || s.SaleReady!=0 && !s.SaleFinished)-
                                    State.Decor.Count(d => d.ConstructionReady > 0 && Decor(d.Id).NeedsWorker)-
                                    (State.DispatchReady!=0 ? Math.Max(1,State.DispatchStaff) : 0)-
                                    State.SailingCrew-CafeWorkers-DailyStaff;
@@ -134,22 +144,13 @@ internal sealed partial class GoldenIslandGame
         InitializeCafe();
         ValidateDaily();
         InitializeAchievements();
+        InitializeBranQuests();
         AdvanceTimers(clock());
     }
 
     internal IslandBlueprint Blueprint(int id) => Map.Economy.Buildings.First(b => b.Id == id);
     internal IslandProduct Product(IslandShop shop) => Map.Economy.Products.First(p => p.Id == shop.Product);
 
-    private static IEnumerable<IslandTile> Footprint(IslandTile site,IslandBlueprint b) => IslandCells(site,b.Width,b.Height);
-
-    private IslandObject MakeObject(IslandShop shop, IslandBlueprint b, HashSet<IslandTile> cells)
-    {
-        var center=shop.Site.Center;
-        var edges=cells.SelectMany(t=>t.Neighbors()).Where(t=>!cells.Contains(t)).Distinct()
-            .Select(t=>new[] { t.X,t.Y }).ToArray();
-        return new(b.Id,b.Name,b.Art,(int)Math.Round(center.X-(float)b.PixelsWide*b.Height/(b.Width+b.Height)),
-            (int)center.Y+15-b.PixelsHigh,b.PixelsWide,b.PixelsHigh,center.Y-7.5f*(b.Width+b.Height-2),edges,shop.Site.X,shop.Site.Y);
-    }
 
     internal void AdvanceTimers(long now)
     {
@@ -171,22 +172,39 @@ internal sealed partial class GoldenIslandGame
         AdvanceHouse(now);
         foreach (var shop in State.Shops)
         {
-            if (shop.ConstructionReady>0 && shop.ConstructionReady<=now)
+            // NewSceneShop.innerupdate: restarts a phase if the clock precedes its recorded start.
+            if (shop.ConstructionReady > now)
+            {
+                int duration = shop.ConstructionDuration > 0 ? shop.ConstructionDuration : Blueprint(shop.Id).Seconds;
+                if (shop.ConstructionReady - now > duration) shop.ConstructionReady = now + duration;
+            }
+            if (shop.ConstructionReady > 0 && shop.ConstructionReady <= now &&
+                !IsFinishingConstruction(new(shop.Id, shop.Site)))
             {
                 shop.ConstructionReady=0;
                 shop.ConstructionDuration=0;
                 var plan = Blueprint(shop.Id);
                 CreditShopYield(ShopYield(plan.RewardGold, plan.RewardXp, plan.RewardPopularity, now));
-                Credit("building",shop.Id);
+                Credit("own", shop.Id);
                 CheckMedals(MedalCondition.BuildShop | MedalCondition.OwnShops);
             }
+            if (shop.SaleReady > 0 && !shop.SaleFinished)
+            {
+                if (shop.SaleReady <= now) FinishSale(shop);
+                else if (shop.SaleReady - now > Product(shop).Seconds)
+                {
+                    shop.SaleReady = now + Product(shop).Seconds;
+                    if (shop.Starter) State.MelonReady = shop.SaleReady;
+                }
+            }
+            if (shop.UpgradeReady > now && ShopUpgrade(shop) is { } upgrade && shop.UpgradeReady - now > upgrade.Seconds)
+                shop.UpgradeReady = now + upgrade.Seconds;
             if (shop.UpgradeReady<=0 || shop.UpgradeReady>now) continue;
             shop.Level++;
             shop.UpgradeReady=0;
             CheckMedals(MedalCondition.UpgradeShop);
         }
         AdvanceDecor(now);
-        if (State.NextQuest==7 && State.Shops.Count(s=>s.Id==30101 && s.ConstructionReady==0)>=2) AwardQuest(7);
         if (State.RepairReady>0 && now<State.RepairReady-18_000)
             State.RepairReady=now+18_000;
         if (State.RepairReady>0 && State.RepairReady<=now)
@@ -202,20 +220,6 @@ internal sealed partial class GoldenIslandGame
         }
     }
 
-    private void AwardQuest(int id)
-    {
-        if (!State.CactusQuestDone || State.NextQuest!=id) return;
-        var q=Map.Economy.Quests.Single(q=>q.Id==id);
-        bool awardsFragment = q.Potatoes is >= 31005 and <= 31012;
-        ChangeBalance(shells: awardsFragment ? 0 : q.Potatoes, experience: q.Xp);
-        State.Popularity = AddSaturated(State.Popularity, q.Popularity);
-        if (awardsFragment) AddFragment(q.Potatoes);
-        State.NextQuest++;
-        State.TaskProgress=0;
-        if (State.NextQuest==8) State.TaskMelons=0;
-        Status=FormatMessage($"完成「{q.Title}」，经验 +{q.Xp}。");
-    }
-
     internal void Hire(long now)
     {
         AdvanceTimers(now);
@@ -224,7 +228,7 @@ internal sealed partial class GoldenIslandGame
         if (State.Hiring==0) State.HireReady=now+Map.Economy.HireSeconds;
         State.Hiring++;
         Status=FormatMessage($"已加入公寓队列，当前 {State.Hiring}/5。");
-        AwardQuest(3);
+        MarkBranReady(3);
     }
 
     internal int HireSpeedCost(long now)
@@ -256,7 +260,7 @@ internal sealed partial class GoldenIslandGame
         State.HireReady=now;
         AdvanceTimers(now);
         Status="一位新岛民已到达公寓。";
-        AwardQuest(4);
+        MarkBranReady(4);
         return true;
     }
 
@@ -267,6 +271,7 @@ internal sealed partial class GoldenIslandGame
     internal void ToggleBlueprint(IslandBlueprint b)
     {
         CancelPlacement();
+        if (NeedsRestaurantUpgrade(b.Id)) { Status = FormatMessage($"升级布兰的家到{GrillRestaurantLevel}级才能建造哦！"); return; }
         if (Level<b.Level || State.Coins<b.Coins) { Status=FormatMessage($"{b.Name}需要 {b.Level} 级、{b.Coins} 摩尔豆。"); return; }
         if (AvailableStaff<1) { Status="请先在摩尔公寓雇用一位空闲岛民。"; return; }
         PendingBuild=b;
@@ -276,38 +281,39 @@ internal sealed partial class GoldenIslandGame
     internal void CancelPlacement()
     {
         Cancel();
+        ClearPendingPlacement();
+        Status="已取消摆放。";
+    }
+
+    private void ClearPendingPlacement()
+    {
+        pendingSouvenir=false;
         PendingShipGift = 0;
         Planting=false;
         PendingBuild=null;
         PendingDecor=null;
-        Status="已取消摆放。";
     }
 
-    private void PlaceShop(IslandTile chosen)
+    private bool ConfirmShop(IslandBlueprint plan, IslandTile site, bool flip)
     {
-        var b=PendingBuild!;
-        var cells=Footprint(chosen,b).ToHashSet();
-        var after=walkable.Except(cells).ToHashSet();
-        if (!cells.IsSubsetOf(walkable) || cells.Overlaps(decorCells) || cells.Contains(IslandTile.Read(Map.Spawn)) ||
-            Buildings.Any(o=>o.Approach.All(p=>!after.Contains(IslandTile.Read(p)))) ||
-            after.Count==0 || Search(after,after.First(),null,out _).Count!=after.Count)
+        long now = clock();
+        AdvanceTimers(now);
+        if (NeedsRestaurantUpgrade(plan.Id) || Level < plan.Level || AvailableStaff < 1 || State.Coins < plan.Coins)
         {
-            Status="铺面需要连续空地，请保留入口和通道。";
-            return;
+            Status = "摩尔豆或空闲岛民不足。";
+            return false;
         }
-        Route(cells.SelectMany(c=>c.Neighbors()).Where(after.Contains),()=>
+        int duration = NewConstructionSeconds(plan.Seconds);
+        State.Shops.Add(new()
         {
-            if (AvailableStaff<1 || State.Coins<b.Coins) { Status="摩尔豆或空闲岛民不足。"; return; }
-            int duration = NewConstructionSeconds(b.Seconds);
-            var shop=new IslandShop { Id=b.Id, Site=chosen, ConstructionReady=clock()+duration, ConstructionDuration=duration,
-                Product=Map.Economy.Products.Single(p=>p.Shop==b.Id && p.Level==1).Id };
-            State.Shops.Add(shop);
-            walkable.ExceptWith(cells);
-            buildings.Add(MakeObject(shop,b,cells));
-            ChangeBalance(coins: -b.Coins);
-            PendingBuild=null;
-            Status=FormatMessage($"{b.Name}已开工，完工后可营业。");
+            Id = plan.Id, Site = site, Flipped = flip,
+            ConstructionReady = now + duration, ConstructionDuration = duration,
+            Product = Map.Economy.Products.Single(p => p.Shop == plan.Id && p.Level == 1).Id
         });
+        ChangeBalance(coins: -plan.Coins);
+        Credit("building", plan.Id);
+        Status = FormatMessage($"{plan.Name}已开工，完工后可营业。");
+        return true;
     }
 
     internal void Expand()
@@ -318,6 +324,7 @@ internal sealed partial class GoldenIslandGame
         ChangeBalance(coins: -next.Coins);
         State.Expansion++;
         CheckMedals(MedalCondition.Expansion);
+        CheckOwnedQuests();
         RebuildIslandOccupancy();
         Status="新地块已经开放，可以前去步行和建造。";
     }
@@ -365,15 +372,25 @@ internal sealed partial class GoldenIslandGame
         State.Popularity = AddSaturated(State.Popularity, income.Popularity);
     }
 
-    internal void Trade(IslandShop shop,long now)
+    private void FinishSale(IslandShop shop)
+    {
+        shop.SaleFinished = true;
+        // Both onSaleFinish and onQuickSale post action 14. Action 4 belongs to collection.
+        if (shop.Product == 30204) MarkBranReady(5);
+    }
+
+    internal IslandShopYield? Trade(IslandShop shop,long now)
     {
         AdvanceTimers(now);
-        if (shop.ConstructionReady!=0 || shop.UpgradeReady!=0) { Status="商店还在施工。"; return; }
+        if (visitorEstate != null || !State.Shops.Contains(shop)) return null;
+        if (shop.ConstructionReady!=0 || shop.UpgradeReady!=0) { Status="商店还在施工。"; return null; }
         var p=Product(shop);
-        if (shop.SaleReady>now) { Status=FormatMessage($"{p.Name}正在销售，还需 ")+Remaining(shop.SaleReady-now); return; }
+        if (shop.SaleReady>now && !shop.SaleFinished) { Status=FormatMessage($"{p.Name}正在销售，还需 ")+Remaining(shop.SaleReady-now); return null; }
         if (shop.SaleReady>0)
         {
             shop.SaleReady=0;
+            shop.SaleFinished=false;
+            if (shop.Starter) State.MelonReady=0;
             var income = SaleYield(p, now);
             CreditShopYield(income);
             CountMedalSales(p.Id, 1);
@@ -381,34 +398,32 @@ internal sealed partial class GoldenIslandGame
             CreditCafe("harvest",p.Id);
             RecordDaily("harvest", p.Id, now);
             Status=FormatMessage($"{p.Name}售完，收入 {income.Gold} 摩尔豆、{income.Xp} 经验和 {income.Popularity} 人气。");
-            if (State.NextQuest>=10) Credit("harvest",p.Id);
-            else if (p.Id==30204)
-            {
-                if (State.NextQuest==8 && ++State.TaskMelons>=5) AwardQuest(8);
-                else AwardQuest(6);
-            }
+            Credit("harvest", p.Id);
+
+            return income;
         }
-        else
-        {
-            if (AvailableStaff<1) { Status="先在公寓雇用一位空闲岛民看店。"; return; }
-            if (State.Coins<p.Coins || State.Potatoes<p.Shells) { Status="进货资金不足。"; return; }
-            ChangeBalance(coins: -p.Coins, shells: -p.Shells);
-            shop.SaleReady=now+p.Seconds;
-            Status=FormatMessage($"{p.Name}已经上架。");
-        }
+        if (AvailableStaff<1) { Status="先在公寓雇用一位空闲岛民看店。"; return null; }
+        if (State.Coins<p.Coins || State.Potatoes<p.Shells) { Status="进货资金不足。"; return null; }
+        ChangeBalance(coins: -p.Coins, shells: -p.Shells);
+        shop.SaleReady=now+p.Seconds;
+        Status=FormatMessage($"{p.Name}已经上架。");
         if (shop.Starter) State.MelonReady=shop.SaleReady;
+        return null;
     }
 
-    internal void SpeedSale(IslandShop shop,long now)
+    internal bool SpeedSale(IslandShop shop,long now)
     {
-        if (shop.SaleReady<=now) { Status="目前没有可加速的订单。"; return; }
-        int cost=(int)Math.Max(1,(shop.SaleReady-now+3599)/3600);
-        if (State.Potatoes<cost) { Status=FormatMessage($"加速销售需要 {cost} 个超级贝壳。"); return; }
+        AdvanceTimers(now);
+        if (visitorEstate != null || !State.Shops.Contains(shop)) return false;
+        if (shop.SaleReady<=now || shop.SaleFinished) { Status="目前没有可加速的订单。"; return false; }
+        int cost=shop.SpeedCost(now);
+        if (State.Potatoes<cost) { Status=FormatMessage($"加速销售需要 {cost} 个超级贝壳。"); return false; }
         ChangeBalance(shells: -cost);
         shop.SaleReady=now;
         if (shop.Starter) State.MelonReady=now;
         Status="销售已完成，请收取收入。";
-        if (shop.Product==30204) AwardQuest(5);
+        FinishSale(shop);
+        return true;
     }
 
 }

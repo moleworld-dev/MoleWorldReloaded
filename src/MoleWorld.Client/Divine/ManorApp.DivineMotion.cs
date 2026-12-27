@@ -36,7 +36,7 @@ public partial class ManorApp
             }
             return;
         }
-        if (Game.DivineRound == 0 || divineRevealed || divineExitOpen) return;
+        if (Game.DivineRound == 0 || divineRevealed || divinePrompt != null) return;
         long index = (long)(elapsed / DivinePreviewCycle);
         if (index == divinePreviewIndex) return;
         divinePreviewIndex = index;

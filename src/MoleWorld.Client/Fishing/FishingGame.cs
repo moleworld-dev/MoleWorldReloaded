@@ -13,7 +13,7 @@ public enum FishingSound { Start = 36, Menu = 37, Close = 38, Result = 64, Catch
 /// <summary>The original fishing pond runs in a 1024 by 768 iPad coordinate space.</summary>
 public sealed partial class FishingGame
 {
-    private enum Phase { Selection, Ready, MovingBoat, Lowering, Waiting, Returning, Finale, Result, Closed }
+    private enum Phase { Selection, Ready, MovingBoat, Lowering, Waiting, Returning, Snagged, Finale, Result, Closed }
 
     internal sealed class Swimmer(int kind, Vector2 position, int direction)
     {
@@ -33,6 +33,9 @@ public sealed partial class FishingGame
         public Vector2 Position = position;
         public int Direction = direction;
         public bool IsOrdinary => Kind < 3;
+        public bool IsHazard => Kind >= 8;
+        public bool TopAligned { get; init; }
+        public bool Mirrored { get; private set; } = kind != 8 && direction > 0;
         public bool Swimming => course.HasValue;
         public float Scale => Kind switch { 0 => .8f, 2 => 1.2f, _ => 1 };
 
@@ -54,6 +57,7 @@ public sealed partial class FishingGame
             restingFrame = Frame;
             course = null;
             Direction = -Direction;
+            Mirrored = !Mirrored;
         }
     }
 
@@ -76,6 +80,8 @@ public sealed partial class FishingGame
     private Phase phase;
     private float hookX = 498, hookY = Surface;
     private float aimX = 498, aimY = 493;
+    private float castFromY = Surface;
+    private double snaggedAt;
     private double clock, finaleTime, resultAge, goldWarningAt = double.NegativeInfinity;
     private double nextOrdinarySwim = 2;
     private double nextHazardSwim = 13.5; // setWastMove enables dispatch on its ninth 1.5-second tick.
@@ -93,6 +99,7 @@ public sealed partial class FishingGame
     internal bool IsChoosing => phase == Phase.Selection;
     internal bool CanCast => phase == Phase.Ready && !paused;
     internal float HookX => hookX;
+    internal float HookY => hookY;
     internal IReadOnlyList<Swimmer> Swimmers => swimmers;
     internal double Elapsed => clock;
     private Swimmer? caught;
@@ -136,12 +143,12 @@ public sealed partial class FishingGame
         return new(frames, atlas, seed.HasValue ? new Random(seed.Value) : new Random());
     }
 
-    private Swimmer SpawnOffscreen(int kind, int direction)
+    private Swimmer SpawnOffscreen(int kind, int direction, bool reused = false)
     {
         // FishObject.setFishPosition:isLeft: seeds a lane 70–370 px above the lake bottom.
         float margin = kind >= 8 ? 110 + random.NextSingle() * 57 : 80 + random.NextSingle() * (kind < 3 ? 45 : 75);
         return new(kind, new(direction > 0 ? -margin : PondWidth + margin,
-            PondHeight - (70 + random.NextSingle() * 300)), direction);
+            PondHeight - (70 + random.NextSingle() * 300)), direction) { TopAligned = reused };
     }
 
     private void CrossPond(Swimmer fish)
@@ -188,7 +195,7 @@ public sealed partial class FishingGame
         float px = (x - view.X) / view.Scale, py = (y - view.Y) / view.Scale;
         if (px < 0 || py < 0 || px >= 1024 || py >= 768) return;
         ArcadeControlScreen screen = ControlScreen;
-        if ((controls ??= CreateControls()).Tap(new Vector2(px, py), screen) || screen != ArcadeControlScreen.Play || py < 287) return;
+        if ((controls ??= CreateControls()).Tap(new Vector2(px, py), screen) || screen != ArcadeControlScreen.Play) return;
         keyboardAim = false;
         CastAt(px, py);
     }
@@ -198,8 +205,8 @@ public sealed partial class FishingGame
     {
         if (paused || phase != Phase.Ready) return;
         keyboardAim = true;
-        aimX = Math.Clamp(aimX + dx, 14, 1010);
-        aimY = Math.Clamp(aimY + dy, 302, 738);
+        aimX = Math.Clamp(aimX + dx, 0, PondWidth - 1);
+        aimY = Math.Clamp(aimY + dy, Surface + MinimumDrop, PondHeight - 1);
     }
 
     public void Confirm()
@@ -280,17 +287,22 @@ public sealed partial class FishingGame
         return new(cx - rect.Width / 2f, cy - rect.Height / 2f, rect.Width, rect.Height);
     }
 
+    private float MinimumDrop => frames["wave_3"].Height * 1.5f;
+
     private void CastAt(float x, float y)
     {
-        if (phase is Phase.Lowering or Phase.Waiting)
+        if (phase is not (Phase.Ready or Phase.MovingBoat or Phase.Lowering or Phase.Waiting) &&
+            !(phase == Phase.Returning && retarget)) return;
+        // A tap near the end of a drop reels in the empty line. Earlier taps redirect it in place.
+        retarget = retarget || phase == Phase.Waiting || phase == Phase.Lowering && aimY - hookY <= 10;
+        aimX = x;
+        aimY = y;
+        if (retarget)
         {
-            aimX = x; aimY = y; retarget = true;
             phase = Phase.Returning;
             return;
         }
-        if (phase != Phase.Ready) return;
-        aimX = Math.Clamp(x, 14, 1010);
-        aimY = Math.Clamp(y, 302, 738);
+        castFromY = hookY;
         phase = Phase.MovingBoat;
     }
 
@@ -360,11 +372,14 @@ public sealed partial class FishingGame
         {
             case Phase.MovingBoat:
                 hookX = Towards(hookX, aimX, BoatSpeed * dt);
-                if (hookX == aimX) phase = Phase.Lowering;
+                if (hookX == aimX)
+                    phase = aimY - castFromY >= MinimumDrop ? Phase.Lowering :
+                        hookY > Surface ? Phase.Waiting : Phase.Ready;
+                if (hookY > Surface) FindBite();
                 break;
             case Phase.Lowering:
             case Phase.Waiting:
-                hookY = Towards(hookY, aimY, HookSpeed * dt);
+                if (phase == Phase.Lowering) hookY = Towards(hookY, aimY, HookSpeed * dt);
                 FindBite();
                 if (phase == Phase.Lowering && hookY == aimY)
                 {
@@ -372,23 +387,51 @@ public sealed partial class FishingGame
                 }
                 break;
             case Phase.Returning:
-                hookY = Towards(hookY, Surface, HookSpeed * dt);
-                if (hookY == Surface) Land();
+                float destination = retarget ? castFromY : Surface;
+                hookY = Towards(hookY, destination, HookSpeed * dt);
+                if (hookY == destination) Land();
+                break;
+            case Phase.Snagged:
+                // getWast follows one half-second blink and a slower return. The hazard swims on.
+                if (clock - snaggedAt < .5) break;
+                hookY = Towards(hookY, castFromY, HookSpeed * .8f * dt);
+                if (hookY != castFromY) break;
+                Lives--;
+                StartReaction(false);
+                if (Lives == 0) { Sound?.Invoke(FishingSound.Lose); End(false); }
+                else phase = Phase.Ready;
                 break;
         }
     }
 
     private void FindBite()
     {
+        // FishingGame.update: uses unscaled contentSize and the top-anchored hook's upper half.
+        Rect hook = frames["fish_yugou1"];
+        float left = hookX - hook.Width / 2f, right = hookX + hook.Width / 2f;
+        float bottom = hookY + hook.Height / 2f;
+        for (int i = OrdinaryFishCount; i < OrdinaryFishCount + HazardCount; i++)
+        {
+            Swimmer hazard = swimmers[i];
+            Rect size = frames[SpriteName(hazard.Kind, hazard.Frame)];
+            Vector2 p = hazard.Position;
+            if (right <= p.X + size.Width / 5f || left >= p.X + size.Width ||
+                bottom <= p.Y - size.Height / 6f || hookY >= p.Y + size.Height / 3f) continue;
+            phase = Phase.Snagged;
+            snaggedAt = clock;
+            Sound?.Invoke(FishingSound.Hit);
+            return;
+        }
         foreach (var fish in swimmers)
         {
-            Rect bounds = frames[SpriteName(fish.Kind, 0)];
+            if (fish.IsHazard) continue;
+            Rect bounds = frames[SpriteName(fish.Kind, fish.Frame)];
             Vector2 position = fish.Position;
-            if (Math.Abs(position.X - hookX) > bounds.Width * fish.Scale * .38f ||
-                Math.Abs(position.Y - hookY) > bounds.Height * fish.Scale * .34f) continue;
+            float mouth = fish.Direction > 0 ? position.X : position.X - bounds.Width / 2f;
+            if (right <= mouth || left >= mouth + bounds.Width / 2f ||
+                bottom <= position.Y - bounds.Height / 2f || hookY >= position.Y + bounds.Height / 2f) continue;
             caught = fish;
             phase = Phase.Returning;
-            if (fish.Kind >= 8) Sound?.Invoke(FishingSound.Hit);
             return;
         }
     }
@@ -403,33 +446,24 @@ public sealed partial class FishingGame
         }
         Swimmer landed = caught;
         int kind = landed.Kind;
-        if (landed != rareFish) swimmers[swimmers.IndexOf(landed)] = SpawnOffscreen(kind, -landed.Direction);
+        if (landed != rareFish) swimmers[swimmers.IndexOf(landed)] = SpawnOffscreen(kind, -landed.Direction, reused: true);
         else swimmers.Remove(landed);
         caught = null;
-        if (kind >= 8)
+        catches[kind]++;
+        CatchCount++;
+        RewardXp += Experience[kind];
+        Weight += Weights[kind];
+        Sound?.Invoke(FishingSound.Catch);
+        StartCatchStars();
+        StartReaction(true);
+        if (kind >= 3) { Sound?.Invoke(FishingSound.Gold); End(true); return; }
+        if (Weight >= 60 && !goldAppeared)
         {
-            Lives--;
-            StartReaction(false);
-            if (Lives == 0) { Sound?.Invoke(FishingSound.Lose); End(false); return; }
-        }
-        else
-        {
-            catches[kind]++;
-            CatchCount++;
-            RewardXp += Experience[kind];
-            Weight += Weights[kind];
-            Sound?.Invoke(FishingSound.Catch);
-            StartCatchStars();
-            StartReaction(true);
-            if (kind >= 3) { Sound?.Invoke(FishingSound.Gold); End(true); return; }
-            if (Weight >= 60 && !goldAppeared)
-            {
-                goldAppeared = true;
-                goldWarningAt = clock;
-                int roll = random.Next(10);
-                rareFish = SpawnOffscreen(roll < 4 ? 3 : roll < 7 ? 4 : roll < 9 ? 5 : 6, random.Next(2) == 0 ? -1 : 1);
-                swimmers.Add(rareFish);
-            }
+            goldAppeared = true;
+            goldWarningAt = clock;
+            int roll = random.Next(10);
+            rareFish = SpawnOffscreen(roll < 4 ? 3 : roll < 7 ? 4 : roll < 9 ? 5 : 6, random.Next(2) == 0 ? -1 : 1);
+            swimmers.Add(rareFish);
         }
     }
 

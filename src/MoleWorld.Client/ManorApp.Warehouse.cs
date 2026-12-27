@@ -28,14 +28,27 @@ public partial class ManorApp
         stockOpen = true;
     }
 
-    private void BeginStockPlacement(StoredStack row)
+    private void BeginStockPlacement(StoredStack row, PlacementSource source = PlacementSource.Single)
     {
-        BeginEdit(false);
+        BeginEdit(false, source);
         stockPlacement = Game.StoredStructures.First(s => s.Id == row.Id && s.Grade == row.Grade);
         placementFlipped = stockPlacement.Value.Flipped;
-        selected = scene.Pick(camera + new Vector2(Width / 2,Height / 2));
-        newDraftAwaitingTap = true;
+        FocusPlacementAtViewCenter();
         placing = true;
+    }
+
+    private void CancelPlacement()
+    {
+        // EditMenuLayer.onButtonDeleteSelected: (0x5121c) goes back to the corresponding
+        // warehouse in mode 7. Rebuild the list because earlier copies may already be on the map.
+        var source = placementSource;
+        ToggleEdit();
+        if (source == PlacementSource.Warehouse) OpenNativeStock(stockBuilding);
+        if (source == PlacementSource.Inventory)
+        {
+            store.OpenInventory(Game);
+            page = Page.Shop;
+        }
     }
 
     private void SelectStockRow(int index)
@@ -43,7 +56,7 @@ public partial class ManorApp
         var row = stockRows[index];
         if (Game.NeedsWorkerToRetrieve(ManorCatalog.Default.FindItem(row.Id)!)) { stockNoWorker = true; return; }
         PlayFarmSound(36);
-        BeginStockPlacement(row);
+        BeginStockPlacement(row, PlacementSource.Warehouse);
     }
 
     private void CloseStock() { PlayFarmSound(38); stockOpen = false; }
@@ -53,10 +66,10 @@ public partial class ManorApp
     {
         if (stockNoWorker)
         {
-            if (key is KeyCode.Escape or KeyCode.Space or KeyCode.Return) CloseStockNotice();
+            if (key is KeyCode.Escape or KeyCode.Back or KeyCode.Space or KeyCode.Return) CloseStockNotice();
             return true;
         }
-        if (key == KeyCode.Escape) { CloseStock(); return true; }
+        if (key is KeyCode.Escape or KeyCode.Back) { CloseStock(); return true; }
         if (stockRows.Length == 0) return true;
         if (key is KeyCode.Space or KeyCode.Return) SelectStockRow(stockFocus);
         if (key is KeyCode.Down or KeyCode.Up)

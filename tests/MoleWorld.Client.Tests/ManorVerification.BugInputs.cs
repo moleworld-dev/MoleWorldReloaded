@@ -128,6 +128,48 @@ internal sealed partial class ManorVerification
         for (int i = 0; i < 51; i++) bugs.Update(1);
         Require(bugs.IsResult && bugs.ClearedStage == 1 && bugs.RewardXp == 10 && bugs.RewardCoins == 0 &&
             effects.Contains(101) && effects.Contains(64) && effects.Contains(65) && ambient[^1] == 0, "Timer expiry, native score and audio stop.");
+        for (int stage = 2; stage <= 4; stage++)
+        {
+            using var round = new MemoryStream(data.Value.Bytes.ToArray());
+            bugs = BugGame.Load(round, atlas.Value, seed: 17, manorLevel: 10);
+            bugs.ChooseRelative(stage - 1);
+            bugs.Confirm();
+            var live = (IList)typeof(BugGame).GetField("insects", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(bugs)!;
+            Type type = live[0]!.GetType();
+            int total = live.Count;
+            foreach (var target in live) type.GetField("Position")!.SetValue(target, new Vector2(512, 384));
+            int hits = stage == 2 ? 19 : stage == 3 ? 1 : 2;
+            for (int hit = 0; hit < hits; hit++) Tap(512, 384);
+            Require(bugs.HitCount == (total + 1) / 2 && live.Count == total / 2,
+                $"stage {stage} advances a forward index after removing an overlapping target");
+            if (stage == 4)
+            {
+                var speed = type.GetField("Speed")!;
+                Require(live.Cast<object>().All(b => (float)speed.GetValue(b)! == 1260), "first bee hit sets iPad speed");
+                bool faster = false;
+                for (int step = 0; step < 20; step++)
+                {
+                    bugs.Update(.16);
+                    float[] speeds = live.Cast<object>().Select(b => (float)speed.GetValue(b)!).ToArray();
+                    Require(speeds.All(s => s is >= 345.59f and <= 1536), "wounded bees keep the higher speed range");
+                    faster |= speeds.Any(s => s > 1024);
+                }
+                Require(faster, "flight speed does not revert to the unhurt cap");
+            }
+            else
+            {
+                while (live.Count > 0 && bugs.HitCount < total)
+                {
+                    int before = live.Count;
+                    Tap(512, 384);
+                    Require(live.Count < before, "a new release reaches targets skipped by the previous swat");
+                }
+                bugs.Update(1);
+                bugs.Update(.01);
+                Require(bugs.IsResult && bugs.HitCount == total && bugs.RewardXp == total * (stage == 2 ? 15 : 25) + 49,
+                    "clearing overlapping insects pays at the next timer tick");
+            }
+        }
     }
 
     private void VerifySnailHits()

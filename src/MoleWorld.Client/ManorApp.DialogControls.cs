@@ -125,6 +125,8 @@ public partial class ManorApp
     private ResidentMessageBox? CurrentPrompt => upgradeDialog ?? (page switch
     {
         Page.Vip => vipDialog,
+        Page.ArcadeRoom => arcadePrompt,
+        Page.Divine => divinePrompt,
         Page.Manor => manorNotice,
         Page.Tasks => workRecall?.Prompt ?? questBook?.Prompt,
         Page.Residents => workRecall?.Prompt,
@@ -352,7 +354,7 @@ public partial class ManorApp
                     break;
                 case ControlPage.QuestBook:
                     foreach (var button in questBook!.Controls(Game, () => CurrentTime, viewport, estate == Estate.Home))
-                        AddDialogButton(dialogButtons, button.Bounds, button.Label, () => QuestAction(button.Activate()), focusable: false);
+                        AddDialogButton(dialogButtons, button.Bounds, button.Label, () => ApplyQuestControl(button.Activate), focusable: false);
                     break;
                 case ControlPage.Activities:
                     foreach (var button in activityCenter!.Controls(Game, () => CurrentTime, viewport))
@@ -432,12 +434,14 @@ public partial class ManorApp
         if (shownPrompt == null || shownPrompt != CurrentPrompt) return;
         if (upgradeDialog != null) AnswerBuildingUpgrade(accepted);
         else if (page == Page.Vip) AnswerVip(accepted);
+        else if (page == Page.ArcadeRoom) AnswerArcadeReset(accepted);
+        else if (page == Page.Divine) AnswerDivinePrompt(accepted);
         else if (page == Page.ConstructionInfo) AnswerConstruction(accepted);
         else if (page == Page.WaterTower) AnswerTowerDialog(accepted);
         else if (page == Page.ActivityCenter)
             ApplyActivityControl(() => activityCenter!.AnswerPrompt(accepted, Game, CurrentTime));
         else if (page == Page.Tasks && questBook?.Prompt == shownPrompt)
-            QuestAction(questBook.AnswerPrompt(accepted, Game, CurrentTime));
+            ApplyQuestControl(() => questBook.AnswerPrompt(accepted, Game, CurrentTime));
         else if (page is Page.Tasks or Page.Residents)
         {
             WorkRecall.Answer(accepted, Game, CurrentTime);
@@ -447,7 +451,14 @@ public partial class ManorApp
         else if (manorNotice is {} notice) AnswerManorNotice(notice, accepted);
     }
 
-    private void ConfirmQuestControl() => QuestAction(questBook!.ActivateMainControl(Game, CurrentTime));
+    private void ConfirmQuestControl() => ApplyQuestControl(() => questBook!.ActivateMainControl(Game, CurrentTime));
+
+    private void ApplyQuestControl(Func<QuestBookAction> activate)
+    {
+        long before = Game.Revision;
+        QuestAction(activate());
+        if (Game.Revision != before && Game.Revision != savedRevision) SaveProgress();
+    }
 
     private void ApplyActivityControl(Func<QuestBookAction> activate)
     {

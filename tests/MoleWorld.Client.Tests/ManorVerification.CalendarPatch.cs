@@ -30,6 +30,7 @@ internal sealed partial class ManorVerification
         {
             Select(day); Tap(new(516,525));
             Require(Game.IsDateSigned(day), "Coin make-up stamps selected the correct date");
+            Tap(new(521,480));
         }
         Require(Game.Coins == coins-1400 && Game.BonusCurrency == shells && Game.PatchShellCost == 2,
             "The first three prices use only 200, 400 and 800 regular coins");
@@ -46,6 +47,7 @@ internal sealed partial class ManorVerification
             Require(Game.PatchShellCost == due,"Displayed shell price advances once per signed day");
             Tap(new(516,525)); Tap(new(447,464));
             Require(Game.IsDateSigned(day) && Game.BonusCurrency==before-due, "Confirmed the selected date once");
+            Tap(new(521,480));
         }
         Select(10); Tap(new(516,525));
         Require(Game.Footprints == 9 && !Game.IsDateSigned(10) && Game.BonusCurrency == shells-42, "Monthly cap");

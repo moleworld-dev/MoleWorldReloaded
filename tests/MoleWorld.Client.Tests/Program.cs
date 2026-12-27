@@ -295,7 +295,8 @@ try
         FriendPraisesTests.Run();
         return 0;
     }
-    if (args is ["--session", "water-tower" or "water-tower-reload" or "water-tower-placed", var towerRoot, var towerImages])
+    if (args is ["--session", "water-tower" or "water-tower-reload" or "water-tower-placed" or
+        "water-tower-cancel" or "water-tower-cancel-reload", var towerRoot, var towerImages])
     {
         Directory.CreateDirectory(towerRoot);
         Directory.CreateDirectory(towerImages);
@@ -315,17 +316,27 @@ try
         return tested?.Completed == true && recorder.Deliveries.Count == recorder.ExpectedAfterExit &&
             recorder.Deliveries[^1].Any(r => r.Id == "crop-mature") ? 0 : 1;
     }
-    if (args is ["--session", "activity-center" or "activity-center-reload" or "daily-sign" or "caribbean-return", var centerRoot, var centerImages])
+    if (args is ["--session", "activity-center" or "activity-center-reload" or "daily-sign" or "caribbean-return"
+        or "alice" or "alice-reload" or "alice-en" or "alice-hant" or "spring-poem" or "spring-poem-reload"
+        or "spring-poem-en" or "spring-poem-en-reload" or "spring-poem-hant"
+        or "green-rice" or "green-rice-reload" or "green-rice-en" or "green-rice-hant"
+        or "lahm-spring" or "lahm-spring-reload" or "lahm-spring-en" or "lahm-spring-hant"
+        or "kite" or "kite-reload" or "kite-en" or "kite-hant", var centerRoot, var centerImages])
     {
         Directory.CreateDirectory(centerRoot);
         Directory.CreateDirectory(centerImages);
         using var host = CreateTestHost("摩尔庄园 · 活动中心", Path.Combine(centerRoot,"userdata"));
         ManorVerification? tested = null;
-        host.Run(services => tested = new(services,centerRoot,centerImages,false)
-            { ActivityCenterSession = args[1], NameWindow = host.WindowHandle });
+        string systemLanguage = args[1] switch
+        {
+            "alice-en" or "spring-poem-en" or "spring-poem-en-reload" or "green-rice-en" or "lahm-spring-en" or "kite-en" => "en-US",
+            "alice-hant" or "spring-poem-hant" or "green-rice-hant" or "lahm-spring-hant" or "kite-hant" => "zh-HK", _ => "zh-CN"
+        };
+        host.Run(services => tested = new(services,centerRoot,centerImages,false, systemLanguage: systemLanguage)
+            { ActivityCenterSession = args[1], NameWindow = host.WindowHandle, ResizeHudWindow = host.SetPreferredWindowSize });
         return tested?.Completed == true ? 0 : 1;
     }
-    if (args is ["--session", "seabed" or "seabed-reload" or "seabed-king" or "seabed-king-reload", var seabedRoot, var seabedImages])
+    if (args is ["--session", "seabed" or "seabed-reload" or "seabed-king" or "seabed-king-reload" or "seabed-king-abandon", var seabedRoot, var seabedImages])
     {
         Directory.CreateDirectory(seabedRoot); Directory.CreateDirectory(seabedImages);
         using var host = CreateTestHost("海底探宝", Path.Combine(seabedRoot, "userdata"));
@@ -346,6 +357,7 @@ try
     {
         var map = System.Text.Json.JsonSerializer.Deserialize(File.ReadAllBytes(shopYieldMap), MoleWorld.Client.Regions.IslandJson.Default.IslandMap)!;
         GoldenIslandShopYieldTests.Run(map);
+        GoldenIslandQuestTests.Run(map);
         return 0;
     }
     if (args is ["--island-medal-model", var islandMap])
@@ -410,7 +422,7 @@ try
         host.Run(services => verification = new(services, ladybugRoot, ladybugShots, false) { LadybugSession = true });
         return verification?.Completed == true ? 0 : 1;
     }
-    if (args is ["--session", "decoration-output" or "manor-prompts" or "ambient-decorations", var decorationRoot, var decorationShots])
+    if (args is ["--session", "decoration-output" or "manor-prompts" or "ambient-decorations" or "reward-boxes", var decorationRoot, var decorationShots])
     {
         Directory.CreateDirectory(decorationRoot);
         Directory.CreateDirectory(decorationShots);
@@ -420,6 +432,7 @@ try
         host.Run(services => verification = new(services, decorationRoot, decorationShots, false)
         {
             AmbientDecorationSession = args[1] == "ambient-decorations",
+            RewardBoxSession = args[1] == "reward-boxes",
             DecorationOutputSession = args[1] == "decoration-output",
             ManorPromptsSession = args[1] == "manor-prompts",
             ResizeHudWindow = args[1] == "manor-prompts" ? host.SetPreferredWindowSize : null
@@ -497,13 +510,14 @@ try
         });
         return verification?.Completed == true ? 0 : 1;
     }
-    if (args is ["--session", "divine-songbird", var birdRoot, var birdShots])
+    if (args is ["--session", "divine-songbird" or "divine-songbird-save" or "divine-songbird-reload", var birdRoot, var birdShots])
     {
         Directory.CreateDirectory(birdRoot);
         Directory.CreateDirectory(birdShots);
         using var host = CreateTestHost("占卜小菜鸟", Path.Combine(birdRoot, "userdata"));
         ManorVerification? verification = null;
-        host.Run(services => verification = new(services, birdRoot, birdShots, false) { DivineSongbirdSession = true });
+        host.Run(services => verification = new(services, birdRoot, birdShots, false)
+            { DivineSongbirdSession = true, SaveDivineBird = args[1] == "divine-songbird-save", ResumeDivineBird = args[1] == "divine-songbird-reload" });
         return verification?.Completed == true ? 0 : 1;
     }
     if (args is ["--session", "fishing-trophies", var trophyRoot, var trophyShots])
@@ -668,12 +682,15 @@ try
               NightSceneSession = args[1].StartsWith("night-scene", StringComparison.Ordinal) ? args[1] : null });
         return tested?.Completed == true ? 0 : 1;
     }
-    if (args is ["--session", "fields" or "fields-wide", var fieldRoot, var fieldImages])
+    if (args is ["--session", "fields" or "fields-wide" or "flowers-shortcuts" or "fruit-shortcuts", var fieldRoot, var fieldImages])
     {
         using var host = CreateTestHost("摩尔庄园 · 田间操作", Path.Combine(fieldRoot, "userdata"));
         ManorVerification? tested = null;
         host.Run(services => tested = new ManorVerification(services, fieldRoot, fieldImages, false)
-            { FieldSession = true, ResizeHudWindow = args[1] == "fields-wide" ? host.SetPreferredWindowSize : null });
+            {
+                FieldSession = true, ResizeHudWindow = args[1] == "fields-wide" ? host.SetPreferredWindowSize : null,
+                ShortcutBed = args[1] switch { "flowers-shortcuts" => 2001, "fruit-shortcuts" => FarmGame.NurseryId, _ => 0 }
+            });
         return tested?.Completed == true ? 0 : 1;
     }
     if (args is ["--session", "travel", var routeRoot, var routeImages])
@@ -683,12 +700,13 @@ try
         host.Run(services=>tested=new ManorVerification(services,routeRoot,routeImages,false){RouteSession=true});
         return tested?.Completed==true ? 0 : 1;
     }
-    if (args is ["--session", "quest-ui" or "calendar-patch", var questRoot, var questImages])
+    if (args is ["--session", "quest-ui" or "calendar-patch" or "daily-work", var questRoot, var questImages])
     {
         using var host = CreateTestHost("摩尔庄园 · 任务", Path.Combine(questRoot, "userdata"));
         ManorVerification? tested = null;
         host.Run(services => tested = new ManorVerification(services, questRoot, questImages, false)
-            { QuestAppearanceSession = args[1] == "quest-ui", CalendarPatchSession = args[1] == "calendar-patch" });
+            { QuestAppearanceSession = args[1] == "quest-ui", CalendarPatchSession = args[1] == "calendar-patch",
+                DailyWorkSession = args[1] == "daily-work" });
         return tested?.Completed == true ? 0 : 1;
     }
     if (args is ["--session", "ranch-animals" or "ranch-duck", var petRoot, var petImages])
@@ -742,12 +760,13 @@ try
         { NativeStorySession=true, ResizeHudWindow=host.SetPreferredWindowSize });
         return tested?.Completed==true ? 0 : 1;
     }
-    if (args is ["--session", "caribbean" or "caribbean-reload", var seaRoot, var seaImages])
+    if (args is ["--session", "caribbean" or "caribbean-reload" or "caribbean-en" or "caribbean-hant", var seaRoot, var seaImages])
     {
         using var host=CreateTestHost("摩尔庄园 · 加勒比寻宝",
             Path.Combine(seaRoot,"userdata"));
         ManorVerification? tested=null;
-        host.Run(services=>tested=new ManorVerification(services,seaRoot,seaImages,false){CaribbeanSession=args[1]});
+        string culture = args[1] switch { "caribbean-en" => "en-US", "caribbean-hant" => "zh-HK", _ => "zh-CN" };
+        host.Run(services=>tested=new ManorVerification(services,seaRoot,seaImages,false,systemLanguage: culture){CaribbeanSession=args[1]});
         return tested?.Completed==true ? 0 : 1;
     }
     if (args is ["--session", "level-gifts" or "level-gifts-reload" or "level-gifts-839", var giftRoot, var giftImages])
@@ -759,7 +778,7 @@ try
         host.Run(services => tested = new ManorVerification(services, giftRoot, giftImages, false) { LevelGiftSession = args[1] });
         return tested?.Completed == true ? 0 : 1;
     }
-    if (args is ["--session", "events" or "events-reload", var eventRoot, var eventImages])
+    if (args is ["--session", "events" or "events-reload" or "events-recall", var eventRoot, var eventImages])
     {
         using var host = CreateTestHost("摩尔庄园 · 活动任务",
             Path.Combine(eventRoot, "userdata"));
@@ -861,9 +880,11 @@ try
         if (tested?.Completed != true) throw new InvalidOperationException("Snow verification closed early.");
         return 0;
     }
-    if (args is ["--session", "plant" or "reload" or "bridge" or "boards" or "bug-kitchen" or "bug-kitchen-reload" or "ranch" or "production" or "bouquets" or "bouquets-reload" or "crop-houses" or "island" or "island-reload" or "island-late" or "island-ship" or "island-ship-reload" or "island-edit" or "island-edit-reload" or "island-cafe" or "island-cafe-reload" or "island-cafe-legacy" or "island-story" or "island-story-reload" or "island-apartment" or "island-apartment-reload" or "island-shops" or "island-shops-reload" or "island-restaurant" or "island-restaurant-reload" or "island-restaurant-max" or "island-shell-tree" or "island-shell-tree-reload" or "island-expansion" or "island-expansion-reload" or "island-expansion-level" or "island-viewport" or "mining-pick" or "mining-pick-reload" or "whale-art"
-        or "island-balloon-arch" or "island-balloon-arch-reload" or "island-balloon-arch-finished"
-        or "island-decor-output" or "island-decor-output-reload" or "island-decor-output-warehouse"
+    if (args is ["--session", "plant" or "reload" or "bridge" or "boards" or "bug-kitchen" or "bug-kitchen-reload" or "ranch" or "production" or "bouquets" or "bouquets-reload" or "crop-houses" or "island" or "island-reload" or "island-late" or "island-ship" or "island-ship-reload" or "island-edit" or "island-edit-reload" or "island-cafe" or "island-cafe-reload" or "island-cafe-legacy" or "island-staff-low" or "island-staff-five" or "island-story" or "island-story-reload" or "island-apartment" or "island-apartment-reload" or "island-shops" or "island-shops-reload" or "island-restaurant" or "island-restaurant-reload" or "island-restaurant-max" or "island-shell-tree" or "island-shell-tree-reload" or "island-expansion" or "island-expansion-reload" or "island-expansion-level" or "island-viewport" or "mining-pick" or "mining-pick-reload" or "whale-art"
+        or "island-balloon-arch" or "island-balloon-arch-reload" or "island-balloon-arch-finished" or "island-shop-shortages"
+        or "island-decor-output" or "island-decor-output-reload" or "island-decor-output-warehouse" or "island-daily-work"
+        or "island-bran" or "island-bran-reload"
+        or "island-online" or "island-online-reload" or "island-online-locked" or "island-online-en" or "island-online-hant"
         or "island-catalog" or "island-catalog-reload" or "island-level-up" or "island-night", var runRoot, var images])
     {
         using var host = CreateTestHost("摩尔庄园 · 窗口验证",
@@ -873,7 +894,8 @@ try
             args[1] == "boards", args[1] == "ranch", args[1].StartsWith("island",StringComparison.Ordinal) ? args[1] : null,
             bouquetSession: args[1] is "bouquets" or "bouquets-reload", productionSession: args[1] == "production",
             miningPickSession: args[1].StartsWith("mining-pick",StringComparison.Ordinal) ? args[1] : null,
-            cropHouseSession: args[1] == "crop-houses", whaleArtSession: args[1] == "whale-art")
+            cropHouseSession: args[1] == "crop-houses", whaleArtSession: args[1] == "whale-art",
+            systemLanguage: args[1] switch { "island-online-en" => "en-US", "island-online-hant" => "zh-HK", _ => "zh-CN" })
             { BouquetReload = args[1] == "bouquets-reload", ResizeHudWindow = host.SetPreferredWindowSize, KitchenSession = args[1].StartsWith("bug-kitchen",StringComparison.Ordinal) ? args[1] : null });
         if (tested?.Completed != true) throw new InvalidOperationException("The test window closed early.");
         return 0;
@@ -897,6 +919,12 @@ try
     {
         RunSession("plant", scratch, output);
         RunSession("fields", Path.Combine(scratch, "field-profile"), output);
+        RunSession("fields-wide", Path.Combine(scratch, "field-wide-profile"), output);
+        RunSession("vip-hud", Path.Combine(scratch, "vip-hud-profile"), output);
+        RunSession("member-harvest", Path.Combine(scratch, "member-harvest-profile"), output);
+        RunSession("member-harvest-reload", Path.Combine(scratch, "member-harvest-profile"), output);
+        RunSession("flowers-shortcuts", Path.Combine(scratch, "flowers-shortcuts-profile"), output);
+        RunSession("fruit-shortcuts", Path.Combine(scratch, "fruit-shortcuts-profile"), output);
         RunSession("friends-native", Path.Combine(scratch, "friend-profile"), output);
         RunSession("manor-items", Path.Combine(scratch, "manor-items"), Path.Combine(output, "manor-items"));
         RunSession("placed-motion", Path.Combine(scratch, "placed-motion"), Path.Combine(output, "placed-motion"));
@@ -904,6 +932,15 @@ try
         RunSession("nickname-reload", Path.Combine(scratch, "nickname-profile"), output);
         RunSession("story-native", Path.Combine(scratch, "story-profile"), output);
         RunSession("store", Path.Combine(scratch, "store-profile"), output);
+        foreach (string mode in new[] { "store-wide", "store-lock", "manor-focus" })
+            RunSession(mode, Path.Combine(scratch, mode), Path.Combine(output, mode));
+        foreach (string scenario in new[] { "store-stock", "gourd-quest-handoff", "pet-home", "member-store-all" })
+        {
+            string profile = Path.Combine(scratch, scenario + "-profile");
+            string scenarioShots = Path.Combine(output, scenario);
+            RunSession(scenario, profile, scenarioShots);
+            RunSession(scenario + "-reload", profile, scenarioShots);
+        }
         foreach (string mode in new[] { "authored-decoration", "authored-decoration-reload", "authored-decoration-returned" })
             RunSession(mode, Path.Combine(scratch, "authored-decoration-profile"), Path.Combine(output, "authored-decorations"));
         RunSession("travel", Path.Combine(scratch,"travel-profile"), output);
@@ -927,7 +964,10 @@ try
         RunSession("arcade-room", Path.Combine(scratch, "room-profile"), output);
         RunSession("arcade-room-reload", Path.Combine(scratch, "room-profile"), output);
         RunSession("fruit-play", Path.Combine(scratch, "fruit-profile"), output);
+        RunSession("arcade-quest-badges", Path.Combine(scratch, "arcade-quest-badges-profile"), output);
+        RunSession("mining-four-handoff", Path.Combine(scratch, "mining-four-handoff-profile"), output);
         RunSession("fishing-native", Path.Combine(scratch, "fishing-profile"), output);
+        RunSession("fishing-trophies", Path.Combine(scratch, "fishing-trophies-profile"), output);
         foreach (int building in new[] { 5001, 6003, 6005, 6006, 6007, 6011, 14152, 16059 })
             RunSession($"building-info-{building}", Path.Combine(scratch, $"building-info-{building}"), output);
         RunSession("workshop-play", Path.Combine(scratch, "workshop-profile"), output);
@@ -939,6 +979,9 @@ try
         RunSession("level-up-settled", Path.Combine(scratch, "level-profile"), output);
         RunSession("quest-ui", Path.Combine(scratch, "quest-ui"), output);
         RunSession("calendar-patch", Path.Combine(scratch, "calendar-patch"), output);
+        RunSession("daily-sign", Path.Combine(scratch, "daily-sign-profile"), output);
+        RunSession("daily-work", Path.Combine(scratch, "daily-work-profile"), output);
+        RunSession("island-daily-work", Path.Combine(scratch, "island-daily-work-profile"), output);
         RunSession("stamp-exchange", Path.Combine(scratch, "stamp-profile"), output);
         RunSession("stamp-exchange-reload", Path.Combine(scratch, "stamp-profile"), output);
         RunSession("level-gifts", Path.Combine(scratch, "level-gift-profile"), output);
@@ -949,6 +992,10 @@ try
         RunSession("caribbean", Path.Combine(scratch, "caribbean-profile"), output);
         RunSession("caribbean-reload", Path.Combine(scratch, "caribbean-profile"), output);
         RunSession("festivals", Path.Combine(scratch, "festivals-profile"), output);
+        RunSession("alice", Path.Combine(scratch, "alice-profile"), output);
+        RunSession("alice-reload", Path.Combine(scratch, "alice-profile"), output);
+        RunSession("spring-poem", Path.Combine(scratch, "spring-profile"), output);
+        RunSession("spring-poem-reload", Path.Combine(scratch, "spring-profile"), output);
         RunSession("mining-pick", Path.Combine(scratch, "mining-pick-profile"), output);
         RunSession("mining-pick-reload", Path.Combine(scratch, "mining-pick-profile"), output);
         RunSession("whale-art", Path.Combine(scratch,"whale-art-profile"),output);
@@ -974,6 +1021,7 @@ try
         RunSession("crop-fields", Path.Combine(scratch, "crop-fields-profile"), output);
         RunSession("crop-fruit", Path.Combine(scratch, "crop-fruit-profile"), output);
         RunSession("island", Path.Combine(scratch, "island-profile"), output);
+        RunSession("island-viewport", Path.Combine(scratch, "island-viewport"), Path.Combine(output, "island-viewport"));
         RunSession("island-daily", Path.Combine(scratch, "island-daily"), output);
         RunSession("island-dispatch", Path.Combine(scratch, "island-work-speed"), output);
         RunSession("island-dispatch-reload", Path.Combine(scratch, "island-work-speed"), output);
@@ -983,6 +1031,8 @@ try
         RunSession("island-reload", Path.Combine(scratch, "island-profile"), output);
         RunSession("island-story", Path.Combine(scratch, "island-story-profile"), output);
         RunSession("island-story-reload", Path.Combine(scratch, "island-story-profile"), output);
+        RunSession("island-bran", Path.Combine(scratch, "island-bran-profile"), output);
+        RunSession("island-bran-reload", Path.Combine(scratch, "island-bran-profile"), output);
         RunSession("island-medals", Path.Combine(scratch, "island-medals-profile"), output);
         RunSession("island-medals-reload", Path.Combine(scratch, "island-medals-profile"), output);
         RunSession("island-apartment", Path.Combine(scratch, "island-apartment-profile"), output);
@@ -1002,8 +1052,17 @@ try
         RunSession("island-ship-reload", Path.Combine(scratch,"island-ship-profile"), output);
         RunSession("island-shops", Path.Combine(scratch, "island-shop-profile"), output);
         RunSession("island-shops-reload", Path.Combine(scratch, "island-shop-profile"), output);
+        RunSession("island-shop-shortages", Path.Combine(scratch, "island-shop-shortages-profile"), output);
         RunSession("island-catalog", Path.Combine(scratch, "island-catalog-profile"), output);
         RunSession("island-catalog-reload", Path.Combine(scratch, "island-catalog-profile"), output);
+        RunSession("island-shell-tree", Path.Combine(scratch, "island-tree-profile"), output);
+        RunSession("island-shell-tree-reload", Path.Combine(scratch, "island-tree-profile"), output);
+        RunSession("island-balloon-arch", Path.Combine(scratch, "island-arch-profile"), output);
+        RunSession("island-balloon-arch-reload", Path.Combine(scratch, "island-arch-profile"), output);
+        RunSession("island-balloon-arch-finished", Path.Combine(scratch, "island-arch-profile"), output);
+        RunSession("island-decor-output", Path.Combine(scratch, "island-output-profile"), output);
+        RunSession("island-decor-output-reload", Path.Combine(scratch, "island-output-profile"), output);
+        RunSession("island-decor-output-warehouse", Path.Combine(scratch, "island-output-profile"), output);
         RunSession("island-level-up", Path.Combine(scratch, "island-level-up-profile"), output);
         RunSession("island-night", Path.Combine(scratch, "island-night-profile"), output);
         Console.WriteLine($"D3D11: title, story, walking, planting, watering and process restart passed. Images: {output}");
@@ -1029,6 +1088,7 @@ static WindowsHost CreateTestHost(string title, string storage) => new(new Windo
 
 static void RunSession(string mode, string root, string images)
 {
+    Directory.CreateDirectory(images);
     string exe = Environment.ProcessPath ?? throw new InvalidOperationException("Missing process path.");
     var start = new ProcessStartInfo(exe) { UseShellExecute = false };
     if (Path.GetFileNameWithoutExtension(exe).Equals("dotnet", StringComparison.OrdinalIgnoreCase))

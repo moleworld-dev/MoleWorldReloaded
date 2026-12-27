@@ -50,7 +50,7 @@ public partial class ManorApp
         // DivineGame.setBg (3.2.0) lays out tags 101–105 by the adjacent balls' radii.
         var ball = content.Picture("DivineCrystal");
         float x = 90;
-        int visible = divineClaimed || divineRevealed ? prizes.Count :
+        int visible = divineRevealed ? prizes.Count :
             Game.DivineBlocked ? Math.Min(prizes.Count, Game.DivineRound - 1) : Math.Max(0, prizes.Count - 1);
         for (int i = 0; i < FarmGame.DivineMaxRounds; i++)
         {

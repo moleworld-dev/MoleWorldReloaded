@@ -37,6 +37,7 @@ internal sealed partial class ManorVerification
         }
         var lake = new Tile(94, 9);
         using var content = new ManorContent(Resources);
+        VerifyFishingHook(content);
         var home = ManorScene.Load(content.Data("Manor_home"));
         var fixture = FarmGame.CreateEstate(home.Map, CurrentTime, [new(lake, 6008, 0, 0, 0)]);
         Require(fixture.BeginFishing() && fixture.CompleteFishing(1, 13000), "Restore a mature lake fixture.");
@@ -130,6 +131,7 @@ internal sealed partial class ManorVerification
         double warningStarted = 0;
         bool rareStarted = false;
         bool sawCatchStars = false;
+        bool sawHookedFish = false;
         var expressions = new HashSet<string>();
         for (int tick = 0; tick < 12000 && !pond.IsResult; tick++)
         {
@@ -150,7 +152,14 @@ internal sealed partial class ManorVerification
             {
                 if (ChooseVisibleFish(pond) is { } target) { Tap(target); nextCast = pond.Elapsed + 4; }
             }
+            float previousY = pond.HookY;
             base.OnUpdate(TimeSpan.FromSeconds(.1));
+            if (!sawHookedFish && pond.HookY < previousY && pond.HookY > 330 && pond.HookX is > 160 and < 920)
+            {
+                sawHookedFish = true;
+                yield return true;
+                Capture("fishing-reel");
+            }
             expressions.Add(pond.HeadFrame);
             if (!sawCatchStars && pond.CatchCount > 0)
             {
@@ -228,19 +237,115 @@ internal sealed partial class ManorVerification
             escaping.Position.X is < 0 or > 1024, "a rare fish that reaches the far shore ends the round while hooks remain");
         Console.WriteLine($"D3D11 fishing: paid lake, timed hazard dispatch, gold banner, rare catch and escape, hook stars, animated expressions, three-hook loss, delayed result audio, focus, nine cues, saved trophy and practice passed ({pond.CatchCount} fish, {pond.RewardXp} XP).");
     }
+    private static void VerifyFishingHook(ManorContent content)
+    {
+        FishingGame Pond(int seed = 12341)
+        {
+            using var metadata = new MemoryStream(content.Data("Fishing_fishing_data"), false);
+            var pond = FishingGame.Load(metadata, content.Picture("Fishing_fishing"), seed);
+            pond.Confirm();
+            return pond;
+        }
+
+        foreach (int direction in new[] { 1, -1 })
+        {
+            var fishPond = Pond();
+            var fish = fishPond.Swimmers[0];
+            fish.Direction = direction;
+            fish.Position = new(498 + direction * 24, 400);
+            fishPond.Press(498, 400, 1024, 768);
+            fishPond.Update(.8);
+            Require(fishPond.CatchCount == 0 && fishPond.HookY == 400, "A tail overlapping the line cannot take the hook.");
+            // The 85x64 sprite is drawn at 80%. Its unscaled mouth ends 42.5 pixels from the center.
+            fish.Position = new(498 - direction * 54, 455);
+            fishPond.Update(.4);
+            Require(fishPond.CatchCount == 1 && fishPond.Weight == 1 && fishPond.RewardXp == 4 &&
+                fishPond.CanCast && fishPond.Swimmers[0].Direction == -direction,
+                "The lower tip of the hook can catch either facing at the edge of the unscaled mouth.");
+        }
+
+        var hazards = Pond();
+        var crab = hazards.Swimmers[9];
+        crab.Position = new(430, 435);
+        hazards.Swimmers[0].Position = new(498, 455);
+        var sounds = new List<FishingSound>();
+        hazards.Sound += sounds.Add;
+        hazards.Press(498, 400, 1024, 768);
+        hazards.Update(.4);
+        Require(sounds.SequenceEqual([FishingSound.Hit]) && hazards.HookY == 400, "A crab wins simultaneous contact.");
+        hazards.Press(700, 700, 1024, 768);
+        hazards.Update(.44);
+        Require(hazards.HookY == 400 && hazards.Lives == 3, "The hook blinks before reeling in.");
+        hazards.Update(.3);
+        Require(hazards.HookY is > 270 and < 310 && hazards.Lives == 3, "A broken hook returns at 400 pixels per second.");
+        hazards.Update(.2);
+        Require(hazards.CanCast && hazards.Lives == 2 && hazards.HookX == 498 && hazards.CatchCount == 0 &&
+            hazards.Swimmers[9] == crab && sounds.Count == 1, "Only one life is lost on return and the same crab remains in play.");
+
+        var tap = Pond();
+        tap.Press(798, 440, 1024, 768);
+        tap.Update(.2);
+        tap.Press(528, 311, 1024, 768);
+        tap.Update(.3);
+        Require(tap.CanCast && tap.HookX == 528 && tap.HookY == 228, "A shallow tap redirects the moving boat without dropping the line.");
+        tap.Press(528, 312, 1024, 768);
+        tap.Update(.3);
+        Require(!tap.CanCast && tap.HookY == 312, "Exactly one and a half wave heights permits a drop.");
+        tap.Press(558, 754, 1024, 768);
+        tap.Update(.1);
+        Require(tap.HookX == 528 && tap.HookY is > 228 and < 312, "A waiting empty hook reels in before moving horizontally.");
+        tap.Update(1);
+        tap.Update(.3);
+        Require(tap.HookX == 558 && tap.HookY == 754, "The second cast reaches the requested depth near the lake bottom.");
+
+        var verified = new HashSet<int>();
+        for (int seed = 0; seed < 128 && verified.Count < 4; seed++)
+        {
+            var challenge = Pond(seed);
+            for (int i = 0; i < 20; i++)
+            {
+                var target = challenge.Swimmers[2];
+                target.Position = new(498, 350);
+                target.StartSwim(new(498, 350), null, 1);
+                challenge.Press(498, 350, 1024, 768);
+                challenge.Update(.45);
+            }
+            var gold = challenge.Swimmers.Single(f => f.Kind is >= 3 and <= 6);
+            Require(challenge.Weight == 60 && challenge.RewardXp == 240 && !gold.Swimming,
+                "The twentieth three-kilogram catch triggers the warning, without a reward for the golden fish yet.");
+            if (!verified.Add(gold.Kind)) continue;
+            for (int ticks = 0; ticks < 180 && !gold.Swimming; ticks++) challenge.Update(.1);
+            Require(gold.Swimming, "The golden fish began its crossing.");
+            foreach (var other in challenge.Swimmers.Where(f => f != gold))
+            {
+                other.Position = new(-180, 400);
+                other.StartSwim(other.Position, null, 2);
+            }
+            gold.Position = new(498 - gold.Direction * 58, 400);
+            gold.StartSwim(gold.Position, null, 2);
+            challenge.Press(498, 400, 1024, 768);
+            challenge.Update(.8);
+            Require(challenge.Weight == 60 && challenge.RewardXp == 240 + 50 * (gold.Kind - 2) &&
+                challenge.CaughtSpecialFish[gold.Kind - 3] == 1 && challenge.CatchCount == 21,
+                "Each rare species records exactly one trophy catch and its own experience without adding weight.");
+        }
+        Require(verified.SetEquals([3, 4, 5, 6]), "All four rare rewards must be exercised.");
+    }
+
     private static Vector2? ChooseVisibleFish(FishingGame pond)
     {
         Vector2? target = null;
         double best = double.MaxValue;
         foreach (var fish in pond.Swimmers)
         {
-            if (fish.Kind >= 8) continue;
+            if (fish.Kind >= 8 || pond.Weight >= 60 && (fish.IsOrdinary || !fish.Swimming)) continue;
             Vector2 position = fish.Position;
             float t = (position.Y - 228) / 500;
-            // Predict where this visible swimmer will be when the boat and hook have reached it.
+            // Aim just ahead of the center of the fish, on the side it is facing.
             for (int i = 0; i < 6; i++)
             {
                 position = fish.PositionAt(t);
+                position.X += 20 * fish.Direction;
                 t = Math.Abs(position.X - pond.HookX) / 300 + (position.Y - 228) / 500;
             }
             float x = position.X, y = position.Y;
@@ -249,10 +354,17 @@ internal sealed partial class ManorVerification
             foreach (var crab in pond.Swimmers)
             {
                 if (crab.Kind < 8) continue;
-                float crabY = crab.Position.Y;
-                if (crabY > y + 28) continue;
-                float crossing = t - (y - crabY) / 500;
-                if (Math.Abs(x - crab.PositionAt(crossing).X) < 66) { hazard = true; break; }
+                // Hazards use a top-left origin. Check their path throughout the drop.
+                float arrival = Math.Abs(x - pond.HookX) / 300;
+                for (float at = arrival; at < t + .25f; at += .05f)
+                {
+                    var p = crab.PositionAt(at);
+                    float depth = Math.Min(y + 8, 228 + 500 * (at - arrival));
+                    if (Math.Abs(x - (p.X + 60)) > 72 || Math.Abs(depth - p.Y) > 64) continue;
+                    hazard = true;
+                    break;
+                }
+                if (hazard) break;
             }
             if (hazard) continue;
             double score = t - fish.Kind * .8 - (fish.Kind >= 3 ? 100 : 0);

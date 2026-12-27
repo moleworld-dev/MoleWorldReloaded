@@ -67,6 +67,9 @@ internal sealed partial class ManorVerification
         }
 
         Require(View() == new Vector2(2518,0), "the original map reset precedes ordinary bounding");
+        var initial = Capture("00-first-view");
+        MatchScreenArt(initial, "Manor_terrain_3072_0", 963, 6, 6, new(409, 6, 59, 113));
+        Require(!IsMapFocusVisible(new(997, 65)), "drawing the tree beyond x=3480 does not widen the active map");
         Limits(1620, 2456);
         yield return true;
         Capture("01-locked-east");
@@ -260,6 +263,9 @@ internal sealed partial class ManorVerification
             "the one-second bridge update switches art while the river is still blocked");
         MatchMapArt(content, Capture("04-bridge-at-one-second"), work, box, null, "wooden bridge worksite");
 
+        Require(InMainQuestDialog && Game.CanClaimQuest, "Ordering the bridge opens the quest receipt");
+        Key(KeyCode.Escape);
+        Require(InManor && Game.CanClaimQuest, "Return to the worksite without collecting the quest reward");
         for (int i = 0; i < 40; i++) base.OnUpdate(TimeSpan.FromMilliseconds(100));
         AdvanceTo(ordered + 60000);
         Tap(ToScreen(site)); yield return true;

@@ -28,6 +28,11 @@ internal sealed partial class ManorVerification
             Tap(new(96,433));
             if (Game.Level>=18) Tap(new(447,464));
         }
+        if (session is "island-bran" or "island-bran-reload")
+        {
+            foreach (bool frame in VerifyBranTutorial(session == "island-bran-reload", Travel)) yield return frame;
+            yield break;
+        }
         if (session == "island-viewport")
         {
             foreach (bool frame in VerifyIslandViewport(Travel)) yield return frame;
@@ -78,6 +83,26 @@ internal sealed partial class ManorVerification
             foreach(var frame in VerifyIslandRestaurant(session,Travel)) yield return frame;
             yield break;
         }
+        if (session.StartsWith("island-online", StringComparison.Ordinal))
+        {
+            foreach (var frame in VerifyIslandOnline(session, Travel)) yield return frame;
+            yield break;
+        }
+        if (session is "island-staff-low" or "island-staff-five")
+        {
+            foreach (var frame in VerifyIslandStaffPrompts(session == "island-staff-low", Travel)) yield return frame;
+            yield break;
+        }
+        if (session == "island-daily-work")
+        {
+            foreach (var frame in VerifyIslandDailyWork(Travel)) yield return frame;
+            yield break;
+        }
+        if (session == "island-shop-shortages")
+        {
+            foreach (var frame in VerifyIslandShopShortages(Travel)) yield return frame;
+            yield break;
+        }
         if (session is "island-shops" or "island-shops-reload")
         {
             foreach(var frame in VerifyIslandShops(session=="island-shops-reload",Travel)) yield return frame;
@@ -124,6 +149,10 @@ internal sealed partial class ManorVerification
             Capture("golden-island-reload");
             if(ActiveIslandView?.InRestaurant==true)Key(KeyCode.Escape);
             Tap(new(79,717));
+            yield return true;
+            Require(ActiveIslandView == null && !InManor, "The owner saves the island and opens the main friend directory");
+            MatchScreenArt(Capture("island-friends"),"FriendsRecommend",60,446,5);
+            Tap(new(66,720));
             var again = ReadIsland();
             Require(InManor && again.Coins == before.Coins && again.Experience == before.Experience &&
                 again.HouseReady == before.HouseReady,"Harvest paid twice after process restart.");
@@ -177,7 +206,7 @@ internal sealed partial class ManorVerification
         var landing = ReadIsland().Position!.Value;
         VerifyIslandActor(islandArrival, landing.Center);
         MatchScreenArt(islandArrival,"HudBuild",880,664,10);
-        MatchScreenArt(islandArrival,"FriendsReturn",15,664,10);
+        MatchScreenArt(islandArrival,"HudFriends",15,664,10);
         int selectedAvatar = AvatarId;
         void TouchIslandControl(Rect area)
         {
@@ -220,6 +249,8 @@ internal sealed partial class ManorVerification
         var houseFlag=ActiveIslandView.HouseFlagBounds();
         Tap(new(houseFlag.X+houseFlag.Width/2,houseFlag.Y+houseFlag.Height/2));
         for (int i=0; i<30; i++) base.OnUpdate(TimeSpan.FromSeconds(.25));
+        Require(ActiveIslandView.InBranQuest && ReadIsland().PendingBranReward == 1, "House receipt before story.");
+        Tap(new(893, 703));
         FinishIslandStory(2);
         yield return true;
         var harvest = ReadIsland();

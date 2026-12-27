@@ -25,6 +25,7 @@ public sealed partial class FarmGame
     private readonly int[] npcTowerDays = [-1,-1];
 
     public static bool IsWaterTowerPrize(int id) => id is 14968 or 14969 or 14971;
+    public int WaterTowerDraftId { get; private set; }
 
     private void ResetWaterTower()
     {
@@ -90,19 +91,36 @@ public sealed partial class FarmGame
         Observe(now);
         if (waterTowerSite == null || waterTowerPrize == 0) return false;
         var rewards = waterTowerPrizes[waterTowerPrize];
+        // recurrenceReleaseWaterTowerRewards (0x2659b0) removes the prize as soon
+        // as mode 16 starts. Cancelling this one placement never adds it to storage.
+        if (rewards is [{ Id: var gift, Count: 1 }] && IsWaterTowerPrize(gift))
+        {
+            if (HasActivityPlacement) return false;
+            SelectedConstructionId = WaterTowerDraftId = gift;
+            FinishWaterTowerRound();
+            return true;
+        }
         foreach (var reward in rewards)
         {
-            int current = reward.Id == 704 ? BonusCurrency : ValidCoupon(reward.Id) ? CouponCount(reward.Id) : gifts.GetValueOrDefault(reward.Id);
+            if (reward.Id != 704 && !ValidCoupon(reward.Id)) return false;
+            int current = reward.Id == 704 ? BonusCurrency : CouponCount(reward.Id);
             if (current > int.MaxValue - reward.Count) return false;
         }
         foreach (var reward in rewards)
         {
             if (reward.Id == 704) BonusCurrency += reward.Count;
-            else if (ValidCoupon(reward.Id)) AddCoupons(reward.Id,reward.Count);
-            else gifts[reward.Id] = gifts.GetValueOrDefault(reward.Id) + reward.Count;
+            else AddCoupons(reward.Id,reward.Count);
         }
         FinishWaterTowerRound();
         return true;
+    }
+
+    public void CancelWaterTowerPlacement()
+    {
+        if (WaterTowerDraftId == 0) return;
+        WaterTowerDraftId = 0;
+        SelectedConstructionId = LandId;
+        Revision++;
     }
 
     public bool DiscardWaterTowerRewards(DateTimeOffset now)

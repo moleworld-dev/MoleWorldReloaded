@@ -81,8 +81,7 @@ public sealed partial class FarmGame
         if (!crops.TryGetValue(plot, out var crop) || Item(crop.PlantId) is not { Type: 26 } plant) return default;
         long time = Math.Max(lastTime, now.ToUnixTimeMilliseconds());
         if (StageAt(plot, time) == CropStage.Withered) return (plant.Id, 5);
-        long start=FieldGrowthStart(plot,crop);
-        int phase = time>start ? (int)Math.Clamp((time-start)*4 / (plant.BuildSeconds*1000L),0,4) : 0;
+        int phase = Math.Max(0, GetCropPhase(plot, now));
         return (phase >= 3 ? DisplayPlantId(plant, DateTimeOffset.FromUnixTimeMilliseconds(time)) : plant.Id, phase);
     }
 

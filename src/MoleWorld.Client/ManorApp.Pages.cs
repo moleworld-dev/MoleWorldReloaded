@@ -26,14 +26,17 @@ public partial class ManorApp
     private QuestBookView? questBook;
     private (int Id, bool Completed)? presentedQuest;
     internal bool InMainQuestDialog => page == Page.Tasks && questBook?.ShowingMainQuest == true;
+    internal StoreArt.ShellOffer? SelectedShellOffer => page == Page.Shop ? store.SelectedShell : null;
+    internal bool InShellStore => SelectedShellOffer?.Id == 1;
+    internal bool InShellPurchaseNotice => SelectedShellOffer != null && store.ShowingPurchaseNotice;
     private WorkRecallView? workRecall;
-    private WorkRecallView WorkRecall => workRecall ??= new(content, OnWorkRecallSettled, PlayFarmSound, OpenLevelGifts);
+    private WorkRecallView WorkRecall => workRecall ??= new(content, OnWorkRecallSettled, PlayFarmSound, OpenShellStore);
     private ManorStore store = null!;
     private readonly Bouquet.GreenhouseView studio = new();
     private void FinishStudio(Bouquet.StudioAction action)
     {
         if (action != Bouquet.StudioAction.Stay) page = Page.Manor;
-        if (action == Bouquet.StudioAction.Place) BeginEdit(true);
+        if (action == Bouquet.StudioAction.Place) BeginEdit(true, PlacementSource.Studio);
         SaveProgress();
     }
     private Social.ManorVisitsView visits = null!;
@@ -67,13 +70,19 @@ public partial class ManorApp
         EndStoryMusic();
     }
 
-    private void OpenStore() { store.Open(Game); page = Page.Shop; }
+    private void OpenStore()
+    {
+        // The desktop shortcut can be used while a repeat placement is still pending.
+        if (editing) ToggleEdit();
+        store.Open(Game);
+        page = Page.Shop;
+    }
     private void OpenBeanExchange() { store.Open(Game, 4); page = Page.Shop; }
 
-    private void OpenLevelGifts()
+    private void OpenShellStore()
     {
-        OpenTasks();
-        questBook!.ShowLevelGifts();
+        store.OpenShellStore(Game);
+        page = Page.Shop;
     }
     private void OpenStoreItem(int id) { store.OpenItem(Game, id); page = Page.Shop; }
 
@@ -100,19 +109,25 @@ public partial class ManorApp
             if (purchase.Coins > 0) farmAmounts.Add((center - new Vector2(0, 2 * scene.TileHeight), -purchase.Coins, "FieldGold", animationTime));
             if (purchase.Shells > 0) farmAmounts.Add((center - new Vector2(0, 2 * scene.TileHeight), -purchase.Shells, "FieldShell", animationTime));
             if (purchase.Experience > 0) farmAmounts.Add((center, purchase.Experience, "FieldXp", animationTime));
+            if (purchase.Residents > 0) farmAmounts.Add((center, purchase.Residents, "HudMole", animationTime));
         }
-        else if (store.ChoseStored is {} stored) BeginStockPlacement(stored);
-        else if (store.ChoseBuilding) BeginEdit(true, store.OrderQuantity);
+        else if (store.ChoseStored is {} stored) BeginStockPlacement(stored, PlacementSource.Inventory);
+        else if (store.ChoseBuilding) BeginEdit(true, store.InInventory ? PlacementSource.Inventory : PlacementSource.Shop);
         else if (store.Destination == ManorStore.Exit.Edit)
         {
             Game.EnterEditMode();
             BeginEdit(false);
             editingFromStore = true;
-            store.ResumeAfterEdit();
+            store.Resume();
+        }
+        else if (store.Destination == ManorStore.Exit.Vip)
+        {
+            store.Resume();
+            PlayFarmSound(37);
+            ShowVipDetails(Page.Shop);
         }
         else if (store.Destination == ManorStore.Exit.Menu) { SaveProgress(); page = Page.Title; music?.Value.Pause(); }
         else if (store.Destination == ManorStore.Exit.Tasks) { OpenTasks(); questBook!.ShowDaily(Game, CurrentTime); }
-        else if (store.Destination == ManorStore.Exit.LevelGifts) OpenLevelGifts();
     }
 
     private void ToggleJournal()
@@ -289,7 +304,7 @@ public partial class ManorApp
 
     private void OpenTasks()
     {
-        questBook ??= new(Journal,WorkRecall);
+        questBook ??= new(Journal, WorkRecall, content);
         questBook.Open();
         page = Page.Tasks;
     }
@@ -327,6 +342,7 @@ public partial class ManorApp
     internal bool InActivityCenter => page == Page.ActivityCenter;
     internal string? ActivityLeaf => InActivityCenter ? activityCenter?.Current.ToString() : null;
     internal StoryJournal? ActiveFestival => InActivityCenter ? activityCenter?.FestivalReader : page == Page.Tasks ? questBook?.FestivalReader : null;
+    internal SpringPoemView? ActiveSpring => InActivityCenter ? activityCenter?.ActiveSpring : page == Page.Tasks ? questBook?.ActiveSpring : null;
 
     private void OpenActivityCenter()
     {
@@ -341,23 +357,56 @@ public partial class ManorApp
     {
         if (action == QuestBookAction.Close) PlayFarmSound(38);
         QuestAction(action);
-        if (!InActivityCenter && page != Page.Caribbean) { activityCenter?.Dispose(); activityCenter = null; }
+        if (!InActivityCenter && page != Page.Caribbean && returnAfterFestivalDivine != Page.ActivityCenter &&
+            returnAfterActivityExchange != Page.ActivityCenter)
+        {
+            activityCenter?.Dispose();
+            activityCenter = null;
+        }
         if (Game.Revision != before && Game.Revision != savedRevision) SaveProgress();
     }
 
     private void QuestAction(QuestBookAction action)
     {
         if (ActiveFestival is {} reader) PlayStoryTrack(reader.Current.Music);
-        else if (playingStoryTrack != null) EndStoryMusic();
+        else if (playingStoryTrack != null && playingScore == null) EndStoryMusic();
         switch (action)
         {
-            case QuestBookAction.Close: page = Page.Manor; break;
+            case QuestBookAction.Close:
+                page = Page.Manor;
+                break;
             case QuestBookAction.SaveGift:
                 PlayFarmSound(37);
                 if ((InActivityCenter ? activityCenter!.LastLevelGift : questBook!.LastLevelGift) is { } gift) ShowLevelGiftCoupons(gift);
                 SaveProgress();
                 break;
             case QuestBookAction.OpenCaribbean: OpenCaribbean(); break;
+            case QuestBookAction.PlaySpring:
+                if (ActiveSpring is {} score && score.CanPlay(Game))
+                    PlayStoryTrack("SpringPoemTrack" + score.Chapter, score);
+                break;
+            case QuestBookAction.OpenSpringExchange:
+            case QuestBookAction.OpenGreenRiceExchange:
+            case QuestBookAction.OpenKiteExchange:
+                returnAfterActivityExchange = page;
+                OpenCouponCenter(action switch
+                {
+                    QuestBookAction.OpenGreenRiceExchange => GreenRice.Dumpling,
+                    QuestBookAction.OpenKiteExchange => KiteFestival.LeftGate,
+                    _ => SpringPoem.FirstNote
+                });
+                break;
+            case QuestBookAction.OpenFestivalDivine:
+                returnAfterFestivalDivine = page;
+                SaveProgress();
+                OpenDivine();
+                break;
+            case QuestBookAction.OpenShellStore: OpenShellStore(); break;
+            case QuestBookAction.ResidentShortage: OpenResidentShortage(); break;
+            case QuestBookAction.OpenDailyStore:
+                if (Game.CurrentDailyQuest is { Action: "build", Objects.Length: > 0 } jobToBuy)
+                    OpenStoreItem(jobToBuy.Objects[0]);
+                break;
             case QuestBookAction.OpenResidents: OpenResidents(); break;
             case QuestBookAction.PlaceGift: page = Page.Manor; BeginEdit(true); SaveProgress(); break;
             case QuestBookAction.PlaceStampGift:
@@ -511,7 +560,7 @@ public partial class ManorApp
                 if (k is KeyCode.Return or KeyCode.Space) fishing!.Confirm();
                 return true;
             case Page.Tasks:
-                QuestAction(questBook!.Key(k, Game, CurrentTime, estate == Estate.Home));
+                ApplyQuestControl(() => questBook!.Key(k, Game, CurrentTime, estate == Estate.Home));
                 return true;
             case Page.ActivityCenter:
                 long before = Game.Revision;

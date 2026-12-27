@@ -72,11 +72,17 @@ internal sealed partial class ManorVerification
         BuyAtBuildingCounter(flower);
         Require(PreviewTile == destination,
             $"Shop placement begins at the current viewport tile ({destination}, shown {PreviewTile}, selected {Game.SelectedConstructionId}, screen {ToScreen(destination)})");
+        int balance = Game.Coins;
         Key(KeyCode.Return);
-        Require(Game.GetStructureId(destination) == flower && !EditingObject,
-            "Keyboard confirmation places at the visible preview without a player approach");
+        Require(Game.GetStructureId(destination) == flower && Game.Coins == balance - 10,
+            "Keyboard confirmation places one flower at the visible preview and charges its price");
+        Require(PreviewTile is {} next && next != destination && Game.SelectedConstructionId == flower &&
+            Game.GetStructureId(next) == 0, "Keyboard confirmation previews another flower without purchasing it");
         yield return true;
         Capture("focus-keyboard-placement");
+        Key(KeyCode.Escape);
+        Require(!EditingObject && Game.Coins == balance - 10 && Game.GetStructureId(destination) == flower,
+            "Canceling the next preview keeps the paid flower and the remaining balance");
         Console.WriteLine("Manor focus passed: empty ground is inert; pointer, keyboard and controller pan; H restores (2518,0); controller opens a field; keyboard places at the preview.");
     }
 

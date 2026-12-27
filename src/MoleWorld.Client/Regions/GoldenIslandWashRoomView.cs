@@ -13,7 +13,7 @@ internal sealed partial class GoldenIslandView
         WashRoomChallenge = new(875, 644, 124, 72);
     private IslandEditImage? washRoomBuilding;
     private ResidentMessageBox? washRoomPrompt;
-    private bool washRoomChallengeFocused;
+    private bool washRoomChallengeFocused, washRoomNoShells;
     internal bool InWashRoomBuilding => washRoomBuilding.HasValue;
     internal Action<IslandEditTarget, bool>? RequestWashRoom { get; init; }
     internal Action<string>? PlayDecorSound { get; init; }
@@ -77,17 +77,26 @@ internal sealed partial class GoldenIslandView
         if (game.WashRoomRemaining(Now()) == 0) StartIslandWashRoom(building.Target, false);
         else if (!challenge) StartIslandWashRoom(building.Target, true);
         else
-            washRoomPrompt = game.State.Potatoes < 1
-                ? ResidentMessageBox.Notice("超级贝壳不足。")
-                : ResidentMessageBox.Confirm(content.Strings("ArcadeRoomStrings")["USE_VIPGOLD_GAME"].Replace("%d", "1"));
+        {
+            playUi(37);
+            washRoomNoShells = game.State.Potatoes < 1;
+            washRoomPrompt = ManorApp.ArcadeReplayPrompt(content, washRoomNoShells);
+        }
     }
 
     private void AnswerWashRoomPrompt(bool? answer)
     {
         if (answer == null) return;
         washRoomPrompt = null;
-        if (answer == true && washRoomBuilding is {} building &&
-            (game.WashRoomRemaining(Now()) == 0 || game.ResetWashRoom(Now())))
+        if (!answer.Value) { playUi(38); return; }
+        if (washRoomBuilding is not {} building) return;
+        if (washRoomNoShells)
+        {
+            washRoomBuilding = null;
+            playUi(37);
+            OpenIslandShellStore();
+        }
+        else if (game.WashRoomRemaining(Now()) == 0 || game.ResetWashRoom(Now()))
             StartIslandWashRoom(building.Target, false);
     }
 

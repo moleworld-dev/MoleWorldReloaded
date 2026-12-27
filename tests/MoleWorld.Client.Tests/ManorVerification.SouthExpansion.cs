@@ -21,8 +21,12 @@ internal sealed partial class ManorVerification
         Key((KeyCode)'B'); SelectStoreItem(FarmGame.ExpandSouthId);
         yield return true; Capture("south-expansion-counter");
         Tap(new(266, 683));
+        yield return true; Capture("south-expansion-confirm");
+        Require(!InManor && !Game.SouthExpanded && Game.BonusCurrency == shells, "wait for shell confirmation");
+        Tap(new(447, 464));
+        Require(InManor && Game.SouthExpanded && Game.Coins == coins && Game.BonusCurrency == shells - 50, "purchase the southern estate once");
+        Key((KeyCode)'B'); SelectStoreItem(FarmGame.ExpandSouthId);
         yield return true; Capture("south-expansion-shop");
-        Require(!InManor && Game.SouthExpanded && Game.Coins == coins && Game.BonusCurrency == shells - 50, "purchase the southern estate once");
         Tap(new(266, 683));
         Require(Game.Coins == coins && Game.BonusCurrency == shells - 50, "repeat shop input leaves the wallet intact");
         Key(KeyCode.Escape);
