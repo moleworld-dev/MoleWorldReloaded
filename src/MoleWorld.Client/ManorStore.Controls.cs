@@ -53,6 +53,7 @@ internal sealed partial class ManorStore
     private int DetailsX => Layout.DetailsX;
     private Rect ShelfArea => Layout.ShelfArea;
     private ResidentMessageBox? activePrompt;
+    private StoreButton? buyButton;
     private Func<bool>? pendingActivation;
     private int? activeTouch;
     private (int Index, long Time)? lastCardTap;
@@ -110,6 +111,7 @@ internal sealed partial class ManorStore
         controls.ClearChildren();
         shelf.ClearChildren();
         choices.Clear();
+        buyButton = null;
         pendingActivation = null;
         int right = ToolbarRight;
         int top = ToolbarTop;
@@ -145,7 +147,7 @@ internal sealed partial class ManorStore
                 AddButton(controls, "农场园艺", new(465 + DetailsX, 122, 140, 51), () => { SetGroup(game, group == Seeds ? 6 : Seeds); return false; });
             if (group != Inventory)
                 AddButton(controls, "查看仓库", new(338 + DetailsX, 122, 120, 51), () => { SetGroup(game, Inventory); return false; });
-            AddButton(controls, group switch { Inventory => "取出并摆放", Seeds => "选择品种", _ => "购买" },
+            buyButton = AddButton(controls, group switch { Inventory => "取出并摆放", Seeds => "选择品种", _ => SelectedShell?.ActionLabel ?? "购买" },
                 Layout.Buy, () => Choose(game, now()));
             controls.AddChild(shelf);
             var areaOnScreen = ShelfArea;

@@ -56,6 +56,13 @@ internal sealed partial class ManorVerification
         yield return true;
         Capture("island-map-wide-locked", presented: true);
         var lockedCamera = Camera();
+        int wallet = Game.BonusCurrency;
+        Tap(new(right - 78, 630));
+        yield return true;
+        Require(InFreeShells && Game.BonusCurrency == wallet, "The free sign on a wide island opens without a credit.");
+        Capture("island-free-wide", presented: true);
+        Tap(new(right - 66, 100));
+        Require(island.ShowingMap && !InManor && Camera() == lockedCamera, "Close the shell page without moving the island camera.");
         Tap(new(right - 78, 718));
         yield return true;
         Require(island.InIslandStore && PresentedFrameImage.Width == right - left && Camera() == lockedCamera,

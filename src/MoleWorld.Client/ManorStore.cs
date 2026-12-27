@@ -12,7 +12,7 @@ namespace MoleWorld.Client;
 
 internal sealed partial class ManorStore(ManorContent assets, ManorScenery scenery, Action<int> playSound, Func<DateTimeOffset> now)
 {
-    internal enum Exit { Manor, Menu, Edit, Tasks, Vip }
+    internal enum Exit { Manor, Menu, Edit, FreeShells, Vip }
     internal Exit Destination { get; private set; }
     internal bool PhotoRequested { get; set; }
     internal void Resume() => Destination = Exit.Manor;
@@ -20,6 +20,8 @@ internal sealed partial class ManorStore(ManorContent assets, ManorScenery scene
     private void SelectProduct(int index)
     {
         focused = index;
+        if (group == 4 && buyButton != null)
+            buyButton.AccessibleName = assets.Text(SelectedShell?.ActionLabel ?? "购买");
         feedback = "";
     }
 
@@ -34,6 +36,7 @@ internal sealed partial class ManorStore(ManorContent assets, ManorScenery scene
     private static readonly int[] Front = [1, 2, 3, 4, 17], Buildings = [5, 6, 7, 8, 9, 10], Decorations = [11, 12, 13, 14, 15, 16];
     private static readonly Rect Table = StoreLayout.Table;
     private StoreArt? art;
+    internal StoreArt Art => art ??= new(assets);
     internal void RefreshLanguage()
     {
         art = null;
@@ -411,7 +414,7 @@ internal sealed partial class ManorStore(ManorContent assets, ManorScenery scene
     private bool OpenCategory(FarmGame game, int category)
     {
         playSound(37);
-        if (category == 17) { Destination = Exit.Tasks; return true; }
+        if (category == 17) { Destination = Exit.FreeShells; return true; }
         SetGroup(game, category);
         return false;
     }
@@ -437,9 +440,12 @@ internal sealed partial class ManorStore(ManorContent assets, ManorScenery scene
     private bool Choose(FarmGame game, DateTimeOffset now)
     {
         lastCardTap = null;
-        if (SelectedShell != null)
+        if (SelectedShell is {} offer)
         {
-            purchaseDialog = ResidentMessageBox.Notice(art!.ShellPurchaseNotice);
+            playSound(37);
+            if (offer.OpensFreePage) { Destination = Exit.FreeShells; return true; }
+            int credited = game.ClaimFreeShells(offer.Count);
+            purchaseDialog = ResidentMessageBox.Notice(Art.ShellReceipt(credited, game.BonusCurrency));
             return false;
         }
         if (items.Length == 0) return false;

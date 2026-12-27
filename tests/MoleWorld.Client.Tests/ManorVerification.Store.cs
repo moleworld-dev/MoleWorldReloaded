@@ -526,34 +526,46 @@ internal sealed partial class ManorVerification
         Tap(new(447, 464)); yield return true;
         Capture("store-shell-shortage");
         int[] shellCounts = [20, 105, 225, 370, 650, 1500, 3500];
-        string[] prices = ["0.99", "4.99", "9.99", "14.99", "24.99", "49.99", "99.99"];
+        int earned = 0;
         for (int i = 0; i < shellCounts.Length; i++)
         {
             if (i > 0) Key(KeyCode.Right);
             var pack = SelectedShellOffer;
-            Require(pack?.Id == i + 1 && pack.Count == shellCounts[i] && pack.Price == "$ " + prices[i],
-                $"The shell store selects offer {i + 1} in ascending price order.");
+            Require(pack?.Id == i + 1 && pack.Count == shellCounts[i] && Game.BonusCurrency == earned,
+                $"Selecting shell pack {i + 1} alone does not grant currency.");
             Tap(new(266, 683));
+            earned += shellCounts[i];
             yield return true;
-            Require(InShellPurchaseNotice && !EditingObject, "Cash purchases stop at the offline notice.");
-            if (i == 0) Capture("store-shell-offline-notice");
+            Require(InShellPurchaseNotice && !EditingObject && Game.BonusCurrency == earned,
+                "Each explicit claim credits the displayed pack exactly once.");
+            if (i == 0) Capture("store-shell-receipt");
             Tap(new(520, 463));
             Require(!InShellPurchaseNotice && SelectedShellOffer == pack && Game.Coins == coins + 500 &&
-                Game.BonusCurrency == 0 && Game.RecruitedResidentCount == residents + 1,
-                "Dismissing the notice leaves the offer selected without payment, placement or fulfillment.");
+                Game.BonusCurrency == earned && Game.RecruitedResidentCount == residents + 1,
+                "Dismissing the receipt retains the selection and cannot grant twice.");
         }
         yield return true;
         Capture("store-shell-last-offer");
+        Tap(new(266, 683)); Tap(new(520, 463));
+        earned += 3500;
+        Require(Game.BonusCurrency == earned, "The largest pack can be claimed again without a cooldown.");
+        Key(KeyCode.Right);
+        yield return true;
+        Capture("store-shell-free-entry");
+        Require(SelectedShellOffer?.Id == 8, "The free shortcut follows the seven packs.");
+        Tap(new(266, 683));
+        Require(InFreeShells && Game.BonusCurrency == earned, "The shortcut opens the same free page without auto-credit.");
         Key(KeyCode.Escape);
-        Require(InManor, "closing the shell store returns to the manor");
+        Require(InManor, "closing the free page returns to the manor");
         Key((KeyCode)'B');
         Tap(new(783, 142)); yield return true;
         Require(InVipDetails, "the VIP layer can also open from the main shop");
         MatchScreenArt(Capture("store-vip-recharge"), "StoreVipRecharge", 729, 118, 8);
         Tap(new(855, 148)); yield return true;
         Capture("store-vip-shells");
-        Require(InShellStore && Game.Coins == coins + 500 && Game.BonusCurrency == 0,
+        Require(InShellStore && Game.Coins == coins + 500 && Game.BonusCurrency == earned,
             "VIP information links to the first shell pack without charging");
+
         Console.WriteLine("D3D11 retail store: five main cards, both six-category trees, product selection, scroll, purchase and title return.");
     }
 }

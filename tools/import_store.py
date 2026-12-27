@@ -28,11 +28,12 @@ def main():
         "zh-Hans.lproj/buttons_localiPad": ["buttonmainmenu1", "buttonStoreBuyNow", *[f"storeTitle_{i}" for i in range(17)]],
         "ShareUIAddtion": [],
     }
-    # VIPLayer is also opened independently by the village's VIP functions panel.
-    vip = {
+    # The original free shortcut uses a localized frame outside commonui.
+    standalone = {
+        "zh-Hans.lproj/buttons_localiPad": {"shopitem_8": "StoreFreeShell"},
         "buttonsiPad": {"vipinfoback": "StoreVipCard", "vipinfoback_cover": "StoreVipCover"},
         "ShareUIAddtion": {"title_vip": "StoreVipTitle", "vipinfowing": "StoreVipWing", "vipinfobottom": "StoreVipBottom",
-                           "buttonrecharge": "StoreVipRecharge"},
+                           "buttonrecharge": "StoreVipRecharge", "title_FreeShells": "StoreFreeTitle"},
     }
     pictures = {}
     offers, labels = [], {}
@@ -51,14 +52,15 @@ def main():
                     assert i < 8 and picture.width <= 190 and picture.height <= 150
                     px, py = i % 4 * 192 + 1, i // 4 * 152 + 1
                     shell_icons.paste(picture, (px, py))
-                    offers.append(dict(id=item, count=row["count"], price=row["price"],
-                                       frame=[px, py, picture.width, picture.height]))
-                    for field in ("name", "description"):
-                        labels[f"shell_{item}_{field}"] = row[field]
+                    offers.append(dict(id=item, count=row["count"], frame=[px, py, picture.width, picture.height]))
+                    # The offline shop never displays a price or the original cash-only description.
+                    labels[f"shell_{item}_name"] = row["name"]
+                if [offer["id"] for offer in offers] != list(range(1, 8)):
+                    raise ValueError("Expected the seven shell bundles before the free shortcut")
                 shell_icons.save(args.out / "StoreShellAtlas.png")
             for name in names:
                 pictures[name] = atlas_frame(data, table["frames"][name + ".png"])
-            for name, resource in vip.get(sheet, {}).items():
+            for name, resource in standalone.get(sheet, {}).items():
                 atlas_frame(data, table["frames"][name + ".png"]).save(args.out / (resource + ".png"))
         strings = plistlib.loads(ipa.read(prefix + "zh-Hans.lproj/Localizable.strings"))
         names = [""] + [strings[f"STORE_MENU_NAME_{i}"] for i in range(1, 17)] + [strings["FREE_SUPERSHELL_HINT"]]
@@ -99,7 +101,8 @@ def main():
                  "NEED_NEXT_LEVEL", "REQUIRES_LEVEL_NEXT", "EXCEED_MAX_ROOMS", "EXCEED_MAX_ROOMS_MESSAGE",
                  "NEED_RESTAURANT_LEVEL")
     lock_text = {key: strings[key] for key in lock_keys}
-    labels["shell_offline"] = "离线版不支持现金购买。可以通过成就和等级礼包获得超级贝壳。"
+    labels["shell_info"] = "单机免费，点一次领一份，次数不限。"
+    labels["shell_free_info"] = "选择想要的数量，随时免费领取。"
     (args.out / "StoreFrameData.json").write_text(json.dumps(dict(frames=entries, names=names, animation=animation, locks=lock_text,
                                                                 shells=offers, labels=labels),
                                                              ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

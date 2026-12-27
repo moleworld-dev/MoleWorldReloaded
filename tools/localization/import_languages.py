@@ -61,7 +61,8 @@ def retail(ipa, culture):
     for filename in [*QUESTS.values(), "property_description", "property_descriptionHV", "115_0", "200_0", "116_0", "260_0"]:
         rows = read_table(ipa, prefix + filename + ".dat")
         tables[filename] = {r["ID"]: r for r in rows}
-    tables["100_0"] = read_plist(ipa, prefix + "100_0.dat")
+    # Only pack names are used. The retail descriptions advertise a cash purchase.
+    tables["100_0"] = {key: {"name": row["name"]} for key, row in read_plist(ipa, prefix + "100_0.dat").items()}
     return strings, stories, tables
 
 

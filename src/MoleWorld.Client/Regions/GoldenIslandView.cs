@@ -83,6 +83,9 @@ internal sealed partial class GoldenIslandView : IDisposable
     internal Vector2 ViewportCenter => ViewportPoint(.5f);
     private int SidePanelOffset => controlsViewport.X + controlsViewport.Width - width;
     private Rect IslandFriends => new(controlsViewport.X + 15, BottomButtonY, 129, 104);
+    // NewSceneVillageMenuLayer.init puts the free sign 1.28 button heights above the lower edge.
+    internal Rect FreeShellSign => new(LedgerButton.X, controlsViewport.Y + controlsViewport.Height - 185 +
+        (int)Math.Round(208 * menuMotion.Slide), 129, 104);
     private static readonly Rect Locate = new(IpadUi.Userinfo.X, 768-IpadUi.Userinfo.Y+140,165,49);
     private long Now() => clock();
 
@@ -384,6 +387,8 @@ internal sealed partial class GoldenIslandView : IDisposable
             hud.DrawBoostClocks(g, controlsViewport, game.State.GoldCardUntil - now, game.State.XpCardUntil - now, menuMotion.Slide, island: true);
             DrawOnlineGift(g);
             g.DrawImage(content.Picture("HudFriends"), IslandFriends.X, IslandFriends.Y);
+            if (RequestFreeShells != null)
+                g.DrawImage(content.Picture("HomeFreeShells"), FreeShellSign.X, FreeShellSign.Y);
         }
         g.DrawImage(content.Picture(IsPlacingOnIsland ? "HudEditDone" : "HudBuild"), LedgerButton.X, LedgerButton.Y);
         if (!InApartment && !InShipWindow && !InOnlineRewards && animation < messageUntil)

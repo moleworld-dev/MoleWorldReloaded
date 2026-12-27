@@ -138,13 +138,28 @@ internal sealed partial class ManorVerification
         for (int i = 0; i < 6; i++) Key(KeyCode.Right);
         Require(view.SelectedIslandShell is { Id: 7, Count: 3500 }, "All seven island shell packs are selectable.");
         Tap(new(266, 683)); yield return true;
-        Capture("catalog-shell-notice");
+        Capture("catalog-shell-receipt");
         Tap(new(520, 464));
+        int awarded = initial.Potatoes + 3500;
         Require(view.InIslandStore && ReadAccountIsland().Coins == initial.Coins &&
-            ReadAccountIsland().Potatoes == initial.Potatoes, "Viewing a shell pack cannot spend or credit island funds.");
+            ReadAccountIsland().Potatoes == awarded && Game.BonusCurrency == awarded, "The manor wallet receives the island grant once.");
+        Key(KeyCode.Right);
+        Require(view.SelectedIslandShell?.Id == 8, "The island shelf includes the original free entry.");
+        Tap(new(266, 683));
+        Require(InFreeShells && Game.BonusCurrency == awarded, "Free entry opens without changing the wallet.");
         Key(KeyCode.Escape);
+        Require(view.ShowingMap && !InManor, "Return to the island map.");
+        Tap(new(945, 718)); Tap(new(928, 376));
+        Require(InFreeShells, "Island menu category 17 opens the free page.");
         Key(KeyCode.Escape);
-        Require(view.ShowingMap, "Return to the island map.");
+        Tap(Center(view.FreeShellSign));
+        yield return true;
+        Capture("island-free-shells");
+        Tap(new(388, 594)); Tap(new(388, 594));
+        Key(KeyCode.Escape);
+        Require(view.ShowingMap && !InManor && Game.BonusCurrency == awarded + 2000 &&
+            ReadAccountIsland().Potatoes == awarded + 2000, "Repeated island claims use one shared wallet.");
+
         Select(30105);
         Key(KeyCode.Left);
         Require(view.InIslandStore && view.SelectedStoreId == 30104, "The island merchandise shelf remains usable.");

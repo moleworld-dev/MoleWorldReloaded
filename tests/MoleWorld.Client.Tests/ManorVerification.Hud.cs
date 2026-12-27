@@ -48,7 +48,10 @@ internal sealed partial class ManorVerification
         yield return true; Capture("hud-service"); Key(KeyCode.Escape);
         Touch(250, 115); Require(!InManor, "event ribbon opens local activities"); Key(KeyCode.Escape);
         Tap(new(204, 162)); Require(!InManor, "native letter opens the story journal"); Key(KeyCode.Escape);
-        Touch(946, 632); Require(!InManor, "free-shell sign opens local daily reward opportunities"); Key(KeyCode.Escape);
+        int wallet = Game.BonusCurrency;
+        Touch(946, 632);
+        Require(InFreeShells && Game.BonusCurrency == wallet, "The free sign opens the grant page without a daily task.");
+        Key(KeyCode.Escape);
         var original = ManorCameraReference();
         Touch(117, 16);
         yield return true; var folded = Capture("hud-folded");
@@ -95,6 +98,14 @@ internal sealed partial class ManorVerification
             Require(InManor && ManorCameraReference() == beforeDrag, "dragging off the native sign cancels without panning");
             Touch(left + 81, 710); Require(!InManor, "touch reaches the friends sign at the actual left edge");
             Key(KeyCode.Escape);
+            Touch(right - 78, 632);
+            yield return true;
+            Require(InFreeShells, "The wide free sign stays above the build sign.");
+            Capture("hud-free-shells-wide", presented: true);
+            Touch(right - (right - left - 1200) / 2 - 150, 594);
+            Require(Game.BonusCurrency == wallet + 3500, "The rightmost free button uses the wide viewport.");
+            Touch(right - 66, 100);
+            Require(InManor, "Wide free page back button returns to the manor.");
             Tap(new(right - 78, 711)); Require(!InManor, "mouse reaches the building sign at the actual right edge");
             Key(KeyCode.Escape);
             Loop.Post(() => resize(oldWidth, oldHeight));

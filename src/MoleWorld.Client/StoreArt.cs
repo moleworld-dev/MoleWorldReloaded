@@ -40,9 +40,17 @@ internal readonly record struct StoreLayout(Rect View, Rect Safe)
 internal sealed class StoreArt
 {
     // ShopItemData lives outside the property catalogue. Its IDs overlap normal objects.
-    internal sealed record ShellOffer(int Id, int Count, string Name, string Description, string Price, Rect Frame);
+    internal sealed record ShellOffer(int Id, int Count, string Name, Rect Frame)
+    {
+        // loadResourceItems (0x3b9748) appends the free entry after the seven priced bundles.
+        internal bool OpensFreePage => Id == 8;
+        internal string ActionLabel => OpensFreePage ? "去领取" : "免费领取";
+    }
+
     internal readonly ShellOffer[] Shells;
-    internal readonly string ShellPurchaseNotice;
+    internal readonly ShellOffer[] FreeChoices;
+    private readonly string shellInfo, freeShellInfo;
+
     private readonly ManorContent content;
     private readonly Dictionary<string, Rect> frames;
     private readonly Image sheet;
@@ -57,16 +65,19 @@ internal sealed class StoreArt
         using var doc = JsonDocument.Parse(content.Data("StoreFrameData"));
         var root = doc.RootElement;
         var labels = root.GetProperty("labels");
-        ShellPurchaseNotice = labels.GetProperty("shell_offline").GetString()!;
-        Shells = root.GetProperty("shells").EnumerateArray().Select(item =>
+        shellInfo = labels.GetProperty("shell_info").GetString()!;
+        freeShellInfo = labels.GetProperty("shell_free_info").GetString()!;
+        var packs = root.GetProperty("shells").EnumerateArray().Select(item =>
         {
             int id = item.GetProperty("id").GetInt32();
             var frame = item.GetProperty("frame");
-            return new ShellOffer(id, item.GetProperty("count").GetInt32(),
-                labels.GetProperty($"shell_{id}_name").GetString()!, labels.GetProperty($"shell_{id}_description").GetString()!,
-                "$ " + item.GetProperty("price").GetString(),
+            return new ShellOffer(id, item.GetProperty("count").GetInt32(), labels.GetProperty($"shell_{id}_name").GetString()!,
                 new(frame[0].GetInt32(), frame[1].GetInt32(), frame[2].GetInt32(), frame[3].GetInt32()));
-        }).ToArray();
+        });
+        // Keep the former offline 1,000-shell bonus as an optional choice on the free page.
+        Shells = [.. packs, new ShellOffer(8, 1000, content.Text("免费贝壳"), default)];
+        FreeChoices = Shells.OrderBy(offer => offer.Count).ToArray();
+
         Names = root.GetProperty("names").EnumerateArray().Select(value => value.GetString()!).ToArray();
         lockText = root.GetProperty("locks").EnumerateObject().ToDictionary(p => p.Name, p => p.Value.GetString()!);
         frames = root.GetProperty("frames").EnumerateObject().ToDictionary(p => p.Name, p =>
@@ -88,8 +99,14 @@ internal sealed class StoreArt
     internal int Height(string frame) => frames[frame].Height;
     internal int Width(string frame) => frames[frame].Width;
 
-    private void DrawShellIcon(DrawingContext g, ShellOffer offer, int x, int y)
+    internal void DrawShellIcon(DrawingContext g, ShellOffer offer, int x, int y)
     {
+        if (offer.OpensFreePage)
+        {
+            var free = content.Picture("StoreFreeShell");
+            g.DrawImage(free, x - free.Width / 2, y - free.Height / 2);
+            return;
+        }
         var frame = offer.Frame;
         g.DrawImage(content.Picture("StoreShellAtlas"),
             new Rect(x - frame.Width / 2, y - frame.Height / 2, frame.Width, frame.Height), frame);
@@ -106,14 +123,34 @@ internal sealed class StoreArt
         Center(offer.Name, 290, 22);
         Draw(g, "storeInfoBoard", 157, 453);
         DrawShellIcon(g, offer, 157, 453);
-        hud.Wrap(g, offer.Description, new(285, 353, 200, 200), 20, Color.White);
-        Center(offer.Price, details.Y + 3 * details.Height / 4, IpadUi.UiFontSize);
-        Draw(g, "buttonStoreBuyNow", 266, 683);
+        hud.Wrap(g, offer.OpensFreePage ? freeShellInfo : shellInfo, new(285, 353, 200, 200), 20, Color.White);
+        if (!offer.OpensFreePage) DrawShellAmount(g, hud, offer.Count, 266, details.Y + 3 * details.Height / 4);
+        hud.Button(g, StoreLayout.BuyInPanel, offer.ActionLabel, primary: true);
 
-        void Center(string text, int y, int font) =>
+        void Center(string text, int y, int font)
+        {
+            while (font > 14 && hud.TextWidth(text, font) > details.Width - 32) font--;
             hud.Text(g, text, details.X + (details.Width - hud.TextWidth(text, font)) / 2,
                 y - hud.LineHeight(font) / 2, font, Color.White);
+        }
     }
+
+    internal void DrawShellAmount(DrawingContext g, ManorHud hud, int count, int x, int y)
+    {
+        string amount = "+" + count;
+        int icon = Width("vipgold"), size = IpadUi.UiFontSize;
+        int left = x - (icon + 6 + hud.TextWidth(amount, size)) / 2;
+        Draw(g, "vipgold", left + icon / 2, y);
+        hud.LiteralText(g, amount, left + icon + 6, y - hud.LineHeight(size) / 2, size, Color.White);
+    }
+
+    internal string ShellReceipt(int credited, int balance, bool singleLine = false)
+    {
+        if (credited == 0) return content.Text("超级贝壳已满，使用后可以继续领取。");
+        return singleLine ? content.Format($"已领取 {credited} 个超级贝壳，现有 {balance} 个。")
+            : content.Format($"已领取 {credited} 个超级贝壳。\n当前余额 {balance} 个。");
+    }
+
 
     internal Rect DrawRecommendation(DrawingContext g, ManorHud hud, string description)
     {

@@ -616,6 +616,17 @@ try
             { ResidentSession = args[1] });
         return tested?.Completed == true ? 0 : 1;
     }
+    if (args is ["--session", "free-shells" or "free-shells-reload" or "free-shells-en" or "free-shells-hant", var shellsRoot, var shellsImages])
+    {
+        Directory.CreateDirectory(shellsRoot);
+        Directory.CreateDirectory(shellsImages);
+        using var host = CreateTestHost("摩尔庄园 · 免费贝壳", Path.Combine(shellsRoot, "userdata"));
+        string locale = args[1] switch { "free-shells-en" => "en-US", "free-shells-hant" => "zh-HK", _ => "zh-CN" };
+        ManorVerification? tested = null;
+        host.Run(services => tested = new ManorVerification(services, shellsRoot, shellsImages, false, systemLanguage: locale)
+            { FreeShellSession = args[1] });
+        return tested?.Completed == true ? 0 : 1;
+    }
     if (args is ["--session", "store" or "store-wide" or "store-motion" or "store-villa" or "store-lock" or "store-stock" or "store-stock-reload", var storeRoot, var storeImages])
     {
         Directory.CreateDirectory(storeRoot);
@@ -932,6 +943,8 @@ try
         RunSession("nickname-reload", Path.Combine(scratch, "nickname-profile"), output);
         RunSession("story-native", Path.Combine(scratch, "story-profile"), output);
         RunSession("store", Path.Combine(scratch, "store-profile"), output);
+        RunSession("free-shells", Path.Combine(scratch, "free-shells-profile"), output);
+        RunSession("free-shells-reload", Path.Combine(scratch, "free-shells-profile"), output);
         foreach (string mode in new[] { "store-wide", "store-lock", "manor-focus" })
             RunSession(mode, Path.Combine(scratch, mode), Path.Combine(output, mode));
         foreach (string scenario in new[] { "store-stock", "gourd-quest-handoff", "pet-home", "member-store-all" })

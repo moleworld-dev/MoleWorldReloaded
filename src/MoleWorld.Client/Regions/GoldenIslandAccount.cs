@@ -29,6 +29,15 @@ internal sealed partial class IslandSave
 
 internal sealed partial class GoldenIslandGame
 {
+    internal int ClaimFreeShells(int count)
+    {
+        if (visitorEstate != null || count <= 0) return 0;
+        if (State.Account is {} account) return account.ClaimFreeShells(count);
+        int before = State.Potatoes;
+        ChangeBalance(shells: count);
+        return State.Potatoes - before;
+    }
+
     private bool CreditRewardCurrency(int id, int count)
     {
         if (count <= 0 || visitorEstate != null) return false;

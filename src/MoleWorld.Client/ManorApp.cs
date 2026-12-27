@@ -31,7 +31,7 @@ public partial class ManorApp : Application
     private Estate estate;
     private bool winter => estate == Estate.Winter;
     private string SaveKey => estate switch { Estate.Home => "manor/home.bin", Estate.Winter => "manor/winter.bin", _ => "manor/world.bin" };
-    private enum Page { Title, Manor, Story, Tasks, Fishing, Shop, Games, CutFruit, Visits, Profile, Bugs, Mining, Travel, Residents, Island, Menu, Campaign, Plow, Divine, WashRoom, Studio, Candy, Painting, Caribbean, FieldSeeds, FieldInfo, LevelUp, Achievements, MusicHall, ArcadeRoom, HouseRemodel, BuildingInfo, Coupons, ActivityCenter, WaterTower, ConstructionInfo, WiltWarning, CandyResidentInfo, LeleGift, Camera, Vip, Oscar, PutiHelp }
+    private enum Page { Title, Manor, Story, Tasks, Fishing, Shop, FreeShells, Games, CutFruit, Visits, Profile, Bugs, Mining, Travel, Residents, Island, Menu, Campaign, Plow, Divine, WashRoom, Studio, Candy, Painting, Caribbean, FieldSeeds, FieldInfo, LevelUp, Achievements, MusicHall, ArcadeRoom, HouseRemodel, BuildingInfo, Coupons, ActivityCenter, WaterTower, ConstructionInfo, WiltWarning, CandyResidentInfo, LeleGift, Camera, Vip, Oscar, PutiHelp }
     private Page page = Page.Title;
     private ManorContent content = null!;
     private ManorScene scene = null!;
@@ -555,7 +555,7 @@ public partial class ManorApp : Application
         upgradeDialog?.Draw(canvas, hud, content);
         if (InManor && ballWipe != null)
             ballWipe.Draw(canvas, (float)Math.Clamp((8.5 - (animationTime - ballWipeStarted)) / 1.5, 0, 1));
-        if (shownPrompt != null || shownControls is ControlPage.DispatchQuest or ControlPage.RecallQuest or ControlPage.Divine ||
+        if (shownPrompt != null || shownControls is ControlPage.DispatchQuest or ControlPage.RecallQuest or ControlPage.Divine or ControlPage.FreeShells ||
             shownControls == ControlPage.Title && title.UsesNativeNavigation)
             dialogControls!.Root.Draw(canvas);
         if (view != DesignViewport)

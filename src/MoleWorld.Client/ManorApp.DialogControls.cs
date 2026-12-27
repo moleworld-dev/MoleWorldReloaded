@@ -14,7 +14,7 @@ namespace MoleWorld.Client;
 
 public partial class ManorApp
 {
-    private enum ControlPage { None, Title, Campaign, MainQuest, DispatchQuest, RecallQuest, QuestBook, Activities, Service, Travel, Caribbean, Games, Building, Construction, CandyResident, StoryArchive, ArcadeRoom, WaterTower, Profile, Residents, Visits, Island, Management, Painting, WashRoom, Divine, Vip, Oscar, PutiHelp, LeleGift, LevelUp }
+    private enum ControlPage { None, Title, Campaign, MainQuest, DispatchQuest, RecallQuest, FreeShells, QuestBook, Activities, Service, Travel, Caribbean, Games, Building, Construction, CandyResident, StoryArchive, ArcadeRoom, WaterTower, Profile, Residents, Visits, Island, Management, Painting, WashRoom, Divine, Vip, Oscar, PutiHelp, LeleGift, LevelUp }
 
     private sealed class ArtControl : UiButtonNode
     {
@@ -90,6 +90,7 @@ public partial class ManorApp
     private ControlPage CurrentControls => page switch
     {
         Page.Title => ControlPage.Title,
+        Page.FreeShells => ControlPage.FreeShells,
         Page.Menu => ControlPage.Service,
         Page.Travel => ControlPage.Travel,
         Page.Painting => ControlPage.Painting,
@@ -269,7 +270,7 @@ public partial class ManorApp
             Page.Island => IslandViewport,
             Page.Visits => visits.Viewport,
             Page.Camera => CameraViewport,
-            Page.WashRoom or Page.Divine => ScreenViewport,
+            Page.WashRoom or Page.Divine or Page.FreeShells => ScreenViewport,
             _ => MapViewport
         };
         Rect safeViewport = SafeUiViewport(viewport);
@@ -302,6 +303,7 @@ public partial class ManorApp
                     island!.AddPointerControls((area, name, action) =>
                         AddDialogButton(dialogButtons, area, name, () => { action(); FinishIslandInput(); }, focusable: false));
                     break;
+                case ControlPage.FreeShells: BuildFreeShellControls(); break;
                 case ControlPage.Service: BuildServiceControls(); break;
                 case ControlPage.StoryArchive:
                     journalView!.AddArchiveControls(content, safeViewport, (area, name, action) =>
@@ -415,7 +417,7 @@ public partial class ManorApp
             if (pageChanged || router.FocusedNode == null)
             {
                 if (controls == ControlPage.Visits && !visits.UsesLegacyPointer) router.SetFocus(null);
-                else if (controls is ControlPage.Title or ControlPage.Profile && prompt == null) router.FocusDefault(dialogButtons);
+                else if (controls is ControlPage.Title or ControlPage.Profile or ControlPage.FreeShells && prompt == null) router.FocusDefault(dialogButtons);
                 else dialogControls.FocusDefault();
             }
         }

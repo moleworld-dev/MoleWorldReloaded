@@ -14,6 +14,17 @@ public sealed partial class FarmGame
         return item.BuildSeconds <= 1 && item.Field("need_farmer_to_build") == 0 && item.Field("limit_count") == 0;
     }
 
+    // Local grants are independent of daily stamps, achievements and VIP eligibility.
+    // Return the actual credit so a nearly full wallet never reports a larger reward.
+    public int ClaimFreeShells(int count)
+    {
+        if (count <= 0) return 0;
+        int before = BonusCurrency;
+        BonusCurrency = AddReward(before, count);
+        if (BonusCurrency != before) Revision++;
+        return BonusCurrency - before;
+    }
+
     public bool ExchangeShells(int bundleId)
     {
         if (ManorCatalog.Default.FindItem(bundleId) is not { ShopType: 3, Type: 25, CostVipGold: > 0, RewardGold: > 0 } bundle)

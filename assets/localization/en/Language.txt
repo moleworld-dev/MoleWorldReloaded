@@ -34,12 +34,8 @@
 10 shells
 [1000个摩尔豆。]
 1000 molasses.
-[105个超级贝壳，需要现金购买]
-105 Supershells - Costs real money.
 [12000个摩尔豆。]
 12,000 mole beans.
-[1500个超级贝壳，需要现金购买]
-1500 Supershells - Costs real money.
 [1、每个庄园有一个邀请码。\n\n2、在庄园商店招募居民，可在名单中查看。\n\n3、每个庄园最多可邀请十位居民。\n\n4、庄园达到 5 级后，每招募一位居民\n　 可领 10 个超级贝壳。\n\n5、拜访丝尔特的庄园并验证她的邀请码，\n　 也可领取 10 个超级贝壳。]
 Each village has an invitation code.
 
@@ -54,10 +50,6 @@ One mole for five minutes
 XP Card LV1
 [1级收益增值卡]
 Gold Card LV1
-[20个超级贝壳，需要现金购买]
-20 Supershells - Costs real money.
-[225个超级贝壳，需要现金购买]
-225 Supershells - Costs real money.
 [2个摩尔1小时]
 Two Moles for one hour
 [2月9日至2月15日充值即可解锁神秘道具！它每天会提供两次500经验奖励。]
@@ -70,10 +62,6 @@ Gold Card LV2
 March 12
 [3 月 8 日]
 March 8
-[3500个超级贝壳，需要现金购买]
-3500 Supershells - Costs real money.
-[370个超级贝壳，需要现金购买]
-370 Supershells - Costs real money.
 [40000个摩尔豆。]
 Four hundred molasses.
 [4位验证码，由数字组成]
@@ -90,8 +78,6 @@ My god, I got bit too...
 Ouch, it hurts...
 [5月31至6月2充值贝壳，即可购买此儿童节专享道具！]
 From 31 May to 2 June, full shells will allow the purchase of special props for the Children's Day!
-[650个超级贝壳，需要现金购买]
-650 Supershells - Costs real money.
 [6~15位密码，由字母和数字组成]
 6-15 characters (letters or numbers)
 [9.30至10.1充值贝壳，参与淘米无线-免费午餐爱心捐赠活动，即可解锁此物品。]
@@ -1401,7 +1387,9 @@ Father Crow
 [克劳神父会把主人的问候转达给庄园的访客，在活动时间内充值任意金额即可解锁购买哦！]
 Father Crowe will convey the host's greetings to visitors at the estate and will be able to unblock the purchase during the event with a full amount of any amount.
 [免费贝壳]
-Free super shell
+Free Shells
+[免费领取]
+Claim free
 [兑换]
 Redeem
 [兑换一枚贝壳需要]
@@ -1950,6 +1938,8 @@ You want to play? Get in line
 There's a gorgeous balloon arch coming in. It takes five minutes to build it.
 [单向指路牌]
 Sign
+[单机免费，点一次领一份，次数不限。]
+This pack is free. Claim it as often as you like.
 [单机原创]
 Offline original
 [单机原创｜]
@@ -2208,6 +2198,8 @@ Sell 18x Strawberry in Ice Cream Shop
 Selling five vanilla cones at the ice cream store!
 [去雪糕店卖出5份巧克力雪糕！]
 Sell 5x Chocolate in Ice Cream Shop
+[去领取]
+View choices
 [去黄金岛！]
 GO TO GOLDEN ISLAND!
 [参与「水落石出」！拜访摩乐乐和丝尔特，点水滴帮忙浇水，他们也会为你的水塔浇水。水塔有效期为5天。]
@@ -9030,6 +9022,8 @@ Click on the open field
 Tap empty land to place the gift. If you cancel, find it in the store warehouse.
 [点击空地放置]
 Tap empty land to place
+[点击贝壳即可免费领取，次数不限。]
+Tap a pack to claim free Shells as often as you like.
 [点击近海水域摆放]
 Click on the offshore waters to set
 [点击近海水域放置]
@@ -9716,8 +9710,6 @@ God of Fortune
 Ally is leaving so long, Finally come back from the east, we should welcome warmly!
 [离线游戏]
 Play offline
-[离线版不支持现金购买。可以通过成就和等级礼包获得超级贝壳。]
-Cash purchases are unavailable offline. Earn Supershells from achievements and level gifts.
 [秋千]
 Swing Mole
 [秋天的水分]
@@ -11845,6 +11837,8 @@ Supershell is very helpful and can accelerate lots of work on the island.
 Would you like to get more Supershell?
 [超级贝壳可真管用啊，这么快可以吃到美味可口的大西瓜了！]
 Supershell can be really useful,  it can make you eat  a delicious watermelon as soon as possible.
+[超级贝壳已满，使用后可以继续领取。]
+Your Shell balance is full. Spend some to make room.
 [超级贝壳的神奇力量！]
 USE SUPERSHELL
 [超级贝壳能让你的建筑快速完成，是大自然赐予我们的宝贝，你就不用苦苦地等待了哦！]
@@ -12318,6 +12312,8 @@ Choose location
 Choose variety
 [选择庄园]
 CHOOSE VILLAGE
+[选择想要的数量，随时免费领取。]
+Choose how many Shells to collect for free.
 [选择种子]
 Choose seeds
 [选择航线]
@@ -13184,6 +13180,13 @@ The voyage
 ♪ Got it ♪
 [，造价]
 The price
+[领取 {0} 个超级贝壳]
+Claim {0} Shells
+[已领取 {0} 个超级贝壳。\n当前余额 {1} 个。]
+Received {0} Shells.
+Current balance: {1}.
+[已领取 {0} 个超级贝壳，现有 {1} 个。]
+Received {0} Shells. You now have {1}.
 [成功为本队加油1次！本次加油让本队风筝高度增加{0}]
 Your cheer raised the kite by {0}!
 [恭喜你在上一轮比赛中获得风之舞{0}个]

@@ -1,4 +1,7 @@
 {
+  "领取 {0} 个超级贝壳": "Claim {0} Shells",
+  "已领取 {0} 个超级贝壳。\n当前余额 {1} 个。": "Received {0} Shells.\nCurrent balance: {1}.",
+  "已领取 {0} 个超级贝壳，现有 {1} 个。": "Received {0} Shells. You now have {1}.",
   "成功为本队加油1次！本次加油让本队风筝高度增加{0}": "Your cheer raised the kite by {0}!",
   "恭喜你在上一轮比赛中获得风之舞{0}个": "You earned {0} Wind Dances in the last round!",
   "我所贡献的高度 {0}": "My contribution  {0}",

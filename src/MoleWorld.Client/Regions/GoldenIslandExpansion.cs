@@ -89,6 +89,7 @@ internal sealed partial class GoldenIslandView
     private bool keyFocused;
     internal Action? RequestStoreCamera { get; init; }
     internal Action? RequestStoreVip { get; init; }
+    internal Action? RequestFreeShells { get; init; }
     internal Func<long> StoreMilliseconds { get; init; } = () => Environment.TickCount64;
     private (int Index, long Time)? lastStoreTap;
     private IslandStoreOffer? recommendedOffer;
@@ -213,10 +214,20 @@ internal sealed partial class GoldenIslandView
         playUi(38);
     }
 
+    private void OpenIslandFreeShells()
+    {
+        // onButtonPowerWallSelected closes the store and opens the free page over the active village.
+        if (RequestFreeShells == null) return;
+        DismissStoreOrigin();
+        storeGroup = -1;
+        lastStoreTap = null;
+        RequestFreeShells();
+    }
+
     private void EnterCategory(int group)
     {
         playUi(37);
-        if (group == 17) { OpenIslandLedger(); return; }
+        if (group == 17) { OpenIslandFreeShells(); return; }
         OpenIslandStore(group);
     }
 
@@ -367,7 +378,13 @@ internal sealed partial class GoldenIslandView
     private void BuySelectedOffer()
     {
         lastStoreTap = null;
-        if (SelectedIslandShell != null) StorePrompt(islandStoreArt!.ShellPurchaseNotice);
+        if (SelectedIslandShell is {} offer)
+        {
+            if (offer.OpensFreePage) { OpenIslandFreeShells(); return; }
+            int credited = game.ClaimFreeShells(offer.Count);
+            playUi(37);
+            StorePrompt(islandStoreArt!.ShellReceipt(credited, game.State.Potatoes));
+        }
         else if (storeChoice < stock.Length) BuyOffer(stock[storeChoice]);
     }
 
@@ -450,7 +467,7 @@ internal sealed partial class GoldenIslandView
                 Add(new(401, 661, 222, 83), "查看推荐商品", () => { playUi(37); OpenIslandStore(3, featured.Id); });
         }
         else if (OfferCount > 0)
-            Add(RetailLayout.Buy, "购买", BuySelectedOffer);
+            Add(RetailLayout.Buy, SelectedIslandShell?.ActionLabel ?? "购买", BuySelectedOffer);
 
         void Add(Rect bounds, string label, Action action) => add(bounds, label, () => { keyFocused = false; lastStoreTap = null; action(); });
     }

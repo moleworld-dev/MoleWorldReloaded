@@ -39,8 +39,8 @@ internal sealed partial class GoldenIslandView
     private object? SurfaceControlState => Surface switch
     {
         PointerSurface.Map => (PointerSurface.Map, boardFolded, CanShowMedals, IsPlacingOnIsland,
-            controlsViewport, menuMotion.BoardOffset, BottomButtonY),
-        PointerSurface.Store => (PointerSurface.Store, storeGroup, storeMessage, controlsViewport),
+            controlsViewport, menuMotion.BoardOffset, BottomButtonY, FreeShellSign.Y),
+        PointerSurface.Store => (PointerSurface.Store, storeGroup, storeMessage, SelectedIslandShell?.ActionLabel, controlsViewport),
         PointerSurface.Warehouse => (PointerSurface.Warehouse, warehousePage),
         PointerSurface.Dispatch => (PointerSurface.Dispatch, branQuest, workPrompt, OfferingDispatch, game.State.DispatchQuest, game.BranAccepted, game.ReadyBranQuest),
         PointerSurface.Cafe => (PointerSurface.Cafe, cafeWindow, cafeNotice, cafeCards),
@@ -121,6 +121,8 @@ internal sealed partial class GoldenIslandView
             playUi(37);
         });
         if (CanShowMedals) add(MedalRibbon, "岛屿成就", () => OpenMedals());
+        if (!IsPlacingOnIsland && RequestFreeShells != null)
+            add(FreeShellSign, "免费贝壳", OpenIslandFreeShells);
         if (!IsPlacingOnIsland) add(OnlineGiftButton, "在线奖励", OpenOnlineRewards);
         if (!IsPlacingOnIsland) add(IslandFriends, "好友", () => wantsExit = openFriendsOnExit = true);
         add(LedgerButton, IsPlacingOnIsland ? "结束摆放" : "建造", () =>

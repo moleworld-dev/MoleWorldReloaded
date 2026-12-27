@@ -88,7 +88,9 @@ public partial class ManorApp
 
     private void ApplyStoreActivation()
     {
+        int shells = Game.BonusCurrency;
         if (store.RunActivation(Game)) CloseStore();
+        else if (Game.BonusCurrency != shells) SaveProgress();
         else if (store.PhotoRequested) { store.PhotoRequested = false; OpenStoreCamera(); }
         SynchronizeDialogControls();
     }
@@ -127,7 +129,7 @@ public partial class ManorApp
             ShowVipDetails(Page.Shop);
         }
         else if (store.Destination == ManorStore.Exit.Menu) { SaveProgress(); page = Page.Title; music?.Value.Pause(); }
-        else if (store.Destination == ManorStore.Exit.Tasks) { OpenTasks(); questBook!.ShowDaily(Game, CurrentTime); }
+        else if (store.Destination == ManorStore.Exit.FreeShells) OpenFreeShells();
     }
 
     private void ToggleJournal()
@@ -218,6 +220,7 @@ public partial class ManorApp
 
     private bool DrawOtherPage(DrawingContext g)
     {
+        if (page == Page.FreeShells) { DrawFreeShells(g); return true; }
         if (page == Page.Vip) { DrawVip(g); return true; }
         if (InStoreCamera) { DrawStoreCamera(g); return true; }
         if (page == Page.LeleGift) { DrawHomeLeleGift(g); return true; }
@@ -511,6 +514,11 @@ public partial class ManorApp
         }
         if (page == Page.ArcadeRoom) { KeyArcadeRoom(k); return true; }
         if (page == Page.Achievements) { if (achievements.Key(k, Game)) CloseAchievements(); return true; }
+        if (page == Page.FreeShells)
+        {
+            if (k is KeyCode.Escape or KeyCode.Back) CloseFreeShells();
+            return true;
+        }
         if (page is Page.LevelUp or Page.LeleGift) return true;
         if (page == Page.Painting) { painting!.Key(k); FinishPaintingInput(); return true; }
         if (page == Page.WashRoom) { WashRoomKey(k); return true; }

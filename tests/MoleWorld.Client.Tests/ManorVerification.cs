@@ -60,7 +60,7 @@ internal sealed partial class ManorVerification(AppHostServices services, string
         if (ManorPromptsSession || VipHudSession) PrepareHandoffBookmark(15);
         if (ArcadeQuestBadgesSession) PrepareHandoffBookmark(46);
         if (ShopQuestHandoffSession != null) PrepareHandoffBookmark(ShopQuestHandoffSession == "stall-quest-handoff" ? 48 : 52);
-        if (StoreMotionSession || HomeHudSession || NightSceneSession == "night-scene") PrepareResidentCampaign();
+        if (StoreMotionSession || HomeHudSession || FreeShellSession != null || NightSceneSession == "night-scene") PrepareResidentCampaign();
         if (AuthoredDecorationSession == "authored-decoration") PrepareResidentCampaign();
         if (FishingTrophySession) PrepareResidentCampaign();
         if (DivineSongbirdSession) PrepareResidentCampaign();
@@ -562,6 +562,11 @@ internal sealed partial class ManorVerification(AppHostServices services, string
         if (AuthoredDecorationSession is {} authoredDecoration)
         {
             foreach (bool frame in VerifyAuthoredDecorations(authoredDecoration)) yield return frame;
+            yield break;
+        }
+        if (FreeShellSession != null)
+        {
+            foreach (bool frame in VerifyFreeShells()) yield return frame;
             yield break;
         }
         if (StoreSession)

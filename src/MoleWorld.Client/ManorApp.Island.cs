@@ -30,7 +30,7 @@ public partial class ManorApp
         island = new(content, Game.GoldenIslandSave, Game.Experience, () => CurrentTime.ToUnixTimeSeconds(), portraits, Journal, PlayFarmSound, account: Game)
             {
                 RequestStoreCamera = OpenStoreCamera, IsNightEffectsEnabled = () => NightEffectsEnabled,
-                RequestStoreVip = () => ShowVipDetails(Page.Island),
+                RequestStoreVip = () => ShowVipDetails(Page.Island), RequestFreeShells = OpenFreeShells,
                 StoreMilliseconds = () => CurrentTime.ToUnixTimeMilliseconds(),
                 CreateIslandNight = () => new(content, Resources, Render),
                 PlayDecorSound = PlayObjectTouchSound, RequestWashRoom = (target, practice) => OpenWashRoom(target, practice)

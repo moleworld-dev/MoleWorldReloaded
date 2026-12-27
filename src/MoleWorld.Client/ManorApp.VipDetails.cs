@@ -71,6 +71,7 @@ public partial class ManorApp
 
         var shop = VipShopButton;
         g.DrawImage(content.Picture("StoreVipRecharge"), shop.X, shop.Y);
+        CouponText(g, "免费领取", shop.X + 65, 190, 16, ManorHud.Ink);
         int tier = Math.Min(LastVipCard, Game.VipTier);
         DrawVipImage(g, "WaterTower_progressbarback", 512, 148);
         int progress = tier == LastVipCard ? 100 : 100 * Game.Level / CatalogItem.ClubLevelRequirement(tier + 1);

@@ -280,7 +280,7 @@ internal sealed partial class ManorHud
         Center("HudShell", IpadUi.UserinfoVipImage);
         int coinWidth = IpadUi.UserinfoVipImage.X - content.Picture("HudShell").Width / 2 - IpadUi.UserinfoGoldNum.X - 1;
         Label(coins.ToString(), IpadUi.UserinfoGoldNum, .8f, coinWidth);
-        Label(shells.ToString(), IpadUi.UserinfoVipNum, .8f);
+        Label(shells.ToString(), IpadUi.UserinfoVipNum, .8f, BoardWidth - IpadUi.UserinfoVipNum.X - 12);
 
         void Label(string value, IpadUi.Placement entry, float anchorY, int maxWidth = int.MaxValue)
         {

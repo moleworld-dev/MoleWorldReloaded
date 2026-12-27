@@ -6,7 +6,7 @@ namespace MoleWorld.Client;
 public partial class ManorApp
 {
     private bool UsesFixedBoard => !UsesManorMapBackdrop && !(page == Page.Title && title.ShowsCover) &&
-        page is not (Page.Shop or Page.Island or Page.Visits or Page.Camera or Page.Divine or Page.LevelUp or Page.WashRoom);
+        page is not (Page.Shop or Page.FreeShells or Page.Island or Page.Visits or Page.Camera or Page.Divine or Page.LevelUp or Page.WashRoom);
 
     private void DrawBoardSurround(DrawingContext g, Rect view)
     {

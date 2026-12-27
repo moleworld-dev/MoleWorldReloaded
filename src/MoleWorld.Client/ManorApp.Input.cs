@@ -381,7 +381,7 @@ public partial class ManorApp
             case ManorCommand.Events: OpenActivityCenter(); return;
             case ManorCommand.Club: OpenVip(); return;
             case ManorCommand.Achievements: OpenAchievements(); return;
-            case ManorCommand.FreeShells: OpenTasks(); questBook!.ShowDaily(Game, CurrentTime); return;
+            case ManorCommand.FreeShells: OpenFreeShells(); return;
             case ManorCommand.Exchange: OpenCouponCenter(); return;
             case ManorCommand.Build: OpenStore(); return;
             case ManorCommand.Profile: OpenProfile(); return;
@@ -685,7 +685,7 @@ public partial class ManorApp
     {
         var pressed = buttons & ~lastPad;
         lastPad = buttons;
-        bool nativeNavigation = (shownControls is ControlPage.Profile or ControlPage.LeleGift or ControlPage.LevelUp ||
+        bool nativeNavigation = (shownControls is ControlPage.Profile or ControlPage.LeleGift or ControlPage.LevelUp or ControlPage.FreeShells ||
             shownControls == ControlPage.Visits && !visits.UsesLegacyPointer ||
             page == Page.Camera && cameraResult != null) && dialogControls?.InputRouter.FocusedNode != null;
         if ((pressed & InputGamePadButtons.Start) != 0 && page is Page.Manor or Page.Menu) KeyPressed(KeyCode.F1);
