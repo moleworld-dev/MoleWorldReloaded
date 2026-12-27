@@ -130,6 +130,9 @@ internal sealed partial class ManorVerification
         Capture("field-flower-seeds");
         for (int i = 0; FocusedFieldSeedId != 3112 && i < 50; i++) Key(KeyCode.Down);
         Require(FocusedFieldSeedId == 3112, "scroll the flower list to moonflower");
+        var flowerList = (ManorListScroll)typeof(ManorApp).GetField("fieldList",
+            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(this)!;
+        float moonflowerOffset = flowerList.Offset;
         int shells = Game.BonusCurrency;
         Key(KeyCode.Return);
         Require(ChoosingSeed && Game.BonusCurrency == shells && Game.GetPlantId(bed) == 0, "premium flower confirmation charges only on acceptance");
@@ -151,7 +154,10 @@ internal sealed partial class ManorVerification
         Tap(ToScreen(bed));
         Require(Game.InventoryCount(3113) == 1 && Game.InventoryCount(3112) == 0, "mature night form collected");
         Tap(ToScreen(bed));
-        Require(ChoosingSeed && FocusedFieldSeedId == 3102, "first flower seed is pink lily");
+        Require(ChoosingSeed && moonflowerOffset > 0 && flowerList.Offset == moonflowerOffset,
+            "the flower picker retains its position after planting and harvest");
+        for (int i = 0; FocusedFieldSeedId != 3102 && i < 50; i++) Key(KeyCode.Up);
+        Require(FocusedFieldSeedId == 3102 && flowerList.Offset == 0, "first flower seed is pink lily");
         Tap(new(802, 194));
         Tap(ToScreen(bed));
         Require(ReadingCrop, "pink lily growing information");
@@ -160,6 +166,10 @@ internal sealed partial class ManorVerification
         Require(ReadingCrop && Game.BonusCurrency == beforeQuick && Game.SecondsUntilMature(bed, CurrentTime) == 50400,
             "cancel acceleration preserves the 14-hour timer");
         Tap(new(778, 680)); Tap(new(446, 462));
+        Require(InManor && Game.IsFinishingCrop(bed, CurrentTime) && Game.BonusCurrency == beforeQuick - 5,
+            "acceleration starts the half-second finishing animation and charges once");
+        testTime = testTime.AddMilliseconds(500);
+        yield return true;
         Require(InManor && Game.GetPlot(bed, CurrentTime) == CropStage.Mature && Game.BonusCurrency == beforeQuick - 5,
             "confirmed native quick-work spends five shells for a 14-hour lily");
         Console.WriteLine("D3D11 flower studio, crafting, confirmed NPC gift, placement and delivery display passed.");
