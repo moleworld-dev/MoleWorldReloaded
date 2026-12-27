@@ -7,7 +7,7 @@ namespace MoleWorld.Client;
 
 public partial class ManorApp
 {
-    private enum Prepare { None, Home, Shop, Shells, Island, Fruit, Bugs, Mining, Plow, Fishing, WashRoom }
+    private enum Prepare { None, Home, Shop, Shells, Events, Friends, Island, Fruit, Bugs, Mining, Plow, Fishing, WashRoom }
     private readonly List<ResourceGroupPreload> preparedImages = [];
     private Prepare preparation;
     private bool waitingForPageDraw;
@@ -22,9 +22,16 @@ public partial class ManorApp
         {
             if (VillageHudInteractive)
             {
-                if (ManorHud.Inside(hud.VillageSignBounds(ManorCommand.FreeShells), pressPoint)) return Prepare.Shells;
-                if (ManorHud.Inside(hud.VillageSignBounds(ManorCommand.Build), pressPoint)) return Prepare.Shop;
+                return hud.VillageCommandAt(pressPoint) switch
+                {
+                    ManorCommand.Events => Prepare.Events,
+                    ManorCommand.Friends => Prepare.Friends,
+                    ManorCommand.FreeShells => Prepare.Shells,
+                    ManorCommand.Build => Prepare.Shop,
+                    _ => Prepare.None
+                };
             }
+
             if (page == Page.Island && island!.ShowingMap)
             {
                 if (ManorHud.Inside(island.FreeShellSign, pressPoint)) return Prepare.Shells;
@@ -73,6 +80,15 @@ public partial class ManorApp
                     Queue("StoreAtlas", ResourceLoadPriority.High);
                     Queue("IpadStoreBack");
                     Queue(next == Prepare.Shop ? "StoreLockMask" : "StoreShellAtlas");
+                    break;
+                case Prepare.Events:
+                    Queue("ActivityForecast", ResourceLoadPriority.High);
+                    Queue("QuestClose");
+                    Queue("QuestPageArrow");
+                    break;
+                case Prepare.Friends:
+                    Queue("FriendsGround0", ResourceLoadPriority.Normal);
+                    Queue("FriendsSearch");
                     break;
                 case Prepare.Island:
                     Queue("Actor_island_mole");

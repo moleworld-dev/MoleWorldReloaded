@@ -78,12 +78,24 @@ internal sealed partial class ManorVerification
             Key(KeyCode.Escape);
             base.OnUpdate(TimeSpan.Zero);
             Require(InManor && !Bound("StoreAtlas") && !Bound("StoreShellAtlas"), "Page-owned atlases released on return.");
-            Tap(new(250, 115));
+            var events = new InputPoint(Viewport.Transform.LogicalToPixels(250, 115));
+            Input.Dispatch(InputEvent.Touch(new(18, events, default, false, InputTouchState.Pressed)));
+            for (int i = 0; i < 120 && !IsPreloaded("ActivityForecast"); ++i) yield return true;
+            Require(InManor && IsPreloaded("ActivityForecast"), "Prepare the activity poster while its ribbon is held.");
+            Input.Dispatch(InputEvent.Touch(new(18, events, events, true, InputTouchState.Released)));
             yield return true;
-            Require(InActivityCenter && Bound("ActivityForecast"), "Activity poster acquired.");
+            Require(InActivityCenter && Bound("ActivityForecast") && !IsPreloaded("ActivityForecast"),
+                "The activity owns the poster after the first draw.");
             Key(KeyCode.Escape);
             base.OnUpdate(TimeSpan.Zero);
             Require(InManor && !Bound("ActivityForecast"), "Activity poster released.");
         }
+        var friends = new InputPoint(Viewport.Transform.LogicalToPixels(81, 710));
+        Input.Dispatch(InputEvent.Mouse(new(friends, InputButtonState.Pressed, InputButtonState.Released, 0)));
+        for (int i = 0; i < 120 && !IsPreloaded("FriendsGround0"); ++i) yield return true;
+        Require(InManor && IsPreloaded("FriendsGround0"), "The friends sign prepares the first scenery tile.");
+        Input.Dispatch(new InputEvent { Kind = InputEventKind.CancelMouse });
+        yield return true;
+        Require(InManor && !Bound("FriendsGround0"), "Canceling a visit releases the speculative scenery.");
     }
 }

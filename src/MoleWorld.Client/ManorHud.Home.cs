@@ -60,8 +60,9 @@ internal sealed partial class ManorHud
     ];
     private static Rect AtY(Rect bounds, int offset) => new(bounds.X, bounds.Y + offset, bounds.Width, bounds.Height);
 
-    private sealed class VillageButton(Func<Image>? image, Func<UiPointerEvent, bool> acceptsPointer) : UiButtonNode
+    private sealed class VillageButton(ManorCommand command, Func<Image>? image, Func<UiPointerEvent, bool> acceptsPointer) : UiButtonNode
     {
+        internal ManorCommand Command => command;
         internal bool ShowArtwork { get; set; } = true;
 
         protected override bool OnPointerEvent(UiInputRouter router, UiPointerEvent e) =>
@@ -113,7 +114,7 @@ internal sealed partial class ManorHud
 
         VillageButton Add(ManorCommand command, string label, string? image = null)
         {
-            var node = new VillageButton(image == null ? null : () => content.Picture(image), acceptsPointer)
+            var node = new VillageButton(command, image == null ? null : () => content.Picture(image), acceptsPointer)
             {
                 AccessibleName = content.Text(label),
                 AccessibilityInfoProvider = () => new(content.Text(label), AccessibilityRole.Button),
@@ -173,6 +174,13 @@ internal sealed partial class ManorHud
             return bounds with { X = view.X + bounds.X, Y = view.Y + bounds.Y };
         }
         throw new ArgumentOutOfRangeException(nameof(command));
+    }
+
+    internal ManorCommand VillageCommandAt(Vector2 point)
+    {
+        var view = village!.Root.WidgetBounds;
+        return village.Root.RootNode.HitTest(new(point.X - view.X, point.Y - view.Y)) is VillageButton button
+            ? button.Command : ManorCommand.None;
     }
 
     internal bool HitVillage(Vector2 point) => village!.Root.IsPointVisible((int)point.X, (int)point.Y);
