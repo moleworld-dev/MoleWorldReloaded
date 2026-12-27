@@ -383,6 +383,7 @@ internal sealed partial class ManorVerification
 
     private IEnumerable<bool> VerifyNativeStore()
     {
+        VerifyShelfPhysics();
         Tap(new(512, 686));
         if (InCampaign) Key(KeyCode.Escape);
         base.OnUpdate(TimeSpan.Zero);
@@ -479,6 +480,9 @@ internal sealed partial class ManorVerification
         Capture("store-native-decorations");
         Tap(new(512, 621)); yield return true;
         var shelf = Capture("store-native-decor-shelf");
+        var selectedCard = UI.GetInputContext().FocusedNode;
+        var grid = selectedCard?.Parent?.Parent as StoreShelf
+            ?? throw new InvalidOperationException("No focused store shelf.");
         InputPoint At(int x, int y) => new(Viewport.Transform.LogicalToPixels(x, y));
         void Wheel(int x, int value) => Input.Dispatch(InputEvent.Mouse(new(At(x, 450), InputButtonState.Released, InputButtonState.Released, value)));
         // Sample the card borders, away from animated products and the tutorial arrow.
@@ -493,8 +497,46 @@ internal sealed partial class ManorVerification
         Wheel(660, 0);
         yield return true;
         Require(Borders(ReadFrame()).SequenceEqual(Borders(shelf)), "Wheel up returns the shelf to its upper boundary");
+        void Finger(int y, InputTouchState state) => Input.Dispatch(InputEvent.Touch(
+            new(53, At(660, y), default, false, state)));
+        void TickShelf() => base.OnUpdate(TimeSpan.FromSeconds(1d / 60));
+        Finger(646, InputTouchState.Pressed);
+        yield return true;
+        Finger(506, InputTouchState.Moved);
+        Finger(506, InputTouchState.Released);
+        float released = grid.ScrollY;
+        TickShelf();
+        float firstStep = grid.ScrollY - released;
+        for (int i = 0; i < 9; i++) TickShelf();
+        float beforeLast = grid.ScrollY;
+        TickShelf();
+        float lastStep = grid.ScrollY - beforeLast;
+        Require(Math.Abs(released - 140) < 1 && firstStep > lastStep && lastStep > 0,
+            $"Touch release must coast and decelerate ({released}, {firstStep}, {lastStep}).");
+        float stopped = grid.ScrollY;
+        int priorBalance = Game.Coins;
+        Tap(new(660, 470));
+        for (int i = 0; i < 8; ++i) TickShelf();
+        Require(UI.GetInputContext().FocusedNode == selectedCard, "Flicking and braking preserve the selected card for controller input.");
+        Require(grid.ScrollY == stopped && Game.Coins == priorBalance && !InManor && !EditingObject,
+            "Re-touching a moving shelf arrests it without making a purchase.");
+        Console.WriteLine($"Shop touch: released at {released:F1}, step {firstStep:F2} -> {lastStep:F2}, stopped at {stopped:F1}.");
+        Finger(570, InputTouchState.Pressed);
+        yield return true;
+        Finger(410, InputTouchState.Moved);
+        Finger(410, InputTouchState.Invalid);
+        float canceled = grid.ScrollY;
+        for (int i = 0; i < 8; ++i) TickShelf();
+        Require(grid.ScrollY == canceled && canceled > stopped, "Canceled touches never carry velocity into the shelf.");
+        grid.SetScrollOffset(0, 0);
+
         void Mouse(int y, InputButtonState state) => Input.Dispatch(InputEvent.Mouse(new(At(660, y), state, InputButtonState.Released, 0)));
         Mouse(658, InputButtonState.Pressed); Mouse(309, InputButtonState.Pressed); Mouse(309, InputButtonState.Released);
+        float mouseRelease = grid.ScrollY;
+        TickShelf();
+        Require(Math.Abs(mouseRelease - 349) < 1 && grid.ScrollY > mouseRelease,
+            $"The shelf must keep sliding after a mouse flick, got {mouseRelease} -> {grid.ScrollY}.");
+        Console.WriteLine($"Shop mouse: release {mouseRelease:F1}, next tick {grid.ScrollY:F1}.");
         yield return true;
         var dragged = Capture("store-native-scrolled");
         Tap(new(783, 142));

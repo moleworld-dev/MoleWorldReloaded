@@ -83,7 +83,8 @@ internal sealed partial class GoldenIslandView
     private Rect StoreList => RetailLayout.ShelfArea;
     private IslandStoreCatalog storeCatalog = null!;
     private int storeGroup = -1, storeChoice, categoryFocus;
-    private ManorListScroll islandOffers = new(StoreLayout.Table, 90);
+    private ManorListScroll islandOffers = OfferList(StoreLayout.Table);
+    private static ManorListScroll OfferList(Rect area) => new(area, shelf: new StoreShelf(90));
     private readonly HashSet<int> newStoreCategories = [];
     private bool keyFocused;
     internal Action? RequestStoreCamera { get; init; }
@@ -106,13 +107,16 @@ internal sealed partial class GoldenIslandView
     private int[] CategoryIds => storeGroup switch { 0 => StoreFront, 1 => StoreBuildings, _ => StoreDecor };
     private ManorListScroll? ActiveOfferList => InIslandStore && !CategoryPage && storeMessage == null ? islandOffers : null;
 
+    internal void UpdateOfferShelf(bool active) =>
+        islandOffers.UpdateShelf(active && ActiveOfferList != null);
+
     private void ResizeIslandOffers()
     {
         if (islandOffers.Viewport == StoreList) return;
         int oldColumns = 2 + (islandOffers.Viewport.Width - StoreLayout.Table.Width) / StoreLayout.ColumnWidth;
         int first = (int)(islandOffers.Offset / StoreLayout.RowHeight) * oldColumns;
         float remainder = islandOffers.Offset % StoreLayout.RowHeight;
-        islandOffers = new(StoreList, 90);
+        islandOffers = OfferList(StoreList);
         ResetOfferScroll(first / RetailLayout.Columns * StoreLayout.RowHeight + remainder);
         lastStoreTap = null;
     }

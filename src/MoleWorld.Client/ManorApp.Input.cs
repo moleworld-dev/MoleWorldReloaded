@@ -29,6 +29,7 @@ public partial class ManorApp
     private void ResetInput()
     {
         store?.ResetPointer();
+        island?.UpdateOfferShelf(false);
         ResetManagementPointer();
         dialogTouchId = null;
         CancelListPointer();

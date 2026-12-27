@@ -9,7 +9,6 @@ using WindEngine.UI.Core;
 using WindEngine.UI.Input;
 using WindEngine.UI.Layout;
 using WindEngine.UI.Overlays;
-using WindEngine.UI.Scrolling;
 
 namespace MoleWorld.Client;
 
@@ -20,24 +19,29 @@ internal sealed partial class ManorStore
     {
         internal Action<DrawingContext, Rect>? Paint;
         protected override void DrawSelf(DrawingContext g) => Paint?.Invoke(g, GetAbsoluteBounds().ToRect());
-        protected override bool OnPointerEvent(UiInputRouter router, UiPointerEvent e) =>
-            e.Button != UiPointerButton.Secondary && base.OnPointerEvent(router, e);
-    }
+        internal ManorStore? CardOwner;
+        private bool stopTap;
 
-    private readonly UiPanelNode controls = new() { Layout = UiLayoutSpec.Fill() };
-    private sealed class StoreShelf : UiScrollViewNode
-    {
-        protected override void OnDescendantFocused(UiInputRouter router, UiNode node)
+        protected override bool OnPointerEvent(UiInputRouter router, UiPointerEvent e)
         {
-            if (router.FocusVisible) base.OnDescendantFocused(router, node);
+            if (e.Button == UiPointerButton.Secondary) return false;
+            if (e.Phase == UiPointerPhase.Down) stopTap = CardOwner?.shelf.StopMotion() == true;
+            if (stopTap && e.Phase == UiPointerPhase.Up) e = e with { Phase = UiPointerPhase.Cancel };
+            // Pointer down focuses the card under the finger before we know it's a drag.
+            // Restore the displayed product on cancellation, without scrolling it into view.
+            if (e.Phase == UiPointerPhase.Cancel && CardOwner is { } shop && router.FocusedNode == this &&
+                (uint)shop.focused < (uint)shop.choices.Count && router.CanFocus(shop.choices[shop.focused]))
+                router.SetFocus(shop.choices[shop.focused], false);
+            return base.OnPointerEvent(router, e);
         }
     }
 
-    private readonly StoreShelf shelf = new()
+    private readonly UiPanelNode controls = new() { Layout = UiLayoutSpec.Fill() };
+    private readonly StoreShelf shelf = new(120)
     {
-        Layout = UiLayoutSpec.Absolute(Table.X, Table.Y, Table.Width, Table.Height),
-        InertiaEnabled = false, BounceEnabled = false, WheelScrollAmount = 120
+        Layout = UiLayoutSpec.Absolute(Table.X, Table.Y, Table.Width, Table.Height)
     };
+
     private readonly UiModalLayerNode modal = new() { DrawScrim = false, DismissOnBack = false, DismissOnCancel = false };
     private UiRootHandle storeRoot = null!;
     private ManorHud storeHud = null!;
@@ -64,6 +68,7 @@ internal sealed partial class ManorStore
     {
         storeHud = hud;
         shelf.AccessibleName = assets.Text("商品货架");
+        shelf.ScrollChanged += _ => lastCardTap = null;
         currentViewport = getViewport;
         this.constrainViewport = constrainViewport;
         var panel = new UiPanelNode();
@@ -77,7 +82,18 @@ internal sealed partial class ManorStore
     }
 
     internal void DisposeControls() => storeRoot?.Dispose();
-    internal void ResetPointer() { activeTouch = null; pendingActivation = null; }
+    internal void ResetPointer()
+    {
+        activeTouch = null;
+        pendingActivation = null;
+        lastCardTap = null;
+        shelf.StopMotion();
+    }
+
+    internal void AdvanceShelf()
+    {
+        if (!Menu && !modal.HasModal) shelf.Advance(storeRoot.Root);
+    }
 
     internal void LayoutStore(FarmGame game)
     {
@@ -169,6 +185,7 @@ internal sealed partial class ManorStore
                 var area = new Rect(8 + index % Columns * StoreLayout.ColumnWidth, 8 + index / Columns * RowHeight, 207, 207);
                 string name = index < items.Length ? items[index].Name : Art.Shells[index - items.Length].Name;
                 var button = AddButton(grid, name, area);
+                button.CardOwner = this;
                 button.Activated = context =>
                 {
                     bool keyboard = context.InputRouter.FocusVisible;
@@ -181,6 +198,7 @@ internal sealed partial class ManorStore
         BindChoices();
         SyncPrompt(game);
         storeRoot.Root.UpdateViewport(viewport.X, viewport.Y, viewport.Width, viewport.Height);
+        shelf.StopMotion();
         shelf.SetScrollOffset(0, 0);
         storeRoot.SetFocused();
         if (!modal.HasModal && choices.Count > 0) storeRoot.InputRouter.SetFocus(choices[Menu ? menuFocus : focused], false);
@@ -246,6 +264,7 @@ internal sealed partial class ManorStore
         activePrompt = purchaseDialog;
         if (activePrompt != null)
         {
+            shelf.StopMotion();
             var dialog = new UiDialogNode { Layout = UiLayoutSpec.Center(ManorApp.Width, ManorApp.Height), DragEnabled = false };
             var yes = AddButton(dialog, "确定", activePrompt.ConfirmBounds, () => ResolvePurchase(!activePrompt!.IsNotice, game, now()));
             yes.Focusable = true;
@@ -284,6 +303,7 @@ internal sealed partial class ManorStore
         var action = pendingActivation;
         pendingActivation = null;
         if (action == null) return false;
+        shelf.StopMotion();
         bool close = action();
         SyncPrompt(game);
         return close;

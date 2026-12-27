@@ -109,6 +109,39 @@ internal sealed partial class ManorVerification
         }
 
         var initial = ReadAccountIsland();
+        var longShelf = catalog.Offers.Where(o => o.Group is >= 11 and <= 16)
+            .GroupBy(o => o.Group).OrderByDescending(group => group.Count()).First();
+        int firstOffer = longShelf.First().Id;
+        Select(firstOffer);
+        yield return true;
+        var list = view.ActiveList ?? throw new InvalidOperationException("No island store list.");
+        void Swipe(int y, InputTouchState phase) => Input.Dispatch(InputEvent.Touch(new(86,
+            new InputPoint(Viewport.Transform.LogicalToPixels(655, y)), default, false, phase)));
+        Swipe(630, InputTouchState.Pressed);
+        yield return true;
+        Swipe(480, InputTouchState.Moved);
+        Swipe(480, InputTouchState.Released);
+        float released = list.Offset;
+        Tick(1d / 60);
+        float firstStep = list.Offset - released;
+        for (int i = 0; i < 9; ++i) Tick(1d / 60);
+        float priorOffset = list.Offset;
+        Tick(1d / 60);
+        float lateStep = list.Offset - priorOffset;
+        Require(Math.Abs(released - 150) < 1 && firstStep > lateStep && lateStep > 0,
+            $"Island shop inertia: {released}, {firstStep} -> {lateStep}.");
+        yield return true;
+        Capture("island-shop-inertia");
+        float interrupted = list.Offset;
+        Swipe(400, InputTouchState.Pressed);
+        Swipe(400, InputTouchState.Released);
+        for (int i = 0; i < 4; ++i) Tick(1d / 60);
+        Require(list.Offset == interrupted && view.SelectedStoreId == firstOffer &&
+            ReadAccountIsland().Coins == initial.Coins && ReadAccountIsland().Potatoes == initial.Potatoes,
+            "A braking touch on the island shelf never selects or buys the passing card.");
+        Console.WriteLine($"Island shop touch: released at {released:F1}, step {firstStep:F2} -> {lateStep:F2}, stopped at {interrupted:F1}.");
+        Key(KeyCode.Escape); Key(KeyCode.Escape); Key(KeyCode.Escape);
+        Require(view.ShowingMap, "Return to the island after a store flick.");
         Tap(new(945, 718));
         int recommended = view.RecommendedOfferId;
         Require(catalog.Offers.Any(o => o.Id == recommended && o.Featured), "Recommend a product from the island's featured shelf.");

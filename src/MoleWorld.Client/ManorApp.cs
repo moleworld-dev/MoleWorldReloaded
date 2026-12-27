@@ -380,6 +380,8 @@ public partial class ManorApp : Application
             storyMusic?.Value is not { IsPlaying: true } and not { IsPaused: true })) EndStoryMusic();
         SynchronizeDialogControls();
         if (nicknameEditor?.Submitted == true) FinishNicknameEdit(true);
+        if (page == Page.Shop) store.AdvanceShelf();
+        if (island?.InIslandStore == true) island.UpdateOfferShelf(page == Page.Island);
         if (page == Page.Title)
         {
             titleTime += elapsed.TotalSeconds;
@@ -461,6 +463,8 @@ public partial class ManorApp : Application
         else
         {
             CancelPagePreparation();
+            store?.ResetPointer();
+            island?.UpdateOfferShelf(false);
             bulkStoreSites.Clear();
             Game?.PausePlows(CurrentTime);
             Game?.SuspendResidenceWorkers(CurrentTime);

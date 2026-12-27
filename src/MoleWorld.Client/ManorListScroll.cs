@@ -1,8 +1,10 @@
+using System.Diagnostics;
 using WindEngine.Graphics.Drawing;
 using Vector2 = System.Numerics.Vector2;
 using WindEngine;
 using WindEngine.UI.Collections;
 using WindEngine.UI.Controls;
+using WindEngine.UI.Core;
 using WindEngine.UI.Geometry;
 using WindEngine.UI.Input;
 using WindEngine.UI.Layout;
@@ -20,6 +22,9 @@ internal sealed class ManorListScroll
     private int pendingRow = -1;
     private Action<int>? activateRow;
     private readonly UiInputRouter input;
+    private readonly UiRoot? shelfRoot;
+    private readonly StoreShelf? shelf;
+    private bool stopTap;
     private readonly UiOrientation orientation;
     private readonly Rect inputBounds;
     private float contentLength = -1;
@@ -38,7 +43,8 @@ internal sealed class ManorListScroll
     internal static ManorListScroll Rows(Rect viewport) => new(viewport, virtualRows: true);
 
     internal ManorListScroll(Rect viewport, float wheelAmount = 60, Rect? inputBounds = null,
-        UiOrientation orientation = UiOrientation.Vertical, float dragThreshold = 6, bool virtualRows = false)
+        UiOrientation orientation = UiOrientation.Vertical, float dragThreshold = 6, bool virtualRows = false,
+        StoreShelf? shelf = null)
     {
         Viewport = viewport;
         this.inputBounds = inputBounds ?? viewport;
@@ -57,14 +63,22 @@ internal sealed class ManorListScroll
                 HitTestMode = UiHitTestMode.SelfAndChildren,
                 Activated = _ => { activated = !hasButtons; queuedButton = background; }
             };
-            scroll = new();
+            scroll = shelf ?? new UiScrollViewNode();
             scroll.AddChild(content);
         }
-        scroll.InertiaEnabled = scroll.BounceEnabled = false;
-        scroll.WheelScrollAmount = wheelAmount;
+        if (shelf != null)
+        {
+            this.shelf = shelf;
+            shelfRoot = new UiRoot(scroll) { AutoUpdateViewportFromScreen = false };
+        }
+        else
+        {
+            scroll.InertiaEnabled = scroll.BounceEnabled = false;
+            scroll.WheelScrollAmount = wheelAmount;
+        }
         scroll.DragScrollThreshold = scroll.TouchDragScrollThreshold = dragThreshold;
 
-        input = new(scroll);
+        input = shelfRoot?.InputRouter ?? new(scroll);
         if (content != null) SetContentLength(0);
     }
 
@@ -128,15 +142,30 @@ internal sealed class ManorListScroll
         queuedButton = null;
     }
 
-
     private void Arrange()
     {
+        if (shelfRoot != null)
+        {
+            shelfRoot.UpdateViewport(Viewport.X, Viewport.Y, Viewport.Width, Viewport.Height);
+            return;
+        }
         scroll.Measure(new(Viewport.Width, Viewport.Height));
         scroll.Arrange(new(Viewport.X, Viewport.Y, Viewport.Width, Viewport.Height));
     }
 
-    internal void ScrollTo(float offset) => scroll.SetScrollOffset(
-        orientation == UiOrientation.Horizontal ? offset : 0, orientation == UiOrientation.Vertical ? offset : 0);
+    internal void UpdateShelf(bool active)
+    {
+        if (shelfRoot == null || shelf == null) return;
+        if (active) shelf.Advance(shelfRoot);
+        else shelf.StopMotion();
+    }
+
+    internal void ScrollTo(float offset)
+    {
+        shelf?.StopMotion();
+        scroll.SetScrollOffset(orientation == UiOrientation.Horizontal ? offset : 0,
+            orientation == UiOrientation.Vertical ? offset : 0);
+    }
 
     internal void ScrollToEnd() => ScrollTo(contentLength);
 
@@ -171,14 +200,21 @@ internal sealed class ManorListScroll
         activated = false;
         queuedButton = null;
         pendingRow = -1;
-        if (phase == UiPointerPhase.Down) previous = pressedAt = point;
+        if (phase == UiPointerPhase.Down)
+        {
+            previous = pressedAt = point;
+            stopTap = shelf?.StopMotion() == true;
+        }
         input.HandlePointer(new(touchId.HasValue ? UiPointerKind.Touch : UiPointerKind.Mouse, touchId ?? 0,
-            Point(point), Point(previous), UiPointerButton.Primary, phase, 0, true));
+            Point(point), Point(previous), UiPointerButton.Primary, phase, 0, true)
+        {
+            TimestampSeconds = shelf == null ? 0 : Stopwatch.GetTimestamp() / (double)Stopwatch.Frequency
+        });
         previous = point;
         // Activation auto-reveals a partially visible row. Taps must preserve the saved pixel offset.
         if (pendingRow >= 0 && before != Offset) ScrollTo(before);
         if (before != Offset) PointerScrolled?.Invoke();
-        if (!ManorHud.Inside(inputBounds, point) || Vector2.DistanceSquared(pressedAt, point) > 100) return false;
+        if (stopTap || !ManorHud.Inside(inputBounds, point) || Vector2.DistanceSquared(pressedAt, point) > 100) return false;
         if (pendingRow >= 0) activateRow?.Invoke(pendingRow);
         else queuedButton?.Invoke(point);
         return activated;
@@ -200,11 +236,16 @@ internal sealed class ManorListScroll
             return;
         }
         content.DrawContent = draw;
-        try { scroll.DrawTree(graphics); }
+        try
+        {
+            if (shelfRoot != null) shelfRoot.Draw(graphics);
+            else scroll.DrawTree(graphics);
+        }
         finally { content.DrawContent = null; }
     }
 
-    private static UiPoint Point(Vector2 point) => new(point.X, point.Y);
+    private UiPoint Point(Vector2 point) => shelfRoot == null ? new(point.X, point.Y)
+        : new(point.X - Viewport.X, point.Y - Viewport.Y);
 
     private sealed class ListButtonNode : UiButtonNode
     {
