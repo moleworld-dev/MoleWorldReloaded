@@ -117,6 +117,11 @@ internal sealed partial class ManorHud(FontCatalog fonts, ManorContent content) 
     internal void Button(DrawingContext g, Rect r, string label, bool primary = false, bool literal = false)
     {
         Panel(g, r, Brown, primary ? Orange : Cream);
+        ButtonLabel(g, r, label, literal);
+    }
+
+    internal void ButtonLabel(DrawingContext g, Rect r, string label, bool literal)
+    {
         int size = r.Height >= 60 ? 28 : 19;
         if (!literal) label = content.Text(label);
         while (size > 10 && Font(size).StringWidth(label) > r.Width - 18) size--;

@@ -56,6 +56,47 @@ internal sealed partial class ManorTitle(ManorContent content)
         Screen.Notifications => NotificationOrder, Screen.Display => DisplayOrder, _ => []
     };
 
+    private Mask? closeMask;
+    private readonly Dictionary<(int, int), Mask> optionMasks = [];
+
+    internal Mask? ControlMask(Control action, Rect bounds)
+    {
+        if (action == Control.Close)
+            return closeMask ??= Mask.Image(content.Picture("TitleClose"), new(0, 0, Close.Width, Close.Height));
+        if (screen == Screen.Display || action is Control.Display or Control.SystemLanguage or Control.Simplified
+            or Control.Traditional or Control.English) return OptionMask(bounds);
+        return null;
+    }
+
+    private Mask OptionMask(Rect r)
+    {
+        var key = (r.Width, r.Height);
+        if (!optionMasks.TryGetValue(key, out var mask))
+            optionMasks.Add(key, mask = Mask.RoundedRectangle(new(0, 0, r.Width, r.Height), 10));
+        return mask;
+    }
+
+    private void DrawOption(DrawingContext g, ManorHud hud, Rect r, string label, bool selected = false, bool literal = false)
+    {
+        var shape = OptionMask(r);
+        using (g.PushMask(shape, r.X, r.Y + 3))
+        {
+            g.Color = new Color(75, 44, 27, 130);
+            g.FillRect(r.X, r.Y + 3, r.Width, r.Height);
+        }
+        using (g.PushMask(shape, r.X, r.Y))
+        {
+            g.Color = ManorHud.Brown;
+            g.FillRect(r.X, r.Y, r.Width, r.Height);
+            using (g.PushMask(shape, r.X + 2, r.Y + 2, (r.Width - 4f) / r.Width, (r.Height - 4f) / r.Height))
+            {
+                g.Color = selected ? ManorHud.Orange : ManorHud.Cream;
+                g.FillRect(r.X + 2, r.Y + 2, r.Width - 4, r.Height - 4);
+            }
+            hud.ButtonLabel(g, r, label, literal);
+        }
+    }
+
     private Rect IconBounds(Rect row, string id)
     {
         var image = content.Picture(id);
@@ -210,7 +251,7 @@ internal sealed partial class ManorTitle(ManorContent content)
             }
             else
             {
-                hud.Button(g, DisplayButton, "画面设置");
+                DrawOption(g, hud, DisplayButton, "画面设置");
                 Picture("TitleTools",414,261);
                 Picture("TitleMusic",Music.X,Music.Y);
                 Picture(options.HasFlag(ManorOptions.MusicOff) ? "TitleMusicOff" : "TitleMusicOn", Music.X+143, Music.Y+81-3-113);
@@ -225,7 +266,7 @@ internal sealed partial class ManorTitle(ManorContent content)
                 for (int i = 0; i < Languages.Length; i++)
                 {
                     var choice = Languages[i];
-                    hud.Button(g, LanguageButton(i), choice.Tag.Length == 0 ? content.Text(choice.Label) : choice.Label,
+                    DrawOption(g, hud, LanguageButton(i), choice.Tag.Length == 0 ? content.Text(choice.Label) : choice.Label,
                         choice.Tag == preference, literal: true);
                 }
             }

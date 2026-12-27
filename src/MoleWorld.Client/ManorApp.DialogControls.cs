@@ -27,6 +27,9 @@ public partial class ManorApp
         {
             if (e.Button == UiPointerButton.Secondary || !OwnsPointer(e)) return false;
             if (e.Phase == UiPointerPhase.Down) PointerPressed?.Invoke(e);
+            // Captured releases bypass hit testing. UiButtonNode checks only the bounding box on Up.
+            if (e.Phase == UiPointerPhase.Up && ClipMask != null && HitTest(e.Position) == null)
+                e = e with { Phase = UiPointerPhase.Cancel };
             return base.OnPointerEvent(router, e);
         }
 
@@ -206,8 +209,12 @@ public partial class ManorApp
                 dialogButtons.AddChild(toggle);
                 control = toggle;
             }
-            else control = AddDialogButton(dialogButtons, bounds, label, () => ApplyTitleAction(title.Activate(action)),
-                focusable, titleFocus: focusable && title.UsesNativeNavigation);
+            else
+            {
+                control = AddDialogButton(dialogButtons, bounds, label, () => ApplyTitleAction(title.Activate(action)),
+                    focusable, titleFocus: focusable && title.UsesNativeNavigation);
+                control.ClipMask = title.ControlMask(action, bounds);
+            }
             if (focusable) controls.Add(action, control);
         }
         if (controls.Count == 0) return;

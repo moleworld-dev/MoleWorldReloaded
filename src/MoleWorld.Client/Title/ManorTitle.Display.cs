@@ -69,10 +69,10 @@ internal sealed partial class ManorTitle
     {
         hud.Text(g, "前台帧率", 141, 184, 27, ManorHud.Ink);
         for (int i = 0; i < Rates.Length; i++)
-            hud.Button(g, RateButton(i), Rates[i].Label, Display.Rate == Rates[i].Value);
+            DrawOption(g, hud, RateButton(i), Rates[i].Label, Display.Rate == Rates[i].Value);
         hud.Text(g, "后台绘制", 141, 317, 27, ManorHud.Ink);
-        hud.Button(g, PauseButton, "暂停绘制", !Display.Background);
-        hud.Button(g, SlowButton, "15 FPS", Display.Background);
+        DrawOption(g, hud, PauseButton, "暂停绘制", !Display.Background);
+        DrawOption(g, hud, SlowButton, "15 FPS", Display.Background);
         string message = RateState switch
         {
             PresentationState.Failed => "设备未能应用这个帧率，请选择其他档位。",

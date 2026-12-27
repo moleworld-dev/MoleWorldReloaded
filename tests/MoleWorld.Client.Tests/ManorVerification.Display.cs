@@ -29,6 +29,20 @@ internal sealed partial class ManorVerification
 
         Require(DisplaySettings == new DisplayOptions(), "First launch follows host defaults.");
         Capture("display-default", 64);
+        void Mouse(int x, int y, InputButtonState state) => Input.Dispatch(InputEvent.Mouse(new(
+            new InputPoint(Viewport.Transform.LogicalToPixels(x, y)), state, InputButtonState.Released, 0)));
+        void Touch(int x, int y, InputTouchState state) => Input.Dispatch(InputEvent.Touch(new(47,
+            new InputPoint(Viewport.Transform.LogicalToPixels(x, y)), default, false, state)));
+        Tap(new(291, 240));
+        Mouse(361, 261, InputButtonState.Pressed);
+        Mouse(291, 240, InputButtonState.Released);
+        Touch(361, 261, InputTouchState.Pressed);
+        Touch(291, 240, InputTouchState.Released);
+        Require(DisplaySettings == new DisplayOptions(), "A transparent corner cannot start or complete a selection.");
+        Tap(new(946, 11));
+        Touch(978, 44, InputTouchState.Pressed);
+        Touch(946, 11, InputTouchState.Released);
+        yield return true; // The close button's transparent corner must leave the following controls available.
         var rates = new[] { RenderRate.Cap(30), RenderRate.Cap(60), RenderRate.Cap(120), RenderRate.FollowDisplay };
         for (int i = 0; i < rates.Length; ++i)
         {
