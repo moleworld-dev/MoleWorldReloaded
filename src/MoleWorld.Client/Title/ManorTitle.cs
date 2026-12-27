@@ -4,20 +4,20 @@ using WindEngine;
 
 namespace MoleWorld.Client;
 
-internal enum TitleAction { None, Enter, OpenProject, Music, Sound, Night, OpenNotifications, CloseNotifications, Wither, Mature, Dispatch, SystemLanguage, Simplified, Traditional, English }
+internal enum TitleAction { None, ApplyDisplay, Enter, OpenProject, Music, Sound, Night, OpenNotifications, CloseNotifications, Wither, Mature, Dispatch, SystemLanguage, Simplified, Traditional, English }
 
-internal sealed class ManorTitle(ManorContent content)
+internal sealed partial class ManorTitle(ManorContent content)
 {
     private const string ProjectAddress = "github.com/moleworld-dev/MoleWorldReloaded";
     private const string ProjectLabel = "本游戏免费 · GitHub";
     internal static readonly Uri ProjectUrl = new("https://" + ProjectAddress);
-    private enum Screen { Cover, Menu, Help, Settings, Notifications }
-    internal enum Control { Enter, Corner, Help, Settings, OpenProject, Close, Music, Sound, Night, Notifications, Wither, Mature, Dispatch, SystemLanguage, Simplified, Traditional, English }
+    private enum Screen { Cover, Menu, Help, Settings, Notifications, Display }
+    internal enum Control { Display, DefaultRate, Fps30, Fps60, Fps120, FollowScreen, PauseBackground, SlowBackground, Enter, Corner, Help, Settings, OpenProject, Close, Music, Sound, Night, Notifications, Wither, Mature, Dispatch, SystemLanguage, Simplified, Traditional, English }
     private Screen screen;
     internal int PointerPage => (int)screen;
     private Control preferredControl;
     internal Control PreferredControl => preferredControl;
-    internal bool UsesNativeNavigation => screen is Screen.Menu or Screen.Settings or Screen.Notifications;
+    internal bool UsesNativeNavigation => screen is Screen.Menu or Screen.Settings or Screen.Notifications or Screen.Display;
     private TitleHandbook? handbook;
     internal void ResetHandbook() => handbook = null;
     internal TitleHandbook? ActiveHandbook => screen == Screen.Help ? handbook : null;
@@ -48,12 +48,12 @@ internal sealed class ManorTitle(ManorContent content)
          (Control.Traditional, "zh-Hant", "繁體中文"), (Control.English, "en", "English")];
     private static Rect LanguageButton(int index) => new(217 + 150 * index, 624, 140, 50);
     private static readonly Control[] SettingsOrder = [Control.Music, Control.Sound, Control.Night, Control.Notifications,
-        .. Languages.Select(l => l.Button), Control.Close];
+        .. Languages.Select(l => l.Button), Control.Display, Control.Close];
     private static readonly Control[] NotificationOrder = [.. Rows.Select(row => row.Control), Control.Close];
     internal IReadOnlyList<Control> NavigationOrder => screen switch
     {
         Screen.Cover => CoverOrder, Screen.Menu => MenuOrder, Screen.Settings => SettingsOrder,
-        Screen.Notifications => NotificationOrder, _ => []
+        Screen.Notifications => NotificationOrder, Screen.Display => DisplayOrder, _ => []
     };
 
     private Rect IconBounds(Rect row, string id)
@@ -84,7 +84,11 @@ internal sealed class ManorTitle(ManorContent content)
             yield break;
         }
         yield return (Close, "返回", Control.Close);
-        if (screen == Screen.Notifications)
+        if (screen == Screen.Display)
+        {
+            foreach (var button in DisplayButtons()) yield return button;
+        }
+        else if (screen == Screen.Notifications)
         {
             foreach (var row in Rows)
             {
@@ -97,6 +101,7 @@ internal sealed class ManorTitle(ManorContent content)
         {
             for (int i = 0; i < Languages.Length; i++)
                 yield return (LanguageButton(i), Languages[i].Label, Languages[i].Button);
+            yield return (DisplayButton, "画面设置", Control.Display);
             yield return (Music, "音乐", Control.Music);
             yield return (new(283,424,100,113), "音乐", Control.Music);
             yield return (Sound, "音效", Control.Sound);
@@ -127,7 +132,20 @@ internal sealed class ManorTitle(ManorContent content)
                 screen = Screen.Help;
                 break;
             case Control.Settings: screen = Screen.Settings; preferredControl = Control.Music; break;
+            case Control.Display:
+                screen = Screen.Display;
+                preferredControl = Array.Find(Rates, r => r.Value == Display.Rate).Button;
+                break;
+            case Control.DefaultRate or Control.Fps30 or Control.Fps60 or Control.Fps120 or Control.FollowScreen
+                or Control.PauseBackground or Control.SlowBackground:
+                return ChangeDisplay(control);
             case Control.Close:
+                if (screen == Screen.Display)
+                {
+                    screen = Screen.Settings;
+                    preferredControl = Control.Display;
+                    break;
+                }
                 if (screen == Screen.Notifications) return CloseNotifications();
                 preferredControl = screen == Screen.Settings ? Control.Settings : Control.Help;
                 screen = Screen.Menu;
@@ -151,7 +169,7 @@ internal sealed class ManorTitle(ManorContent content)
         if (key is KeyCode.Escape or KeyCode.Back)
         {
             if (screen == Screen.Notifications) return CloseNotifications();
-            if (screen is Screen.Help or Screen.Settings) return Activate(Control.Close);
+            if (screen is Screen.Help or Screen.Settings or Screen.Display) return Activate(Control.Close);
             if (screen == Screen.Menu) return Activate(Control.Corner);
         }
         if (ActiveHandbook?.Key(key) == true) return TitleAction.None;
@@ -166,7 +184,7 @@ internal sealed class ManorTitle(ManorContent content)
     {
         g.ColorizeImages = false;
         void Picture(string name,int x,int y) => g.DrawImage(content.Picture(name),x,y);
-        if (screen is Screen.Help or Screen.Settings or Screen.Notifications)
+        if (screen is Screen.Help or Screen.Settings or Screen.Notifications or Screen.Display)
         {
             bool help = screen == Screen.Help;
             g.Color = help ? new Color(239,170,66) : new Color(240,181,89);
@@ -178,6 +196,7 @@ internal sealed class ManorTitle(ManorContent content)
             {
                 handbook!.Draw(g, content);
             }
+            else if (screen == Screen.Display) DrawDisplay(g, hud);
             else if (screen == Screen.Notifications)
             {
                 Picture("TitleTools",670,369);
@@ -191,6 +210,7 @@ internal sealed class ManorTitle(ManorContent content)
             }
             else
             {
+                hud.Button(g, DisplayButton, "画面设置");
                 Picture("TitleTools",414,261);
                 Picture("TitleMusic",Music.X,Music.Y);
                 Picture(options.HasFlag(ManorOptions.MusicOff) ? "TitleMusicOff" : "TitleMusicOn", Music.X+143, Music.Y+81-3-113);
@@ -244,7 +264,8 @@ public partial class ManorApp
     {
         if (action is TitleAction.Enter or TitleAction.OpenNotifications)
             _ = Notifications.RequestPermissionAsync();
-        if (action == TitleAction.Enter) EnterManor();
+        if (action == TitleAction.ApplyDisplay) ApplyDisplay();
+        else if (action == TitleAction.Enter) EnterManor();
         else if (action == TitleAction.OpenProject) _ = OpenProjectPageAsync();
         else if (action is TitleAction.SystemLanguage or TitleAction.English or TitleAction.Traditional or TitleAction.Simplified)
             SelectLanguage(action switch { TitleAction.English => "en", TitleAction.Traditional => "zh-Hant",

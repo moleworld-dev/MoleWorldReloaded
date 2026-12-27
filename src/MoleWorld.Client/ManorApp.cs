@@ -85,6 +85,7 @@ public partial class ManorApp : Application
         scenery = new(content, WildlifeSeed);
         store = new(content, scenery, PlayFarmSound, () => CurrentTime);
         title = new(content);
+        LoadDisplay();
         title.Viewport = ScreenViewport;
         title.SafeViewport = SafeUiViewport(title.Viewport);
         crowd.BallImpact += ShowBallImpact;
@@ -352,6 +353,8 @@ public partial class ManorApp : Application
 
     protected override void OnUpdate(TimeSpan elapsed)
     {
+        // A background draw cap is a presentation policy, not permission to advance a game or a work shift.
+        if (!IsActive && title.Display.Background) return;
         while (Notifications.TryTakeActivation(out var payload))
             if (ManorSystemReminders.TryRead(payload, out var tile)) OpenManorReminder(tile);
         // Reclaim only after the previous draw has finished and all consumers have left the page.
@@ -372,7 +375,11 @@ public partial class ManorApp : Application
             storyMusic?.Value is not { IsPlaying: true } and not { IsPaused: true })) EndStoryMusic();
         SynchronizeDialogControls();
         if (nicknameEditor?.Submitted == true) FinishNicknameEdit(true);
-        if (page == Page.Title) titleTime += elapsed.TotalSeconds;
+        if (page == Page.Title)
+        {
+            titleTime += elapsed.TotalSeconds;
+            title.RateState = Presentation.Status.State;
+        }
         PreparePageImages();
         if (Game == null) return;
         if (InManor && !editing && Game.PendingDivineItem != 0) AdvanceDivinePayout();

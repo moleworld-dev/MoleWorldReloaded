@@ -11,6 +11,11 @@ internal sealed partial class ManorVerification
 
     private IEnumerable<bool> VerifyTitle(string session)
     {
+        if (session.StartsWith("display", StringComparison.Ordinal))
+        {
+            foreach (bool frame in VerifyDisplay(session == "display-reload")) yield return frame;
+            yield break;
+        }
         if (session is "language" or "language-reload")
         {
             foreach (bool frame in VerifyLanguages(session == "language-reload")) yield return frame;

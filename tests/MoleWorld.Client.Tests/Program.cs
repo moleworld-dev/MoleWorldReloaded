@@ -743,7 +743,7 @@ try
         host.Run(services => tested = new ManorVerification(services, fontRoot, fontImages, false) { TypographySession = true });
         return tested?.Completed == true ? 0 : 1;
     }
-    if (args is ["--session", "language" or "language-reload" or "title" or "title-reload" or "title-legacy" or "notification-settings" or
+    if (args is ["--session", "display" or "display-reload" or "display-en" or "display-hant" or "language" or "language-reload" or "title" or "title-reload" or "title-legacy" or "notification-settings" or
         "notification-settings-reload" or "notification-settings-v1" or "notification-settings-legacy", var titleRoot, var titleImages])
     {
         using var host = CreateTestHost("摩尔庄园 · 原版标题",
@@ -759,7 +759,11 @@ try
                 return Task.FromResult(true);
             }, interaction.ShowExceptionAsync);
             return tested = new ManorVerification(services with { Interaction = testInteraction }, titleRoot, titleImages, false,
-                systemLanguage: args[1].StartsWith("language", StringComparison.Ordinal) ? "zh_HK" : "zh-CN") { TitleSession = args[1] };
+                systemLanguage: args[1] switch
+                {
+                    "language" or "language-reload" or "display-hant" => "zh-HK",
+                    "display-en" => "en-US", _ => "zh-CN"
+                }) { TitleSession = args[1] };
         });
         return tested?.Completed == true ? 0 : 1;
     }
@@ -971,6 +975,8 @@ try
         RunSession("language-reload", Path.Combine(scratch, "language-profile"), output);
         RunSession("title-reload", Path.Combine(scratch,"title-profile"), output);
         RunSession("title-legacy", Path.Combine(scratch,"title-legacy-profile"), output);
+        RunSession("display", Path.Combine(scratch, "display"), output);
+        RunSession("display-reload", Path.Combine(scratch, "display"), output);
         RunSession("diagnostics", Path.Combine(scratch, "diagnostics"), output);
         RunSession("farm-audio", Path.Combine(scratch, "farm-audio"), output);
         RunSession("farm-no-audio", Path.Combine(scratch, "farm-no-audio"), output);

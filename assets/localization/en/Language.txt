@@ -1762,6 +1762,8 @@ Porcupinefish Mole
 Two sets of star charts by two sides of the lawn, which can be laid in the garden.
 [前两天岛上下雨后出现了彩虹，大家都很兴奋呢，果然漂亮的东西最能吸引眼球了！]
 Two days ago, a rainbow appeared after the rain, and everyone was very excited about it. Seems to be true that the beautiful things can be the most eye-catching stuff!
+[前台帧率]
+Frame rate
 [前往]
 Go ahead
 [前往占卜屋]
@@ -2410,6 +2412,8 @@ The same type of cards can only buy one!
 First-name residents
 [名空闲居民]
 I'm an empty resident
+[后台绘制]
+In background
 [后归来]
 Then I came back
 [后来库拉就出现了，我就拼命往回跑，还差一点被库拉的紫色火焰烧到了屁股……呜呜呜，还好我跑的快……]
@@ -4526,6 +4530,8 @@ It will give you 100 XP rewards once a day.
 Treasure Chest
 [实物]
 In kind
+[实际帧率取决于设备和系统。]
+Actual frame rate depends on your system and display.
 [宠物之家]
 Pet House
 [宠物小屋]
@@ -5302,6 +5308,8 @@ A wheeled setup with a starprint that fits at the end of the trail.
 Take the dogs to the manor. They'll love this new home!
 [带足干粮，打起精神，出海探险吧，少年！]
 Take the dry food, get up and explore the sea, young man!
+[帧率只调整画面刷新，游戏逻辑仍以每秒 60 次更新。]
+The simulation keeps running at 60 updates per second while playing.
 [帮助]
 Help
 [帮助小摩尔向下扩充30%的面积。]
@@ -5772,6 +5780,8 @@ Time to Eat!
 Singing Guitarist
 [强烈推荐]
 Strongly recommended
+[当前帧率受到设备或系统限制。]
+Your system or device has limited the frame rate.
 [当前庄园]
 Current village
 [当前所需摩尔豆不足，不能挖取珍珠哦！]
@@ -7618,6 +7628,8 @@ Wise And Brave
 It will give you 15 Gold rewards once a day.
 [暂停]
 Pause
+[暂停绘制]
+Pause
 [暂无商品]
 No items available
 [暂时找不到通往这里的路。]
@@ -9382,6 +9394,8 @@ Could not save the sketchbook. Try again later
 Make a Sand Painting!
 [画纸已满，可撤销最后一笔]
 The page is full. Undo the last stroke to keep painting
+[画面设置]
+Display
 [留言]
 MESSAGE
 [疯帽子]
@@ -10059,6 +10073,8 @@ It's different between the village on this device and the online village. SEVER:
 LOCAL:Lv%d,Supershell:%d. You need to choose which village you'd like to continue play with. Select SEVER or LOCAL  when you decide to use which one. Be careful: the other village will be replaced by the one you choose.
 [系统检测到账户切换操作，请重新登录游戏。]
 Account switch need login in this app again!
+[系统默认]
+Default
 [素玉]
 Plain Jade
 [素玉*10+橙六彩*1]
@@ -11087,6 +11103,8 @@ Of course! Of course I remember! A  festival where we throw tomatoes, I get exci
 Many of our friends came to visit the estate, and we had to give our homes to our friends.
 [许愿]
 Wish
+[设备未能应用这个帧率，请选择其他档位。]
+This frame rate is unavailable. Choose another option.
 [设置]
 Settings
 [设置密码失败!请稍后重试！]
@@ -11866,6 +11884,8 @@ Only five Sea Souls to the next port.
 Next harvest
 [距本轮比赛结束]
 Time left
+[跟随屏幕]
+Display Hz
 [跟随系统]
 System default
 [路灯]
