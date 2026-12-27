@@ -88,6 +88,14 @@ internal sealed partial class ManorVerification
 
     private IEnumerable<bool> VerifyManorCamera()
     {
+        for (int hz = 30; hz <= 240; hz += 30)
+        for (int step = 0; step <= hz / 2; ++step)
+        {
+            double elapsed = step / (double)hz;
+            double t = elapsed < .25 ? elapsed * 4 : 2 - elapsed * 4;
+            double expected = t < .5 ? 4 * t * t * t : 1 - 4 * Math.Pow(1 - t, 3);
+            Require(ShutterAlpha(elapsed) == (int)Math.Round(255 * expected), "Preserve the half-second flash at each cadence.");
+        }
         const string photoKey = "manor/photos/latest.png";
         const string legacyPhoto = "before-album.png";
         const int noFrame = 91000, frameId = 90000;

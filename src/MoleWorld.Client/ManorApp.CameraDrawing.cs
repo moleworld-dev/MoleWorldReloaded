@@ -1,3 +1,4 @@
+using WindEngine.Animation;
 using WindEngine.Graphics.Drawing;
 using MoleWorld.Simulation;
 using WindEngine;
@@ -6,6 +7,12 @@ namespace MoleWorld.Client;
 
 public partial class ManorApp
 {
+    internal static int ShutterAlpha(double elapsed)
+    {
+        float phase = (float)Math.Clamp(1 - Math.Abs(elapsed * 4 - 1), 0, 1);
+        return (int)Math.Round(255d * Ease.InOutCubic(phase));
+    }
+
     private void DrawStoreCamera(DrawingContext g)
     {
         if (cameraOrigin == Page.Island) island!.DrawCameraWorld(g, hud);
@@ -16,9 +23,8 @@ public partial class ManorApp
             double elapsed = animationTime - start;
             if (elapsed < .5)
             {
-                double t = Math.Clamp(elapsed < .25 ? elapsed * 4 : 2 - elapsed * 4, 0, 1);
-                double opacity = t < .5 ? 4 * t * t * t : 1 - 4 * Math.Pow(1 - t, 3);
-                ManorHud.ShadeViewport(g, new(255, 255, 255, (int)Math.Round(255 * opacity)));
+                ManorHud.ShadeViewport(g, new(255, 255, 255, ShutterAlpha(elapsed)));
+
                 return;
             }
             CaptureCameraPhoto(g);
