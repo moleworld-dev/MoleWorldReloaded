@@ -24,7 +24,7 @@ public partial class ManorApp
         !editing && !stockOpen && manorNotice == null && upgradeDialog == null &&
         editDialog == EditDialog.None && !StoringEditObjects && candyToDrop == 0;
     private bool AcceptVillagePointer(UiPointerEvent pointer) => finger == null ||
-        pointer.Kind == UiPointerKind.Touch && finger.Value == pointer.PointerId;
+        pointer.Kind == UiPointerKind.Touch && finger.Value == pointer.TouchId;
 
     private void ResetInput()
     {
@@ -51,7 +51,7 @@ public partial class ManorApp
 
     private void CancelTouch(InputTouch touch)
     {
-        bool Canceled(int? id) => id.HasValue && (touch.State == InputTouchState.CanceledAll || touch.Id == id);
+        bool Canceled(long? id) => id.HasValue && (touch.State == InputTouchState.CanceledAll || touch.Id == id);
         store?.CancelTouch(touch);
         if (Canceled(managementTouchPressed)) managementTouchPressed = null;
         if (Canceled(dialogTouchId)) dialogTouchId = null;
@@ -78,6 +78,7 @@ public partial class ManorApp
 
     private void OnInput(InputEvent e)
     {
+        if (Diagnostics.Enabled) RecordInput(e);
         if (e.Kind == InputEventKind.Reset)
         {
             ResetInput();
@@ -119,8 +120,16 @@ public partial class ManorApp
                 var next = e.KeyboardState ?? InputKeyboardState.Empty;
                 var previous = keys;
                 keys = next;
+                // A snapshot can also contain unrelated hotkeys. Only suppress navigation owned by the UI.
+                bool native = e.HandledByUI && (page == Page.Shop || shownPrompt != null ||
+                    shownControls == ControlPage.FreeShells || page == Page.Title && title.UsesNativeNavigation) &&
+                    UI.GetInputContext().FocusedNode != null;
                 foreach (KeyCode key in next.PressedKeys)
+                {
+                    if (native && key is KeyCode.Up or KeyCode.Down or KeyCode.Left or KeyCode.Right or
+                        KeyCode.Space or KeyCode.Return or KeyCode.Tab or KeyCode.Prior or KeyCode.Next) continue;
                     if (previous.IsKeyUp(key)) KeyPressed(key);
+                }
                 break;
             case InputEventKind.CancelMouse:
                 if (finger == null)

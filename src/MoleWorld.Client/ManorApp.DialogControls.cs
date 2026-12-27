@@ -88,7 +88,7 @@ public partial class ManorApp
     private object? shownBookState;
     private ResidentMessageBox? shownPrompt;
     private Action? queuedDialogAction;
-    private int? dialogTouchId;
+    private long? dialogTouchId;
 
     private ControlPage CurrentControls => page switch
     {
@@ -527,8 +527,8 @@ public partial class ManorApp
     {
         if (pointer.Kind != UiPointerKind.Touch) return dialogTouchId == null || pointer.Phase == UiPointerPhase.Cancel;
         // A second touch must not replace the button's captured press before the first touch releases.
-        if (pointer.Phase == UiPointerPhase.Down) dialogTouchId ??= pointer.PointerId;
-        return dialogTouchId == pointer.PointerId;
+        if (pointer.Phase == UiPointerPhase.Down) dialogTouchId ??= pointer.TouchId;
+        return dialogTouchId == pointer.TouchId;
     }
 
     private bool UsesLegacyDialogPointer => shownControls switch

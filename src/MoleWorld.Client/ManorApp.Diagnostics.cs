@@ -9,6 +9,18 @@ namespace MoleWorld.Client;
 public partial class ManorApp
 {
     private ResourceDiagnosticsLevel previousResourceLevel;
+    private long inputEvents, handledEvents, capturedPresses, focusedEvents;
+
+    // Count aggregate routing decisions only. Text, coordinates and device identifiers are never recorded.
+    private void RecordInput(InputEvent input)
+    {
+        inputEvents++;
+        if (input.HandledByUI) handledEvents++;
+        if (UI.GetInputContext().FocusedNode != null) focusedEvents++;
+        if (input.Kind == InputEventKind.Touch && input.TouchState.State == InputTouchState.Pressed &&
+            UI.TryGetTouch(input.TouchState.Id, out var touch) && touch.CapturedNode != null)
+            capturedPresses++;
+    }
 
     // Diagnostics are opt-in and scoped to this process. The engine owns the overlay and frame history.
     private bool DiagnosticKey(KeyCode key)
@@ -17,6 +29,7 @@ public partial class ManorApp
         {
             if (Diagnostics.Page == DiagnosticsPage.Hidden)
             {
+                inputEvents = handledEvents = capturedPresses = focusedEvents = 0;
                 previousResourceLevel = Resources.DiagnosticsLevel;
                 Resources.DiagnosticsLevel = ResourceDiagnosticsLevel.Detailed;
                 Diagnostics.Page = DiagnosticsPage.Overview;
@@ -54,6 +67,9 @@ public partial class ManorApp
                     $"{row.Id},{row.LeaseCount},{row.ResidentTextureBytes},{stats.SynchronousReadCount},{stats.BackgroundReadCount},{stats.TotalLoadTime.TotalMilliseconds:F4}"));
             }
             Storage.UserData.Write("diagnostics/resources.csv", Encoding.UTF8.GetBytes(csv.ToString()));
+            string input = FormattableString.Invariant(
+                $"events,ui_handled,captured_presses,with_focus\n{inputEvents},{handledEvents},{capturedPresses},{focusedEvents}\n");
+            Storage.UserData.Write("diagnostics/input.csv", Encoding.UTF8.GetBytes(input));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {

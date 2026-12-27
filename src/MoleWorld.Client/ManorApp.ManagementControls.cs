@@ -11,7 +11,7 @@ public partial class ManorApp
 {
     private enum ManagementModal { None, Remodel, CandyGift, StockNotice, Photo }
     private bool managementMousePressed;
-    private int? managementTouchPressed;
+    private long? managementTouchPressed;
 
     private bool IsManagementPage => page switch
     {
@@ -169,7 +169,7 @@ public partial class ManorApp
 
     private void CaptureManagementPointer(UiPointerEvent pointer)
     {
-        if (pointer.Kind == UiPointerKind.Touch) managementTouchPressed = pointer.PointerId;
+        if (pointer.Kind == UiPointerKind.Touch) managementTouchPressed = pointer.TouchId;
         else managementMousePressed = true;
     }
 

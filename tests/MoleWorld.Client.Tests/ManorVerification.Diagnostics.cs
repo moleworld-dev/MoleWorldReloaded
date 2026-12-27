@@ -21,7 +21,7 @@ internal sealed partial class ManorVerification
         Key(KeyCode.F9);
         var baseline = Diagnostics.Baseline!;
         Require(Diagnostics.Page == DiagnosticsPage.Resources && baseline != null, "Record the title baseline.");
-        Tap(new(512, 686));
+        EnterWithPrimaryTouch();
         yield return true;
         yield return true;
         var changes = Diagnostics.CaptureSnapshot().CompareTo(baseline!);
@@ -30,6 +30,9 @@ internal sealed partial class ManorVerification
         string CSV(string name) => Encoding.UTF8.GetString(Storage!.UserData.Read($"diagnostics/{name}.csv")!);
         Require(CSV("frames").Contains("draw_calls") && CSV("resources").Contains("mole:"),
             "Exports contain engine samples and resource IDs.");
+        long[] input = CSV("input").Split('\n')[1].Split(',').Select(long.Parse).ToArray();
+        Require(input.Length == 4 && input[0] >= input[1] && input[1] >= input[2] && input[2] >= 3 && input[3] > 0,
+            "The engine reports handled input, focus and captured touches, including canceled presses.");
         Key(KeyCode.F9);
         Require(Diagnostics.Baseline == null, "F9 clears the comparison.");
         for (int i = 0; i < 7 && Diagnostics.Enabled; ++i)
