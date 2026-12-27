@@ -372,49 +372,233 @@
       "id": "FriendsGround0",
       "group": "contacts",
       "type": "wind.image",
-      "source": "contacts/FriendsGround0.png"
+      "source": "contacts/FriendsGround0.png",
+      "properties": {
+        "logicalWidth": 1024,
+        "logicalHeight": 768
+      },
+      "variants": [
+        {
+          "source": "contacts/FriendsGround0.png",
+          "scale": 0.5,
+          "maxSize": 512,
+          "oversize": "resize"
+        },
+        {
+          "source": "contacts/FriendsGround0.png",
+          "scale": 0.5,
+          "maxSize": 512,
+          "oversize": "resize",
+          "quality": "low"
+        },
+        {
+          "source": "contacts/FriendsGround0.png",
+          "quality": "original"
+        }
+      ]
     },
     {
       "id": "FriendsGround1",
       "group": "contacts",
       "type": "wind.image",
-      "source": "contacts/FriendsGround1.png"
+      "source": "contacts/FriendsGround1.png",
+      "properties": {
+        "logicalWidth": 1024,
+        "logicalHeight": 768
+      },
+      "variants": [
+        {
+          "source": "contacts/FriendsGround1.png",
+          "scale": 0.5,
+          "maxSize": 512,
+          "oversize": "resize"
+        },
+        {
+          "source": "contacts/FriendsGround1.png",
+          "scale": 0.5,
+          "maxSize": 512,
+          "oversize": "resize",
+          "quality": "low"
+        },
+        {
+          "source": "contacts/FriendsGround1.png",
+          "quality": "original"
+        }
+      ]
     },
     {
       "id": "FriendsGround2",
       "group": "contacts",
       "type": "wind.image",
-      "source": "contacts/FriendsGround2.png"
+      "source": "contacts/FriendsGround2.png",
+      "properties": {
+        "logicalWidth": 1024,
+        "logicalHeight": 768
+      },
+      "variants": [
+        {
+          "source": "contacts/FriendsGround2.png",
+          "scale": 0.5,
+          "maxSize": 512,
+          "oversize": "resize"
+        },
+        {
+          "source": "contacts/FriendsGround2.png",
+          "scale": 0.5,
+          "maxSize": 512,
+          "oversize": "resize",
+          "quality": "low"
+        },
+        {
+          "source": "contacts/FriendsGround2.png",
+          "quality": "original"
+        }
+      ]
     },
     {
       "id": "FriendsGround3",
       "group": "contacts",
       "type": "wind.image",
-      "source": "contacts/FriendsGround3.png"
+      "source": "contacts/FriendsGround3.png",
+      "properties": {
+        "logicalWidth": 1024,
+        "logicalHeight": 768
+      },
+      "variants": [
+        {
+          "source": "contacts/FriendsGround3.png",
+          "scale": 0.5,
+          "maxSize": 512,
+          "oversize": "resize"
+        },
+        {
+          "source": "contacts/FriendsGround3.png",
+          "scale": 0.5,
+          "maxSize": 512,
+          "oversize": "resize",
+          "quality": "low"
+        },
+        {
+          "source": "contacts/FriendsGround3.png",
+          "quality": "original"
+        }
+      ]
     },
     {
       "id": "FriendsGround4",
       "group": "contacts",
       "type": "wind.image",
-      "source": "contacts/FriendsGround4.png"
+      "source": "contacts/FriendsGround4.png",
+      "properties": {
+        "logicalWidth": 1024,
+        "logicalHeight": 768
+      },
+      "variants": [
+        {
+          "source": "contacts/FriendsGround4.png",
+          "scale": 0.5,
+          "maxSize": 512,
+          "oversize": "resize"
+        },
+        {
+          "source": "contacts/FriendsGround4.png",
+          "scale": 0.5,
+          "maxSize": 512,
+          "oversize": "resize",
+          "quality": "low"
+        },
+        {
+          "source": "contacts/FriendsGround4.png",
+          "quality": "original"
+        }
+      ]
     },
     {
       "id": "FriendsGround5",
       "group": "contacts",
       "type": "wind.image",
-      "source": "contacts/FriendsGround5.png"
+      "source": "contacts/FriendsGround5.png",
+      "properties": {
+        "logicalWidth": 1024,
+        "logicalHeight": 768
+      },
+      "variants": [
+        {
+          "source": "contacts/FriendsGround5.png",
+          "scale": 0.5,
+          "maxSize": 512,
+          "oversize": "resize"
+        },
+        {
+          "source": "contacts/FriendsGround5.png",
+          "scale": 0.5,
+          "maxSize": 512,
+          "oversize": "resize",
+          "quality": "low"
+        },
+        {
+          "source": "contacts/FriendsGround5.png",
+          "quality": "original"
+        }
+      ]
     },
     {
       "id": "FriendsGround6",
       "group": "contacts",
       "type": "wind.image",
-      "source": "contacts/FriendsGround6.png"
+      "source": "contacts/FriendsGround6.png",
+      "properties": {
+        "logicalWidth": 1024,
+        "logicalHeight": 768
+      },
+      "variants": [
+        {
+          "source": "contacts/FriendsGround6.png",
+          "scale": 0.5,
+          "maxSize": 512,
+          "oversize": "resize"
+        },
+        {
+          "source": "contacts/FriendsGround6.png",
+          "scale": 0.5,
+          "maxSize": 512,
+          "oversize": "resize",
+          "quality": "low"
+        },
+        {
+          "source": "contacts/FriendsGround6.png",
+          "quality": "original"
+        }
+      ]
     },
     {
       "id": "FriendsGround7",
       "group": "contacts",
       "type": "wind.image",
-      "source": "contacts/FriendsGround7.png"
+      "source": "contacts/FriendsGround7.png",
+      "properties": {
+        "logicalWidth": 32,
+        "logicalHeight": 768
+      },
+      "variants": [
+        {
+          "source": "contacts/FriendsGround7.png",
+          "scale": 0.6666666666666666,
+          "maxSize": 512,
+          "oversize": "resize"
+        },
+        {
+          "source": "contacts/FriendsGround7.png",
+          "scale": 0.6666666666666666,
+          "maxSize": 512,
+          "oversize": "resize",
+          "quality": "low"
+        },
+        {
+          "source": "contacts/FriendsGround7.png",
+          "quality": "original"
+        }
+      ]
     },
     {
       "id": "FriendsOther",
@@ -6188,7 +6372,30 @@
       "id": "Manor_terrain_0_768",
       "group": "manor",
       "type": "wind.image",
-      "source": "manor/terrain/0-768.png"
+      "source": "manor/terrain/0-768.png",
+      "properties": {
+        "logicalWidth": 1024,
+        "logicalHeight": 342
+      },
+      "variants": [
+        {
+          "source": "manor/terrain/0-768.png",
+          "scale": 0.5,
+          "maxSize": 512,
+          "oversize": "resize"
+        },
+        {
+          "source": "manor/terrain/0-768.png",
+          "scale": 0.5,
+          "maxSize": 512,
+          "oversize": "resize",
+          "quality": "low"
+        },
+        {
+          "source": "manor/terrain/0-768.png",
+          "quality": "original"
+        }
+      ]
     },
     {
       "id": "Manor_terrain_1024_0",
@@ -6230,25 +6437,117 @@
       "id": "Manor_terrain_4096_0",
       "group": "manor",
       "type": "wind.image",
-      "source": "manor/terrain/4096-0.png"
+      "source": "manor/terrain/4096-0.png",
+      "properties": {
+        "logicalWidth": 1024,
+        "logicalHeight": 768
+      },
+      "variants": [
+        {
+          "source": "manor/terrain/4096-0.png",
+          "scale": 0.5,
+          "maxSize": 512,
+          "oversize": "resize"
+        },
+        {
+          "source": "manor/terrain/4096-0.png",
+          "scale": 0.5,
+          "maxSize": 512,
+          "oversize": "resize",
+          "quality": "low"
+        },
+        {
+          "source": "manor/terrain/4096-0.png",
+          "quality": "original"
+        }
+      ]
     },
     {
       "id": "Manor_terrain_4096_768",
       "group": "manor",
       "type": "wind.image",
-      "source": "manor/terrain/4096-768.png"
+      "source": "manor/terrain/4096-768.png",
+      "properties": {
+        "logicalWidth": 1024,
+        "logicalHeight": 342
+      },
+      "variants": [
+        {
+          "source": "manor/terrain/4096-768.png",
+          "scale": 0.5,
+          "maxSize": 512,
+          "oversize": "resize"
+        },
+        {
+          "source": "manor/terrain/4096-768.png",
+          "scale": 0.5,
+          "maxSize": 512,
+          "oversize": "resize",
+          "quality": "low"
+        },
+        {
+          "source": "manor/terrain/4096-768.png",
+          "quality": "original"
+        }
+      ]
     },
     {
       "id": "Manor_terrain_5120_0",
       "group": "manor",
       "type": "wind.image",
-      "source": "manor/terrain/5120-0.png"
+      "source": "manor/terrain/5120-0.png",
+      "properties": {
+        "logicalWidth": 460,
+        "logicalHeight": 768
+      },
+      "variants": [
+        {
+          "source": "manor/terrain/5120-0.png",
+          "scale": 0.6666666666666666,
+          "maxSize": 512,
+          "oversize": "resize"
+        },
+        {
+          "source": "manor/terrain/5120-0.png",
+          "scale": 0.6666666666666666,
+          "maxSize": 512,
+          "oversize": "resize",
+          "quality": "low"
+        },
+        {
+          "source": "manor/terrain/5120-0.png",
+          "quality": "original"
+        }
+      ]
     },
     {
       "id": "Manor_terrain_5120_768",
       "group": "manor",
       "type": "wind.image",
-      "source": "manor/terrain/5120-768.png"
+      "source": "manor/terrain/5120-768.png",
+      "properties": {
+        "logicalWidth": 460,
+        "logicalHeight": 342
+      },
+      "variants": [
+        {
+          "source": "manor/terrain/5120-768.png",
+          "scale": 0.5565217391304348,
+          "maxSize": 256,
+          "oversize": "resize"
+        },
+        {
+          "source": "manor/terrain/5120-768.png",
+          "scale": 0.5565217391304348,
+          "maxSize": 256,
+          "oversize": "resize",
+          "quality": "low"
+        },
+        {
+          "source": "manor/terrain/5120-768.png",
+          "quality": "original"
+        }
+      ]
     },
     {
       "id": "Manor_winter_scene",
@@ -6272,43 +6571,204 @@
       "id": "Scenery_bg_0_0",
       "group": "scenery",
       "type": "wind.image",
-      "source": "scenery/bg_0_0.png"
+      "source": "scenery/bg_0_0.png",
+      "properties": {
+        "logicalWidth": 1024,
+        "logicalHeight": 768
+      },
+      "variants": [
+        {
+          "source": "scenery/bg_0_0.png",
+          "scale": 0.5,
+          "maxSize": 512,
+          "oversize": "resize"
+        },
+        {
+          "source": "scenery/bg_0_0.png",
+          "scale": 0.5,
+          "maxSize": 512,
+          "oversize": "resize",
+          "quality": "low"
+        },
+        {
+          "source": "scenery/bg_0_0.png",
+          "quality": "original"
+        }
+      ]
     },
     {
       "id": "Scenery_bg_1024_0",
       "group": "scenery",
       "type": "wind.image",
-      "source": "scenery/bg_1024_0.png"
+      "source": "scenery/bg_1024_0.png",
+      "properties": {
+        "logicalWidth": 1024,
+        "logicalHeight": 768
+      },
+      "variants": [
+        {
+          "source": "scenery/bg_1024_0.png",
+          "scale": 0.5,
+          "maxSize": 512,
+          "oversize": "resize"
+        },
+        {
+          "source": "scenery/bg_1024_0.png",
+          "scale": 0.5,
+          "maxSize": 512,
+          "oversize": "resize",
+          "quality": "low"
+        },
+        {
+          "source": "scenery/bg_1024_0.png",
+          "quality": "original"
+        }
+      ]
     },
     {
       "id": "Scenery_bg_1024_768",
       "group": "scenery",
       "type": "wind.image",
-      "source": "scenery/bg_1024_768.png"
+      "source": "scenery/bg_1024_768.png",
+      "properties": {
+        "logicalWidth": 1024,
+        "logicalHeight": 342
+      },
+      "variants": [
+        {
+          "source": "scenery/bg_1024_768.png",
+          "scale": 0.5,
+          "maxSize": 512,
+          "oversize": "resize"
+        },
+        {
+          "source": "scenery/bg_1024_768.png",
+          "scale": 0.5,
+          "maxSize": 512,
+          "oversize": "resize",
+          "quality": "low"
+        },
+        {
+          "source": "scenery/bg_1024_768.png",
+          "quality": "original"
+        }
+      ]
     },
     {
       "id": "Scenery_bg_2048_0",
       "group": "scenery",
       "type": "wind.image",
-      "source": "scenery/bg_2048_0.png"
+      "source": "scenery/bg_2048_0.png",
+      "properties": {
+        "logicalWidth": 1024,
+        "logicalHeight": 768
+      },
+      "variants": [
+        {
+          "source": "scenery/bg_2048_0.png",
+          "scale": 0.5,
+          "maxSize": 512,
+          "oversize": "resize"
+        },
+        {
+          "source": "scenery/bg_2048_0.png",
+          "scale": 0.5,
+          "maxSize": 512,
+          "oversize": "resize",
+          "quality": "low"
+        },
+        {
+          "source": "scenery/bg_2048_0.png",
+          "quality": "original"
+        }
+      ]
     },
     {
       "id": "Scenery_bg_2048_768",
       "group": "scenery",
       "type": "wind.image",
-      "source": "scenery/bg_2048_768.png"
+      "source": "scenery/bg_2048_768.png",
+      "properties": {
+        "logicalWidth": 1024,
+        "logicalHeight": 342
+      },
+      "variants": [
+        {
+          "source": "scenery/bg_2048_768.png",
+          "scale": 0.5,
+          "maxSize": 512,
+          "oversize": "resize"
+        },
+        {
+          "source": "scenery/bg_2048_768.png",
+          "scale": 0.5,
+          "maxSize": 512,
+          "oversize": "resize",
+          "quality": "low"
+        },
+        {
+          "source": "scenery/bg_2048_768.png",
+          "quality": "original"
+        }
+      ]
     },
     {
       "id": "Scenery_bg_3072_0",
       "group": "scenery",
       "type": "wind.image",
-      "source": "scenery/bg_3072_0.png"
+      "source": "scenery/bg_3072_0.png",
+      "properties": {
+        "logicalWidth": 1024,
+        "logicalHeight": 768
+      },
+      "variants": [
+        {
+          "source": "scenery/bg_3072_0.png",
+          "scale": 0.5,
+          "maxSize": 512,
+          "oversize": "resize"
+        },
+        {
+          "source": "scenery/bg_3072_0.png",
+          "scale": 0.5,
+          "maxSize": 512,
+          "oversize": "resize",
+          "quality": "low"
+        },
+        {
+          "source": "scenery/bg_3072_0.png",
+          "quality": "original"
+        }
+      ]
     },
     {
       "id": "Scenery_bg_3072_768",
       "group": "scenery",
       "type": "wind.image",
-      "source": "scenery/bg_3072_768.png"
+      "source": "scenery/bg_3072_768.png",
+      "properties": {
+        "logicalWidth": 1024,
+        "logicalHeight": 342
+      },
+      "variants": [
+        {
+          "source": "scenery/bg_3072_768.png",
+          "scale": 0.5,
+          "maxSize": 512,
+          "oversize": "resize"
+        },
+        {
+          "source": "scenery/bg_3072_768.png",
+          "scale": 0.5,
+          "maxSize": 512,
+          "oversize": "resize",
+          "quality": "low"
+        },
+        {
+          "source": "scenery/bg_3072_768.png",
+          "quality": "original"
+        }
+      ]
     },
     {
       "id": "Scenery_decor_magic_data",
@@ -7554,49 +8014,233 @@
       "id": "StoryTheme_1",
       "group": "story",
       "type": "wind.image",
-      "source": "story/Images/StoryTheme_1.png"
+      "source": "story/Images/StoryTheme_1.png",
+      "properties": {
+        "logicalWidth": 1024,
+        "logicalHeight": 768
+      },
+      "variants": [
+        {
+          "source": "story/Images/StoryTheme_1.png",
+          "scale": 0.5,
+          "maxSize": 512,
+          "oversize": "resize"
+        },
+        {
+          "source": "story/Images/StoryTheme_1.png",
+          "scale": 0.5,
+          "maxSize": 512,
+          "oversize": "resize",
+          "quality": "low"
+        },
+        {
+          "source": "story/Images/StoryTheme_1.png",
+          "quality": "original"
+        }
+      ]
     },
     {
       "id": "StoryTheme_2",
       "group": "story",
       "type": "wind.image",
-      "source": "story/Images/StoryTheme_2.png"
+      "source": "story/Images/StoryTheme_2.png",
+      "properties": {
+        "logicalWidth": 1024,
+        "logicalHeight": 768
+      },
+      "variants": [
+        {
+          "source": "story/Images/StoryTheme_2.png",
+          "scale": 0.5,
+          "maxSize": 512,
+          "oversize": "resize"
+        },
+        {
+          "source": "story/Images/StoryTheme_2.png",
+          "scale": 0.5,
+          "maxSize": 512,
+          "oversize": "resize",
+          "quality": "low"
+        },
+        {
+          "source": "story/Images/StoryTheme_2.png",
+          "quality": "original"
+        }
+      ]
     },
     {
       "id": "StoryTheme_3",
       "group": "story",
       "type": "wind.image",
-      "source": "story/Images/StoryTheme_3.png"
+      "source": "story/Images/StoryTheme_3.png",
+      "properties": {
+        "logicalWidth": 1024,
+        "logicalHeight": 768
+      },
+      "variants": [
+        {
+          "source": "story/Images/StoryTheme_3.png",
+          "scale": 0.5,
+          "maxSize": 512,
+          "oversize": "resize"
+        },
+        {
+          "source": "story/Images/StoryTheme_3.png",
+          "scale": 0.5,
+          "maxSize": 512,
+          "oversize": "resize",
+          "quality": "low"
+        },
+        {
+          "source": "story/Images/StoryTheme_3.png",
+          "quality": "original"
+        }
+      ]
     },
     {
       "id": "StoryTheme_4",
       "group": "story",
       "type": "wind.image",
-      "source": "story/Images/StoryTheme_4.png"
+      "source": "story/Images/StoryTheme_4.png",
+      "properties": {
+        "logicalWidth": 1024,
+        "logicalHeight": 768
+      },
+      "variants": [
+        {
+          "source": "story/Images/StoryTheme_4.png",
+          "scale": 0.5,
+          "maxSize": 512,
+          "oversize": "resize"
+        },
+        {
+          "source": "story/Images/StoryTheme_4.png",
+          "scale": 0.5,
+          "maxSize": 512,
+          "oversize": "resize",
+          "quality": "low"
+        },
+        {
+          "source": "story/Images/StoryTheme_4.png",
+          "quality": "original"
+        }
+      ]
     },
     {
       "id": "StoryTheme_5",
       "group": "story",
       "type": "wind.image",
-      "source": "story/Images/StoryTheme_5.png"
+      "source": "story/Images/StoryTheme_5.png",
+      "properties": {
+        "logicalWidth": 1024,
+        "logicalHeight": 768
+      },
+      "variants": [
+        {
+          "source": "story/Images/StoryTheme_5.png",
+          "scale": 0.5,
+          "maxSize": 512,
+          "oversize": "resize"
+        },
+        {
+          "source": "story/Images/StoryTheme_5.png",
+          "scale": 0.5,
+          "maxSize": 512,
+          "oversize": "resize",
+          "quality": "low"
+        },
+        {
+          "source": "story/Images/StoryTheme_5.png",
+          "quality": "original"
+        }
+      ]
     },
     {
       "id": "StoryTheme_6",
       "group": "story",
       "type": "wind.image",
-      "source": "story/Images/StoryTheme_6.png"
+      "source": "story/Images/StoryTheme_6.png",
+      "properties": {
+        "logicalWidth": 1024,
+        "logicalHeight": 768
+      },
+      "variants": [
+        {
+          "source": "story/Images/StoryTheme_6.png",
+          "scale": 0.5,
+          "maxSize": 512,
+          "oversize": "resize"
+        },
+        {
+          "source": "story/Images/StoryTheme_6.png",
+          "scale": 0.5,
+          "maxSize": 512,
+          "oversize": "resize",
+          "quality": "low"
+        },
+        {
+          "source": "story/Images/StoryTheme_6.png",
+          "quality": "original"
+        }
+      ]
     },
     {
       "id": "StoryTheme_8",
       "group": "story",
       "type": "wind.image",
-      "source": "story/Images/StoryTheme_8.png"
+      "source": "story/Images/StoryTheme_8.png",
+      "properties": {
+        "logicalWidth": 1136,
+        "logicalHeight": 640
+      },
+      "variants": [
+        {
+          "source": "story/Images/StoryTheme_8.png",
+          "scale": 0.4507042253521127,
+          "maxSize": 512,
+          "oversize": "resize"
+        },
+        {
+          "source": "story/Images/StoryTheme_8.png",
+          "scale": 0.4507042253521127,
+          "maxSize": 512,
+          "oversize": "resize",
+          "quality": "low"
+        },
+        {
+          "source": "story/Images/StoryTheme_8.png",
+          "quality": "original"
+        }
+      ]
     },
     {
       "id": "StoryTheme_9",
       "group": "story",
       "type": "wind.image",
-      "source": "story/Images/StoryTheme_9.png"
+      "source": "story/Images/StoryTheme_9.png",
+      "properties": {
+        "logicalWidth": 1136,
+        "logicalHeight": 640
+      },
+      "variants": [
+        {
+          "source": "story/Images/StoryTheme_9.png",
+          "scale": 0.4507042253521127,
+          "maxSize": 512,
+          "oversize": "resize"
+        },
+        {
+          "source": "story/Images/StoryTheme_9.png",
+          "scale": 0.4507042253521127,
+          "maxSize": 512,
+          "oversize": "resize",
+          "quality": "low"
+        },
+        {
+          "source": "story/Images/StoryTheme_9.png",
+          "quality": "original"
+        }
+      ]
     },
     {
       "id": "StudioBouquet",
@@ -11942,49 +12586,233 @@
       "id": "GoldenIslandTerrain0_0",
       "group": "regions",
       "type": "wind.image",
-      "source": "regions/golden-island/GoldenIslandTerrain0_0.png"
+      "source": "regions/golden-island/GoldenIslandTerrain0_0.png",
+      "properties": {
+        "logicalWidth": 900,
+        "logicalHeight": 720
+      },
+      "variants": [
+        {
+          "source": "regions/golden-island/GoldenIslandTerrain0_0.png",
+          "scale": 0.5688888888888889,
+          "maxSize": 512,
+          "oversize": "resize"
+        },
+        {
+          "source": "regions/golden-island/GoldenIslandTerrain0_0.png",
+          "scale": 0.5688888888888889,
+          "maxSize": 512,
+          "oversize": "resize",
+          "quality": "low"
+        },
+        {
+          "source": "regions/golden-island/GoldenIslandTerrain0_0.png",
+          "quality": "original"
+        }
+      ]
     },
     {
       "id": "GoldenIslandTerrain0_720",
       "group": "regions",
       "type": "wind.image",
-      "source": "regions/golden-island/GoldenIslandTerrain0_720.png"
+      "source": "regions/golden-island/GoldenIslandTerrain0_720.png",
+      "properties": {
+        "logicalWidth": 900,
+        "logicalHeight": 720
+      },
+      "variants": [
+        {
+          "source": "regions/golden-island/GoldenIslandTerrain0_720.png",
+          "scale": 0.5688888888888889,
+          "maxSize": 512,
+          "oversize": "resize"
+        },
+        {
+          "source": "regions/golden-island/GoldenIslandTerrain0_720.png",
+          "scale": 0.5688888888888889,
+          "maxSize": 512,
+          "oversize": "resize",
+          "quality": "low"
+        },
+        {
+          "source": "regions/golden-island/GoldenIslandTerrain0_720.png",
+          "quality": "original"
+        }
+      ]
     },
     {
       "id": "GoldenIslandTerrain1800_0",
       "group": "regions",
       "type": "wind.image",
-      "source": "regions/golden-island/GoldenIslandTerrain1800_0.png"
+      "source": "regions/golden-island/GoldenIslandTerrain1800_0.png",
+      "properties": {
+        "logicalWidth": 900,
+        "logicalHeight": 720
+      },
+      "variants": [
+        {
+          "source": "regions/golden-island/GoldenIslandTerrain1800_0.png",
+          "scale": 0.5688888888888889,
+          "maxSize": 512,
+          "oversize": "resize"
+        },
+        {
+          "source": "regions/golden-island/GoldenIslandTerrain1800_0.png",
+          "scale": 0.5688888888888889,
+          "maxSize": 512,
+          "oversize": "resize",
+          "quality": "low"
+        },
+        {
+          "source": "regions/golden-island/GoldenIslandTerrain1800_0.png",
+          "quality": "original"
+        }
+      ]
     },
     {
       "id": "GoldenIslandTerrain1800_720",
       "group": "regions",
       "type": "wind.image",
-      "source": "regions/golden-island/GoldenIslandTerrain1800_720.png"
+      "source": "regions/golden-island/GoldenIslandTerrain1800_720.png",
+      "properties": {
+        "logicalWidth": 900,
+        "logicalHeight": 720
+      },
+      "variants": [
+        {
+          "source": "regions/golden-island/GoldenIslandTerrain1800_720.png",
+          "scale": 0.5688888888888889,
+          "maxSize": 512,
+          "oversize": "resize"
+        },
+        {
+          "source": "regions/golden-island/GoldenIslandTerrain1800_720.png",
+          "scale": 0.5688888888888889,
+          "maxSize": 512,
+          "oversize": "resize",
+          "quality": "low"
+        },
+        {
+          "source": "regions/golden-island/GoldenIslandTerrain1800_720.png",
+          "quality": "original"
+        }
+      ]
     },
     {
       "id": "GoldenIslandTerrain2700_0",
       "group": "regions",
       "type": "wind.image",
-      "source": "regions/golden-island/GoldenIslandTerrain2700_0.png"
+      "source": "regions/golden-island/GoldenIslandTerrain2700_0.png",
+      "properties": {
+        "logicalWidth": 840,
+        "logicalHeight": 720
+      },
+      "variants": [
+        {
+          "source": "regions/golden-island/GoldenIslandTerrain2700_0.png",
+          "scale": 0.6095238095238096,
+          "maxSize": 512,
+          "oversize": "resize"
+        },
+        {
+          "source": "regions/golden-island/GoldenIslandTerrain2700_0.png",
+          "scale": 0.6095238095238096,
+          "maxSize": 512,
+          "oversize": "resize",
+          "quality": "low"
+        },
+        {
+          "source": "regions/golden-island/GoldenIslandTerrain2700_0.png",
+          "quality": "original"
+        }
+      ]
     },
     {
       "id": "GoldenIslandTerrain2700_720",
       "group": "regions",
       "type": "wind.image",
-      "source": "regions/golden-island/GoldenIslandTerrain2700_720.png"
+      "source": "regions/golden-island/GoldenIslandTerrain2700_720.png",
+      "properties": {
+        "logicalWidth": 840,
+        "logicalHeight": 720
+      },
+      "variants": [
+        {
+          "source": "regions/golden-island/GoldenIslandTerrain2700_720.png",
+          "scale": 0.6095238095238096,
+          "maxSize": 512,
+          "oversize": "resize"
+        },
+        {
+          "source": "regions/golden-island/GoldenIslandTerrain2700_720.png",
+          "scale": 0.6095238095238096,
+          "maxSize": 512,
+          "oversize": "resize",
+          "quality": "low"
+        },
+        {
+          "source": "regions/golden-island/GoldenIslandTerrain2700_720.png",
+          "quality": "original"
+        }
+      ]
     },
     {
       "id": "GoldenIslandTerrain900_0",
       "group": "regions",
       "type": "wind.image",
-      "source": "regions/golden-island/GoldenIslandTerrain900_0.png"
+      "source": "regions/golden-island/GoldenIslandTerrain900_0.png",
+      "properties": {
+        "logicalWidth": 900,
+        "logicalHeight": 720
+      },
+      "variants": [
+        {
+          "source": "regions/golden-island/GoldenIslandTerrain900_0.png",
+          "scale": 0.5688888888888889,
+          "maxSize": 512,
+          "oversize": "resize"
+        },
+        {
+          "source": "regions/golden-island/GoldenIslandTerrain900_0.png",
+          "scale": 0.5688888888888889,
+          "maxSize": 512,
+          "oversize": "resize",
+          "quality": "low"
+        },
+        {
+          "source": "regions/golden-island/GoldenIslandTerrain900_0.png",
+          "quality": "original"
+        }
+      ]
     },
     {
       "id": "GoldenIslandTerrain900_720",
       "group": "regions",
       "type": "wind.image",
-      "source": "regions/golden-island/GoldenIslandTerrain900_720.png"
+      "source": "regions/golden-island/GoldenIslandTerrain900_720.png",
+      "properties": {
+        "logicalWidth": 900,
+        "logicalHeight": 720
+      },
+      "variants": [
+        {
+          "source": "regions/golden-island/GoldenIslandTerrain900_720.png",
+          "scale": 0.5688888888888889,
+          "maxSize": 512,
+          "oversize": "resize"
+        },
+        {
+          "source": "regions/golden-island/GoldenIslandTerrain900_720.png",
+          "scale": 0.5688888888888889,
+          "maxSize": 512,
+          "oversize": "resize",
+          "quality": "low"
+        },
+        {
+          "source": "regions/golden-island/GoldenIslandTerrain900_720.png",
+          "quality": "original"
+        }
+      ]
     },
     {
       "id": "GoldenIslandWreck",

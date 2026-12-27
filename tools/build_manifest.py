@@ -2,6 +2,7 @@
 import json
 import plistlib
 import re
+import struct
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1] / "assets"
@@ -29,6 +30,32 @@ def identifier(group, path):
     if group == "story" and path.name == "Journal.json":
         return "StoryJournal"
     return path.stem
+
+
+def add_background_variants(items):
+    # Only whole-image backgrounds. Never rescale a sprite sheet, an editable canvas or a UI atlas.
+    terrain = {row["id"] for row in items if row["id"].startswith("Manor_terrain_")}
+    presentation = ROOT / "scenery" / "presentation.json"
+    if presentation.exists():
+        for source, clean in json.loads(presentation.read_text(encoding="utf-8"))["cleanBackgrounds"].items():
+            terrain.discard(source)
+            terrain.add("Scenery_" + clean)
+    for row in items:
+        name = row["id"]
+        if name not in terrain and not re.fullmatch(r"FriendsGround\d+|GoldenIslandTerrain\d+_\d+|StoryTheme_\d+", name):
+            continue
+        if row["type"] != "wind.image" or row.get("variants"):
+            raise ValueError(f"Expected a non-localized standalone background: {name}")
+        with (ROOT / row["source"]).open("rb") as image:
+            header = image.read(24)
+        if not header.startswith(b"\x89PNG\r\n\x1a\n") or header[12:16] != b"IHDR":
+            raise ValueError(f"Expected a PNG background: {name}")
+        width, height = struct.unpack_from(">II", header, 16)
+        # WindPack's maxSize must be a power of two. It resamples the same source before encoding.
+        limit = 512 if max(width, height) > 512 else 256
+        small = dict(source=row["source"], scale=limit / max(width, height), maxSize=limit, oversize="resize")
+        row["properties"] = dict(logicalWidth=width, logicalHeight=height)
+        row["variants"] = [small, dict(small, quality="low"), dict(source=row["source"], quality="original")]
 
 
 def main():
@@ -79,6 +106,7 @@ def main():
             raise ValueError(f"Missing or incompatible base asset for {path}")
         item.setdefault("variants", []).append(dict(locale=path.parent.name,
             source=path.relative_to(ROOT).as_posix(), bundle="localization"))
+    add_background_variants(items)
     manifest = dict(package="mole", namespace="MoleWorld.Client", **{"class": "ManorResources"},
                     bundles=dict(startup=sorted({i["group"] for i in items}),
                                  rules=[dict(match="^(.+)$", name="$1")]), resources=items)

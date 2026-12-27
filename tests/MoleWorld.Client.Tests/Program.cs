@@ -745,7 +745,7 @@ try
         host.Run(services => tested = new ManorVerification(services, fontRoot, fontImages, false) { TypographySession = true });
         return tested?.Completed == true ? 0 : 1;
     }
-    if (args is ["--session", "display" or "display-reload" or "display-en" or "display-hant" or "language" or "language-reload" or "title" or "title-reload" or "title-legacy" or "notification-settings" or
+    if (args is ["--session", "display" or "display-reload" or "display-en" or "display-hant" or "display-textures" or "language" or "language-reload" or "title" or "title-reload" or "title-legacy" or "notification-settings" or
         "notification-settings-reload" or "notification-settings-v1" or "notification-settings-legacy", var titleRoot, var titleImages])
     {
         using var host = CreateTestHost("摩尔庄园 · 原版标题",
@@ -978,6 +978,7 @@ try
         RunSession("language-reload", Path.Combine(scratch, "language-profile"), output);
         RunSession("title-reload", Path.Combine(scratch,"title-profile"), output);
         RunSession("title-legacy", Path.Combine(scratch,"title-legacy-profile"), output);
+        RunSession("display-textures", Path.Combine(scratch, "display-textures"), output);
         RunSession("display", Path.Combine(scratch, "display"), output);
         RunSession("display-reload", Path.Combine(scratch, "display"), output);
         RunSession("diagnostics", Path.Combine(scratch, "diagnostics"), output);
