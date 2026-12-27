@@ -452,7 +452,7 @@ public partial class ManorApp
             if (pageChanged || router.FocusedNode == null)
             {
                 if (controls == ControlPage.Visits && !visits.UsesLegacyPointer) router.SetFocus(null);
-                else if (controls is ControlPage.Title or ControlPage.Profile or ControlPage.FreeShells && prompt == null) router.FocusDefault(dialogButtons);
+                else if (controls is ControlPage.Title or ControlPage.Profile or ControlPage.FreeShells or ControlPage.Games && prompt == null) router.FocusDefault(dialogButtons);
                 else dialogControls.FocusDefault();
             }
         }

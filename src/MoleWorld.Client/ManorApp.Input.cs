@@ -122,7 +122,7 @@ public partial class ManorApp
                 keys = next;
                 // A snapshot can also contain unrelated hotkeys. Only suppress navigation owned by the UI.
                 bool native = e.HandledByUI && (page == Page.Shop || shownPrompt != null ||
-                    shownControls == ControlPage.FreeShells || page == Page.Title && title.UsesNativeNavigation) &&
+                    shownControls is ControlPage.FreeShells or ControlPage.Games || page == Page.Title && title.UsesNativeNavigation) &&
                     UI.GetInputContext().FocusedNode != null;
                 foreach (KeyCode key in next.PressedKeys)
                 {

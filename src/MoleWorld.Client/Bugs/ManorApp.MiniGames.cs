@@ -2,6 +2,8 @@ using MoleWorld.Client.Bugs;
 using MoleWorld.Client.Mining;
 using MoleWorld.Client.Plow;
 using WindEngine;
+using WindEngine.Input;
+using WindEngine.UI.Input;
 
 namespace MoleWorld.Client;
 
@@ -19,14 +21,38 @@ public partial class ManorApp
 
     private void BuildGameMenuControls()
     {
-        AddDialogButton(dialogButtons, new(674, 193, 106, 46), "返回", () => page = Page.Manor, focusable: false);
-        AddDialogButton(dialogButtons, new(514, 193, 145, 46), "翻页", NextGamePage, focusable: false);
-        for (int i = menuGame / 4 * 4; i < Math.Min(MenuGames.Length, menuGame / 4 * 4 + 4); i++)
+        var back = AddDialogButton(dialogButtons, new(674, 193, 106, 46), "返回", () => page = Page.Manor, focusable: false);
+        var turn = AddDialogButton(dialogButtons, new(514, 193, 145, 46), "翻页", NextGamePage, focusable: false);
+        var group = new UiNavigationGroup();
+        int first = menuGame / 4 * 4;
+        var cards = new ArtControl[Math.Min(4, MenuGames.Length - first)];
+        for (int i = 0; i < cards.Length; ++i)
         {
-            int index = i;
-            AddDialogButton(dialogButtons, GameCard(index), MenuGames[index].Label, () => EnterMenuGame(index), focusable: false);
+            int index = first + i;
+            var item = AddDialogButton(dialogButtons, GameCard(index), MenuGames[index].Label, () => EnterMenuGame(index));
+            item.Navigation.Group = group;
+            item.Navigation.TabIndex = i;
+            item.FocusChanged += (_, selected) => { if (selected) menuGame = index; };
+            cards[i] = item;
         }
+        for (int i = 0; i < cards.Length; ++i)
+        {
+            var nav = cards[i].Navigation;
+            nav.Left = nav.Right = cards[Math.Min(cards.Length - 1, i ^ 1)];
+            nav.Up = nav.Down = cards[Math.Min(cards.Length - 1, i ^ 2)];
+        }
+        dialogButtons.Navigation.DefaultFocus = cards[menuGame - first];
+        dialogButtons.CommandRequested = (context, command) => command switch
+        {
+            UiCommand.Back or UiCommand.Cancel => context.InputRouter.PressAndActivate(back),
+            UiCommand.MoveNext or UiCommand.MovePrevious or UiCommand.PageUp or UiCommand.PageDown => context.InputRouter.PressAndActivate(turn),
+            _ => false
+        };
+        dialogControls!.Root.RootNode.GamepadCommandRequested = (router, command) =>
+            command == GamepadCommand.SecondaryAction && router.PressAndActivate(turn);
     }
+
+
     private void NextGamePage() => menuGame = menuGame < 4 ? 4 : 0;
 
     private void EnterMenuGame(int i)

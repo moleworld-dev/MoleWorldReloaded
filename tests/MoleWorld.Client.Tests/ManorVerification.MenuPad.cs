@@ -81,6 +81,27 @@ internal sealed partial class ManorVerification
         Hold(InputGamePadButtons.None);
         Press(InputGamePadButtons.B);
         Require(InManor && Game.BonusCurrency == wallet + 105, "Back cannot leak to the map.");
+        Key((KeyCode)'G');
+        Hold(InputGamePadButtons.None);
+        Require(Focused() == "钓鱼", "The first game card is focused.");
+        Press(InputGamePadButtons.DPadRight);
+        Require(Focused() == "切水果", "One D-pad press moves exactly one column.");
+        Press(InputGamePadButtons.DPadDown);
+        Require(Focused() == "挖矿石", "Moving down preserves the column.");
+        Press(InputGamePadButtons.RightShoulder);
+        Require(Focused() == "打木桩", "The next page starts on its first card.");
+        yield return true;
+        Capture("pad-games");
+        Press(InputGamePadButtons.X);
+        Require(Focused() == "钓鱼", "X returns to page one.");
+        Key(KeyCode.Right);
+        Require(Focused() == "切水果", "The keyboard uses the same grid.");
+        Key(KeyCode.Tab);
+        Require(Focused() == "打木桩", "Tab pages forward exactly once.");
+        // Switching from the keyboard requires one neutral poll before accepting controller actions.
+        Hold(InputGamePadButtons.None);
+        Press(InputGamePadButtons.B);
+        Require(InManor, "The game list closes without starting a round.");
         Console.WriteLine("Controller navigation, modal ownership, category focus and neutral reset passed.");
     }
 }

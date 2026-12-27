@@ -530,14 +530,11 @@ public partial class ManorApp
                 if (visits.Key(k, Game, CurrentTime)) CloseVisits();
                 return true;
             case Page.Games:
-                if (k == KeyCode.Escape) page = Page.Manor;
-                if (k is KeyCode.Return or KeyCode.Space) EnterMenuGame(menuGame);
+                if (k == KeyCode.Back) page = Page.Manor;
                 if (k == (KeyCode)'F') EnterMenuGame(0);
                 if (k == (KeyCode)'C') EnterMenuGame(1);
-                if (k is KeyCode.Next or KeyCode.Prior or KeyCode.Tab) NextGamePage();
-                if (k is KeyCode.Right or KeyCode.Left) menuGame = Math.Min(MenuGames.Length - 1, menuGame ^ 1);
-                if (k is KeyCode.Up or KeyCode.Down) menuGame = Math.Min(MenuGames.Length - 1, menuGame ^ 2);
                 return true;
+
             case Page.Bugs:
             case Page.Mining:
             case Page.Plow:
