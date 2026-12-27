@@ -9,6 +9,17 @@ internal sealed partial class ManorVerification
 
     private IEnumerable<bool> VerifyCouponExchange(bool resume)
     {
+        // Both hit testing and drawing use this position, including the hold after the final bounce.
+        foreach (var (start, duration, x, height) in new[] { (0, 800, 0, 48), (800, 400, 32, 24), (1200, 200, 48, 12) })
+        for (int i = 0; i <= duration; i++)
+        {
+            var p = CouponOffset((start + i) / 1000f);
+            float t = (float)i / duration;
+            Require(Math.Abs(p.X - x - i * .04f) < .001 && Math.Abs(p.Y + 4 * height * t * (1 - t)) < .001,
+                "The three coupon arcs retain their original positions.");
+        }
+        Require(CouponOffset(-1) == System.Numerics.Vector2.Zero && CouponOffset(5) == new System.Numerics.Vector2(56, 0),
+            "The drop rests before and after bouncing.");
         const int ram = 14295, plain = 100014, orange = 100005, redBud = 100001;
         const string saveKey = "manor/home.bin";
         void Touch(int x, int y)

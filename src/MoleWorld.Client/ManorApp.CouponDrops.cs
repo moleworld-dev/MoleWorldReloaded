@@ -1,3 +1,4 @@
+using WindEngine.Animation;
 using WindEngine.Graphics.Drawing;
 using MoleWorld.Simulation;
 using WindEngine;
@@ -26,17 +27,24 @@ public partial class ManorApp
         for (int i = 0; i < gift.Coupons; i++) couponDrops.Add(new(null, gift.CouponId, animationTime));
     }
 
+    // Three successive bounces last .8, .4 and .2 seconds. The endpoint slopes
+    // of all three parabolas are ±240 logical pixels per second.
+    private static readonly Curve CouponHeight = new(
+        new(0, 0, CurveMode.Hermite, Out: -240),
+        new(.8f, 0, CurveMode.Hermite, In: 240, Out: -240),
+        new(1.2f, 0, CurveMode.Hermite, In: 240, Out: -240),
+        new(1.4f, 0, In: 240));
+
+    internal static Vector2 CouponOffset(float time) =>
+        new(40 * Math.Clamp(time, 0, CouponHeight.End), CouponHeight.Evaluate(time));
+
     private Vector2 CouponPosition(CouponDrop drop)
     {
-        float age = (float)Math.Clamp(animationTime - drop.Start - .1, 0, 1.4);
-        float left = 0, length = .8f, dx = 32, height = 48;
-        if (age > .8f) { left = 32; age -= .8f; length = .4f; dx = 16; height = 24; }
-        if (age > length) { left = 48; age -= .4f; length = .2f; dx = 8; height = 12; }
-        float t = Math.Clamp(age / length, 0, 1);
+
         var origin = drop.Site is {} site
             ? ToScreen(site) + new Vector2(drop.Id == ManorCoupons.LastId ? 0 : -35, -28)
             : new Vector2(Width / 2f, Height / 2f);
-        var position = origin + new Vector2(left + dx * t, -4 * height * t * (1 - t));
+        var position = origin + CouponOffset((float)(animationTime - drop.Start - .1));
         if (animationTime < drop.FlyAt) return position;
         drop.FlyFrom ??= position;
         return Vector2.Lerp(drop.FlyFrom.Value, new(390, 68), (float)Math.Clamp((animationTime - drop.FlyAt) / .5, 0, 1));
