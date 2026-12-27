@@ -102,6 +102,7 @@ internal sealed partial class ManorVerification(AppHostServices services, string
             if (EventSession == "events-reload") testTime = testTime.AddMinutes(10);
         }
         base.OnInitialize();
+        EnableWideFrameCapture();
         if (islandSession == "island-viewport") SupplyWarehouseFunds();
         RunWhenInactive = true;
     }

@@ -1,3 +1,4 @@
+using MoleWorld.Windows;
 using WindEngine.Input;
 using WindEngine.Graphics.Imaging;
 using WindEngine.Graphics.Rendering;
@@ -17,12 +18,10 @@ internal sealed partial class ManorVerification
     internal static int RunWidescreen(string root, string screenshots)
     {
         Directory.CreateDirectory(screenshots);
-        using var host = new WindowsHost(new WindowOptions("摩尔庄园 · 宽屏验证", Path.Combine(root, "userdata"))
-        {
-            Width = Width,
-            Height = Height,
-            Backend = GraphicsBackend.Direct3D11
-        });
+        using var host = new WindowsHost(WindowsGraphics.Configure(
+            new WindowOptions("摩尔庄园 · 宽屏验证", Path.Combine(root, "userdata")) { Width = Width, Height = Height },
+            Environment.GetEnvironmentVariable("MOLEWORLD_TEST_GRAPHICS") ?? "d3d11"));
+
         host.SetPreferredWindowSize(ClassicWindowWidth, TestWindowHeight);
         ManorVerification? tested = null;
         host.Run(services => tested = new ManorVerification(services, root, screenshots, false)
@@ -142,7 +141,7 @@ internal sealed partial class ManorVerification
         Tap(new(right - 37, 570));
         yield return true;
         MatchScreenArt(Capture("08-help-opened-from-right-wing"), "TitleHelpHeading", 447, 29, 9);
-        Console.WriteLine("Windows D3D11 client passed: 800 × 600 to 1248 × 600 in one window; VIP and workbook overlays, western shore, full-width iPad title art, and edge-anchored help.");
+        Console.WriteLine($"Windows {Render.GraphicsDriver.GetType().Name} client passed: 800 × 600 to 1248 × 600 in one window; VIP and workbook overlays, western shore, full-width iPad title art, and edge-anchored help.");
 
         void CheckTitleWings(ClientFrame title)
         {
@@ -198,9 +197,36 @@ internal sealed partial class ManorVerification
         return frame;
     }
 
+    private bool ReadSwapChain => Render.GraphicsDriver.GetType().Name == "D3D11GraphicsDriver";
+
+    private void EnableWideFrameCapture()
+    {
+        if (ResizeHudWindow == null || ReadSwapChain) return;
+        // Only the D3D11 baseline exposes the borrowed swap-chain texture used below.
+        // Ask WindEngine for its own final, pixel-sized surface on other renderers. This switch
+        // is internal in preview.7, so keep the adapter entirely inside the verification host.
+        var retain = typeof(RenderContext).GetProperty("RetainAppFrame", BindingFlags.Instance | BindingFlags.NonPublic)
+            ?? throw new NotSupportedException("WindEngine does not expose the retained app frame.");
+        retain.SetValue(Render, true);
+        Console.WriteLine($"Composed frame capture: {Render.GraphicsDriver.GetType().Name}.");
+    }
+
     private ClientFrame ReadWidescreenClient()
     {
         var driver = Render.GraphicsDriver;
+        if (!ReadSwapChain)
+        {
+            // A preceding pixel check may have bound a small reference image. Select the
+            // logical screen so that the engine resolves it back to the retained frame.
+            Render.RenderDevice.BindTargets(RenderTargetBinding.Screen);
+            var frame = Render.RenderDevice.CurrentTargets.Image
+                ?? throw new InvalidOperationException($"No composed window target on {driver.GetType().Name}.");
+            Require(frame.PixelWidth == Viewport.PixelWidth && frame.PixelHeight == Viewport.PixelHeight,
+                $"Expected the composed {Viewport.PixelWidth} × {Viewport.PixelHeight} frame, got {frame.PixelWidth} × {frame.PixelHeight}.");
+            var result = new int[frame.PixelWidth * frame.PixelHeight];
+            driver.GetImageData(frame, result);
+            return CheckFrame(result);
+        }
         var type = driver.GetType();
         const BindingFlags instanceMember = BindingFlags.Instance | BindingFlags.NonPublic;
         // Read the exact D3D11 swap-chain frame before Present, including the final scale and offsets.
@@ -212,10 +238,14 @@ internal sealed partial class ManorVerification
         var texture = constructor.Invoke([driver, backBuffer, null, null, Viewport.PixelWidth, Viewport.PixelHeight, true, format, false]);
         var read = type.GetMethod("ReadTextureRgba", instanceMember)!;
         var rgba = (byte[])read.Invoke(driver, [texture])!;
-        var pixels = MemoryMarshal.Cast<byte, int>(rgba).ToArray();
+        return CheckFrame(MemoryMarshal.Cast<byte, int>(rgba).ToArray());
+    }
+
+    private ClientFrame CheckFrame(int[] pixels)
+    {
         for (int i = 0; i < pixels.Length; i++) pixels[i] |= unchecked((int)0xff000000);
         Require(pixels.Length == Viewport.PixelWidth * Viewport.PixelHeight && pixels.Distinct().Take(512).Count() == 512,
-            "the composed swap-chain frame is populated at the window client dimensions");
+            "the composed frame is populated at the window client dimensions");
         return new(Viewport.PixelWidth, Viewport.PixelHeight, pixels);
     }
 
