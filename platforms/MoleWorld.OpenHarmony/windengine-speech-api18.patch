@@ -64,19 +64,3 @@
          }
          installed.push(voice);
        }
---- a/entry/src/main/ets/wind/WindMouseCursor.ets
-+++ b/entry/src/main/ets/wind/WindMouseCursor.ets
-@@ -55,11 +55,8 @@
- 
-         try {
-             // ArkUI 在窗口布局、悬停区域变化时可能恢复系统光标。
--            const expectedStyle =
--                this.current.png.byteLength === 0
--                    ? this.getSystemStyle(this.current.type)
--                    : pointer.PointerStyle.DEVELOPER_DEFINED_ICON;
--            if (pointer.getPointerStyleSync(this.windowId) !== expectedStyle) {
-+            if (this.current.png.byteLength > 0 ||
-+                pointer.getPointerStyleSync(this.windowId) !== this.getSystemStyle(this.current.type)) {
-                 this.schedule(this.current);
-             }
-         } catch (err) {

@@ -148,9 +148,10 @@ if ($Platform -eq 'OpenHarmony') {
     foreach ($library in $runtimeLibraries) { $stageArgs += @('--library', $library.FullName) }
     node (Join-Path $managedOutput 'wind/native/stage-hap.mjs') @stageArgs
     if ($LASTEXITCODE) { throw 'Staging the Harmony application failed.' }
-    $apiPatch = Join-Path $projectDir 'windengine-dev59-api18.patch'
+    # WindEngine handles older cursor APIs. Only the speech catalog still needs an API 18 adaptation.
+    $apiPatch = Join-Path $projectDir 'windengine-speech-api18.patch'
     git -C $stage apply --no-index --ignore-space-change $apiPatch
-    if ($LASTEXITCODE) { throw 'The staged WindEngine ArkTS sources do not match the API 18 host patch.' }
+    if ($LASTEXITCODE) { throw 'The staged HarmonySpeech.ets does not match the API 18 speech patch.' }
     if ($StageOnly) {
         New-Item -ItemType Directory -Path $output -Force | Out-Null
         $archive = Join-Path $harmonyBuild 'MoleWorld-DevEco-project.zip'
