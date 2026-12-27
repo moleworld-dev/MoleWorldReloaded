@@ -1,4 +1,5 @@
 using System.Text.Json;
+using WindEngine.Animation;
 using WindEngine;
 using WindEngine.Graphics.Drawing;
 using WindEngine.Graphics.Imaging;
@@ -12,19 +13,51 @@ internal sealed partial class ManorScenery
     private RiverFish[]? fish;
     private BirdFlock? birds;
 
-    private readonly record struct RiverPoint(Vector2 Position, Vector2 Scale, float Opacity)
+    internal readonly record struct RiverPoint(Vector2 Position, Vector2 Scale, float Opacity)
     {
         internal static RiverPoint Read(JsonElement row) => new(new(row[0].GetSingle(), row[1].GetSingle()),
             row.GetArrayLength() == 2 ? Vector2.One : new(row[2].GetSingle(), row[3].GetSingle()),
             row.GetArrayLength() == 2 ? 255 : row[4].GetSingle());
     }
 
+    // Both fish on a river share a closed, piecewise-linear path. Keep the original
+    // per-vertex opacity and scale, including the invisible part under the waterfall.
+    internal sealed class RiverPath
+    {
+        private readonly Path2D curve = new();
+        private readonly float[] offsets;
+        private readonly RiverPoint[] points;
+        internal int Length => points.Length;
+        internal RiverPoint this[int i] => points[i];
+
+        internal RiverPath(JsonElement path)
+        {
+            points = path.EnumerateArray().Select(RiverPoint.Read).ToArray();
+            offsets = new float[points.Length + 1];
+            curve.MoveTo(points[0].Position);
+            for (int i = 0; i < points.Length; i++)
+            {
+                curve.LineTo(points[(i + 1) % points.Length].Position);
+                offsets[i + 1] = curve.Length;
+            }
+        }
+
+        internal Vector2 Position(int from, float t) =>
+            curve.GetPointAtDistance(offsets[from] + (offsets[from + 1] - offsets[from]) * t);
+
+        // At a corner the tangent belongs to the next segment. Sample inside this leg,
+        // so that a fish fading at its destination keeps its incoming heading.
+        internal Vector2 Heading(int from) =>
+            curve.GetTangentAtDistance((offsets[from] + offsets[from + 1]) * .5f);
+    }
+
     // FishLayer.start: and swimToNext:data: use the distance of each leg, including
     // the transparent stretch under the waterfall, rather than a fixed time per point.
-    private sealed class RiverFish(RiverPoint[] path, Random random)
+    private sealed class RiverFish(RiverPath path, Random random)
     {
         private readonly int speed = random.Next(40, 50);
         private int from, to, end, kind;
+        private Vector2 direction;
         private double start, departure, arrival, restart;
 
         private void Start(double time)
@@ -39,6 +72,7 @@ internal sealed partial class ManorScenery
         private void SwimFrom(int index, double time)
         {
             from = index;
+            direction = path.Heading(from);
             to = (from + 1) % path.Length;
             departure = time;
             arrival = time + Vector2.Distance(path[from].Position, path[to].Position) / speed;
@@ -58,9 +92,8 @@ internal sealed partial class ManorScenery
             float fade = (float)Math.Min(1, Math.Min((time - start) / .1, (arrival + .2 - time) / .2));
             int opacity = (int)((a.Opacity + (b.Opacity - a.Opacity) * t) * fade);
             if (opacity <= 0) return;
-            Vector2 at = Vector2.Lerp(a.Position, b.Position, t) - camera;
+            Vector2 at = path.Position(from, t) - camera;
             Vector2 scale = Vector2.Lerp(a.Scale, b.Scale, t) * .6f;
-            Vector2 direction = Vector2.Normalize(b.Position - a.Position);
             Transform2D matrix = Transform2D.Identity;
             matrix.M00 = direction.Y * scale.X;
             matrix.M10 = -direction.X * scale.X;
@@ -78,8 +111,8 @@ internal sealed partial class ManorScenery
         using var doc = JsonDocument.Parse(content.Data("Scenery_fish_paths"));
         return doc.RootElement.EnumerateArray().SelectMany(path =>
         {
-            var points = path.EnumerateArray().Select(RiverPoint.Read).ToArray();
-            return new RiverFish[] { new(points, wildlifeRandom), new(points, wildlifeRandom) };
+            var river = new RiverPath(path);
+            return new RiverFish[] { new(river, wildlifeRandom), new(river, wildlifeRandom) };
         }).ToArray();
     }
 

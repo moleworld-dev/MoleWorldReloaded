@@ -6,8 +6,33 @@ internal sealed partial class ManorVerification
     internal bool ManorItemsSession { get; init; }
     internal override int? WildlifeSeed => ManorItemsSession ? 3161 : null;
 
+    private void VerifyRiverPaths()
+    {
+        using var art = new MoleWorld.Client.ManorContent(Resources);
+        using var data = System.Text.Json.JsonDocument.Parse(art.Data("Scenery_fish_paths"));
+        foreach (var row in data.RootElement.EnumerateArray())
+        {
+            var path = new MoleWorld.Client.Scenery.ManorScenery.RiverPath(row);
+            for (int i = 0; i < path.Length; i++)
+            {
+                var start = path[i].Position;
+                var end = path[(i + 1) % path.Length].Position;
+                Require(System.Numerics.Vector2.Distance(path.Heading(i), System.Numerics.Vector2.Normalize(end - start)) < .0001f,
+                    "Use the incoming direction for the end of a leg.");
+                for (int step = 0; step <= 10; step++)
+                {
+                    float t = step / 10f;
+                    var expected = System.Numerics.Vector2.Lerp(start, end, t);
+                    Require(System.Numerics.Vector2.Distance(expected, path.Position(i, t)) < .001f,
+                        "The path matches the source river including the wrap segment.");
+                }
+            }
+        }
+    }
+
     private IEnumerable<bool> VerifyManorItems()
     {
+        VerifyRiverPaths();
         frameClockPaused = true;
         EnterWithPrimaryTouch();
         if (InCampaign) Key(KeyCode.Escape);
