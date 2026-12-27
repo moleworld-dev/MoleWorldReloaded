@@ -3,6 +3,8 @@ using WindEngine.Input;
 
 internal sealed partial class ManorVerification
 {
+    internal bool MenuPadSession { get; init; }
+
     private IEnumerable<bool> VerifyMenuPad()
     {
         var tick = TimeSpan.FromSeconds(1.0 / 60);

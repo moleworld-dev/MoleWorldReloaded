@@ -468,8 +468,10 @@ try
         ManorVerification? verification=null;
         host.Run(services =>
         {
-            var pad = new ArcadeGamepadSource(services.Input) { ScriptedOnly = padGame == 0 };
-            return verification=new ManorVerification(services with { Input=pad },padRoot,padShots,false) { ArcadePadGame=padGame, ArcadePad=pad };
+            bool menu = padSession == "menu-pad";
+            var pad = new ArcadeGamepadSource(services.Input) { ScriptedOnly = menu };
+            return verification = new ManorVerification(services with { Input = pad }, padRoot, padShots, false)
+                { MenuPadSession = menu, ArcadePadGame = padGame, ArcadePad = pad };
         });
         return verification?.Completed==true?0:1;
     }

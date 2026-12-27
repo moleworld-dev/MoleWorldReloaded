@@ -56,7 +56,7 @@ internal sealed partial class ManorVerification(AppHostServices services, string
             PrepareHandoffBookmark(VisitQuestSession switch { "main-quest-ranking" => 6, "main-quest-silt" => 131, _ => 116 });
         if (VisitQuestSession == "main-quest-375") PrepareHandoffBookmark(138);
         if (DecorationOutputSession) PrepareHandoffBookmark(33);
-        if (LadybugSession || ArcadePad != null && ArcadePadGame == 0) PrepareResidentCampaign();
+        if (LadybugSession || MenuPadSession) PrepareResidentCampaign();
         if (ManorPromptsSession || VipHudSession) PrepareHandoffBookmark(15);
         if (ArcadeQuestBadgesSession) PrepareHandoffBookmark(46);
         if (ShopQuestHandoffSession != null) PrepareHandoffBookmark(ShopQuestHandoffSession == "stall-quest-handoff" ? 48 : 52);
@@ -376,9 +376,14 @@ internal sealed partial class ManorVerification(AppHostServices services, string
             foreach (bool frame in VerifyKitchenSession(KitchenSession == "bug-kitchen-reload")) yield return frame;
             yield break;
         }
-        if (ArcadePad != null)
+        if (MenuPadSession)
         {
-            foreach (bool frame in ArcadePadGame == 0 ? VerifyMenuPad() : VerifyArcadePad()) yield return frame;
+            foreach (bool frame in VerifyMenuPad()) yield return frame;
+            yield break;
+        }
+        if (ArcadePadGame != 0)
+        {
+            foreach (bool frame in VerifyArcadePad()) yield return frame;
             yield break;
         }
         if (BuildingDetailSession != 0)
