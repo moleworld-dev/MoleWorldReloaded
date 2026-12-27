@@ -17,17 +17,24 @@ internal sealed class FriendProfile
         return profile;
     }
 
-    internal void Restore(ReadOnlySpan<byte> profile)
+    internal static FriendProfile? Decode(ReadOnlyMemory<byte> bytes)
+    {
+        var profile = new FriendProfile();
+        return profile.Restore(bytes.Span) ? profile : null;
+    }
+
+    internal bool Restore(ReadOnlySpan<byte> profile)
     {
         int records = profile.StartsWith("MWL3"u8) ? FriendPraises.RecordBytes : FriendPraises.LegacyBytes;
         int prefix = 4 + records;
-        if (profile.Length < prefix) return;
+        if (profile.Length < prefix) return false;
         FriendVisitors? visitors;
         if (profile.Length == prefix && profile.StartsWith("MWL1"u8)) visitors = new();
         else if (profile.StartsWith("MWL2"u8) || profile.StartsWith("MWL3"u8)) visitors = FriendVisitors.Read(profile[prefix..]);
-        else return;
-        if (visitors == null) return;
-        if (Praises.Restore(profile.Slice(4, records))) Visitors = visitors;
+        else return false;
+        if (visitors == null || !Praises.Restore(profile.Slice(4, records))) return false;
+        Visitors = visitors;
+        return true;
     }
 
     internal void MarkSaved()

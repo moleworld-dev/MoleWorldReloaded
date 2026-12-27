@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using MoleWorld.Client.Social;
+using WindEngine.App.Storage;
 
 internal static class FriendPraisesTests
 {
@@ -85,6 +86,20 @@ internal static class FriendPraisesTests
             ordinary.Praises.Give(VisitDestination.Neighbor6, newDay) &&
             ordinary.Praises.Count(VisitDestination.Neighbor1) == 1 && ordinary.Praises.Count(VisitDestination.Neighbor6) == 2,
             "cold reload preserves all six neighbors, their next-day limits and the player's own incoming likes");
+        var data = new KeyValueUserData(new MemoryRegistry());
+        const string path = "manor/praises.bin";
+        data.Write(path, secondFormat);
+        var save = data.OpenSave<FriendProfile>(path, FriendProfile.Decode);
+        save.Write(neighbors.Save());
+        Require(save.Read(out var source)?.Save().SequenceEqual(neighbors.Save()) == true &&
+            source == SaveSource.Primary, "MWL3 writes retain both the ledger and visitors.");
+        data.Write(path, invalidVisit);
+        var recovered = save.Read(out source);
+        Require(source == SaveSource.Backup && recovered != null && recovered.Praises.Received == 2 &&
+            recovered.Visitors.Recent.SequenceEqual(visitors.Recent), "A bad visitor row restores the complete MWL2 backup.");
+        save.Write(recovered!.Save());
+        Require(data.Enumerate("manor").Any(p => p.StartsWith(path + ".corrupt-", StringComparison.Ordinal)) &&
+            data.Read(path + ".bak")!.SequenceEqual(secondFormat), "Repair preserves both the rejected bytes and last valid backup.");
         Console.WriteLine("PASS friend profile, MWL1/MWL2 migration, six ordinary neighbors' daily likes, NPC return visits and MWL3 cold reload.");
     }
 

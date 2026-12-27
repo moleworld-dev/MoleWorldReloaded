@@ -9,7 +9,9 @@ public partial class ManorApp
 {
     private const string ProfileKey = "manor/profile.bin";
     private const string PraisesKey = "manor/praises.bin";
-    private readonly FriendProfile friends = new();
+    private FriendProfile friends = new();
+    private GameSave<FriendProfile>? friendsSave;
+    private bool repairFriends;
     private PlayerPortraits portraits = null!;
     private PortraitBook portraitBook = null!;
     private NicknameEditor? nicknameEditor;
@@ -27,9 +29,14 @@ public partial class ManorApp
             portraits.Restore(saved);
             portraitDirty = source == SaveSource.Backup;
         }
-        if (Storage?.UserData.Read(PraisesKey) is {} likes) friends.Restore(likes);
+        friendsSave = Storage?.UserData.OpenSave<FriendProfile>(PraisesKey, FriendProfile.Decode);
+        if (friendsSave != null && friendsSave.Read(out var friendSource) is {} savedFriends)
+        {
+            friends = savedFriends;
+            repairFriends = friendSource == SaveSource.Backup;
+        }
         portraitBook = new(portraits, content, BeginNicknameEdit);
-        if (portraitDirty)
+        if (portraitDirty || repairFriends)
         {
             storageMessage = "已从备份恢复个人资料";
             SaveProfile();
@@ -80,9 +87,10 @@ public partial class ManorApp
                 profileSave!.Write(portraits.Save());
                 portraitDirty = false;
             }
-            if (friends.Dirty)
+            if (friends.Dirty || repairFriends)
             {
-                Storage.UserData.Write(PraisesKey, friends.Save());
+                friendsSave!.Write(friends.Save());
+                repairFriends = false;
                 friends.MarkSaved();
             }
         }
