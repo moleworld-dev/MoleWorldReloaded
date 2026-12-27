@@ -845,6 +845,13 @@ try
         if (tested?.Completed != true) throw new InvalidOperationException("Home HUD test closed early.");
         return 0;
     }
+    if (args is ["--session", "diagnostics", var diagnosticRoot, var diagnosticImages])
+    {
+        using var host = CreateTestHost("摩尔庄园 · 帧诊断", Path.Combine(diagnosticRoot, "userdata"));
+        ManorVerification? tested = null;
+        host.Run(services => tested = new(services, diagnosticRoot, diagnosticImages, false) { DiagnosticSession = true });
+        return tested?.Completed == true ? 0 : 1;
+    }
     if (args is ["--session", "farm-audio" or "farm-no-audio", var soundRoot, var soundImages])
     {
         using var host = CreateTestHost("摩尔庄园 · 种植音效",
@@ -963,6 +970,7 @@ try
         RunSession("language-reload", Path.Combine(scratch, "language-profile"), output);
         RunSession("title-reload", Path.Combine(scratch,"title-profile"), output);
         RunSession("title-legacy", Path.Combine(scratch,"title-legacy-profile"), output);
+        RunSession("diagnostics", Path.Combine(scratch, "diagnostics"), output);
         RunSession("farm-audio", Path.Combine(scratch, "farm-audio"), output);
         RunSession("farm-no-audio", Path.Combine(scratch, "farm-no-audio"), output);
         RunSession("reload", scratch, output);

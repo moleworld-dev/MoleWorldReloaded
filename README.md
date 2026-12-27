@@ -64,6 +64,10 @@
 
 遇到问题时，可以在 [Issues](https://github.com/moleworld-dev/MoleWorldReloaded/issues) 描述游戏版本、所在任务和问题出现前的操作。
 
+## 运行诊断
+
+默认关闭。用键盘按 **F8** 依次查看帧耗时、内存、资源、加载进度、租约和音频，再按一次关闭。打开诊断后，**F9** 记录或清除当前资源基线，适合在进出商店、岛屿前后对比。**F10** 将最近最多 240 帧和资源统计写入当前用户数据目录的 `diagnostics/frames.csv` 与 `diagnostics/resources.csv`。再次导出会覆盖这两份文件。
+
 ## 从源码构建
 
 用 .NET 和 Windows C++ 构建工具。项目使用 `*-*` 从 NuGet.org 还原最新的 [WindEngine](https://github.com/YingFengTingYu/WindEngine) 包，包含预览版。在仓库根目录运行 `./scripts/publish.ps1 Windows`。各端打包配置见 [GitHub Actions 工作流](.github/workflows/release.yml)。

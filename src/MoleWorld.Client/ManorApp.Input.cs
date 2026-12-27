@@ -590,6 +590,7 @@ public partial class ManorApp
 
     private void KeyPressed(KeyCode k)
     {
+        if (DiagnosticKey(k)) return;
         if (shownPrompt != null)
         {
             if (k == KeyCode.Back) AnswerPrompt(false);
