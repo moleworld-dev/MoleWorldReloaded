@@ -16,6 +16,7 @@ public partial class ManorApp
         string culture = ManorLanguage.Match(preference.Length == 0 ? GetSystemLanguage() : preference);
         if (language.Culture != culture)
         {
+            CancelPagePreparation();
             language.Select(culture);
             title.ResetHandbook();
             journal = null;

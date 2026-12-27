@@ -1,5 +1,6 @@
 using System.Text;
 using WindEngine.Diagnostics;
+using WindEngine.Graphics.Rendering;
 using WindEngine.Input;
 using WindEngine.Resources;
 
@@ -44,6 +45,23 @@ internal sealed partial class ManorVerification
         }
         Require(InManor, "The store lifetime test starts at the village.");
         bool Bound(string id) => Resources.CaptureResidency("mole").Any(r => r.Id.Name == id && r.LeaseCount > 0);
+        bool IsPreloaded(string id) => Resources.CaptureResidency("mole").Any(r => r.Id.Name == id && r.PreloadLeaseCount > 0);
+        var point = new InputPoint(Viewport.Transform.LogicalToPixels(946, 711));
+        Input.Dispatch(InputEvent.Mouse(new(point, InputButtonState.Pressed, InputButtonState.Released, 0)));
+        for (int i = 0; i < 120 && !IsPreloaded("StoreAtlas"); i++) yield return true;
+        Require(IsPreloaded("StoreAtlas") && InManor, "The shop prepares its atlas before activation.");
+        Resources.SetMemoryPressure(GraphicsMemoryPressure.OverBudget);
+        base.OnUpdate(TimeSpan.Zero);
+        Require(!Bound("StoreAtlas"), "Pressure cancels speculative loads and releases their leases.");
+        Input.Dispatch(new InputEvent { Kind = InputEventKind.CancelMouse });
+        Resources.SetMemoryPressure(GraphicsMemoryPressure.Normal);
+        Key((KeyCode)'G');
+        for (int i = 0; i < 120 && !IsPreloaded("Fishing_fishing"); i++) yield return true;
+        Require(IsPreloaded("Fishing_fishing"), "Only the focused game needs its board.");
+        Key(KeyCode.Escape);
+        base.OnUpdate(TimeSpan.Zero);
+        yield return true;
+        Require(!Bound("Fishing_fishing") && InManor, "Closing the picker unpins the board.");
         for (int visit = 0; visit < 2; visit++)
         {
             Tap(new(946, 711));

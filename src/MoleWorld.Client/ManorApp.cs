@@ -75,6 +75,7 @@ public partial class ManorApp : Application
         RefreshViewport();
         WindEngine.Particles.Cocos.CocosParticleModule.Register(this);
         Resources.MountAssetCatalog("mole", "mole.catalog");
+        Resources.PreloadFrameBudget = TimeSpan.FromMilliseconds(2);
         language = new(Localization, Resources);
         var preference = Storage?.UserData.Read("manor/language.txt");
         languagePreference = preference == null ? "" : System.Text.Encoding.UTF8.GetString(preference);
@@ -361,6 +362,7 @@ public partial class ManorApp : Application
         SynchronizeDialogControls();
         if (nicknameEditor?.Submitted == true) FinishNicknameEdit(true);
         if (page == Page.Title) titleTime += elapsed.TotalSeconds;
+        PreparePageImages();
         if (Game == null) return;
         if (InManor && !editing && Game.PendingDivineItem != 0) AdvanceDivinePayout();
         double dt = elapsed.TotalSeconds;
@@ -431,6 +433,7 @@ public partial class ManorApp : Application
         }
         else
         {
+            CancelPagePreparation();
             bulkStoreSites.Clear();
             Game?.PausePlows(CurrentTime);
             Game?.SuspendResidenceWorkers(CurrentTime);
@@ -576,12 +579,14 @@ public partial class ManorApp : Application
         }
         PresentedFrameImage = view == DesignViewport ? FrameImage : wideFrame!;
         layout.Present(graphics, PresentedFrameImage);
+        if (waitingForPageDraw) CancelPagePreparation();
         if (FrameLimit > 0 && ++drawCount >= FrameLimit) RequestExit();
     }
 
     protected override void OnDispose()
     {
         Input.EventReceived -= OnInput;
+        CancelPagePreparation();
         CloseBallWipe();
         dialogControls?.Dispose();
         store?.DisposeControls();
