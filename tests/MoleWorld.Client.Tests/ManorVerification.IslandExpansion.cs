@@ -31,6 +31,16 @@ internal sealed partial class ManorVerification
         var beforeCamera = low ? ReadFrame() : null;
         void OpenLand()
         {
+            // Walking to a purchased tile advances the clock 40 s. The two signs slide away at 21 s.
+            if (view.BuildSign.Y >= Height)
+            {
+                var point = new InputPoint(Viewport.Transform.LogicalToPixels(512, 340));
+                Input.Dispatch(InputEvent.Mouse(new(point, InputButtonState.Pressed, InputButtonState.Released, 0)));
+                base.OnUpdate(TimeSpan.FromSeconds(.31));
+                Input.Dispatch(new InputEvent { Kind = InputEventKind.CancelMouse });
+                base.OnUpdate(TimeSpan.Zero);
+                Require(view.BuildSign.Y + view.BuildSign.Height <= Height, "Wake the menu before the next expansion.");
+            }
             Tap(new(945,718));
             Require(view.InIslandStore, "Original build hammer opened the store.");
             Tap(new(96,376)); Tap(new(787,621));
