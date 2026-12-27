@@ -6,6 +6,7 @@
   <ItemGroup>
     <EmbeddedResource Include="Fixtures/Island872Cafe.json" LogicalName="Tests.Island872Cafe.json" />
     <Compile Include="../../platforms/MoleWorld.Windows/WindowsPlayerProfile.cs" Link="WindowsPlayerProfile.cs" />
+    <Compile Include="../../platforms/MoleWorld.Windows/WindowsGraphics.cs" Link="WindowsGraphics.cs" />
     <ProjectReference Include="../../src/MoleWorld.Client/MoleWorld.Client.csproj" />
     <PackageReference Include="WindEngine.Platforms.Windows" Version="$(WindEngineVersion)" />
     <PackageReference Include="WindEngine.Build" Version="$(WindEngineBuildVersion)" PrivateAssets="all" />

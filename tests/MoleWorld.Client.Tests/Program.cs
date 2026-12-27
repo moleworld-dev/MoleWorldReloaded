@@ -1,5 +1,5 @@
 using WindEngine.App.Services;
-using WindEngine.Graphics.Rendering;
+using MoleWorld.Windows;
 using System.Diagnostics;
 using MoleWorld.Simulation;
 using System.Reflection;
@@ -1101,12 +1101,10 @@ catch (Exception exception)
     return 1;
 }
 
-static WindowsHost CreateTestHost(string title, string storage) => new(new WindowOptions(title, storage)
-{
-    Width = 1024,
-    Height = 768,
-    Backend = GraphicsBackend.Direct3D11
-});
+static WindowsHost CreateTestHost(string title, string storage) => new(WindowsGraphics.Configure(
+    new WindowOptions(title, storage) { Width = 1024, Height = 768 },
+    Environment.GetEnvironmentVariable("MOLEWORLD_TEST_GRAPHICS") ?? "d3d11"));
+
 
 static void RunSession(string mode, string root, string images)
 {

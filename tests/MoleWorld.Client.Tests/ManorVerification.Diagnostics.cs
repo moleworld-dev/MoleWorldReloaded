@@ -10,6 +10,7 @@ internal sealed partial class ManorVerification
 
     private IEnumerable<bool> VerifyDiagnostics()
     {
+        Console.WriteLine($"Graphics driver: {Render.GraphicsDriver.GetType().Name}");
         var level = Resources.DiagnosticsLevel;
         Require(!Diagnostics.Enabled && Diagnostics.Page == DiagnosticsPage.Hidden, "A player starts without the profiler.");
         Key(KeyCode.F8);
