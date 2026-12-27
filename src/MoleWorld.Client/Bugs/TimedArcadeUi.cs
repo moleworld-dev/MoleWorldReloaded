@@ -18,7 +18,7 @@ internal sealed partial class TimedArcadeUi
     internal TimedArcadeUi(ManorContent content)
     {
         this.content = content;
-        sheet = content.Picture("TimedArcadeAtlas");
+        sheet = content.Arcade.Get("TimedArcadeAtlas");
         using var data = JsonDocument.Parse(content.Data("TimedArcadeFrames"));
         var root = data.RootElement;
         foreach (var entry in root.GetProperty("frames").EnumerateObject())

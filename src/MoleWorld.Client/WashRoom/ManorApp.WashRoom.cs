@@ -20,7 +20,7 @@ public partial class ManorApp
     private void OpenWashRoom(IslandEditTarget? islandRoom = null, bool practice = false)
     {
         using var data = new MemoryStream(content.Data("Washroom_data"), false);
-        washRoom = WashRoomGame.Load(data, content.Picture("Washroom_sheet"), Game.WashRoomRecords, WashRoomRoundSeed);
+        washRoom = WashRoomGame.Load(data, content.Arcade.Get("Washroom_sheet"), Game.WashRoomRecords, WashRoomRoundSeed);
         washRoom.IslandEntry = islandRoom.HasValue;
         washRoom.Practice = practice;
         islandWashRoom = islandRoom;

@@ -13,7 +13,39 @@ internal sealed class ManorContent(ResourceManager resources, ManorLanguage? lan
     internal string Text(string text) => language?.Text(text) ?? text;
     internal string Culture => language?.Culture ?? ManorLanguage.Simplified;
     internal string Format(FormattableString message) => language?.Format(message) ?? message.ToString();
-    private readonly Dictionary<string, ResourceHandle<Image>> pictures = new(StringComparer.Ordinal);
+    // Keep handles (not raw texture references) so the selected language can change while a view is alive.
+    internal sealed class PictureSet(ResourceManager manager)
+    {
+        private readonly Dictionary<string, ResourceHandle<Image>> bindings = new(StringComparer.Ordinal);
+
+        internal Image Get(string id)
+        {
+            if (!bindings.TryGetValue(id, out var binding))
+                bindings.Add(id, binding = manager.Get<Image>(new("mole", id)).Bind());
+            return binding.Value;
+        }
+
+        internal void Clear()
+        {
+            if (bindings.Count == 0) return;
+            foreach (var binding in bindings.Values) binding.Dispose();
+            bindings.Clear();
+        }
+    }
+
+    private readonly PictureSet pictures = new(resources);
+    internal PictureSet Retail { get; } = new(resources);
+    internal PictureSet Arcade { get; } = new(resources);
+    internal PictureSet Activities { get; } = new(resources);
+    private StoreArt? store;
+    internal StoreArt Store => store ??= new(this);
+
+    internal void ReleaseStore()
+    {
+        // ASpriteSheet holds the atlas itself. Drop that borrower before releasing the page handles.
+        store = null;
+        Retail.Clear();
+    }
     private readonly Dictionary<string, ResourceHandle<LocalizationTable>> stringTables = new(StringComparer.Ordinal);
     private CatalogArt? catalogArt;
     internal CatalogArt Catalog => catalogArt ??= new(Data("Manor_shop_art"));
@@ -39,12 +71,7 @@ internal sealed class ManorContent(ResourceManager resources, ManorLanguage? lan
     internal void DrawCoupon(DrawingContext g, int id, Rect target) =>
         g.DrawImage(Picture("CouponAtlas"), target, CouponRegions[id.ToString(System.Globalization.CultureInfo.InvariantCulture)]);
 
-    internal Image Picture(string id)
-    {
-        if (!pictures.TryGetValue(id, out var lease))
-            pictures.Add(id, lease = resources.Get<Image>(new("mole", id)).Bind());
-        return lease.Value;
-    }
+    internal Image Picture(string id) => pictures.Get(id);
 
     internal IReadOnlyDictionary<string, string> Strings(string id)
     {
@@ -83,7 +110,9 @@ internal sealed class ManorContent(ResourceManager resources, ManorLanguage? lan
 
     public void Dispose()
     {
-        foreach (var lease in pictures.Values) lease.Dispose();
+        ReleaseStore();
+        Activities.Clear();
+        Arcade.Clear();
         pictures.Clear();
         foreach (var lease in stringTables.Values) lease.Dispose();
         stringTables.Clear();

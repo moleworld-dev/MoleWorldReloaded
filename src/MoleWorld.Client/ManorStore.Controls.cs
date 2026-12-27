@@ -127,7 +127,7 @@ internal sealed partial class ManorStore
                 int category = Groups[i];
                 var center = Center(i, group == 0);
                 int half = group == 0 ? 94 : BoardSize / 2;
-                var button = AddButton(controls, art!.Names[category], new((int)center.X - half, (int)center.Y - 117, half * 2, 266),
+                var button = AddButton(controls, Art.Names[category], new((int)center.X - half, (int)center.Y - 117, half * 2, 266),
                     () => OpenCategory(game, category));
                 choices.Add(button);
             }
@@ -158,7 +158,7 @@ internal sealed partial class ManorStore
             {
                 int index = i;
                 var area = new Rect(8 + index % Columns * StoreLayout.ColumnWidth, 8 + index / Columns * RowHeight, 207, 207);
-                string name = index < items.Length ? items[index].Name : art!.Shells[index - items.Length].Name;
+                string name = index < items.Length ? items[index].Name : Art.Shells[index - items.Length].Name;
                 var button = AddButton(grid, name, area);
                 button.Activated = context =>
                 {

@@ -35,11 +35,10 @@ internal sealed partial class ManorStore(ManorContent assets, ManorScenery scene
     private const int Seeds = 18, BoardSize = StoreLayout.BoardSize, RowHeight = StoreLayout.RowHeight;
     private static readonly int[] Front = [1, 2, 3, 4, 17], Buildings = [5, 6, 7, 8, 9, 10], Decorations = [11, 12, 13, 14, 15, 16];
     private static readonly Rect Table = StoreLayout.Table;
-    private StoreArt? art;
-    internal StoreArt Art => art ??= new(assets);
+    internal StoreArt Art => assets.Store;
     internal void RefreshLanguage()
     {
-        art = null;
+        assets.ReleaseStore();
         shelf.AccessibleName = assets.Text("商品货架");
     }
     private ASpriteSheet? resident;
@@ -58,9 +57,9 @@ internal sealed partial class ManorStore(ManorContent assets, ManorScenery scene
             : new[] { i.ShopType, i.ShopSubType + 6 * i.ShopType - 2 }).ToHashSet();
     private string feedback = "";
     private CatalogItem[] items = [], recommendations = [];
-    private int ProductCount => items.Length + (group == 4 ? art!.Shells.Length : 0);
+    private int ProductCount => items.Length + (group == 4 ? Art.Shells.Length : 0);
     internal StoreArt.ShellOffer? SelectedShell => group == 4 && focused >= items.Length
-        ? art!.Shells[focused - items.Length] : null;
+        ? Art.Shells[focused - items.Length] : null;
     internal bool ShowingPurchaseNotice => purchaseDialog?.IsNotice == true;
     private StoredStack[] stock = [];
     private bool Menu => group is 0 or 1 or 2;
@@ -71,7 +70,6 @@ internal sealed partial class ManorStore(ManorContent assets, ManorScenery scene
     internal void Open(FarmGame game, int initialGroup = 0)
     {
         ResetPointer();
-        art ??= new(assets);
         Destination = Exit.Manor;
         ChoseBuilding = PhotoRequested = false;
         ChoseStored = null;
@@ -182,7 +180,6 @@ internal sealed partial class ManorStore(ManorContent assets, ManorScenery scene
     internal void Draw(DrawingContext g, ManorHud hud, ManorContent content, FarmGame game, double elapsed, DateTimeOffset now,
         int? tutorialObject = null)
     {
-        art ??= new(content);
         animationTime = elapsed;
         storeFrame++;
         frameTime = now;
@@ -190,7 +187,7 @@ internal sealed partial class ManorStore(ManorContent assets, ManorScenery scene
         var guide = ResolveGuide(tutorialObject);
         // CCLayerColor initWithColor: 0xff42aaef, packed RGBA on ARM.
         g.Color = new Color(239, 170, 66); g.FillRect(viewport);
-        art.Draw(g, "storeBackBoard", 512, 495, 65 * viewport.Width / 1024f);
+        Art.Draw(g, "storeBackBoard", 512, 495, 65 * viewport.Width / 1024f);
         if (Menu)
         {
             DrawCategories(g, hud, content, elapsed, guide.HasValue);
@@ -198,7 +195,7 @@ internal sealed partial class ManorStore(ManorContent assets, ManorScenery scene
         }
         else DrawDetails(g, hud, content, game, now, guide);
         int title = group is >= 0 and <= 16 ? group : group == Seeds ? 6 : 0;
-        art.DrawToolbar(g, content, Layout, title);
+        Art.DrawToolbar(g, content, Layout, title);
         if (guide is {} overlay && overlay.Kind != GuideKind.Cell) DrawGuide(g, content, overlay);
     }
 
@@ -242,34 +239,34 @@ internal sealed partial class ManorStore(ManorContent assets, ManorScenery scene
                 g.ColorizeImages = true;
                 g.Color = new Color(255, 153, 0);
             }
-            art!.Draw(g, "storeInfoBoard", x, y, front ? .8f : 1);
+            Art.Draw(g, "storeInfoBoard", x, y, front ? .8f : 1);
             if (tintFocus) g.PopState();
             if (category == 17)
             {
-                art.Draw(g, "storeMenuType_bg4", x - 8, y - 12, .8f, 1);
-                art.Animation.Draw(g, 0, elapsed, x, y + 60);
+                Art.Draw(g, "storeMenuType_bg4", x - 8, y - 12, .8f, 1);
+                Art.Animation.Draw(g, 0, elapsed, x, y + 60);
             }
             else
             {
-                art.Draw(g, "storeMenuType_" + category, x, y);
-                if (category == 3) art.Animation.Draw(g, 1, elapsed, x, y + 60);
+                Art.Draw(g, "storeMenuType_" + category, x, y);
+                if (category == 3) Art.Animation.Draw(g, 1, elapsed, x, y + 60);
             }
-            CenterText(g, hud, art.Names[category], x, y + 132, IpadUi.UiFontSize + 4, Color.White);
-            if (NewCategories.Contains(category)) art.Draw(g, "storeitemback_new", x + (front ? 94 : 117) - 30, y - 117 + 28);
-            if (keyboardMenu && i == menuFocus && !guiding) art.Draw(g, "arrowdown", x, y - 108);
+            CenterText(g, hud, Art.Names[category], x, y + 132, IpadUi.UiFontSize + 4, Color.White);
+            if (NewCategories.Contains(category)) Art.Draw(g, "storeitemback_new", x + (front ? 94 : 117) - 30, y - 117 + 28);
+            if (keyboardMenu && i == menuFocus && !guiding) Art.Draw(g, "arrowdown", x, y - 108);
         }
         if (!front || recommendations.Length == 0) return;
         var item = recommendations[featured];
-        var area = art!.DrawRecommendation(g, hud, ProductDescription(item));
+        var area = Art.DrawRecommendation(g, hud, ProductDescription(item));
         DrawProduct(g, content, item, area);
     }
 
     private void DrawDetails(DrawingContext g, ManorHud hud, ManorContent content, FarmGame game, DateTimeOffset now, StoreGuide? guide)
     {
-        art!.DrawShelfBoard(g, Layout);
+        Art.DrawShelfBoard(g, Layout);
         g.PushState();
         g.Translate(DetailsX, 0);
-        var details = art.Draw(g, "storeObjectInfoBoard", 266, 492);
+        var details = Art.Draw(g, "storeObjectInfoBoard", 266, 492);
         if (group is 6 or Seeds) hud.Text(g, group == Seeds ? "农场园艺" : "选择种子", 480, 134, 22, ManorHud.Ink);
         hud.Text(g, group == Inventory ? "庄园仓库" : "查看仓库", 352, 134, 22, ManorHud.Ink);
         if (ProductCount == 0)
@@ -278,7 +275,7 @@ internal sealed partial class ManorStore(ManorContent assets, ManorScenery scene
             g.PopState();
             return;
         }
-        if (SelectedShell is { } offer) art.DrawShellDetails(g, hud, details, offer);
+        if (SelectedShell is { } offer) Art.DrawShellDetails(g, hud, details, offer);
         else DrawMerchandiseDetails(g, hud, content, game, details);
         g.PopState();
         g.PushState();
@@ -286,14 +283,14 @@ internal sealed partial class ManorStore(ManorContent assets, ManorScenery scene
         shelf.DrawTree(g);
         g.PopState();
         if (guide is { Kind: GuideKind.Cell } cell) DrawGuide(g, content, cell);
-        art.DrawShelfMasks(g, Layout);
+        Art.DrawShelfMasks(g, Layout);
     }
 
     private void DrawMerchandiseDetails(DrawingContext g, ManorHud hud, ManorContent content, FarmGame game, Rect details)
     {
         var sel = items[focused];
         CenterText(g, hud, sel.Name, 266, 290, 22, Color.White);
-        art!.Draw(g, "storeInfoBoard", 157, 453);
+        Art.Draw(g, "storeInfoBoard", 157, 453);
         if (ladybugDetailIndex != focused)
         {
             ladybugDetailIndex = focused;
@@ -310,8 +307,8 @@ internal sealed partial class ManorStore(ManorContent assets, ManorScenery scene
             if (focused < stock.Length && sel.Type == 5) description += assets.Format($"　{stock[focused].Grade + 1}级");
         }
         hud.Wrap(g, description, new(285, 353, 200, 200), 20, Color.White);
-        if (group != Inventory) art.DrawUnitPrice(g, hud, details, sel.CostGold, sel.CostVipGold);
-        if (group is not (Seeds or Inventory)) art.Draw(g, "buttonStoreBuyNow", 266, 683);
+        if (group != Inventory) Art.DrawUnitPrice(g, hud, details, sel.CostGold, sel.CostVipGold);
+        if (group is not (Seeds or Inventory)) Art.Draw(g, "buttonStoreBuyNow", 266, 683);
         else if (group == Seeds || focused < stock.Length || giftCount > 0)
             hud.Button(g, StoreLayout.BuyInPanel, group == Seeds ? "选择品种" : "取出并摆放", primary: true);
     }
@@ -323,15 +320,15 @@ internal sealed partial class ManorStore(ManorContent assets, ManorScenery scene
         int x = card.X + 103, y = card.Y + 103;
         if (i >= items.Length)
         {
-            art!.DrawShellCard(g, art.Shells[i - items.Length], x, y, i == focused);
+            Art.DrawShellCard(g, Art.Shells[i - items.Length], x, y, i == focused);
             return;
         }
         var item = items[i];
         var reason = group == Inventory ? OrderLock.None : MerchandiseLock(game, item, time);
         string? locked = MerchandiseLockText(reason, item, game, message: false);
-        art!.DrawCardBoard(g, x, y, i == focused, locked != null);
+        Art.DrawCardBoard(g, x, y, i == focused, locked != null);
         DrawProduct(g, assets, item, new(x - 87, y - 87, 175, 175), i < stock.Length ? stock[i].Grade : 0, shelfIndex: i);
-        art.DrawCardOverlay(g, hud, assets, card, locked, reason, (item.Field("store_able") & 4) != 0);
+        Art.DrawCardOverlay(g, hud, assets, card, locked, reason, (item.Field("store_able") & 4) != 0);
     }
 
     private static string ProductDescription(CatalogItem item) => item.Id == FarmGame.WaterTowerId
@@ -351,7 +348,7 @@ internal sealed partial class ManorStore(ManorContent assets, ManorScenery scene
             bool shelfCell = shelfIndex.HasValue;
             if (shelfCell)
             {
-                int width = art!.Width("storeMenuBoard"), height = art.Height("storeMenuBoard");
+                int width = Art.Width("storeMenuBoard"), height = Art.Height("storeMenuBoard");
                 box = new(area.X + area.Width / 2 - width / 2, area.Y + area.Height / 2 - height / 2, width, height);
             }
             if (scenery.TryDrawStoreProduct(g, item, box, animationTime, shelfCell, nightProducts)) return;

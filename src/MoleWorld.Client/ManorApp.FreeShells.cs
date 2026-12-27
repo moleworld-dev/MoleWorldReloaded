@@ -87,7 +87,7 @@ public partial class ManorApp
         g.Translate(0, safe.Y);
         ManorStore.DrawHeader(g, content.Picture("IpadStoreBack"), view);
         if (content.Culture == ManorLanguage.Simplified)
-            g.DrawImage(content.Picture("StoreFreeTitle"), 378, 22);
+            g.DrawImage(content.Retail.Get("StoreFreeTitle"), 378, 22);
         else
         {
             string title = content.Text("免费贝壳");

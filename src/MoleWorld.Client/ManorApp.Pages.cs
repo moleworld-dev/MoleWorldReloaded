@@ -142,7 +142,7 @@ public partial class ManorApp
     private void OpenFishing()
     {
         using var metadata = new MemoryStream(content.Data("Fishing_fishing_data"), false);
-        fishing = FishingGame.Load(metadata, content.Picture("Fishing_fishing"), FishingRoundSeed);
+        fishing = FishingGame.Load(metadata, content.Arcade.Get("Fishing_fishing"), FishingRoundSeed);
         fishing.Practice = arcadePractice;
         fishing.SpecialFishHistory = Game.SpecialFishHistory;
         fishing.ArcadeUi = new(content);
@@ -581,7 +581,7 @@ public partial class ManorApp
     private void OpenFruitGame()
     {
         using var metadata = new MemoryStream(content.Data("CutFruit_data"), false);
-        cutFruit = CutFruitGame.Load(metadata, content.Picture("CutFruit_sheet"), FruitRoundSeed, Game.Level);
+        cutFruit = CutFruitGame.Load(metadata, content.Arcade.Get("CutFruit_sheet"), FruitRoundSeed, Game.Level);
         cutFruit.Practice = arcadePractice;
         cutFruit.ArcadeUi = new TimedArcadeUi(content);
         if (Audio != null && (!MusicMuted || !SoundMuted))

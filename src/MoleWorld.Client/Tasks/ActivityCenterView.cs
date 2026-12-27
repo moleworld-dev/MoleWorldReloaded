@@ -68,7 +68,7 @@ internal sealed class ActivityCenterView(StoryJournal journal, ManorContent cont
         switch (Current)
         {
             case Leaf.Forecast:
-                var poster = content.Picture("ActivityForecast");
+                var poster = content.Activities.Get("ActivityForecast");
                 g.DrawImage(poster,(ManorApp.Width - poster.Width) / 2,(ManorApp.Height - poster.Height) / 2);
                 break;
             case Leaf.Seabed: seabed!.Draw(g,hud,game,now); break;

@@ -37,7 +37,6 @@ internal sealed partial class ManorStore
         if (reason == OrderLock.None) return null;
         if (reason == OrderLock.ResidentLimit)
             return assets.Strings("ResidentMessages")[message ? "EXCEED_MAX_WORKERS_MESSAGE" : "EXCEED_MAX_WORKERS"];
-        art ??= new(assets);
         string subject = reason == OrderLock.RequiredObject ? ManorCatalog.Default.FindItem(item.Field("req_id"))?.Name ?? item.Name : item.Name;
         int level = reason switch
         {
@@ -45,7 +44,7 @@ internal sealed partial class ManorStore
             OrderLock.Membership => item.ClubTier,
             _ => item.Level
         };
-        return art.LockLabel(reason, subject, level, message, item.Field("limit_count"), item.Id == FarmGame.HighlandStepsId);
+        return Art.LockLabel(reason, subject, level, message, item.Field("limit_count"), item.Id == FarmGame.HighlandStepsId);
     }
 
     private void ShowMerchandisePrompt(OrderLock reason, CatalogItem item, FarmGame game)

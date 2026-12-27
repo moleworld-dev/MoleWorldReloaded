@@ -342,6 +342,12 @@ public partial class ManorApp : Application
     {
         while (Notifications.TryTakeActivation(out var payload))
             if (ManorSystemReminders.TryRead(payload, out var tile)) OpenManorReminder(tile);
+        // Reclaim only after the previous draw has finished and all consumers have left the page.
+        if (page is not (Page.Shop or Page.FreeShells or Page.Camera or Page.Vip) && island?.InIslandStore != true)
+            content.ReleaseStore();
+        if (board == null && fishing == null && cutFruit == null && washRoom == null)
+            content.Arcade.Clear();
+        if (page is not (Page.ActivityCenter or Page.Tasks)) content.Activities.Clear();
         DispatchHudCommand();
         if (page == Page.Shop && store.HasActivation)
         {

@@ -63,14 +63,14 @@ public partial class ManorApp
         var strip = content.Picture("IpadStoreBottomStrip");
         g.DrawImage(strip, view.X, 201, view.Width, strip.Height);
         DrawVipImage(g, "StoreVipTitle", 512, 55);
-        var wing = content.Picture("StoreVipWing");
+        var wing = content.Retail.Get("StoreVipWing");
         g.DrawImage(wing, 200, 118, 76, 58);
         g.DrawImage(wing, 754, 120);
         g.DrawImageMirror(wing, new Rect(917, 142, 48, 37), new(0, 0, wing.Width, wing.Height), true);
         g.DrawImage(content.Picture("IpadButtonClose"), VipDetailClose.X, VipDetailClose.Y);
 
         var shop = VipShopButton;
-        g.DrawImage(content.Picture("StoreVipRecharge"), shop.X, shop.Y);
+        g.DrawImage(content.Retail.Get("StoreVipRecharge"), shop.X, shop.Y);
         CouponText(g, "免费领取", shop.X + 65, 190, 16, ManorHud.Ink);
         int tier = Math.Min(LastVipCard, Game.VipTier);
         DrawVipImage(g, "WaterTower_progressbarback", 512, 148);

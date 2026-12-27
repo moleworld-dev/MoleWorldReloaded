@@ -68,7 +68,7 @@ internal sealed class SeabedView
         new((int)MathF.Round(at.X - w * .5f), (int)MathF.Round(at.Y - h * .5f), w, h);
     private Rect Bounds(string frame, Vector2 at) => Box(at, frames[frame].Width, frames[frame].Height);
     private void DrawFrame(DrawingContext g, string frame, Vector2 at) =>
-        g.DrawImage(content.Picture("SeabedAtlas"), Bounds(frame, at), frames[frame]);
+        g.DrawImage(content.Activities.Get("SeabedAtlas"), Bounds(frame, at), frames[frame]);
     private bool Hit(string frame, Vector2 at, Vector2 p) => ManorHud.Inside(Bounds(frame, at), p);
 
     internal void Draw(DrawingContext g, ManorHud hud, FarmGame game, DateTimeOffset now)

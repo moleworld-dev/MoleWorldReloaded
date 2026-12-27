@@ -36,5 +36,31 @@ internal sealed partial class ManorVerification
             yield return true;
         }
         Require(!Diagnostics.Enabled && Resources.DiagnosticsLevel == level, "Exiting restores the previous diagnostics level.");
+
+        for (int i = 0; i < 5 && (InCampaign || InMainQuestDialog); ++i)
+        {
+            Key(KeyCode.Escape);
+            yield return true;
+        }
+        Require(InManor, "The store lifetime test starts at the village.");
+        bool Bound(string id) => Resources.CaptureResidency("mole").Any(r => r.Id.Name == id && r.LeaseCount > 0);
+        for (int visit = 0; visit < 2; visit++)
+        {
+            Tap(new(946, 711));
+            yield return true;
+            Require(Bound("StoreAtlas"), "The shop retains its art while open.");
+            Tap(new(928, 376));
+            yield return true;
+            Require(InFreeShells && Bound("StoreShellAtlas"), "The free page reuses store resources.");
+            Key(KeyCode.Escape);
+            base.OnUpdate(TimeSpan.Zero);
+            Require(InManor && !Bound("StoreAtlas") && !Bound("StoreShellAtlas"), "Page-owned atlases released on return.");
+            Tap(new(250, 115));
+            yield return true;
+            Require(InActivityCenter && Bound("ActivityForecast"), "Activity poster acquired.");
+            Key(KeyCode.Escape);
+            base.OnUpdate(TimeSpan.Zero);
+            Require(InManor && !Bound("ActivityForecast"), "Activity poster released.");
+        }
     }
 }

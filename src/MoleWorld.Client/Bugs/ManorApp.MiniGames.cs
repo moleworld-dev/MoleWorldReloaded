@@ -42,7 +42,7 @@ public partial class ManorApp
     {
         string prefix = destination.ToString();
         using var metadata = new MemoryStream(content.Data(prefix + "_data"), false);
-        var image = content.Picture(prefix + "_sheet");
+        var image = content.Arcade.Get(prefix + "_sheet");
         board = destination switch
         {
             Page.Bugs => BugGame.Load(metadata, image, manorLevel: Game.Level),

@@ -81,7 +81,6 @@ internal sealed partial class GoldenIslandView
     private static readonly int[] StoreFront = [1, 2, 3, 4, 17], StoreBuildings = [5, 6, 7, 8, 9, 10], StoreDecor = [11, 12, 13, 14, 15, 16];
     private StoreLayout RetailLayout => new(Viewport, controlsViewport);
     private Rect StoreList => RetailLayout.ShelfArea;
-    private StoreArt? islandStoreArt;
     private IslandStoreCatalog storeCatalog = null!;
     private int storeGroup = -1, storeChoice, categoryFocus;
     private ManorListScroll islandOffers = new(StoreLayout.Table, 90);
@@ -99,9 +98,9 @@ internal sealed partial class GoldenIslandView
     private ResidentMessageBox? storeMessage;
     private Action? storeConfirmed;
     internal bool InIslandStore => storeGroup >= 0;
-    private int OfferCount => stock.Length + (storeGroup == 4 ? islandStoreArt!.Shells.Length : 0);
+    private int OfferCount => stock.Length + (storeGroup == 4 ? content.Store.Shells.Length : 0);
     internal StoreArt.ShellOffer? SelectedIslandShell => storeGroup == 4 && storeChoice >= stock.Length
-        ? islandStoreArt!.Shells[storeChoice - stock.Length] : null;
+        ? content.Store.Shells[storeChoice - stock.Length] : null;
     internal int SelectedStoreId => SelectedIslandShell?.Id ?? stock.ElementAtOrDefault(storeChoice)?.Id ?? 0;
     private bool CategoryPage => storeGroup <= 2;
     private int[] CategoryIds => storeGroup switch { 0 => StoreFront, 1 => StoreBuildings, _ => StoreDecor };
@@ -127,11 +126,9 @@ internal sealed partial class GoldenIslandView
     }
 
     private void EnsureIslandStore()
-
     {
-        if (islandStoreArt == null)
+        if (storeCatalog == null)
         {
-            islandStoreArt = new(content);
             storeCatalog = JsonSerializer.Deserialize(content.Data("IslandStoreCatalog"), IslandStoreJson.Default.IslandStoreCatalog)!;
             featuredOffers = storeCatalog.Offers.Where(o => o.Featured).ToArray();
             foreach (var offer in featuredOffers)
@@ -231,7 +228,7 @@ internal sealed partial class GoldenIslandView
         OpenIslandStore(group);
     }
 
-    private string CategoryTitle(int group) => group == 6 ? storeCatalog.Strings["STORE_MENU_NAME_NEWISLAND_6"] : islandStoreArt!.Names[group];
+    private string CategoryTitle(int group) => group == 6 ? storeCatalog.Strings["STORE_MENU_NAME_NEWISLAND_6"] : content.Store.Names[group];
 
     private void DrawOfferImage(DrawingContext g, IslandStoreOffer offer, Rect box)
     {
@@ -244,7 +241,7 @@ internal sealed partial class GoldenIslandView
         }
         else
         {
-            sheet = content.Picture("IslandStoreOffers");
+            sheet = content.Retail.Get("IslandStoreOffers");
             var r = storeCatalog.Frames[offer.Id.ToString()];
             src = new(r[0], r[1], r[2], r[3]);
         }
@@ -255,7 +252,7 @@ internal sealed partial class GoldenIslandView
 
     private void DrawIslandStore(DrawingContext g, ManorHud hud)
     {
-        var art = islandStoreArt!;
+        var art = content.Store;
         ManorHud.ShadeViewport(g, new Color(239, 170, 66, 255));
         art.Draw(g, "storeBackBoard", 512, 495, 65 * Viewport.Width / 1024f);
         if (CategoryPage)
@@ -274,7 +271,7 @@ internal sealed partial class GoldenIslandView
                 else if (id == 6)
                 {
                     var r = storeCatalog.Frames["island6"];
-                    g.DrawImage(content.Picture("IslandStoreOffers"), new Rect(x-r[2]/2,y-r[3]/2,r[2],r[3]), new(r[0],r[1],r[2],r[3]));
+                    g.DrawImage(content.Retail.Get("IslandStoreOffers"), new Rect(x-r[2]/2,y-r[3]/2,r[2],r[3]), new(r[0],r[1],r[2],r[3]));
                 }
                 else
                 {
@@ -334,12 +331,12 @@ internal sealed partial class GoldenIslandView
             OrderLock.Membership => offer.VipOnly,
             _ => offer.Level
         };
-        return islandStoreArt!.LockLabel(reason, subject, level, message);
+        return content.Store.LockLabel(reason, subject, level, message);
     }
 
     private void DrawIslandOfferRows(DrawingContext g, ManorHud hud)
     {
-        var art = islandStoreArt!;
+        var art = content.Store;
         long now = Now();
         float offset = islandOffers.Offset;
         for (int i = (int)(offset / StoreLayout.RowHeight) * RetailLayout.Columns; i < OfferCount; i++)
@@ -383,7 +380,7 @@ internal sealed partial class GoldenIslandView
             if (offer.OpensFreePage) { OpenIslandFreeShells(); return; }
             int credited = game.ClaimFreeShells(offer.Count);
             playUi(37);
-            StorePrompt(islandStoreArt!.ShellReceipt(credited, game.State.Potatoes));
+            StorePrompt(content.Store.ShellReceipt(credited, game.State.Potatoes));
         }
         else if (storeChoice < stock.Length) BuyOffer(stock[storeChoice]);
     }

@@ -46,13 +46,13 @@ internal sealed partial class ManorStore
         if (indexInShelf == focused)
         {
             // setArrowPosition reads the buy button's position local to its left info board.
-            float x = art!.Width("storeObjectInfoBoard") * .5f + art.Width("buttonStoreBuyNow") * .1f;
-            float y = 768 - art.Height("storeObjectInfoBoard") * .11f - art.Height("buttonStoreBuyNow") * 1.5f;
+            float x = Art.Width("storeObjectInfoBoard") * .5f + Art.Width("buttonStoreBuyNow") * .1f;
+            float y = 768 - Art.Height("storeObjectInfoBoard") * .11f - Art.Height("buttonStoreBuyNow") * 1.5f;
             return new(GuideKind.Buy, new(x + DetailsX, y), TutorialDirection.Down);
         }
 
         var centerAtEdge = TutorialArrow.CellCenter(Card(indexInShelf), TutorialDirection.Right);
-        float boardCenterY = 768 * .64f, halfVisibleHeight = art!.Height("storeObjectInfoBoard") * .4f;
+        float boardCenterY = 768 * .64f, halfVisibleHeight = Art.Height("storeObjectInfoBoard") * .4f;
         // The native table is 799 logical pixels wide. Its mask exposes only the right-hand shop board.
         float scrollArrowX = 550 + 799 * .25f + Layout.ShelfShift;
         if (centerAtEdge.Y < boardCenterY - halfVisibleHeight)
@@ -64,7 +64,7 @@ internal sealed partial class ManorStore
 
     private StoreGuide ButtonGuide(GuideKind kind, Vector2 center, string frame)
     {
-        float width = art!.Width(frame);
+        float width = Art.Width(frame);
         return new(kind, new(center.X - width * .5f, center.Y + width * .2f), TutorialDirection.Right);
     }
 

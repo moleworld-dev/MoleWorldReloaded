@@ -81,7 +81,7 @@ internal sealed class StoreArt
         lockText = root.GetProperty("locks").EnumerateObject().ToDictionary(p => p.Name, p => p.Value.GetString()!);
         frames = root.GetProperty("frames").EnumerateObject().ToDictionary(p => p.Name, p =>
             new Rect(p.Value[0].GetInt32(), p.Value[1].GetInt32(), p.Value[2].GetInt32(), p.Value[3].GetInt32()));
-        sheet = content.Picture("StoreAtlas");
+        sheet = content.Retail.Get("StoreAtlas");
         using var metadata = new MemoryStream(Encoding.UTF8.GetBytes(root.GetProperty("animation").GetRawText()));
         Animation = ASpriteSheet.Load(metadata, sheet);
     }
@@ -102,12 +102,12 @@ internal sealed class StoreArt
     {
         if (offer.OpensFreePage)
         {
-            var free = content.Picture("StoreFreeShell");
+            var free = content.Retail.Get("StoreFreeShell");
             g.DrawImage(free, x - free.Width / 2, y - free.Height / 2);
             return;
         }
         var frame = offer.Frame;
-        g.DrawImage(content.Picture("StoreShellAtlas"),
+        g.DrawImage(content.Retail.Get("StoreShellAtlas"),
             new Rect(x - frame.Width / 2, y - frame.Height / 2, frame.Width, frame.Height), frame);
     }
 
@@ -252,7 +252,7 @@ internal sealed class StoreArt
             var mask = new Rect(x - maskSize / 2, y - maskSize / 2, maskSize, maskSize);
             g.PushState();
             g.ColorizeImages = false;
-            g.DrawImage(content.Picture("StoreLockMask"), mask.X, mask.Y, mask.Width, mask.Height);
+            g.DrawImage(content.Retail.Get("StoreLockMask"), mask.X, mask.Y, mask.Width, mask.Height);
             int margin = reason is OrderLock.Level or OrderLock.Membership ? 0 : 10;
             var labelBounds = new Rect(mask.X + margin, y + (3 * fontSize) / 2, mask.Width - 2 * margin, mask.Height / 2 - 30);
             hud.Wrap(g, label, labelBounds, fontSize, new Color(153, 51, 0), alignment: UiHorizontalAlignment.Center);
