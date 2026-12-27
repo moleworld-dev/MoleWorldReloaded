@@ -186,6 +186,18 @@ public partial class ManorApp
 
     private void BuildTitleControls()
     {
+        if (title.ActiveHandbook == null)
+            dialogControls!.Root.RootNode.GamepadCommandRequested = (_, command) =>
+            {
+                if (command is GamepadCommand.Back or GamepadCommand.Pause)
+                    queuedDialogAction = () => ApplyTitleAction(title.Key(KeyCode.Escape));
+                else if (!title.UsesNativeNavigation && command is GamepadCommand.MoveLeft or GamepadCommand.MoveRight
+                    or GamepadCommand.MoveUp or GamepadCommand.MoveDown or GamepadCommand.SecondaryAction)
+                    queuedDialogAction = () => ApplyTitleAction(title.Activate(ManorTitle.Control.Corner));
+                else return false;
+                return true;
+            };
+
         var order = title.NavigationOrder;
         var controls = new Dictionary<ManorTitle.Control, UiNode>();
         var toggles = new List<(ManorTitle.Control Control, UiToggleNode Node)>();
@@ -226,6 +238,21 @@ public partial class ManorApp
             navigation.TabIndex = i;
             navigation.Left = navigation.Up = controls[order[(i + order.Count - 1) % order.Count]];
             navigation.Right = navigation.Down = controls[order[(i + 1) % order.Count]];
+        }
+        if (title.NavigationRows is not { } rows) return;
+        for (int i = 0; i < rows.Length; ++i)
+        {
+            var group = new UiNavigationGroup();
+            var row = rows[i];
+            for (int j = 0; j < row.Length; ++j)
+            {
+                var navigation = controls[row[j]].Navigation;
+                navigation.Group = group;
+                navigation.Left = controls[row[(j + row.Length - 1) % row.Length]];
+                navigation.Right = controls[row[(j + 1) % row.Length]];
+                navigation.Up = controls[rows[(i + rows.Length - 1) % rows.Length][0]];
+                navigation.Down = controls[rows[(i + 1) % rows.Length][0]];
+            }
         }
     }
 
@@ -304,6 +331,7 @@ public partial class ManorApp
             dialogButtons.ClearChildren();
             dialogButtons.Navigation.DefaultFocus = null;
             dialogButtons.CommandRequested = null;
+            dialogControls.Root.RootNode.GamepadCommandRequested = null;
             switch (controls)
             {
                 case ControlPage.Island:

@@ -21,6 +21,28 @@ internal sealed partial class ManorVerification
             Hold(InputGamePadButtons.None);
         }
 
+        string? Focused() => UI.GetInputContext().FocusedNode?.AccessibleName;
+        Hold(InputGamePadButtons.None);
+        Press(InputGamePadButtons.DPadDown);
+        Press(InputGamePadButtons.DPadRight);
+        Require(Focused() == "设置", $"Direction opens the menu and focuses settings (got {Focused()}).");
+        Press(InputGamePadButtons.A);
+        Press(InputGamePadButtons.DPadLeft);
+        Press(InputGamePadButtons.DPadLeft);
+        Require(Focused() == "画面设置", "Open the display page from the title without a pointer.");
+        Press(InputGamePadButtons.A);
+        Press(InputGamePadButtons.DPadRight);
+        Press(InputGamePadButtons.DPadDown);
+        Press(InputGamePadButtons.DPadRight);
+        Require(Focused() == "15 FPS", "Horizontal navigation stays in the background row.");
+        Press(InputGamePadButtons.DPadUp);
+        Require(Focused() == "30 FPS", "Returning to a row restores its last button.");
+        yield return true;
+        Capture("pad-display");
+        Press(InputGamePadButtons.B);
+        Require(Focused() == "画面设置", "Back restores the menu entry that opened the page.");
+        Press(InputGamePadButtons.B);
+        Press(InputGamePadButtons.B);
         Tap(new(512, 686));
         base.OnUpdate(TimeSpan.Zero);
         if (InMainQuestDialog) Key(KeyCode.Escape);

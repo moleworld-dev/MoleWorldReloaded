@@ -40,7 +40,14 @@ internal sealed partial class ManorTitle
         (Control.Fps120, "120 FPS", DisplayRate.Fps120),
         (Control.FollowScreen, "跟随屏幕", DisplayRate.FollowDisplay)
     ];
-    private static readonly Control[] DisplayOrder = [.. Rates.Select(r => r.Button), Control.PauseBackground, Control.SlowBackground, Control.Close];
+    private static readonly Control[][] DisplayRows =
+    [
+        [.. Rates.Select(r => r.Button)],
+        [Control.PauseBackground, Control.SlowBackground],
+        [Control.Close]
+    ];
+    private static readonly Control[] DisplayOrder = [.. DisplayRows.SelectMany(row => row)];
+    internal Control[][]? NavigationRows => screen == Screen.Display ? DisplayRows : null;
     internal DisplayOptions Display { get; set; } = new();
     internal PresentationState RateState { get; set; }
     private static Rect RateButton(int index) => new(140 + 150 * index, 239, 144, 56);
