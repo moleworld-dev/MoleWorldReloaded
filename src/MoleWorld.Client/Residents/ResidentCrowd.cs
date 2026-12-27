@@ -84,7 +84,7 @@ internal sealed partial class ResidentCrowd
         currentScene = scene;
     }
 
-    internal void BeginFrame(ManorScene scene, FarmGame game, double elapsed, DateTimeOffset time, ManorContent content,
+    internal void UpdateVisible(ManorScene scene, FarmGame game, double elapsed, DateTimeOffset time, ManorContent content,
         BedView[] sites, ASpriteSheet actor, Tile? movingFurniture, bool showMasonPrompt, bool showHomeNpcs,
         bool dispatchFood, Action<int> foodSound, Action<Vector2, int> foodReward, bool showOscarPrompt = false)
     {
@@ -145,8 +145,9 @@ internal sealed partial class ResidentCrowd
         foreach (var walker in ordered)
             walker.Depth = ResidentDepth(scene, walker);
         ordered.Sort(static (a, b) => a.Depth.CompareTo(b.Depth));
-        drawIndex = 0;
     }
+
+    internal void BeginDraw() => drawIndex = 0;
 
     private static float ResidentDepth(ManorScene scene, Walker walker)
     {

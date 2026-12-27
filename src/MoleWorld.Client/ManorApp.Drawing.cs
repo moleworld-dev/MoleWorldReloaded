@@ -204,7 +204,6 @@ public partial class ManorApp
 
     private void DrawWorld(DrawingContext g, Rect mapBounds)
     {
-        scenery.UpdatePlacedInteractions(Game);
         g.Clear(UsesManorMapBackdrop && !UsesWesternShoreBackdrop && estate == Estate.Home
             ? new Color(74, 166, 57) : new Color(143, 187, 84));
         if (UsesWesternShoreBackdrop && mapBounds.X < 0)
@@ -228,10 +227,7 @@ public partial class ManorApp
                     foreach (var tile in Game.Map.Footprint(road.Tile,path,Game.IsFlipped(road.Tile))) Outline(g,tile,new Color(0,255,255));
 
         var sites = VisibleSites();
-        crowd.BeginFrame(scene, Game, animationTime, CurrentTime, content, sites, actor, editing && placing ? movingStructure : null,
-            showMasonPrompt: Game.WitheredCropCount(CurrentTime) > 0 || estate == Estate.Home && Game.CurrentDailyQuest != null,
-            showHomeNpcs: estate == Estate.Home, dispatchFood: page == Page.Manor && !editing && !farmAudioSuspended,
-            foodSound: PlayFarmSound, foodReward: OnYaliFoodEaten, showOscarPrompt: estate == Estate.Home && OscarHasGoods());
+        crowd.BeginDraw();
         int bedIndex = 0;
         var now = CurrentTime;
         // Interleave characters and crops with the original objects' projected depths.

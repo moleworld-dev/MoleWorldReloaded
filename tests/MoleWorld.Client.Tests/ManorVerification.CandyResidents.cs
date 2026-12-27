@@ -239,7 +239,10 @@ internal sealed partial class ManorVerification
         int tickRate = layout.RootElement.GetProperty("tickRate").GetInt32();
         int left = (int)MathF.Floor(foot.X) - 65, top = (int)MathF.Floor(foot.Y) - 100;
         const int width = 130, height = 136;
-        Require(left >= 0 && top >= 0 && left + width <= Width && top + height <= Height, "actor is visible on screen");
+        // Yali can walk near the bottom edge after consecutive simulation ticks without a draw.
+        // Shift the sample's empty margin rather than reading outside the frame.
+        Require(left >= 0 && top >= 0 && left + width <= Width && foot.Y < Height, "actor is visible on screen");
+        top = Math.Min(top, Height - height);
         var pixels = new int[width * height];
         float best = 0;
         foreach (int action in actions)

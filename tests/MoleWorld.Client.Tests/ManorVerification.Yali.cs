@@ -126,7 +126,7 @@ internal sealed partial class ManorVerification
         Tap(new(512, 686)); yield return true;
         Require(InManor && YaliScreenPosition.HasValue && YaliPromptScreenPosition == null && !Game.CanReceiveYaliGift(testTime),
             "re-entering home keeps the resident present and the cancelled reward unavailable");
-        // The gift greeting is a one-shot actor animation and expires on the render clock.
+        // The greeting advances on each fixed update, including updates between two displayed frames.
         for (int render = 0; render < 32; render++) base.OnUpdate(TimeSpan.FromMilliseconds(100));
         yield return true;
 

@@ -182,6 +182,7 @@ public partial class ManorApp : Application
         PlayVillageMusic();
         SaveProgress();
         ActivateStory();
+        UpdateMapResidents(CurrentTime);
     }
 
     private void SwitchEstate(Estate destination)
@@ -337,6 +338,18 @@ public partial class ManorApp : Application
     private Tile ViewCenterTile() => scene.Pick(camera + new Vector2(Width * .5f, Height * .5f));
     private void CenterManorOn(Tile tile) => camera = ClampCamera(scene.Center(tile) - new Vector2(Width * .5f, Height * .5f));
 
+    // A presentation tick can contain zero or several fixed updates. Simulation work,
+    // including retrying queued residents and eating food, must not depend on draw count.
+    private void UpdateMapResidents(DateTimeOffset now)
+    {
+        if (!UsesManorMapBackdrop || page == Page.Vip && vipDetails || farmAudioSuspended) return;
+        scenery.UpdatePlacedInteractions(Game);
+        crowd.UpdateVisible(scene, Game, animationTime, now, content, VisibleSites(), actor, editing && placing ? movingStructure : null,
+            showMasonPrompt: Game.WitheredCropCount(now) > 0 || estate == Estate.Home && Game.CurrentDailyQuest != null,
+            showHomeNpcs: estate == Estate.Home, dispatchFood: page == Page.Manor && !editing && !farmAudioSuspended,
+            foodSound: PlayFarmSound, foodReward: OnYaliFoodEaten, showOscarPrompt: estate == Estate.Home && OscarHasGoods());
+    }
+
     protected override void OnUpdate(TimeSpan elapsed)
     {
         while (Notifications.TryTakeActivation(out var payload))
@@ -414,6 +427,7 @@ public partial class ManorApp : Application
         SynchronizeDialogControls();
         TryShowLoadedWiltWarning();
         UpdateTutorialPointer();
+        UpdateMapResidents(now);
         levelWindow?.UpdateSound(animationTime, PlayFarmSound);
         if (savedRevision != Game.Revision && (saveTimer >= 2 || !StoringEditObjects) ||
             savedCandyPositionRevision != Game.CandyPositionRevision && saveTimer >= 10) SaveProgress();

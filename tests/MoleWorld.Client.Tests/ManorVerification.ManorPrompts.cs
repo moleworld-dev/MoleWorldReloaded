@@ -202,9 +202,11 @@ internal sealed partial class ManorVerification
         var canvas = Render.CreateGraphics(wideTarget);
         canvas.Translate(-wide.X, 0);
         var pixels = new int[wide.Width * wide.Height];
+        crowd.UpdateVisible(scene, fixture, 0, CurrentTime, art, scene.Beds, actor, null, false, true, false, _ => {}, (_, _) => {});
+        long beforeDraws = fixture.Revision;
         foreach (Vector2 destination in new Vector2[] { new(-180, 400), new(1200, 400), new(600, Height + 88) })
         {
-            crowd.BeginFrame(scene, fixture, 0, CurrentTime, art, scene.Beds, actor, null, false, true, false, _ => {}, (_, _) => {});
+            crowd.BeginDraw();
             Vector2 camera = crowd.PutiActorPose!.Value.Foot - destination;
             canvas.Clear(Color.Black);
             crowd.DrawThrough(canvas, actor, camera, wide, float.PositiveInfinity);
@@ -214,7 +216,8 @@ internal sealed partial class ManorVerification
                 $"Puti in wide manor at {destination}", wide.Width, minimumSamples: destination.Y > Height ? 20 : 50);
         }
 
-        crowd.BeginFrame(scene, fixture, .2, CurrentTime, art, scene.Beds, actor, null, false, true, false, _ => {}, (_, _) => {});
+        Require(fixture.Revision == beforeDraws, "A repeated draw cannot advance the village.");
+        crowd.UpdateVisible(scene, fixture, .2, CurrentTime, art, scene.Beds, actor, null, false, true, false, _ => {}, (_, _) => {});
         Require(crowd.GreetPuti(crowd.PutiTouchWorld!.Value), "the visible Puti starts the greeting copy");
         var greeting = crowd.PutiActorPose!.Value;
         Rect greetingFrame = PutiFrame(greeting);
@@ -226,11 +229,12 @@ internal sealed partial class ManorVerification
         HashSet<bool> testedFacings = [];
         for (int step = 1; step <= 400 && testedFacings.Count < 2; step++)
         {
-            crowd.BeginFrame(scene, fixture, .2 + step * .25, CurrentTime, art, scene.Beds, actor, null, false, true, false, _ => {}, (_, _) => {});
+            crowd.UpdateVisible(scene, fixture, .2 + step * .25, CurrentTime, art, scene.Beds, actor, null, false, true, false, _ => {}, (_, _) => {});
             var walkingPose = crowd.PutiActorPose!.Value;
             if (walkingPose.Action == 1 || walkingPose.Elapsed == 0 || !testedFacings.Add(walkingPose.Flip)) continue;
             Vector2 destination = new(550, 410);
             canvas.Clear(Color.Black);
+            crowd.BeginDraw();
             crowd.DrawThrough(canvas, actor, walkingPose.Foot - destination, wide, float.PositiveInfinity);
             Render.GraphicsDriver.GetImageData(wideTarget, pixels);
             Rect frame = PutiFrame(walkingPose);
