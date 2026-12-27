@@ -19,7 +19,17 @@ internal sealed class PaintingVerification(AppHostServices services, string imag
     {
         base.OnInitialize();
         RunWhenInactive = true;
-        if (reload) return;
+        if (reload)
+        {
+            const string path = "manor/paintings.bin";
+            var data = Storage!.UserData;
+            Require(data.Exists(path + ".bak"), "A prior generation of the album is saved.");
+            var saved = data.Read(path)!;
+            // Publish the same valid album again, then emulate a truncated primary file.
+            data.OpenSave<PaintingBook>(path, DecodePaintingBook).Write(saved);
+            data.Write(path, saved.AsSpan(0, 7));
+            return;
+        }
         using var scene = Resources.Get<BinaryResource>(new("mole","Manor_home")).Load();
         var map = ManorScene.Load(scene.Value.Bytes.ToArray()).Map;
         var manor = FarmGame.CreateEstate(map,CurrentTime,[new(PaintHouse,22001,0,0,0)]);
@@ -125,6 +135,8 @@ internal sealed class PaintingVerification(AppHostServices services, string imag
         {
             Require(Pixel(150,266) == red && Pixel(158,365) == blue,"visible strokes after process restart");
             var saved = Book();
+            Require(Storage!.UserData.Enumerate("manor").Any(p => p.StartsWith("manor/paintings.bin.corrupt-", StringComparison.Ordinal)),
+                "A damaged album is archived while the previous generation is made primary again.");
             Require(saved.Sheets.Select(sheet => sheet.Count).SequenceEqual([5, 1, 1, 1]),
                 "all four sheets keep independent strokes after process restart");
             Capture("painting-reload");

@@ -1,4 +1,5 @@
 using WindEngine.Input;
+using WindEngine.App.Storage;
 using MoleWorld.Client.Painting;
 using WindEngine;
 
@@ -10,21 +11,35 @@ public partial class ManorApp
     private PaintingRoom? painting;
     private PaintingBook? paintingBook;
     private string? paintingError;
+    private GameSave<PaintingBook>? paintingSave;
+
+    internal static PaintingBook? DecodePaintingBook(ReadOnlyMemory<byte> data)
+    {
+        try { return PaintingBook.Restore(data.ToArray()); }
+        catch (Exception e) when (e is InvalidDataException or EndOfStreamException) { return null; }
+    }
 
     private void OpenPainting()
     {
         if (painting == null)
         {
-            paintingBook = new();
-            if (Storage?.UserData.Read(PaintingKey) is {} bytes)
+            paintingSave = Storage?.UserData.OpenSave<PaintingBook>(PaintingKey, DecodePaintingBook);
+            var source = SaveSource.Missing;
+            paintingBook = paintingSave?.Read(out source) ?? new();
+            if (source == SaveSource.Backup)
             {
-                try { paintingBook = PaintingBook.Restore(bytes); }
-                catch (Exception e) when (e is InvalidDataException or EndOfStreamException)
-                {
-                    Storage.UserData.Write("manor/paintings-unreadable.bin",bytes);
-                    paintingError = "旧画册无法读取，已保留原文件";
-                }
+                paintingBook.Dirty = true;
+                storageMessage = "已从备份恢复画册";
+                SavePainting();
             }
+            else if (source == SaveSource.Corrupt)
+            {
+                // Preserve the historical recovery file too. GameSave archives any bad generation before replacing it.
+                if (Storage!.UserData.Read(PaintingKey) is {} bytes)
+                    Storage.UserData.Write("manor/paintings-unreadable.bin", bytes);
+                paintingError = "旧画册无法读取，已保留原文件";
+            }
+
             painting = new(Render.GraphicsDriver,paintingBook,content);
         }
         painting.Open(Game.Level);
@@ -39,14 +54,17 @@ public partial class ManorApp
 
     private void SavePainting()
     {
-        if (paintingBook?.Dirty != true || Storage == null) return;
+        if (paintingBook?.Dirty != true || paintingSave == null) return;
         try
         {
-            Storage.UserData.Write(PaintingKey,paintingBook.Serialize());
+            paintingSave.Write(paintingBook.Serialize());
             paintingBook.Dirty = false;
             paintingError = null;
         }
-        catch (IOException) { paintingError = "画册写入失败，稍后重试"; }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            paintingError = "画册写入失败，稍后重试";
+        }
     }
 
     private void UpdatePainting(double seconds)
