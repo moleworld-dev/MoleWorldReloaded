@@ -37,8 +37,24 @@ internal sealed partial class ManorVerification
         Require(Focused() == "15 FPS", "Horizontal navigation stays in the background row.");
         Press(InputGamePadButtons.DPadUp);
         Require(Focused() == "30 FPS", "Returning to a row restores its last button.");
+        string ControllerStatus() => $"{UI.LastInputMethod} {UI.GamepadHintType}, active={UI.IsGamepadInputActive}, hints={UI.GamepadHintsVisible}, connected={Input.Controller.ActiveGamepad.IsConnected}";
+        Require(UI.IsGamepadInputActive, "The menu reports its last input method.");
         yield return true;
-        Capture("pad-display");
+        Require(UI.GamepadHintsVisible && UI.GamepadHintType == InputGamePadType.Xbox, $"Show hints for the polled controller. After host draw: {ControllerStatus()}");
+        var hintFrame = Capture("pad-display");
+        ArcadePad!.Type = InputGamePadType.PlayStation;
+        Press(InputGamePadButtons.DPadRight);
+        yield return true;
+        Require(UI.GamepadHintType == InputGamePadType.PlayStation &&
+            Changed(hintFrame, Capture("pad-playstation"), new(430, 704, 164, 44)) > 35,
+            "Changing controller families replaces the button symbols.");
+        ArcadePad.Type = InputGamePadType.Xbox;
+        Key(KeyCode.Left);
+        Require(!UI.GamepadHintsVisible, "Switching to the keyboard hides controller hints.");
+        yield return true;
+        Require(Changed(hintFrame, Capture("keyboard-display"), new(352, 704, 320, 44)) > 700,
+            "The controller strip is actually rendered.");
+        Hold(InputGamePadButtons.None);
         Press(InputGamePadButtons.B);
         Require(Focused() == "画面设置", "Back restores the menu entry that opened the page.");
         Press(InputGamePadButtons.B);
@@ -67,6 +83,8 @@ internal sealed partial class ManorVerification
         Press(InputGamePadButtons.B);
         Require(!InShellPurchaseNotice && !UI.HasModalInputScope && UI.GetInputContext().FocusedNode == selected &&
             Game.BonusCurrency == wallet + 105, "B restores the exact card without touching the account.");
+        yield return true;
+        Capture("pad-store");
         Press(InputGamePadButtons.RightShoulder);
         Require(SelectedShellOffer?.Id > 2, "The shoulder pages through a multi-column shelf.");
         Press(InputGamePadButtons.LeftShoulder);
@@ -79,6 +97,8 @@ internal sealed partial class ManorVerification
         Require(InFreeShells && Game.BonusCurrency == wallet + 105,
             "Restored category focus reaches the free sign in one step, with no held-button credit.");
         Hold(InputGamePadButtons.None);
+        yield return true;
+        Capture("pad-free");
         Press(InputGamePadButtons.B);
         Require(InManor && Game.BonusCurrency == wallet + 105, "Back cannot leak to the map.");
         Key((KeyCode)'G');

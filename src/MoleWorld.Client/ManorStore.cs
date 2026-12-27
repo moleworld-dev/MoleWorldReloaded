@@ -60,6 +60,8 @@ internal sealed partial class ManorStore(ManorContent assets, ManorScenery scene
     private int ProductCount => items.Length + (group == 4 ? Art.Shells.Length : 0);
     internal StoreArt.ShellOffer? SelectedShell => group == 4 && focused >= items.Length
         ? Art.Shells[focused - items.Length] : null;
+    internal bool CanShowHints => !Menu || feedback.Length == 0;
+    internal bool CanPage => purchaseDialog == null && !Menu && MaxScroll > 0;
     internal bool ShowingPurchaseNotice => purchaseDialog?.IsNotice == true;
     private StoredStack[] stock = [];
     private bool Menu => group is 0 or 1 or 2;

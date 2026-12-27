@@ -586,6 +586,7 @@ public partial class ManorApp : Application
         if (shownPrompt != null || shownControls is ControlPage.DispatchQuest or ControlPage.RecallQuest or ControlPage.Divine or ControlPage.FreeShells ||
             shownControls == ControlPage.Title && title.UsesNativeNavigation)
             dialogControls!.Root.Draw(canvas);
+        DrawMenuHints(canvas);
         if (view != DesignViewport)
         {
             if (fixedBoard)
@@ -650,7 +651,8 @@ public partial class ManorApp : Application
             farmSounds?.Dispose();
             storyMusic?.Dispose();
             music?.Dispose();
-            hud?.Dispose();
+            padSymbols?.Dispose();
+        hud?.Dispose();
             cameraPhoto?.Dispose();
             content?.Dispose();
             wideFrame?.Dispose();

@@ -68,6 +68,8 @@
 
 遇到问题时，可以在 [Issues](https://github.com/moleworld-dev/MoleWorldReloaded/issues) 描述游戏版本、所在任务和问题出现前的操作。
 
+手柄在画面设置、商店、免费贝壳和小游戏目录中显示当前按键提示。用方向键或左摇杆移动焦点，肩键可在商品和小游戏间翻页。关闭弹窗会回到之前选中的商品。切换到键盘、触摸或鼠标后提示自动隐藏。
+
 ## 运行诊断
 
 Windows 由 WindEngine 自动选择图形后端，启动失败时会尝试其他可用后端。如需单独排查驱动兼容性，可在启动前把环境变量 `MOLEWORLD_NATIVE_GRAPHICS` 设为 `d3d11`、`d3d11-flip`、`d3d12`、`d3d10`、`d3d9`、`vulkan` 或 `gl`。指定单个后端时不跨后端回退。删掉该变量或改为 `auto` 可恢复自动选择。窗口测试默认保留 D3D11，可通过 `MOLEWORLD_TEST_GRAPHICS` 做同场景对照。
