@@ -9,6 +9,7 @@ public partial class ManorApp
     private const int CameraShutterSound = -19;
     private const int LadybugFlightSound = -50;
     private MiniGameSoundBank? farmSounds;
+    internal MiniGameSoundBank? FarmAudio => farmSounds;
     private Dictionary<string, string>? objectTouchSounds;
     private bool farmAudioSuspended;
     private bool CanPlayFarmSound => !SoundMuted && !farmAudioSuspended && Audio != null;

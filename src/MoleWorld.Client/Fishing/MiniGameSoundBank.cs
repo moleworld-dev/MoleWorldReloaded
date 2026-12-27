@@ -8,7 +8,7 @@ internal sealed class MiniGameSoundBank : IDisposable
 {
     private readonly MusicTrack? theme;
     private readonly ResourceManager resources;
-    private readonly Dictionary<int, SoundInstance> effects = [];
+    private readonly Dictionary<int, string> effectNames;
     private readonly Dictionary<string, SoundInstance> effectsByResource = new(StringComparer.Ordinal);
     private readonly ResourceLeaseGroup leases = new();
     private bool enabled, disposed, themeStopped;
@@ -17,12 +17,9 @@ internal sealed class MiniGameSoundBank : IDisposable
     internal MiniGameSoundBank(ResourceManager resources, string? musicId, IEnumerable<(int Key, string Id)> ids)
     {
         this.resources = resources;
+        // A button may be the only sound used in a bank. Numeric and named effects share one instance per clip.
+        effectNames = ids.ToDictionary(pair => pair.Key, pair => pair.Id);
         if (musicId != null) theme = leases.Load(resources.Get<MusicTrack>(new("mole", musicId)));
-        try
-        {
-            foreach (var (key, id) in ids) effects.Add(key, LoadEffect(id));
-        }
-        catch { Dispose(); throw; }
     }
 
     internal void Play()
@@ -31,7 +28,7 @@ internal sealed class MiniGameSoundBank : IDisposable
         enabled = true;
         theme?.SetVolumeLimit(.45);
         if (!themeStopped) theme?.FadeIn(.02);
-        if (ambience != 0) effects[ambience].Play(true);
+        if (ambience != 0) LoadEffect(effectNames[ambience]).Play(true);
     }
 
     internal void Pause()
@@ -48,14 +45,14 @@ internal sealed class MiniGameSoundBank : IDisposable
         enabled = true;
         if (!themeStopped && theme?.IsPaused == true) theme.Resume();
         else if (!themeStopped && theme?.IsPlaying == false) Play();
-        if (ambience != 0 && !effects[ambience].IsPlaying()) effects[ambience].Play(true);
+        if (ambience != 0 && !IsPlaying(ambience)) LoadEffect(effectNames[ambience]).Play(true);
     }
 
     internal void SetAmbience(int key)
     {
-        if (ambience != 0) effects[ambience].Stop();
+        if (ambience != 0 && effectsByResource.TryGetValue(effectNames[ambience], out var previous)) previous.Stop();
         ambience = key;
-        if (enabled && key != 0) effects[key].Play(true);
+        if (enabled && key != 0) LoadEffect(effectNames[key]).Play(true);
     }
 
     internal void StopTheme()
@@ -66,13 +63,16 @@ internal sealed class MiniGameSoundBank : IDisposable
 
     internal void Effect(int key)
     {
-        if (enabled) effects[key].Play(false);
+        if (enabled) LoadEffect(effectNames[key]).Play(false);
     }
 
     internal void Effect(string resourceId)
     {
         if (enabled) LoadEffect(resourceId).Play(false);
     }
+
+    internal bool IsPlaying(int key) => effectNames.TryGetValue(key, out var id) && IsPlaying(id);
+    internal bool IsPlaying(string id) => effectsByResource.TryGetValue(id, out var sound) && sound.IsPlaying();
 
     private SoundInstance LoadEffect(string resourceId)
     {

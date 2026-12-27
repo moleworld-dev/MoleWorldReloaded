@@ -1,6 +1,4 @@
 using WindEngine.Input;
-using WindEngine.Audio.Playback;
-using System.Reflection;
 using MoleWorld.Client;
 using MoleWorld.Simulation;
 using WindEngine;
@@ -10,27 +8,16 @@ internal sealed partial class ManorVerification
 {
     internal bool FarmAudioSession { get; init; }
 
-    private bool PlayingFarmSound(int key)
-    {
-        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
-        var bank = typeof(ManorApp).GetField("farmSounds", flags)!.GetValue(this);
-        return bank != null && ((Dictionary<int, SoundInstance>)typeof(MiniGameSoundBank)
-            .GetField("effects", flags)!.GetValue(bank)!)[key].IsPlaying();
-    }
-
-    private bool PlayingFarmSound(string asset)
-    {
-        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
-        var bank = typeof(ManorApp).GetField("farmSounds", flags)!.GetValue(this);
-        return bank != null && ((Dictionary<string, SoundInstance>)typeof(MiniGameSoundBank)
-            .GetField("effectsByResource", flags)!.GetValue(bank)!).TryGetValue(asset, out var effect) && effect.IsPlaying();
-    }
+    private bool PlayingFarmSound(int key) => FarmAudio?.IsPlaying(key) == true;
+    private bool PlayingFarmSound(string asset) => FarmAudio?.IsPlaying(asset) == true;
 
     private IEnumerable<bool> VerifyFarmAudio()
     {
         Tap(new(512, 686));
         if (InCampaign) Key(KeyCode.Escape);
         yield return true;
+        if (InMainQuestDialog) Key(KeyCode.Escape);
+        Require(InManor, "A dialog must not intercept the first harvest.");
         base.OnActiveChanged(true);
         var bed = Game.Map.Plots.Single(t => Game.GetPlantId(t) == FarmGame.SpinachId);
         List<FarmAction> events = [];
@@ -40,8 +27,18 @@ internal sealed partial class ManorVerification
         Tap(ToScreen(PickFloor()));
         Require(events.Count == 0 && !PlayingFarmSound(95) && ManorCameraReference() == camera,
             "empty ground stays silent and does not move the camera");
+        HashSet<string> LoadedEffects() => Resources.CaptureResidency("mole").Where(r => r.IsLoaded && r.Type == "wind.sound")
+            .Select(r => r.Id.Name).ToHashSet();
+        var before = LoadedEffects();
         Tap(ToScreen(bed));
-        Require(PlayingFarmSound(95) == hasDevice && Game.Spinach == 1, "single harvest plays UI_018 on collection");
+        Require(Game.Spinach == 1, "The first tap collects spinach.");
+        Require(PlayingFarmSound(95) == hasDevice, "Single harvest plays UI_018 when audio is available.");
+        var loaded = LoadedEffects();
+        loaded.ExceptWith(before);
+        Console.WriteLine("Harvest audio: " + string.Join(", ", loaded));
+        Require(loaded.Contains("FarmHarvest") == hasDevice &&
+            loaded.IsSubsetOf(["FarmGrowingTouch", "FarmHarvest"]),
+            "Harvest cannot eagerly load unrelated effects.");
         Tap(ToScreen(bed));
         Tap(new(802, 194));
         Require(PlayingFarmSound(60) == hasDevice && Game.GetPlot(bed, CurrentTime) == CropStage.Planted, "sowing plays UI_016");
