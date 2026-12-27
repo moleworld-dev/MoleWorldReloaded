@@ -59,7 +59,7 @@ internal sealed class ActivityCodePages(UiManager ui, FontCatalog fonts, ManorCo
 
     private void Picture(DrawingContext g, string name, int x, int y, bool flip = false, float scale = 1)
     {
-        var image = content.Picture(name);
+        var image = content.Activities.Get(name);
         int w = (int)MathF.Round(image.Width * scale), h = (int)MathF.Round(image.Height * scale);
         var target = new Rect(x - w / 2, y - h / 2, w, h);
         if (flip) g.DrawImageMirror(image, target, new Rect(0, 0, image.Width, image.Height), true);
@@ -67,7 +67,7 @@ internal sealed class ActivityCodePages(UiManager ui, FontCatalog fonts, ManorCo
     }
     private Rect Bounds(string name, int x, int y)
     {
-        var image = content.Picture(name);
+        var image = content.Activities.Get(name);
         return new(x - image.Width / 2, y - image.Height / 2, image.Width, image.Height);
     }
     private static void Label(DrawingContext g, ManorHud hud, string text, int x, int y, int size, Color color)
@@ -147,7 +147,7 @@ internal sealed class ActivityCodePages(UiManager ui, FontCatalog fonts, ManorCo
     private void DrawInput(DrawingContext g, ManorHud hud, bool invite)
     {
         var r = invite ? ValidateInput : RedeemInput;
-        var bg = content.Picture(invite ? "InviteInput" : "ActivityCodeInput");
+        var bg = content.Activities.Get(invite ? "InviteInput" : "ActivityCodeInput");
         g.DrawImage(bg, r.X, r.Y, r.Width, r.Height);
         if (entry != null) { entry.Draw(g); return; }
         int size = invite ? 22 : 18;

@@ -47,7 +47,7 @@ internal sealed partial class AliceView
         QuestBulletin.Shade(g);
         // The event-only atlas was downloaded separately. The local replay uses the
         // estate's Wonderland objects and the original gift locket as the game board.
-        g.DrawImage(content.Picture("LevelGiftBackground"), 6, 18);
+        g.DrawImage(content.Activities.Get("LevelGiftBackground"), 6, 18);
         g.DrawImage(content.Picture("QuestClose"), Close.X, Close.Y);
         string title = screen switch
         {

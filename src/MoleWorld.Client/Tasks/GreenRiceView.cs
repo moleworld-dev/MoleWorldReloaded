@@ -106,7 +106,7 @@ internal sealed class GreenRiceView : FestivalReplay
         g.PushState();
         g.ColorizeImages = true;
         g.Color = new Color(195, 255, 172);
-        g.DrawImage(content.Picture("StampExchangeBoard"), 54, 63, 916, 642);
+        g.DrawImage(content.Activities.Get("StampExchangeBoard"), 54, 63, 916, 642);
         g.PopState();
         g.ColorizeImages = false;
         g.DrawImage(content.Picture("QuestClose"), QuestBulletin.Back.X, QuestBulletin.Back.Y);

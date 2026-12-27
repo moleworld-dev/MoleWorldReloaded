@@ -20,7 +20,7 @@ internal sealed class LevelGiftView
     internal void Draw(DrawingContext g, ManorHud hud, ManorContent content, FarmGame game, bool embedded = false)
     {
         if (!embedded) QuestBulletin.CenterLayer(g, content, false, false);
-        g.DrawImage(content.Picture("LevelGiftBackground"), Left, Top);
+        g.DrawImage(content.Activities.Get("LevelGiftBackground"), Left, Top);
         CenterImage("LevelGiftTitle", Left + 439 - 26, Top + 70 + 37);
         int textY = Top + 202 - 42;
         foreach (string line in new[] { "升级就能领大礼包啦！", "只要达到以下指定等级，就能领取大礼包一份哦！", "礼包奖励丰厚，小摩尔们加油升级吧！" })
@@ -32,7 +32,7 @@ internal sealed class LevelGiftView
         {
             var gift = FarmGame.LevelGifts[game.FirstVisibleLevelGift + column];
             int x = Center(column), y = Bottom - 205;
-            g.DrawImage(content.Picture("LevelGiftCard"), x - 75, y - 234);
+            g.DrawImage(content.Activities.Get("LevelGiftCard"), x - 75, y - 234);
             CenterImage($"LevelGiftTier{gift.Level}", x, y - 246);
             Reward("QuestXp", gift.Experience, 0);
             Reward("HudGold", gift.Coins, 1);
@@ -44,7 +44,7 @@ internal sealed class LevelGiftView
             if (game.CanClaimLevelGift(gift.Level))
             {
                 Rect button = Button(column);
-                g.DrawImage(content.Picture("LevelGiftTake"), button.X, button.Y);
+                g.DrawImage(content.Activities.Get("LevelGiftTake"), button.X, button.Y);
                 if (keyboard && selected == column)
                 {
                     g.Color = Color.White;
@@ -62,7 +62,7 @@ internal sealed class LevelGiftView
 
         void CenterImage(string id, int cx, int cy)
         {
-            var image = content.Picture(id);
+            var image = content.Activities.Get(id);
             g.DrawImage(image, cx - image.Width / 2, cy - image.Height / 2);
         }
         void Label(string text, int cx, int top, int size, Color color) =>

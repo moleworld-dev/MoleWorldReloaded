@@ -204,8 +204,8 @@ internal sealed partial class ManorVerification
         Open();
         yield return true;
         var forecast=Capture("activity-center-forecast");
-        var poster=content.Picture("ActivityForecast");
-        MatchScreenArt(forecast,"ActivityForecast",(Width-poster.Width)/2,(Height-poster.Height)/2,9);
+        using (var poster = Resources.Get<WindEngine.Graphics.Imaging.Image>(new("mole", "ActivityForecast")).Load())
+            MatchScreenArt(forecast,"ActivityForecast",(Width-poster.Value.Width)/2,(Height-poster.Value.Height)/2,9);
         MatchScreenArt(forecast,"QuestClose",955,0,9);
         Right("Seabed"); Right("Invitations");
         yield return true;
@@ -265,7 +265,11 @@ internal sealed partial class ManorVerification
         yield return true;
         Art(Capture("activity-center-gifts-locked"),"LevelGiftTitle",516,131);
         Touch(263,564); Require(!Game.HasClaimedLevelGift(5),"fresh estate sees the locked level-5 tier");
+        string[] panels = ["ActivityForecast", "InviteBoard", "DailyCalendar", "ActivityCodeBoard", "LevelGiftBackground"];
+        Require(panels.All(HoldingPicture), "The activity center reuses the visited panels during a visit.");
         Close();
+        yield return true;
+        Require(!panels.Any(HoldingPicture), "Closing the center releases the posters, calendar, codes and gift board.");
 
         // Prepare an eligible level-5 player using the normal completed-round reward calculation.
         Require(Game.BeginFishing() && Game.CompleteFishing(0,950-Game.Experience) && Game.Level==5,"eligible level-five fixture");

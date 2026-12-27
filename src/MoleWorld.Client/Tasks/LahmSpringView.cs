@@ -159,7 +159,7 @@ internal sealed class LahmSpringView : FestivalReplay
         g.PushState();
         g.ColorizeImages = true;
         g.Color = new Color(255, 204, 239);
-        g.DrawImage(art.Picture("StampExchangeBoard"), 54, 63, 916, 642);
+        g.DrawImage(art.Activities.Get("StampExchangeBoard"), 54, 63, 916, 642);
         g.PopState();
         if (game.LahmFinale || game.LahmPreviousItem != 0)
         {

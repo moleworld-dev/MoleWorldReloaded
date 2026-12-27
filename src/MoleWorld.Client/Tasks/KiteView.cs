@@ -136,7 +136,7 @@ internal sealed class KiteView(ManorContent art, FarmGame initial) : FestivalRep
         // The event-only Kite atlas was retired. Its team portraits, the kite
         // in 14290 and the original Wind Dance crystal remain in the main pack.
         g.ColorizeImages = false;
-        g.DrawImage(art.Picture("StampExchangeBoard"), 54, 63, 916, 642);
+        g.DrawImage(art.Activities.Get("StampExchangeBoard"), 54, 63, 916, 642);
         g.DrawImage(art.Picture("QuestClose"), QuestBulletin.Back.X, QuestBulletin.Back.Y);
         var round = game.CurrentKiteRound;
         string title = round.Results ? "上轮比赛结果" : ranking > 0 ? "贡献排行" : "筝先恐后";

@@ -99,13 +99,13 @@ internal sealed partial class DailyQuestView(StoryJournal journal)
 
     private static void Center(DrawingContext g, ManorContent content, string id, int x, int y)
     {
-        var image = content.Picture(id);
+        var image = content.Activities.Get(id);
         g.DrawImage(image, x - image.Width / 2, y - image.Height / 2);
     }
 
     private static void Digits(DrawingContext g, ManorContent content, string id, int number, int x, int y, float scale)
     {
-        var image = content.Picture(id);
+        var image = content.Activities.Get(id);
         int width = image.Width / 10, w = (int)Math.Round(width * scale), h = (int)Math.Round(image.Height * scale);
         string digits = number.ToString(System.Globalization.CultureInfo.InvariantCulture);
         x -= digits.Length * w / 2;
