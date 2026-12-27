@@ -1,4 +1,9 @@
 {
+  "不能单独输入空白": "Type more than spaces",
+  "不支持换行": "Use one line",
+  "昵称含无效字符": "Invalid character",
+  "仅保存前 15 字节": "Only 15 bytes are saved",
+  "已达到输入上限": "Input limit reached",
   "画面设置": "Display",
   "系统默认": "Default",
   "跟随屏幕": "Display Hz",

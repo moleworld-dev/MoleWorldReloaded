@@ -73,6 +73,8 @@ internal sealed partial class ManorVerification
         var original = ReadFrame();
         Tap(new(707, 160)); // alter.png next to the original four-character default name
         Require(UI.Services.TextInput is { Enabled: true } && NameWindow != 0, "original alter image activates native input");
+        Require(NameProbe.State.Options is { ReturnKeyType: TextReturnKeyType.Done, AutoCorrect: false, SubmitOnEnter: true },
+            "Nickname edits request a native Done key without automatic correction.");
         ReplaceName("新昵称");
         Require(NameProbe.State.Text == "新昵称", "WM_IME_CHAR reaches the focused WindEngine field");
         NameProbe.Compose("lin");
@@ -87,6 +89,10 @@ internal sealed partial class ManorVerification
         Require(UI.Services.TextInput is { Enabled: false } && Nickname == "我的庄园", "touch cancel preserves the former nickname");
         Key((KeyCode)'N');
         ReplaceName("春夏秋冬雪雨");
+        yield return true;
+        Require(NameProbe.State.Text == "春夏秋冬雪雨" && UI.GetInputContext().TextInput?.HasError == false,
+            "The editable draft may exceed the UTF-8 storage limit.");
+        Capture("nickname-byte-preview");
         Tap(new(820, 195));
         Require(Nickname == "春夏秋冬雪", "touch done applies the retail 15-byte CJK limit");
         Key((KeyCode)'N');
@@ -110,6 +116,8 @@ internal sealed partial class ManorVerification
         Key(KeyCode.Return);
         Require(Nickname == new string('a', 14), "a surrogate split between Win32 messages cannot invalidate the whole name");
         Key((KeyCode)'N');
+        var paste = TextInputEdit.ReplaceRange(0, NameProbe.State.Text.Length, "A B", 3, 3);
+        Require(NameProbe.Edit(paste).Text == "A B", "A mixed paste retains its interior space.");
         ReplaceName("A B");
         Key(KeyCode.Return);
         Require(Nickname == "AB", "retail delegate rejects a standalone space insertion");

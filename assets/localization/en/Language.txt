@@ -372,6 +372,8 @@ Why don't we ask the Moles?
 Why don't we choose purple? Just like lavender! It would be very beautiful!
 [不寻常的线索！]
 An Unusual Clue!
+[不支持换行]
+Use one line
 [不时划过天空的小鸟使庄园更加生机勃勃。]
 The birds will make village more vitality!
 [不是不是！不是吃的，是丫丽！我刚才听沙拉说，丫丽要走了……]
@@ -406,6 +408,8 @@ I wander if the chefs on our island can make delicious and tasty donuts. Well, w
 I don't know what it's like on Gold Island. Send a little Mole to see it!
 [不能加自己为好友哦！]
 Can not add yourself as a friend!
+[不能单独输入空白]
+Type more than spaces
 [不能发送空白消息！]
 Can not send a blank message!
 [不能立刻解锁]
@@ -842,6 +846,8 @@ What? Don't cars use gasoline fuel?!
 What? The fortune teller damaged the wall? It's a hard labor,you may send more moles to help him.
 [什么？重新开始游戏？最好别这样吧，你所购买的所有物品包括超级贝壳都将被删除哦！真的要重新开始吗？]
 Do you really want to restart the game? You will lose all your progress and all items, also the supershells!
+[仅保存前 15 字节]
+Only 15 bytes are saved
 [今天做什么？]
 What shall we do today?
 [今天可以阅读]
@@ -5172,6 +5178,8 @@ Too many Moles
 Building limit reached
 [已达到累计成长值上限。]
 You've reached the total growth limit.
+[已达到输入上限]
+Input limit reached
 [已达到这件物品的建造上限。]
 You have reached the limit for this item.
 [已返回庄园]
@@ -7598,6 +7606,8 @@ That's true, but the point is, can they get together and open and make at the sa
 Name
 [昵称不能为空哦，你希望朋友们怎么称呼你呢？]
 Name can not be empty!
+[昵称含无效字符]
+Invalid character
 [昵称：]
 Name:
 [显示居民]

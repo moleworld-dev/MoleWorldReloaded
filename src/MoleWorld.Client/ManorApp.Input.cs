@@ -624,7 +624,7 @@ public partial class ManorApp
         {
             if (nicknameEditor != null)
             {
-                if (!nicknameEditor.Composing && k is KeyCode.Escape or KeyCode.Return)
+                if (!nicknameEditor.Composing && (k == KeyCode.Escape || k == KeyCode.Return && nicknameEditor.Submitted))
                     FinishNicknameEdit(k == KeyCode.Return);
                 return;
             }
