@@ -457,8 +457,10 @@ try
         host.Run(services => verification = new(services, roomRoot, roomShots, false) { ArcadeRoomSession = args[1] });
         return verification?.Completed == true ? 0 : 1;
     }
+    int padGame = 0;
     if (args is ["--session", var padSession, var padRoot, var padShots] &&
-        padSession.StartsWith("arcade-pad-") && int.TryParse(padSession.AsSpan(11),out int padGame) && padGame is >=1 and <=4)
+        (padSession == "menu-pad" || padSession.StartsWith("arcade-pad-") &&
+            int.TryParse(padSession.AsSpan(11), out padGame) && padGame is >= 1 and <= 4))
     {
         Directory.CreateDirectory(padRoot);
         Directory.CreateDirectory(padShots);
@@ -955,6 +957,7 @@ try
         RunSession("nickname-recover", Path.Combine(scratch, "nickname-profile"), output);
         RunSession("story-native", Path.Combine(scratch, "story-profile"), output);
         RunSession("store", Path.Combine(scratch, "store-profile"), output);
+        RunSession("menu-pad", Path.Combine(scratch, "menu-pad-profile"), output);
         RunSession("free-shells", Path.Combine(scratch, "free-shells-profile"), output);
         RunSession("free-shells-reload", Path.Combine(scratch, "free-shells-profile"), output);
         foreach (string mode in new[] { "store-wide", "store-lock", "manor-focus" })

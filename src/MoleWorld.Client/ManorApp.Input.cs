@@ -695,6 +695,10 @@ public partial class ManorApp
     {
         var pressed = buttons & ~lastPad;
         lastPad = buttons;
+        if (pressed == 0) return;
+        // WindEngine already routed this poll to the active command scope, including any modal.
+        var context = UI.GetInputContext();
+        if (context.ActiveScope?.GamepadCommandRequested != null || context.Modal != null) return;
         bool nativeNavigation = (shownControls is ControlPage.Profile or ControlPage.LeleGift or ControlPage.LevelUp or ControlPage.FreeShells ||
             shownControls == ControlPage.Visits && !visits.UsesLegacyPointer ||
             page == Page.Camera && cameraResult != null) && dialogControls?.InputRouter.FocusedNode != null;

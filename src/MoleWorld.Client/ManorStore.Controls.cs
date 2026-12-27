@@ -115,7 +115,16 @@ internal sealed partial class ManorStore
         pendingActivation = null;
         int right = ToolbarRight;
         int top = ToolbarTop;
-        AddButton(controls, "返回", new(913 + right, 25 + top, 111, 166), () => Back(game));
+        var back = AddButton(controls, "返回", new(913 + right, 25 + top, 111, 166), () => Back(game));
+        var root = storeRoot.Root.RootNode;
+        root.GamepadScrollTarget = Menu ? null : shelf;
+        root.GamepadCommandRequested = (router, command) => command switch
+        {
+            GamepadCommand.Back or GamepadCommand.Pause => router.PressAndActivate(back),
+            GamepadCommand.MovePrevious when !Menu => router.HandleCommand(UiCommand.PageUp),
+            GamepadCommand.MoveNext when !Menu => router.HandleCommand(UiCommand.PageDown),
+            _ => false
+        };
         AddButton(controls, "主菜单", new(234 + safeViewport.X, top, 116, 90), () => { playSound(37); Destination = Exit.Menu; return true; });
         AddButton(controls, "布置", new(665 + right, 80 + top, 72, 110), () => { playSound(37); Destination = Exit.Edit; return true; });
         AddButton(controls, "会员详情", new(747 + right, 80 + top, 73, 110), () => { Destination = Exit.Vip; return true; });
@@ -194,6 +203,7 @@ internal sealed partial class ManorStore
 
     private void BindChoices()
     {
+        var group = new UiNavigationGroup();
         int stride = Menu ? 3 : Columns;
         StoreButton At(int i) => choices[Math.Clamp(i, 0, choices.Count - 1)];
         for (int i = 0; i < choices.Count; i++)
@@ -201,6 +211,7 @@ internal sealed partial class ManorStore
             int index = i;
             var button = choices[i];
             button.Focusable = true;
+            button.Navigation.Group = group;
             button.Navigation.TabIndex = i;
             button.Navigation.Up = At(i - stride);
             button.Navigation.Down = At(i + stride);
@@ -225,7 +236,13 @@ internal sealed partial class ManorStore
     internal void SyncPrompt(FarmGame game)
     {
         if (activePrompt == purchaseDialog) return;
-        if (modal.HasModal) modal.PopTopModal(storeRoot.InputRouter);
+        if (modal.HasModal)
+        {
+            // Preserve the current selection even when a resize rebuilt the whole shelf behind the dialog.
+            int index = Menu ? menuFocus : focused;
+            modal.PopTopModal(storeRoot.InputRouter);
+            if (index >= 0 && index < choices.Count) storeRoot.InputRouter.SetFocus(choices[index], false);
+        }
         activePrompt = purchaseDialog;
         if (activePrompt != null)
         {

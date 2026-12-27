@@ -1,0 +1,64 @@
+using WindEngine;
+using WindEngine.Input;
+
+internal sealed partial class ManorVerification
+{
+    private IEnumerable<bool> VerifyMenuPad()
+    {
+        var tick = TimeSpan.FromSeconds(1.0 / 60);
+        void Hold(InputGamePadButtons buttons, int frames = 1)
+        {
+            ArcadePad!.Set(buttons);
+            for (int i = 0; i < frames; ++i)
+            {
+                Input.Poll(tick);
+                base.OnUpdate(tick);
+            }
+        }
+        void Press(InputGamePadButtons button)
+        {
+            Hold(button);
+            Hold(InputGamePadButtons.None);
+        }
+
+        Tap(new(512, 686));
+        base.OnUpdate(TimeSpan.Zero);
+        if (InMainQuestDialog) Key(KeyCode.Escape);
+        yield return true;
+        Require(InManor, "Gamepad test starts on the map.");
+        int wallet = Game.BonusCurrency;
+        Tap(new(946, 711)); Tap(new(783, 142)); Tap(new(800, 145));
+        Hold(InputGamePadButtons.None);
+        Require(InShellStore, "Start on the first offline shell pack.");
+        Press(InputGamePadButtons.DPadRight);
+        var selected = UI.GetInputContext().FocusedNode;
+        Require(SelectedShellOffer?.Id == 2 && selected != null && selected.Navigation.Group?.LastFocusedNode == selected,
+            "One navigation event selects the second pack.");
+        Hold(InputGamePadButtons.A, 20);
+        Require(InShellPurchaseNotice && UI.HasModalInputScope && Game.BonusCurrency == wallet + 105,
+            "Holding A credits a pack once and cannot dismiss the receipt.");
+        yield return true;
+        Capture("pad-receipt");
+        Hold(InputGamePadButtons.None);
+        Press(InputGamePadButtons.DPadRight);
+        Require(SelectedShellOffer?.Id == 2, "The modal owns direction commands.");
+        Press(InputGamePadButtons.B);
+        Require(!InShellPurchaseNotice && !UI.HasModalInputScope && UI.GetInputContext().FocusedNode == selected &&
+            Game.BonusCurrency == wallet + 105, "B restores the exact card without touching the account.");
+        Press(InputGamePadButtons.RightShoulder);
+        Require(SelectedShellOffer?.Id > 2, "The shoulder pages through a multi-column shelf.");
+        Press(InputGamePadButtons.LeftShoulder);
+        Press(InputGamePadButtons.B);
+        Require(!InManor && !InFreeShells && SelectedShellOffer == null, "Back returns to the parent category.");
+        yield return true;
+        Capture("pad-category");
+        Press(InputGamePadButtons.DPadRight);
+        Hold(InputGamePadButtons.A, 20);
+        Require(InFreeShells && Game.BonusCurrency == wallet + 105,
+            "Restored category focus reaches the free sign in one step, with no held-button credit.");
+        Hold(InputGamePadButtons.None);
+        Press(InputGamePadButtons.B);
+        Require(InManor && Game.BonusCurrency == wallet + 105, "Back cannot leak to the map.");
+        Console.WriteLine("Controller navigation, modal ownership, category focus and neutral reset passed.");
+    }
+}

@@ -404,7 +404,14 @@ internal sealed partial class ManorStore(ManorContent assets, ManorScenery scene
     {
         playSound(38);
         if (group == 0) return true;
+        int child = group;
         SetGroup(game, group switch { >= 5 and <= 10 => 1, >= 11 and <= 16 => 2, Seeds => 6, _ => 0 });
+        if (Menu && storeRoot.InputRouter.FocusVisible && Array.IndexOf(Groups, child) is >= 0 and var index)
+        {
+            menuFocus = index;
+            keyboardMenu = true;
+            storeRoot.InputRouter.SetFocus(choices[index], false);
+        }
         return false;
     }
 
